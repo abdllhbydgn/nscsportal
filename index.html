@@ -83979,6 +83979,28 @@ async function vzDownloadXlsx() {
 .lb-addbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .lb-addbar select { flex: 1 1 220px; min-width: 0; }
 @media (max-width: 640px) { .lb-grid { grid-template-columns: 1fr; } }
+.qc-help { background: #F0F7FF; border: 1.5px solid #BFDBFE; border-radius: 14px; margin-bottom: 14px; }
+.qc-help > summary { cursor: pointer; padding: 12px 16px; font-weight: 900; font-size: 14.5px; color: #1A3660; list-style: none; }
+.qc-help > summary::-webkit-details-marker { display: none; }
+.qc-help-b { padding: 4px 16px 14px; }
+.qc-help-b h5, .qc-gh { margin: 14px 0 4px; font-size: 13px; font-weight: 900; color: #1A3660; }
+.qc-help-b p, .qc-help-b li { font-size: 13.5px; line-height: 1.6; color: #1E293B; margin: 0 0 4px; }
+.qc-help-b ol { margin: 0; padding-inline-start: 22px; }
+.qc-help-short { font-weight: 800; font-size: 14px; color: #0F172A; margin: 0 0 4px; }
+.qc-help-ex { background: #fff; border: 1px dashed #93C5FD; border-radius: 10px; padding: 8px 12px; }
+.qc-terms { margin: 0; display: grid; gap: 6px; }
+.qc-terms dt { font-weight: 900; font-size: 13px; color: #1A3660; }
+.qc-terms dd { margin: 0 0 4px; font-size: 13px; line-height: 1.55; color: #334155; padding-inline-start: 10px; border-inline-start: 3px solid #BFDBFE; }
+.qc-hint { background: #F0F7FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.5; color: #1E293B; margin-bottom: 10px; }
+.qc-tile-d { font-size: 11.5px; line-height: 1.4; color: #64748B; font-weight: 600; min-height: 32px; }
+.qc-gh { font-size: 14px; }
+.qc-flow { margin: 0 0 4px; padding-inline-start: 22px; }
+.qc-flow li { font-size: 13.5px; line-height: 1.7; font-weight: 700; color: #1E293B; }
+.qc-gmod { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 6px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; }
+.qc-gmod small { color: #64748B; font-weight: 600; font-size: 12px; line-height: 1.4; }
+.qc-gl { margin-bottom: 6px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 12px; }
+.qc-gl summary { cursor: pointer; font-weight: 800; font-size: 13.5px; padding: 4px 0; }
+.qc-guidebar { display: flex; justify-content: flex-end; margin: -2px 0 10px; }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84144,7 +84166,7 @@ function _qcRender(keepScroll) {
   const vis = _qcUI.dept ? QC_TABS.filter(x => QC_DEPT_TABS[_qcUI.dept].indexOf(x.k) >= 0) : QC_TABS;
   const tab = vis.find(x => x.k === _qcUI.tab) || vis[0];
   let h = `<div class="ug-tabs" role="tablist">${vis.map(x => `<button type="button" role="tab" class="${tab.k === x.k ? "on" : ""}" onclick="qcTab('${x.k}')">${x.ic} ${escHtml(_qcL(x))}</button>`).join("")}</div>`;
-  h += tab.render();
+  h += `<div class="qc-guidebar"><button type="button" class="ug-btn" onclick="qcGuide(_qcUI.dept)">📖 ${t3("Rehber: bu sayfalar ne işe yarar?", "Guide: what are these pages for?", "الدليل: الصفحات دي لإيه؟")}</button></div>` + tab.render();
   inner.innerHTML = h;
   if (body) body.scrollTop = sc;
 }
@@ -84156,7 +84178,7 @@ function _qcAqlHtml() {
   const rate = all.length ? Math.round(pass * 100 / all.length) : 0;
   const defTotal = all.reduce((s, x) => s + (x.found ? (x.found.c || 0) + (x.found.ma || 0) + (x.found.mi || 0) : 0), 0);
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
-  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQcForm()">＋ ${t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
+  let h = _qcHelpHtml("aql", all.length) + `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQcForm()">＋ ${t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
     <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("aql", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Muayene eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحوصات. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + rate, t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
@@ -84209,7 +84231,7 @@ function openQcForm(id, dept) {
   const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
   _qcDlg("form", `<div class="ug-dlg-h"><h3>📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-form">
-      <div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
+      ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
       ${_qcDeptSelect("qc-dept", "aql", v.dept)}
       <label>${t3("Tarih", "Date", "التاريخ")}<input id="qc-date" type="date" class="ug-in" value="${v.date}"></label>
       ${fld(t3("Model / Ürün *", "Style / Product *", "الموديل / المنتج *"), "qc-style", v.style, 'autocomplete="off"')}
@@ -84316,7 +84338,7 @@ function _qfFabHtml() {
   const rolls = all.reduce((s, x) => s + (x.rolls ? x.rolls.length : 0), 0);
   const avg = all.length ? all.reduce((s, x) => s + (x.pts100 || 0), 0) / all.length : 0;
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
-  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
+  let h = _qcHelpHtml("fab", all.length) + `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
     <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("fab", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kumaş kontrolü eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add fabric inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحص قماش. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")}</div>`;
@@ -84367,7 +84389,7 @@ function openQfForm(id, dept) {
   const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
   _qcDlg("qf", `<div class="ug-dlg-h"><h3>🧶 ${isNew ? t3("Yeni Kumaş Kontrolü (4 Puan)", "New Fabric Inspection (4-Point)", "فحص قماش جديد (4 نقاط)") : escHtml(v.fabric || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-form">
-      ${_qcDeptSelect("qf-dept", "fab", v.dept)}
+      ${_qcFormHint("fab")}${_qcDeptSelect("qf-dept", "fab", v.dept)}
       <label>${t3("Tarih", "Date", "التاريخ")}<input id="qf-date" type="date" class="ug-in" value="${v.date}"></label>
       ${fld(t3("Kumaş / Ürün *", "Fabric / Article *", "القماش / الصنف *"), "qf-fabric", v.fabric, 'autocomplete="off"')}
       ${fld(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), "qf-supplier", v.supplier, 'autocomplete="off"')}
@@ -84723,7 +84745,7 @@ function _qgHtml(k) {
   if (_qcUI.s.on) return _qgSearchHtml(k);
   const d = QG[k], ym = _qcUI.ym, all = (_qgS(k)[ym] || []).filter(_qcInDept).slice().sort(_qgDesc);
   const kpi = x => `<div class="qc-kpi" style="--c:${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`;
-  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="qgOpenForm('${k}')">＋ ${d.newTitle()}</button>` : ""}
+  let h = _qcHelpHtml(k, all.length) + `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="qgOpenForm('${k}')">＋ ${d.newTitle()}</button>` : ""}
     <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns(k, _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kayıt eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add records. You can view them.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف سجلات. تقدر تشوفها.")}</div>`;
   h += `<div class="qc-kpis">${d.kpis(all).map(kpi).join("")}</div>`;
@@ -84736,7 +84758,7 @@ function qgOpenForm(k, id, dept) {
   const d = QG[k], isNew = !id, v = isNew ? d.blank(dept || _qcUI.dept || "") : _qgFind(k, id);
   if (!v) return;
   _qcDlg("g", `<div class="ug-dlg-h"><h3>${d.ic} ${isNew ? d.newTitle() : escHtml(d.title(v))}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
-    <div class="ug-dlg-b"><div class="ug-form">${_qcDeptSelect("qg-dept", k, v.dept)}<label>${t3("Tarih", "Date", "التاريخ")}<input id="qg-date" type="date" class="ug-in" value="${v.date}"></label></div>${d.form(v)}
+    <div class="ug-dlg-b">${_qcFormHint(k)}<div class="ug-form">${_qcDeptSelect("qg-dept", k, v.dept)}<label>${t3("Tarih", "Date", "التاريخ")}<input id="qg-date" type="date" class="ug-in" value="${v.date}"></label></div>${d.form(v)}
       ${v.by ? `<div class="ug-muted" style="margin-top:10px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qgSaveForm('${k}', '${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qgPdfOne('${k}', '${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qgDelete('${k}', '${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   if (d.after) d.after(v);
@@ -84849,14 +84871,14 @@ function _qcSectionInner(gk) {
   return `<div class="qc-sec"><div class="ug-muted" style="margin-bottom:8px;">${t3("Bu ay", "This month", "الشهر ده")} · ${escHtml(_qcMonLbl(ym))}</div><div class="qc-tiles">${(QC_DEPT_TABS[gk] || []).map(tab => {
     const m = _qcTabMeta(tab); if (!m) return "";
     const inf = _qcTileInfo(tab, gk);
-    return `<div class="qc-tile"><div class="qc-tile-h"><i>${m.ic}</i><b>${escHtml(_qcL(m))}</b></div><div class="qc-tile-n">${inf.n}</div><small>${inf.sub}</small>
+    return `<div class="qc-tile"><div class="qc-tile-h"><i>${m.ic}</i><b>${escHtml(_qcL(m))}</b></div><div class="qc-tile-d">${escHtml(_qcHelpShort(tab))}</div><div class="qc-tile-n">${inf.n}</div><small>${inf.sub}</small>
       <div class="qc-tile-a">${_qcCan() ? `<button type="button" class="ug-btn pri" onclick="${_qcTileForm(tab, gk)}">＋ ${t3("Yeni", "New", "جديد")}</button>` : ""}<button type="button" class="ug-btn" onclick="closeProdGroup(); openQc('${tab}', '${gk}')">📋 ${t3("Aç", "Open", "فتح")}</button></div></div>`;
   }).join("")}</div></div>`;
 }
 function _qcSectionHtml(gk, panel) {
   const tabs = QC_DEPT_TABS[gk]; if (!tabs || !tabs.length) return "";
   if (currentUserIsNamedAccount) { const ym = _qcYm(_qcToday()); _qcLoadLocal(); _qfLoadLocal(); _qcWatch(ym); _qfWatch(ym); tabs.forEach(t => { if (QG[t]) { _qgLoadLocal(t); _qgWatch(t, ym); } }); }
-  return panel("🔬", t3("Kalite Kontrol", "Quality Control", "مراقبة الجودة"), "", `<div id="qc-sec-${gk}">${_qcSectionInner(gk)}</div>`, 150);
+  return panel("🔬", t3("Kalite Kontrol", "Quality Control", "مراقبة الجودة"), `<button type="button" class="ug-btn" onclick="qcGuide('${gk}')">📖 ${t3("Rehber", "Guide", "الدليل")}</button>`, `<div id="qc-sec-${gk}">${_qcSectionInner(gk)}</div>`, 150);
 }
 function _qgRegister(k, d, depts) {
   QG[k] = d;
@@ -85343,6 +85365,245 @@ _qgRegister("sup", {
       ${_qgBanner(G.c, esc(_qcL(G)))}${_qcNoteHtml(it.note)}<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.sup.method()}</div>${_qcFoot()}`;
   }
 }, [ "iplik", "orgu", "boya", "baski", "nakis", "konfeksiyon" ]);
+
+// ═══ YARDIM VE REHBER İÇERİĞİ (28.11.2026) ═══ her modül için: kısa açıklama, ne işe yarar, neden, adımlar, sonucu okuma, örnek, bağlantı, terimler (TR/EN/AR).
+// Help content per module: short line, what, why, steps, how to read, example, links and glossary terms (TR/EN/AR). Yeni modül eklerken buraya da QC_HELP[anahtar] eklenir.
+const QC_HELP = {
+  aql: {
+    tr: { short: "Bir partiden örnek alıp hata sayarak partinin kabul mü ret mi edileceğine karar verir.",
+      what: "1000 gömleğin hepsini kontrol etmek yerine, standart tabloya göre belirli sayıda parça (örnek) kontrol edilir. Bulunan hata sayısı izin verilen sınırı aşarsa parti reddedilir, aşmazsa kabul edilir.",
+      why: "Her parçayı kontrol etmek zaman alır ve yine de hata kaçar. AQL, partinin kalitesine adil ve uluslararası standartla (ISO 2859-1) karar verir; müşteri denetiminde gösterebileceğin kayıt bırakır.",
+      steps: [ "Yeni Muayene'ye bas ve türü seç: Girdi (gelen ürün), Hat (üretim sırasında) veya Final (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı sınıfıyla (kritik, majör, minör) ekle.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
+      read: "Kritik hatada sınır her zaman 0'dır (tek kritik hata bile RET). Majör ve minör için sınır AQL değerine göre gelir. Üç sınıftan biri bile sınırı aşarsa parti RET olur.",
+      ex: "1000 adetlik parti → 80 parça kontrol edilir. En fazla 5 majör ve 7 minör hata, hiç kritik hata yoksa KABUL. 6 majör çıkarsa RET.",
+      link: "RET çıkan parti için Şikâyet ve 8D kaydı açıp nedenini araştırabilirsin. Hat hata oranını DHU / RFT'den izleyebilirsin.",
+      terms: [ [ "AQL", "Kabul edilebilir kalite düzeyi: partide hoş görülen en yüksek hata oranı (%). Majör için 2,5, minör için 4,0 tipiktir." ], [ "Kritik hata", "Güvenlik veya yasal risk taşıyan hata (kırık iğne, tehlikeli kimyasal). Hiç kabul edilmez." ], [ "Majör hata", "Müşterinin iade edebileceği, ürünü kullanılmaz veya satılmaz yapan hata (leke, yanlış ölçü, dikiş atlama)." ], [ "Minör hata", "Kullanımı etkilemeyen küçük görünüş hatası (ip ucu gibi)." ], [ "Numune (örnek)", "Partiden kontrol için çekilen parçalar." ], [ "Kabul (Ac) / Ret (Re) sayısı", "Bulunan hata sayısı Ac veya altındaysa kabul, Re ve üstündeyse ret." ], [ "Kod harfi", "Parti büyüklüğüne göre standart tablodaki satır; örnek sayısını belirler." ] ] },
+    en: { short: "Takes a sample from a lot and counts defects to decide whether the lot is accepted or rejected.",
+      what: "Instead of checking all 1000 shirts, a set number of pieces (the sample) is checked according to a standard table. If the defects found exceed the allowed limit, the lot is rejected; otherwise it is accepted.",
+      why: "Checking every piece takes time and still misses defects. AQL decides fairly using an international standard (ISO 2859-1) and leaves a record you can show in customer audits.",
+      steps: [ "Press New Inspection and choose the type: Incoming (arriving goods), In-process (during production) or Final (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find with its class (critical, major, minor).", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
+      read: "The limit for critical defects is always 0 (even one critical defect means REJECT). For major and minor the limit comes from the AQL value. If any one of the three classes exceeds its limit, the lot is REJECTED.",
+      ex: "A lot of 1000 pieces → check 80 pieces. ACCEPT if at most 5 major and 7 minor defects and no critical defects. 6 major defects means REJECT.",
+      link: "For a rejected lot you can open a Complaints and 8D record to investigate the cause. Follow the line's defect rate in DHU / RFT.",
+      terms: [ [ "AQL", "Acceptable Quality Level: the highest defect rate (%) tolerated in a lot. Typically 2.5 for major, 4.0 for minor." ], [ "Critical defect", "A defect with a safety or legal risk (broken needle, hazardous chemical). Never accepted." ], [ "Major defect", "A defect the customer could return, making the product unusable or unsellable (stain, wrong size, skipped stitch)." ], [ "Minor defect", "A small cosmetic defect that does not affect use (loose thread)." ], [ "Sample", "The pieces drawn from the lot to be checked." ], [ "Accept (Ac) / Reject (Re) number", "If defects found are Ac or fewer the lot is accepted; Re or more it is rejected." ], [ "Code letter", "The row in the standard table for the lot size; it sets the sample size." ] ] },
+    ar: { short: "بياخد عينة من الدفعة ويعد العيوب عشان يقرر الدفعة تتقبل ولا تترفض.",
+      what: "بدل ما تفحص 1000 قميص كلهم، بتفحص عدد معين من القطع (العينة) حسب جدول قياسي. لو العيوب اللي لقيتها عدّت الحد المسموح الدفعة بتترفض، ولو لأ بتتقبل.",
+      why: "فحص كل قطعة بياخد وقت ومع كده بيفوتك عيوب. AQL بيقرر بشكل عادل وبمعيار دولي (ISO 2859-1) وبيسيب سجل تقدر تورّيه في تدقيق العميل.",
+      steps: [ "اضغط فحص جديد واختار النوع: واردات (بضاعة داخلة)، أثناء الإنتاج، أو نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه مع فئته (حرج، رئيسي، ثانوي).", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
+      read: "حد العيب الحرج دايماً 0 (عيب حرج واحد كفاية للرفض). في الرئيسي والثانوي الحد بيتحدد حسب قيمة AQL. لو فئة واحدة من التلاتة عدّت حدها الدفعة بتترفض.",
+      ex: "دفعة 1000 قطعة ← افحص 80 قطعة. مقبول لو العيوب 5 رئيسية و7 ثانوية على الأكتر ومفيش حرج. لو ظهر 6 رئيسية = مرفوض.",
+      link: "للدفعة المرفوضة افتح سجل شكوى و8D وابحث عن السبب. وتابع نسبة العيوب في الخط من DHU / RFT.",
+      terms: [ [ "AQL", "مستوى الجودة المقبول: أعلى نسبة عيوب (%) مسموحة في الدفعة. غالباً 2.5 للرئيسي و4.0 للثانوي." ], [ "عيب حرج", "عيب فيه خطر على السلامة أو قانوني (إبرة مكسورة، كيماويات خطرة). مبيتقبلش أبداً." ], [ "عيب رئيسي", "عيب العميل ممكن يرجّع بسببه، بيخلي المنتج مش صالح أو مش قابل للبيع (بقعة، مقاس غلط، غرزة مفقودة)." ], [ "عيب ثانوي", "عيب شكلي صغير مش بيأثر على الاستخدام (خيط زايد)." ], [ "العينة", "القطع اللي بتتسحب من الدفعة للفحص." ], [ "رقم القبول (Ac) / الرفض (Re)", "لو العيوب Ac أو أقل الدفعة تتقبل، ولو Re أو أكتر تترفض." ], [ "حرف الكود", "الصف في الجدول القياسي حسب حجم الدفعة؛ هو اللي بيحدد حجم العينة." ] ] }
+  },
+  fab: {
+    tr: { short: "Top kumaştaki hataları puanlayarak kumaş sevkiyatının kabul veya ret edileceğine karar verir.",
+      what: "Kumaş topu açılıp kontrol edilirken bulunan her hata boyuna göre 1 ile 4 arasında puan alır (küçük hata 1, büyük hata 4). Toplam puan, kumaşın alanına göre 100 yd² başına puana çevrilir.",
+      why: "Kumaş kalitesini toplar ve tedarikçiler arasında karşılaştırılabilir tek bir sayıya çevirir. Tedarikçiye 'bu top limit üstünde' demeni ve kayıtla kanıtlamanı sağlar.",
+      steps: [ "Yeni Kumaş Kontrolü'ne bas; kumaşı, tedarikçiyi ve limiti (varsayılan 40) yaz.", "Her top için top no, boy (m) ve en (cm) yaz.", "Kumaşı kontrol ederken hataları boyuna göre say: 1 puan (7,5 cm'ye kadar), 2 puan (7,5–15 cm), 3 puan (15–23 cm), 4 puan (23 cm üstü; delikte 2,5 cm üstü). Her puandan kaç hata bulduğunu yaz.", "Portal her top ve parti için puanı hesaplar ve KABUL veya RET der." ],
+      read: "100 yd² başına puan limitin altındaysa top uygundur. Parti kararı, tüm topların alana göre ağırlıklı ortalamasıyla verilir; tek başına limiti aşan toplar ayrıca işaretlenir.",
+      ex: "91,4 m × 152,4 cm bir topta toplam 44 hata puanı bulundu → 44 × 3600 / (100 yd × 60 inç) = 26,4 puan. Limit 40 olduğu için top uygundur.",
+      link: "Limit aşan toplar için Şikâyet ve 8D kaydı açabilirsin. Sonuçlar Tedarikçi Puan Kartı'ndaki kalite puanını besler.",
+      terms: [ [ "4 puan sistemi", "Kumaş hatalarını boyuna göre 1–4 puanlayan uluslararası yöntem (ASTM D5430)." ], [ "yd² (kare yarda)", "Kumaş alanı birimi. 1 yd² yaklaşık 0,836 m²." ], [ "Limit", "Kabul edilen en yüksek puan. Çoğu müşteri 40 ister; hassas kumaşta 28 olabilir." ], [ "Top", "Kumaşın rulo hâlindeki sarımı." ] ] },
+    en: { short: "Scores the defects in rolls of fabric to decide whether a fabric shipment is accepted or rejected.",
+      what: "While a roll is opened and inspected, each defect gets 1 to 4 points by its length (small defect 1, large defect 4). The total points are converted to points per 100 sq yd using the fabric area.",
+      why: "It turns fabric quality into one number that can be compared between rolls and suppliers. You can tell the supplier \"this roll is over the limit\" and prove it with the record.",
+      steps: [ "Press New Fabric Inspection; enter the fabric, supplier and limit (default 40).", "For each roll enter roll no, length (m) and width (cm).", "While inspecting, count defects by length: 1 point (up to 7.5 cm), 2 points (7.5–15 cm), 3 points (15–23 cm), 4 points (over 23 cm; for holes over 2.5 cm). Enter how many defects you found of each point value.", "The portal calculates the points for each roll and the lot and says ACCEPT or REJECT." ],
+      read: "A roll is acceptable if its points per 100 sq yd are under the limit. The lot decision uses the area-weighted average of all rolls; rolls that exceed the limit on their own are flagged separately.",
+      ex: "A 91.4 m × 152.4 cm roll has 44 defect points in total → 44 × 3600 / (100 yd × 60 in) = 26.4 points. The limit is 40, so the roll is acceptable.",
+      link: "For rolls over the limit you can open a Complaints and 8D record. Results feed the quality score in the Supplier Scorecard.",
+      terms: [ [ "Four-point system", "The international method (ASTM D5430) that scores fabric defects 1–4 by length." ], [ "sq yd", "Fabric area unit. 1 sq yd is about 0.836 m²." ], [ "Limit", "The highest accepted points. Most customers ask for 40; delicate fabrics may use 28." ], [ "Roll", "The fabric wound as a roll." ] ] },
+    ar: { short: "بيدّي نقط لعيوب رولات القماش عشان يقرر شحنة القماش تتقبل ولا تترفض.",
+      what: "وانت بتفتح الرول وتفحصه، كل عيب بياخد من 1 لـ4 نقاط حسب طوله (العيب الصغير 1 والكبير 4). مجموع النقاط بيتحوّل لنقاط لكل 100 يارد² حسب مساحة القماش.",
+      why: "بيحوّل جودة القماش لرقم واحد تقدر تقارنه بين الرولات والموردين. تقدر تقول للمورد \"الرول ده فوق الحد\" وتثبته بالسجل.",
+      steps: [ "اضغط فحص قماش جديد؛ اكتب القماش والمورد والحد (الافتراضي 40).", "لكل رول اكتب رقم الرول والطول (م) والعرض (سم).", "وانت بتفحص عدّ العيوب حسب الطول: نقطة (لحد 7.5 سم)، نقطتين (7.5–15 سم)، 3 نقاط (15–23 سم)، 4 نقاط (فوق 23 سم؛ الخرم فوق 2.5 سم). اكتب لقيت كام عيب من كل نقطة.", "البوابة بتحسب نقاط كل رول والدفعة وبتقول مقبول أو مرفوض." ],
+      read: "الرول مقبول لو نقاطه لكل 100 يارد² أقل من الحد. قرار الدفعة بيتاخد من المتوسط الموزون بالمساحة لكل الرولات؛ والرولات اللي بتعدّي الحد لوحدها بتتعلّم لوحدها.",
+      ex: "رول 91.4 م × 152.4 سم فيه 44 نقطة عيوب → 44 × 3600 / (100 يارد × 60 بوصة) = 26.4 نقطة. الحد 40 فالرول مقبول.",
+      link: "للرولات فوق الحد تقدر تفتح سجل شكوى و8D. والنتايج بتغذّي درجة الجودة في بطاقة تقييم الموردين.",
+      terms: [ [ "نظام الـ4 نقاط", "الطريقة الدولية (ASTM D5430) لتقييم عيوب القماش من 1 لـ4 حسب الطول." ], [ "يارد²", "وحدة مساحة القماش. اليارد² حوالي 0.836 م²." ], [ "الحد", "أعلى نقاط مقبولة. أغلب العملاء بيطلبوا 40؛ والأقمشة الحساسة ممكن 28." ], [ "الرول", "القماش ملفوف على شكل رول." ] ] }
+  },
+  cmp: {
+    tr: { short: "Müşteri şikâyetlerini ve uygunsuzlukları kayda alır; kök nedeni bulup kalıcı çözüm üretmeni sağlar.",
+      what: "Bir müşteri şikâyeti, iç uygunsuzluk veya denetim bulgusu geldiğinde kayda alınır, sorumlu ve termin atanır. Sorun 5 Neden ve 8D yöntemiyle çözülür, kapanana kadar izlenir.",
+      why: "Aynı hatanın tekrar etmemesi için sorunun gerçek nedenini bulmak gerekir. 8D, müşterilerin ve denetçilerin beklediği standart düzeltici faaliyet raporudur.",
+      steps: [ "Yeni Şikâyet'e bas; kaynağı, şiddeti, müşteriyi, modeli ve açıklamayı yaz.", "Sorumlu ve termin ata. Durum 'Açık' olarak başlar.", "5 Neden: 'Neden oldu?' diye sor, cevabın nedenini tekrar sor; bunu 5 kez yap. Sonuncusu kök nedendir.", "8D adımlarını doldur: ekip, problem, geçici önlem, kök neden, kalıcı çözüm, uygulama, tekrarını önleme, kapanış.", "Çözülünce durumu 'Kapandı' yap. Kapanış tarihi ve süre otomatik hesaplanır. Yönetici 8D PDF'ini müşteriye gönderebilir." ],
+      read: "Açık: henüz çözülmemiş. Geciken: termini geçmiş açık kayıt (kaç gün gecikti yazar). Ort. kapanış: şikâyetlerin ortalama kaç günde çözüldüğü.",
+      ex: "Pantolonda kırık iğne bulundu. 1) İğne kumaşta kaldı. 2) İğne değişimi kaydı tutulmuyor. 3) Prosedürde değişim sıklığı yok. 4) Operatör eğitimi yetersiz. 5) Eğitim planında iğne kontrolü yok → Kalıcı çözüm: iğne değişim formu ve eğitim.",
+      link: "AQL veya kumaş kontrolünde RET çıkan parti için buradan kayıt açıp nedenini araştır. Sık tekrarlayan sorunlar için FMEA'ya geç.",
+      terms: [ [ "8D", "Sorunu 8 adımda çözen yöntem: D1 ekip, D2 problem, D3 geçici önlem, D4 kök neden, D5 kalıcı çözüm, D6 uygulama, D7 tekrarını önleme, D8 kapanış." ], [ "5 Neden", "Her cevabın nedenini tekrar sorarak kök nedene inme yöntemi." ], [ "Kök neden", "Sorunu gerçekten doğuran neden; ortadan kalkarsa sorun tekrar etmez." ], [ "Geçici önlem (kapsama)", "Çözüm gelene kadar müşteriye hatalı ürün gitmesini durduran acil önlem." ], [ "Kalıcı düzeltici faaliyet", "Kök nedeni yok eden kalıcı çözüm." ], [ "Termin", "Sorunun çözülmesi gereken son tarih." ] ] },
+    en: { short: "Records customer complaints and nonconformities and helps you find the root cause and a permanent fix.",
+      what: "When a customer complaint, internal nonconformity or audit finding arrives, it is recorded and an owner and due date are assigned. The problem is solved with 5 Whys and 8D and tracked until closed.",
+      why: "To stop the same defect from happening again you must find the real cause. 8D is the standard corrective action report that customers and auditors expect.",
+      steps: [ "Press New Complaint; enter the source, severity, customer, style and description.", "Assign an owner and a due date. The status starts as 'Open'.", "5 Whys: ask 'Why did it happen?', then ask the cause why again; do this 5 times. The last answer is the root cause.", "Fill in the 8D steps: team, problem, interim action, root cause, permanent fix, implementation, prevent recurrence, closure.", "When solved set the status to 'Closed'. The closed date and duration are calculated automatically. An administrator can send the 8D PDF to the customer." ],
+      read: "Open: not solved yet. Overdue: an open record past its due date (shows how many days). Avg closure: the average days it took to solve complaints.",
+      ex: "A broken needle was found in trousers. 1) The needle stayed in the fabric. 2) Needle changes are not recorded. 3) The procedure has no change frequency. 4) Operator training is weak. 5) The training plan has no needle check → Permanent fix: needle change form and training.",
+      link: "For a lot rejected in AQL or fabric inspection open a record here to investigate. For recurring problems move on to FMEA.",
+      terms: [ [ "8D", "An 8-step problem-solving method: D1 team, D2 problem, D3 interim action, D4 root cause, D5 permanent fix, D6 implementation, D7 prevent recurrence, D8 closure." ], [ "5 Whys", "Asking why again for each answer to reach the root cause." ], [ "Root cause", "The real cause of the problem; if removed the problem does not return." ], [ "Interim (containment) action", "An urgent action that stops defective product reaching the customer until the fix is ready." ], [ "Permanent corrective action", "The lasting fix that removes the root cause." ], [ "Due date", "The deadline for solving the problem." ] ] },
+    ar: { short: "بتسجّل شكاوى العملاء وعدم المطابقة وبتساعدك تلاقي السبب الجذري وحل دائم.",
+      what: "لما تيجي شكوى عميل أو عدم مطابقة داخلية أو ملاحظة تدقيق، بتتسجّل ويتحدد ليها مسؤول وموعد نهائي. المشكلة بتتحل بطريقة 5 أسباب و8D وبتتتابع لحد ما تتقفل.",
+      why: "عشان نفس العيب مايتكررش لازم تلاقي السبب الحقيقي. 8D هو تقرير الإجراء التصحيحي القياسي اللي العملاء والمدققين بيتوقعوه.",
+      steps: [ "اضغط شكوى جديدة؛ اكتب المصدر والخطورة والعميل والموديل والوصف.", "حدد المسؤول والموعد النهائي. الحالة بتبدأ \"مفتوح\".", "5 أسباب: اسأل \"ليه حصل؟\" وبعدين اسأل ليه حصل السبب ده؛ كرر 5 مرات. آخر إجابة هي السبب الجذري.", "املا خطوات 8D: الفريق، المشكلة، الإجراء المؤقت، السبب الجذري، الحل الدائم، التنفيذ، منع التكرار، الإقفال.", "لما تتحل خلّي الحالة \"مقفول\". تاريخ الإقفال والمدة بيتحسبوا لوحدهم. المدير يقدر يبعت PDF الـ8D للعميل." ],
+      read: "مفتوح: لسه ماتحلش. متأخر: سجل مفتوح عدّى موعده (بيكتب كام يوم). متوسط الإقفال: متوسط الأيام اللي خدتها الشكاوى لحد ما اتحلت.",
+      ex: "اتلقت إبرة مكسورة في بنطلون. 1) الإبرة فضلت في القماش. 2) تغيير الإبر مش متسجّل. 3) الإجراء مفيهوش تكرار التغيير. 4) تدريب العامل ضعيف. 5) خطة التدريب مفيهاش فحص الإبر ← الحل الدائم: نموذج تغيير الإبر وتدريب.",
+      link: "للدفعة المرفوضة في AQL أو فحص القماش افتح سجل هنا وابحث عن السبب. وللمشاكل المتكررة انتقل لـFMEA.",
+      terms: [ [ "8D", "طريقة حل مشاكل في 8 خطوات: D1 الفريق، D2 المشكلة، D3 إجراء مؤقت، D4 السبب الجذري، D5 الحل الدائم، D6 التنفيذ، D7 منع التكرار، D8 الإقفال." ], [ "5 أسباب", "إنك تسأل ليه تاني على كل إجابة عشان توصل للسبب الجذري." ], [ "السبب الجذري", "السبب الحقيقي للمشكلة؛ لو اتشال المشكلة مترجعش." ], [ "إجراء مؤقت (احتواء)", "إجراء عاجل بيمنع المنتج المعيب يوصل للعميل لحد ما الحل يجهز." ], [ "إجراء تصحيحي دائم", "الحل الباقي اللي بيشيل السبب الجذري." ], [ "الموعد النهائي", "آخر تاريخ لازم المشكلة تتحل فيه." ] ] }
+  },
+  dhu: {
+    tr: { short: "Hattaki hata oranını günlük izler: 100 parçada kaç hata çıktığını ve ilk seferde doğru üretim oranını gösterir.",
+      what: "DHU, her 100 parçada ortalama kaç hata bulunduğudur. RFT, parçaların yüzde kaçının hiç hata olmadan ilk seferde doğru çıktığıdır. İkisi de hat performansının ana göstergeleridir.",
+      why: "Hatayı son kontrolde değil üretim sırasında günlük görmek, yeniden işçiliği ve müşteri iadesini azaltır. Hangi hat ve hangi hata soruna yol açıyor, gösterir.",
+      steps: [ "Yeni DHU Kaydı'na bas; hat, model ve DHU hedefini yaz (varsayılan 3).", "O gün incelenen parça sayısını ve hatalı parça sayısını yaz.", "Bulunan hataları adıyla ve adediyle ekle.", "Portal DHU ve RFT'yi hesaplar; hedefin üstündeyse kırmızı gösterir." ],
+      read: "DHU ne kadar düşükse o kadar iyi; RFT ne kadar yüksekse o kadar iyi. Aylık raporda günlük eğilim çizgisi ve en sık hatalar (Pareto) görünür.",
+      ex: "400 parça incelendi, toplam 18 hata bulundu → DHU = 18 × 100 / 400 = 4,5 (hedef 3, yani hedef üstü). 14 parça hatalıydı → RFT = (400 − 14) × 100 / 400 = %96,5.",
+      link: "Sürekli yüksek DHU çıkan süreç için FMEA sayfası açıp riski analiz et; ciddi sorunda Şikâyet ve 8D aç.",
+      terms: [ [ "DHU", "Defects per Hundred Units: 100 parçadaki hata sayısı." ], [ "RFT", "Right First Time: ilk seferde doğru üretilen parçaların yüzdesi." ], [ "Hatalı parça", "En az bir hatası olan parça (bir parçada 3 hata varsa 1 hatalı parça, 3 hata sayılır)." ], [ "Hedef", "Kabul edilen en yüksek DHU. Varsayılan 3; müşterine göre değiştir." ], [ "Pareto", "Hataları en sık olandan aza doğru sıralayan liste; önce en çok hatayı çözmek içindir." ] ] },
+    en: { short: "Tracks the line's defect rate daily: defects per 100 pieces and the right-first-time rate.",
+      what: "DHU is the average number of defects found in every 100 pieces. RFT is the percentage of pieces that came out right the first time with no defect. Both are key measures of line performance.",
+      why: "Seeing defects daily during production, not at final inspection, reduces rework and customer returns. It shows which line and which defect cause trouble.",
+      steps: [ "Press New DHU Entry; enter the line, style and DHU target (default 3).", "Enter the units inspected that day and the number of defective units.", "Add the defects found with their name and quantity.", "The portal calculates DHU and RFT and shows red when over the target." ],
+      read: "The lower the DHU the better; the higher the RFT the better. The monthly report shows the daily trend line and the most frequent defects (Pareto).",
+      ex: "400 pieces inspected, 18 defects found in total → DHU = 18 × 100 / 400 = 4.5 (target 3, so over target). 14 pieces were defective → RFT = (400 − 14) × 100 / 400 = 96.5%.",
+      link: "For a process with a persistently high DHU open an FMEA sheet to analyse the risk; for a serious problem open Complaints and 8D.",
+      terms: [ [ "DHU", "Defects per Hundred Units: the number of defects in 100 pieces." ], [ "RFT", "Right First Time: the percentage of pieces made right the first time." ], [ "Defective unit", "A piece with at least one defect (a piece with 3 defects counts as 1 defective unit and 3 defects)." ], [ "Target", "The highest accepted DHU. Default 3; change it to suit your customer." ], [ "Pareto", "A list of defects from most to least frequent, to fix the biggest ones first." ] ] },
+    ar: { short: "بيتابع نسبة العيوب في الخط يومياً: كام عيب في كل 100 قطعة ونسبة الإنتاج الصح من أول مرة.",
+      what: "DHU هو متوسط عدد العيوب في كل 100 قطعة. RFT هو نسبة القطع اللي طلعت صح من أول مرة من غير أي عيب. الاتنين مؤشرات أساسية لأداء الخط.",
+      why: "إنك تشوف العيوب يومياً أثناء الإنتاج مش في الفحص النهائي بيقلل إعادة الشغل ومرتجعات العملاء. وبيورّيك أنهي خط وأنهي عيب بيعمل مشكلة.",
+      steps: [ "اضغط تسجيل DHU جديد؛ اكتب الخط والموديل وهدف DHU (الافتراضي 3).", "اكتب عدد القطع المفحوصة النهارده وعدد القطع المعيبة.", "ضيف العيوب اللي لقيتها باسمها وعددها.", "البوابة بتحسب DHU و RFT وبتظهر أحمر لو فوق الهدف." ],
+      read: "كل ما DHU أقل كل ما كان أحسن؛ وكل ما RFT أعلى كل ما كان أحسن. التقرير الشهري بيورّي خط الاتجاه اليومي وأكتر العيوب تكراراً (باريتو).",
+      ex: "اتفحص 400 قطعة ولقينا 18 عيب إجمالي ← DHU = 18 × 100 / 400 = 4.5 (الهدف 3 يعني فوق الهدف). 14 قطعة كانت معيبة ← RFT = (400 − 14) × 100 / 400 = 96.5%.",
+      link: "للعملية اللي DHU فيها عالي باستمرار افتح ورقة FMEA وحلل الخطر؛ ولو المشكلة كبيرة افتح شكوى و8D.",
+      terms: [ [ "DHU", "Defects per Hundred Units: عدد العيوب في 100 قطعة." ], [ "RFT", "Right First Time: نسبة القطع اللي اتعملت صح من أول مرة." ], [ "قطعة معيبة", "قطعة فيها عيب واحد على الأقل (قطعة فيها 3 عيوب تتحسب قطعة معيبة واحدة و3 عيوب)." ], [ "الهدف", "أعلى DHU مقبول. الافتراضي 3؛ غيّره حسب العميل." ], [ "باريتو", "قايمة بالعيوب من الأكتر تكراراً للأقل، عشان تحل الأكبر الأول." ] ] }
+  },
+  fmea: {
+    tr: { short: "Süreçte neyin ters gidebileceğini önceden bulup riskleri puanlar; hata olmadan önleme aracıdır.",
+      what: "Her süreç adımı için olası hata, etkisi ve nedeni yazılır. Üç puan verilir: Ciddiyet (S), Oluşma sıklığı (O) ve Tespit zorluğu (D). Üçünün çarpımı (RPN) riski tek sayıya çevirir.",
+      why: "Şikâyet gelmeden riskli adımı bulup önlem almanı sağlar. Müşteri ve sertifika denetimlerinde 'önleyici faaliyet yapıyorum' kanıtıdır.",
+      steps: [ "Yeni FMEA Sayfası'na bas; süreci (örnek: Dikim hattı — yaka takma) ve ekibi yaz.", "Her satıra bir olası hata yaz: süreç adımı, hata şekli, etkisi, nedeni, mevcut kontrol.", "S, O ve D'yi 1–10 arası puanla (aşağıdaki terimlere bak). Portal RPN'i hesaplar ve rengi verir.", "Yüksek riskli satırlara önerilen aksiyon, sorumlu ve termin yaz.", "Aksiyon tamamlanınca 'Aksiyon tamamlandı'yı işaretle ve 'Aksiyon sonrası' S, O, D'yi gir; yeni RPN hesaplanır." ],
+      read: "RPN ≥ 100 veya Ciddiyet 9–10 ise YÜKSEK risk: aksiyon şart. 50–99 orta, 50'nin altı düşük. Ciddiyet 9–10 ise RPN düşük olsa da yüksek sayılır (güvenlik/yasal).",
+      ex: "Yaka çarpık dikilir: S=8 (müşteri iadesi), O=5 (sık), D=4 (hat sonunda yakalanır) → RPN = 8 × 5 × 4 = 160 → YÜKSEK. Aksiyon: yaka şablonu kullan.",
+      link: "DHU'su sürekli yüksek süreçler veya şikâyet gelen süreçler için bu sayfayı aç.",
+      terms: [ [ "FMEA", "Hata Türleri ve Etkileri Analizi: olası hataları önceden bulup önleme yöntemi." ], [ "S — Ciddiyet", "Hata olursa etkisi ne kadar kötü? 1 = önemsiz, 10 = güvenlik/yasal." ], [ "O — Oluşma", "Hata ne kadar sık olur? 1 = çok nadir, 10 = hemen hemen her zaman." ], [ "D — Tespit", "Hata müşteriye gitmeden yakalanır mı? 1 = kesin yakalanır, 10 = yakalanamaz." ], [ "RPN", "Risk Öncelik Sayısı = S × O × D (en çok 1000)." ] ] },
+    en: { short: "Finds in advance what could go wrong in a process and scores the risks; a prevention tool, before defects happen.",
+      what: "For each process step you write the possible failure, its effect and its cause. You give three scores: Severity (S), Occurrence (O) and Detection difficulty (D). Their product (RPN) turns the risk into one number.",
+      why: "It lets you find risky steps and act before a complaint arrives. In customer and certification audits it is proof that you do preventive action.",
+      steps: [ "Press New FMEA Sheet; enter the process (e.g. Sewing line — collar attaching) and the team.", "On each row write one possible failure: process step, failure mode, effect, cause, current control.", "Score S, O and D from 1 to 10 (see the terms below). The portal calculates the RPN and colours it.", "For high-risk rows write the recommended action, owner and due date.", "When the action is done tick 'Action done' and enter the 'After action' S, O, D; the new RPN is calculated." ],
+      read: "RPN ≥ 100 or Severity 9–10 means HIGH risk: action is required. 50–99 is medium, below 50 is low. With Severity 9–10 the risk counts as high even if the RPN is low (safety/legal).",
+      ex: "Collar sewn crooked: S=8 (customer return), O=5 (frequent), D=4 (caught at end of line) → RPN = 8 × 5 × 4 = 160 → HIGH. Action: use a collar template.",
+      link: "Open this page for processes with a persistently high DHU or processes that received complaints.",
+      terms: [ [ "FMEA", "Failure Mode and Effects Analysis: finding possible failures in advance and preventing them." ], [ "S — Severity", "How bad is the effect if it happens? 1 = negligible, 10 = safety/legal." ], [ "O — Occurrence", "How often will it happen? 1 = very rare, 10 = almost always." ], [ "D — Detection", "Will it be caught before reaching the customer? 1 = certainly caught, 10 = cannot be caught." ], [ "RPN", "Risk Priority Number = S × O × D (maximum 1000)." ] ] },
+    ar: { short: "بيلاقي بدري إيه ممكن يغلط في العملية وبيدّي نقط للمخاطر؛ أداة وقاية قبل ما العيب يحصل.",
+      what: "لكل خطوة في العملية بتكتب العيب المحتمل وتأثيره وسببه. وبتدّي تلات درجات: الخطورة (S) والحدوث (O) وصعوبة الاكتشاف (D). حاصل ضربهم (RPN) بيحوّل الخطر لرقم واحد.",
+      why: "بيخليك تلاقي الخطوات الخطرة وتتصرف قبل ما شكوى تيجي. وفي تدقيق العملاء والشهادات هو إثبات إنك بتعمل إجراء وقائي.",
+      steps: [ "اضغط ورقة FMEA جديدة؛ اكتب العملية (مثلاً خط الخياطة — تركيب الياقة) والفريق.", "في كل صف اكتب عيب محتمل: خطوة العملية، نمط الفشل، التأثير، السبب، الرقابة الحالية.", "ادّي S و O و D درجة من 1 لـ10 (شوف المصطلحات تحت). البوابة بتحسب RPN وبتلوّنه.", "للصفوف عالية الخطر اكتب الإجراء المقترح والمسؤول والموعد.", "لما الإجراء يتنفذ علّم \"الإجراء اتنفذ\" واكتب S و O و D \"بعد الإجراء\"؛ RPN الجديد بيتحسب." ],
+      read: "RPN ≥ 100 أو الخطورة 9–10 يعني خطر عالي: لازم إجراء. 50–99 متوسط، وأقل من 50 منخفض. لو الخطورة 9–10 الخطر بيتحسب عالي حتى لو RPN قليل (سلامة/قانوني).",
+      ex: "الياقة بتتخيط مايلة: S=8 (مرتجع عميل)، O=5 (كتير)، D=4 (بتتكشف آخر الخط) ← RPN = 8 × 5 × 4 = 160 ← عالي. الإجراء: استخدام شابلون للياقة.",
+      link: "افتح الصفحة دي للعمليات اللي DHU فيها عالي باستمرار أو اللي جاتلها شكاوى.",
+      terms: [ [ "FMEA", "تحليل أنماط الفشل وتأثيراتها: إنك تلاقي الأعطال المحتملة بدري وتمنعها." ], [ "S — الخطورة", "التأثير هيبقى وحش قد إيه لو حصل؟ 1 = ولا حاجة، 10 = سلامة/قانوني." ], [ "O — الحدوث", "العيب بيحصل كتير قد إيه؟ 1 = نادر جداً، 10 = تقريباً دايماً." ], [ "D — الاكتشاف", "العيب هيتكشف قبل ما يوصل للعميل؟ 1 = أكيد يتكشف، 10 = مايتكشفش." ], [ "RPN", "رقم أولوية الخطر = S × O × D (أقصاه 1000)." ] ] }
+  },
+  lab: {
+    tr: { short: "Kumaş ve ürün laboratuvar sonuçlarını şartnameyle karşılaştırır: haslık, çekme, gramaj, pH, boncuklanma.",
+      what: "Her test için ölçülen değer, müşterinin istediği sınırla (min–max) karşılaştırılır; sınırın içindeyse GEÇTİ, dışındaysa KALDI olur. Hepsi geçerse rapor KABUL, biri kalırsa RET.",
+      why: "Kumaşın yıkamada boyayıp boyamadığı, çekip çekmediği gibi özellikleri sevkiyattan önce görmek iade ve para kaybını önler. Test raporları müşteri denetiminde istenir.",
+      steps: [ "Yeni Test Raporu'na bas; kumaşı, partiyi ve laboratuvar/rapor no'yu yaz.", "Listeden test seç ve 'Test ekle'ye bas (örnek: Yıkama haslığı, Boyutsal değişim, GSM). Standart ve tipik sınırlar hazır gelir; müşteri şartnamene göre min/max'ı değiştir.", "Sonucu yaz. Boyutsal değişim ve gramajda önce/sonra değerlerini yaz; yüzde otomatik hesaplanır.", "Portal her testi ve raporu KABUL/RET diye gösterir." ],
+      read: "Haslık derecesi 1–5'tir; 5 en iyi, genelde en az 4 istenir. Boyutsal değişimde eksi değer çekme demektir (−3% = %3 çekti). Sınırın tam üzerindeki değer de GEÇER.",
+      ex: "Boy yönünde 50 cm kumaş yıkamadan sonra 47,5 cm oldu → (47,5 − 50) / 50 × 100 = −5% → sınır ±5 olduğu için GEÇTİ. Yaş sürtme haslığı 2,5 çıktı, sınır en az 3 → KALDI.",
+      link: "Kalan testler için Şikâyet ve 8D açabilirsin; sonuçlar kumaş tedarikçisinin değerlendirmesinde kullanılır.",
+      terms: [ [ "Haslık", "Rengin yıkama, sürtme, ter veya ışıkta ne kadar dayandığı (1–5 derece)." ], [ "GSM", "Kumaşın gramajı: metrekare başına gram (g/m²)." ], [ "Boyutsal değişim", "Yıkamadan sonra kumaşın en veya boyda çekme/uzama yüzdesi." ], [ "Boncuklanma", "Kumaş yüzeyinde tüy topakları oluşması (1–5, 5 en iyi)." ], [ "pH", "Kumaşın asitlik/bazlık değeri; cilde uygunluk için genelde 4–7,5." ], [ "Spesifikasyon", "Müşterinin istediği kabul sınırları (min–max)." ] ] },
+    en: { short: "Compares fabric and product laboratory results with the specification: fastness, shrinkage, weight, pH, pilling.",
+      what: "For each test the measured value is compared with the customer's limit (min–max); inside the limit is PASS, outside is FAIL. If all pass the report is ACCEPT, if one fails it is REJECT.",
+      why: "Seeing properties such as colour bleeding in washing or shrinkage before shipment prevents returns and money loss. Test reports are requested in customer audits.",
+      steps: [ "Press New Test Report; enter the fabric, batch and laboratory / report no.", "Choose a test from the list and press 'Add test' (e.g. Washing fastness, Dimensional change, GSM). The standard and typical limits come ready; change min/max to your customer's specification.", "Enter the result. For dimensional change and GSM enter the before/after values; the percentage is calculated automatically.", "The portal shows each test and the report as ACCEPT/REJECT." ],
+      read: "Fastness grade is 1–5; 5 is best and at least 4 is usually required. In dimensional change a negative value means shrinkage (−3% = shrank 3%). A value exactly on the limit PASSES.",
+      ex: "A 50 cm length of fabric measures 47.5 cm after washing → (47.5 − 50) / 50 × 100 = −5% → the limit is ±5 so PASS. Wet rubbing fastness came out 2.5 with a minimum of 3 → FAIL.",
+      link: "For failed tests you can open Complaints and 8D; results are used in the fabric supplier's evaluation.",
+      terms: [ [ "Fastness", "How well the colour resists washing, rubbing, sweat or light (grade 1–5)." ], [ "GSM", "Fabric weight: grams per square metre (g/m²)." ], [ "Dimensional change", "The percentage the fabric shrinks or stretches in width or length after washing." ], [ "Pilling", "Fuzz balls forming on the fabric surface (1–5, 5 is best)." ], [ "pH", "The acidity/alkalinity of the fabric; usually 4–7.5 to be skin-friendly." ], [ "Specification", "The acceptance limits the customer requires (min–max)." ] ] },
+    ar: { short: "بيقارن نتايج المعمل للقماش والمنتج بالمواصفات: الثبات، الانكماش، الجرام، pH، التوبير.",
+      what: "لكل اختبار القيمة المقاسة بتتقارن بحد العميل (min–max)؛ جوه الحد نجح وبرا الحد فشل. لو كلهم نجحوا التقرير مقبول، ولو واحد فشل مرفوض.",
+      why: "إنك تشوف خصائص زي نزول اللون في الغسيل أو الانكماش قبل الشحن بيمنع المرتجعات وخسارة الفلوس. وتقارير الاختبار بتتطلب في تدقيق العملاء.",
+      steps: [ "اضغط تقرير اختبار جديد؛ اكتب القماش والدفعة والمعمل / رقم التقرير.", "اختار اختبار من القايمة واضغط \"إضافة اختبار\" (مثلاً ثبات الغسيل، التغير الأبعادي، GSM). المعيار والحدود النموذجية بتيجي جاهزة؛ غيّر min/max حسب مواصفات العميل.", "اكتب النتيجة. في التغير الأبعادي والجرام اكتب قبل/بعد والنسبة بتتحسب لوحدها.", "البوابة بتورّي كل اختبار والتقرير مقبول/مرفوض." ],
+      read: "درجة الثبات من 1 لـ5؛ 5 الأحسن وغالباً المطلوب 4 على الأقل. في التغير الأبعادي القيمة السالبة معناها انكماش (−3% = انكمش 3%). القيمة اللي على الحد بالظبط بتنجح.",
+      ex: "قماش طوله 50 سم بقى 47.5 سم بعد الغسيل ← (47.5 − 50) / 50 × 100 = −5% ← الحد ±5 فنجح. ثبات الاحتكاك المبلل طلع 2.5 والحد الأدنى 3 ← فشل.",
+      link: "للاختبارات الفاشلة تقدر تفتح شكوى و8D؛ والنتايج بتتستخدم في تقييم مورد القماش.",
+      terms: [ [ "الثبات", "اللون بيتحمل الغسيل أو الاحتكاك أو العرق أو الضوء قد إيه (درجة 1–5)." ], [ "GSM", "وزن القماش: جرام لكل متر مربع (جم/م²)." ], [ "التغير الأبعادي", "نسبة انكماش أو تمدد القماش في العرض أو الطول بعد الغسيل." ], [ "التوبير", "تكوّن كور زغب على سطح القماش (1–5، 5 الأحسن)." ], [ "pH", "حموضة/قلوية القماش؛ غالباً 4–7.5 عشان يكون مناسب للجلد." ], [ "المواصفات", "حدود القبول اللي العميل طالبها (min–max)." ] ] }
+  },
+  sup: {
+    tr: { short: "Tedarikçilerini kalite, teslimat, uyum, servis ve fiyata göre puanlar ve A–D sınıfına ayırır.",
+      what: "Her tedarikçi için ay sonunda beş kriterden puan verilir. Kriterler ağırlıklarıyla toplanıp 0–100 arası toplam puan ve A–D sınıfı oluşur.",
+      why: "Hangi tedarikçiyle devam edeceğine, hangisinden iyileştirme planı isteyeceğine veriyle karar vermeni sağlar. Müşteri denetimlerinde tedarikçi yönetimi kanıtıdır.",
+      steps: [ "Yeni Tedarikçi Değerlendirmesi'ne bas; tedarikçi adını ve kategorisini yaz.", "O ay toplam kaç teslimat olduğunu ve kaçının zamanında geldiğini yaz.", "Kalite puanı için '🔄 Kalite puanını muayene kayıtlarından hesapla' düğmesine bas (tedarikçi adı AQL veya kumaş kayıtlarında 'Tedarikçi veya Bölüm' alanında geçmeli). İstersen elle yaz.", "Uyum, servis ve fiyat puanlarını 0–100 arası yaz.", "Portal toplam puanı ve sınıfı hesaplar. Kaydet." ],
+      read: "A (≥ 90) stratejik, B (75–89,9) onaylı, C (60–74,9) izlemede ve iyileştirme planı istenir, D (< 60) riskli ve yönetim kararı gerekir. Aylık raporda tedarikçi sıralaması görünür.",
+      ex: "Kalite 88, teslimat %90 (20 teslimattan 18'i zamanında), uyum 80, servis 70, fiyat 60 → (88×40 + 90×25 + 80×15 + 70×10 + 60×10) / 100 = 82,7 → B.",
+      link: "AQL ve kumaş kontrol sonuçları kalite puanını besler. D çıkan tedarikçi için Şikâyet ve 8D aç.",
+      terms: [ [ "Ağırlık", "Kriterin toplam puandaki payı: kalite %40, teslimat %25, uyum %15, servis %10, fiyat %10." ], [ "Zamanında teslimat", "Zamanında gelen teslimatların toplam teslimata oranı (%)." ], [ "Uyum", "Sertifikalar, sosyal uyum ve belgelerin tamlığı." ], [ "Sınıf", "A–D: toplam puana göre tedarikçi seviyesi." ] ] },
+    en: { short: "Scores your suppliers on quality, delivery, compliance, service and price and ranks them in grades A–D.",
+      what: "At the end of each month every supplier is scored on five criteria. The criteria are added up with their weights into a 0–100 total score and a grade from A to D.",
+      why: "It lets you decide with data which supplier to keep and which to ask for an improvement plan. In customer audits it is proof of supplier management.",
+      steps: [ "Press New Supplier Evaluation; enter the supplier name and category.", "Enter how many deliveries there were that month and how many were on time.", "For the quality score press '🔄 Calculate the quality score from inspection records' (the supplier name must appear in the 'Supplier or Department' field of AQL or fabric records). You can also type it.", "Enter the compliance, service and price scores from 0 to 100.", "The portal calculates the total score and the grade. Save." ],
+      read: "A (≥ 90) strategic, B (75–89.9) approved, C (60–74.9) under watch and an improvement plan is requested, D (< 60) at risk and management must decide. The monthly report shows the supplier ranking.",
+      ex: "Quality 88, delivery 90% (18 of 20 on time), compliance 80, service 70, price 60 → (88×40 + 90×25 + 80×15 + 70×10 + 60×10) / 100 = 82.7 → B.",
+      link: "AQL and fabric inspection results feed the quality score. For a supplier that gets D open Complaints and 8D.",
+      terms: [ [ "Weight", "A criterion's share of the total score: quality 40%, delivery 25%, compliance 15%, service 10%, price 10%." ], [ "On-time delivery", "The share of deliveries that arrived on time out of all deliveries (%)." ], [ "Compliance", "Certificates, social compliance and completeness of documents." ], [ "Grade", "A–D: the supplier's level based on the total score." ] ] },
+    ar: { short: "بيدّي موردينك درجات على الجودة والتسليم والالتزام والخدمة والسعر وبيصنفهم من A لـD.",
+      what: "في آخر كل شهر كل مورد بياخد درجات على خمس معايير. المعايير بتتجمع بأوزانها لدرجة كلية من 0 لـ100 وفئة من A لـD.",
+      why: "بيخليك تقرر بالبيانات تكمّل مع أنهي مورد وتطلب خطة تحسين من أنهي واحد. وفي تدقيق العملاء هو إثبات إدارة الموردين.",
+      steps: [ "اضغط تقييم مورد جديد؛ اكتب اسم المورد وفئته.", "اكتب عدد التسليمات في الشهر ده وكام واحدة منها كانت في الميعاد.", "لدرجة الجودة اضغط '🔄 احسب درجة الجودة من سجلات الفحص' (اسم المورد لازم يظهر في خانة 'المورد أو القسم' في سجلات AQL أو القماش). وتقدر تكتبها بإيدك.", "اكتب درجات الالتزام والخدمة والسعر من 0 لـ100.", "البوابة بتحسب الدرجة الكلية والفئة. احفظ." ],
+      read: "A (≥ 90) استراتيجي، B (75–89.9) معتمد، C (60–74.9) تحت المراقبة ومطلوب خطة تحسين، D (< 60) خطر ومطلوب قرار من الإدارة. التقرير الشهري بيورّي ترتيب الموردين.",
+      ex: "جودة 88، تسليم 90% (18 من 20 في الميعاد)، التزام 80، خدمة 70، سعر 60 ← (88×40 + 90×25 + 80×15 + 70×10 + 60×10) / 100 = 82.7 ← B.",
+      link: "نتايج AQL وفحص القماش بتغذّي درجة الجودة. والمورد اللي ياخد D افتح له شكوى و8D.",
+      terms: [ [ "الوزن", "نصيب المعيار في الدرجة الكلية: الجودة 40%، التسليم 25%، الالتزام 15%، الخدمة 10%، السعر 10%." ], [ "التسليم في الميعاد", "نسبة التسليمات اللي وصلت في الميعاد من إجمالي التسليمات (%)." ], [ "الالتزام", "الشهادات والالتزام الاجتماعي واكتمال المستندات." ], [ "الفئة", "من A لـD: مستوى المورد حسب الدرجة الكلية." ] ] }
+  }
+};
+const QC_GUIDE = {
+  tr: { title: "Kalite Kontrol Rehberi", what: "Kalite Kontrol, üretim bölümlerinin kalitesini tek yerden yönetir: ürünü kontrol et (muayene, test), hatayı izle, sorun çıkarsa çöz ve tekrar etmesini önle, tedarikçini değerlendir.",
+    flow: [ "Muayene: AQL, Kumaş (4 puan), Laboratuvar", "Hat izleme: DHU / RFT", "Sorun varsa: Şikâyet ve 8D", "Önleme: FMEA", "Tedarikçi: Puan Kartı" ],
+    who: "Kalite ekibi kayıt girer (yönetici veya Kalite Kontrol yetkisi gerekir). Herkes giriş yapınca kayıtları görür. PDF ve Excel raporlarını yalnız yönetici indirir.",
+    tips: [ "Her sayfanın üstündeki ℹ️ kutusunu açarsan o bölümün amacını, adımlarını, örneğini ve terimlerini görürsün.", "‹ › ile geçmiş aylara, 🔎 ile tüm aylarda arama yapabilirsin.", "Kayıtlar buluta aylık saklanır ve tam yedeğe girer; silmeyi yalnız yönetici yapar." ],
+    flowT: "Nasıl bir akış izlenir?", modT: "Hangi bölüm ne için?", whoT: "Kim ne yapar?", tipT: "İpuçları", glossT: "Terimler sözlüğü" },
+  en: { title: "Quality Control Guide", what: "Quality Control manages the quality of the production sections in one place: check the product (inspection, tests), follow defects, solve problems and prevent them from coming back, and evaluate your suppliers.",
+    flow: [ "Inspection: AQL, Fabric (4-point), Laboratory", "Line tracking: DHU / RFT", "If there is a problem: Complaints and 8D", "Prevention: FMEA", "Supplier: Scorecard" ],
+    who: "The quality team enters records (an administrator or the Quality Control permission is needed). Everyone who signs in can see the records. Only an administrator downloads the PDF and Excel reports.",
+    tips: [ "Open the ℹ️ box at the top of each page to see the purpose, steps, example and terms of that section.", "Use ‹ › to go to past months and 🔎 to search all months.", "Records are stored monthly in the cloud and included in the full backup; only an administrator can delete." ],
+    flowT: "What is the workflow?", modT: "What is each section for?", whoT: "Who does what?", tipT: "Tips", glossT: "Glossary" },
+  ar: { title: "دليل مراقبة الجودة", what: "مراقبة الجودة بتدير جودة أقسام الإنتاج في مكان واحد: افحص المنتج (فحص، اختبارات)، تابع العيوب، حل المشاكل وامنع رجوعها، وقيّم موردينك.",
+    flow: [ "الفحص: AQL، القماش (4 نقاط)، المعمل", "متابعة الخط: DHU / RFT", "لو فيه مشكلة: الشكاوى و8D", "الوقاية: FMEA", "المورد: بطاقة التقييم" ],
+    who: "فريق الجودة بيدخل السجلات (محتاج مدير أو صلاحية مراقبة الجودة). أي حد بيسجل دخول بيشوف السجلات. تقارير PDF و Excel المدير بس هو اللي بينزّلها.",
+    tips: [ "افتح مربع ℹ️ في أول كل صفحة وشوف هدف القسم وخطواته ومثاله ومصطلحاته.", "استخدم ‹ › للشهور اللي فاتت و🔎 للبحث في كل الشهور.", "السجلات بتتخزن في السحابة شهرياً وبتدخل في النسخة الاحتياطية الكاملة؛ المدير بس اللي بيمسح." ],
+    flowT: "إيه خطوات العمل؟", modT: "كل قسم لإيه؟", whoT: "مين بيعمل إيه؟", tipT: "نصايح", glossT: "قاموس المصطلحات" }
+};
+
+// ── Yardım kutusu, form notu, kutucuk açıklaması ve Rehber (28.11.2026) ──
+const _qcHelpOf = tab => { const h = QC_HELP[tab]; return h ? (h[currentLang] || h.tr) : null; };
+const _qcHelpShort = tab => { const h = _qcHelpOf(tab); return h ? h.short : ""; };
+const _qcFormHint = tab => { const h = _qcHelpOf(tab); return h ? `<div class="qc-hint full"><b>ℹ️ ${t3("Ne için?", "What is it for?", "ده لإيه؟")}</b> ${escHtml(h.short)}</div>` : ""; };
+function qcHelpToggle(tab, open) { try { localStorage.setItem("ems_qc_help_" + tab, open ? "1" : "0"); } catch (e) {} }
+function _qcTermsHtml(terms) { return `<dl class="qc-terms">${terms.map(x => `<dt>${escHtml(x[0])}</dt><dd>${escHtml(x[1])}</dd>`).join("")}</dl>`; }
+function _qcHelpHtml(tab, n) {
+  const H = _qcHelpOf(tab); if (!H) return "";
+  let st = null; try { st = localStorage.getItem("ems_qc_help_" + tab); } catch (e) {}
+  const open = st === "1" || (st == null && !n), e = escHtml;
+  return `<details class="qc-help" ${open ? "open" : ""} ontoggle="qcHelpToggle('${tab}', this.open)"><summary>ℹ️ ${t3("Bu bölüm ne işe yarar ve nasıl kullanılır?", "What is this section for and how do I use it?", "القسم ده بيعمل إيه وبستخدمه إزاي؟")}</summary>
+    <div class="qc-help-b"><p class="qc-help-short">${e(H.short)}</p>
+      <h5>🎯 ${t3("Ne işe yarar?", "What is it?", "بيعمل إيه؟")}</h5><p>${e(H.what)}</p>
+      <h5>💡 ${t3("Neden yapılır?", "Why do it?", "ليه بنعمله؟")}</h5><p>${e(H.why)}</p>
+      <h5>🪜 ${t3("Nasıl yapılır? (adım adım)", "How? (step by step)", "بنعمله إزاي؟ (خطوة خطوة)")}</h5><ol>${H.steps.map(s => `<li>${e(s)}</li>`).join("")}</ol>
+      <h5>📊 ${t3("Sonucu nasıl okurum?", "How do I read the result?", "أقرأ النتيجة إزاي؟")}</h5><p>${e(H.read)}</p>
+      <h5>🧮 ${t3("Örnek", "Example", "مثال")}</h5><p class="qc-help-ex">${e(H.ex)}</p>
+      ${H.link ? `<h5>🔗 ${t3("Diğer bölümlerle bağlantı", "Link to other sections", "الارتباط بالأقسام التانية")}</h5><p>${e(H.link)}</p>` : ""}
+      <h5>📄 ${t3("Rapor", "Report", "التقرير")}</h5><p>${t3("Yönetici kayıtları PDF ve Excel olarak indirebilir. Her sayfanın sağ üstündeki düğmelerden alınır.", "An administrator can download the records as PDF and Excel from the buttons at the top of each page.", "المدير يقدر ينزّل السجلات PDF و Excel من الأزرار في أول كل صفحة.")}</p>
+      ${H.terms && H.terms.length ? `<h5>📚 ${t3("Terimler", "Terms", "المصطلحات")}</h5>${_qcTermsHtml(H.terms)}` : ""}</div></details>`;
+}
+function qcGuide(dept) {
+  const G = QC_GUIDE[currentLang] || QC_GUIDE.tr, e = escHtml, tabs = dept && QC_DEPT_TABS[dept] ? QC_DEPT_TABS[dept] : QC_TABS.map(x => x.k);
+  const mods = tabs.map(tab => { const m = _qcTabMeta(tab); if (!m) return ""; return `<div class="qc-gmod"><div style="flex:1; min-width:0;"><b>${m.ic} ${e(_qcL(m))}</b><br><small>${e(_qcHelpShort(tab))}</small></div><button type="button" class="ug-btn" onclick="_qcDlgClose(); try { closeProdGroup(); } catch (x) {} openQc('${tab}', '${dept || ""}')">${t3("Aç", "Open", "فتح")}</button></div>`; }).join("");
+  const gl = tabs.filter(tab => QC_HELP[tab]).map(tab => `<details class="qc-gl"><summary>${_qcTabMeta(tab).ic} ${e(_qcL(_qcTabMeta(tab)))}</summary>${_qcTermsHtml(_qcHelpOf(tab).terms || [])}</details>`).join("");
+  _qcDlg("guide", `<div class="ug-dlg-h"><h3>📖 ${e(G.title)}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><p class="qc-help-short">${e(G.what)}</p>
+      <h5 class="qc-gh">🧭 ${e(G.flowT)}</h5><ol class="qc-flow">${G.flow.map(s => `<li>${e(s)}</li>`).join("")}</ol>
+      <h5 class="qc-gh">🗂️ ${e(G.modT)}</h5>${mods}
+      <h5 class="qc-gh">👥 ${e(G.whoT)}</h5><p>${e(G.who)}</p>
+      <h5 class="qc-gh">💡 ${e(G.tipT)}</h5><ul>${G.tips.map(s => `<li>${e(s)}</li>`).join("")}</ul>
+      <h5 class="qc-gh">📚 ${e(G.glossT)}</h5>${gl}</div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="_qcDlgClose()">${t3("Kapat", "Close", "قفل")}</button></div>`);
+}
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -87600,7 +87861,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:49";
+const EMS_BUILD = "2026-11-28 21:30";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
