@@ -4528,6 +4528,10 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span class="nav-emoji">🎨</span>
         <span data-i18n="nav_prod_fabric">Boya Raporları</span>
       </button>
+      <button class="side-nav-item" onclick="try{ openProdGroup('kumas'); }catch(e){ console.error('Kumaş açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">📜</span>
+        <span data-i18n="nav_prod_kumas">Kumaş Raporları</span>
+      </button>
       <button class="side-nav-item" onclick="try{ openProdGroup('baski'); }catch(e){ console.error('Baskı açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">🖨️</span>
         <span data-i18n="nav_prod_baski">Baskı Raporları</span>
@@ -4947,6 +4951,7 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('iplik'); });" data-i18n="nav_prod_iplik">İplik Raporları</a></li>
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('orgu'); });" data-i18n="nav_prod_yarn">Örgü Raporları</a></li>
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('boya'); });" data-i18n="nav_prod_fabric">Boya Raporları</a></li>
+        <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('kumas'); });" data-i18n="nav_prod_kumas">Kumaş Raporları</a></li>
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('baski'); });" data-i18n="nav_prod_baski">Baskı Raporları</a></li>
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('nakis'); });" data-i18n="nav_prod_nakis">Nakış Raporları</a></li>
         <li><a onclick="footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('konfeksiyon'); });" data-i18n="nav_prod_konf">Konfeksiyon Raporları</a></li>
@@ -5738,6 +5743,7 @@ const EMS_SOCIAL = { linkedin: "https://www.linkedin.com/in/abdullahbaydogan/", 
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('iplik'); });" data-i18n="nav_prod_iplik">İplik Raporları</a></li>
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('orgu'); });" data-i18n="nav_prod_yarn">Örgü Raporları</a></li>
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('boya'); });" data-i18n="nav_prod_fabric">Boya Raporları</a></li>
+        <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('kumas'); });" data-i18n="nav_prod_kumas">Kumaş Raporları</a></li>
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('baski'); });" data-i18n="nav_prod_baski">Baskı Raporları</a></li>
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('nakis'); });" data-i18n="nav_prod_nakis">Nakış Raporları</a></li>
         <li><a onclick="closeTeamHub(); footerNavGuard(() => { if (typeof openProdGroup === 'function') openProdGroup('konfeksiyon'); });" data-i18n="nav_prod_konf">Konfeksiyon Raporları</a></li>
@@ -8286,6 +8292,7 @@ const UI_TRANSLATIONS = {
   },
   nav_prod_yarn: { tr: "Örgü Raporları", en: "Knitting Reports", ar: "تقارير التريكو" },
   nav_prod_fabric: { tr: "Boya Raporları", en: "Dyeing Reports", ar: "تقارير الصباغة" },
+  nav_prod_kumas: { tr: "Kumaş Raporları", en: "Fabric Reports", ar: "تقارير القماش" },
   nav_prod_cut: {
     tr: "Kesim Miktarı",
     en: "Cutting Quantity",
@@ -74251,6 +74258,33 @@ const PRODUCTION_REPORT_CATEGORIES = [ {
   unit: "tons",
   keywords: [ "boya", "boyahane", "dyeing", "dye", "kumaş üretim", "kumas uretim", "kumaş", "kumas", "fabric production", "fabric" ]
 }, {
+  key: "kin",
+  emoji: "📥",
+  tr: "Kumaş Girişi",
+  en: "Fabric Receiving",
+  ar: "استلام القماش",
+  color: "#0F766E",
+  unit: "tons",
+  keywords: []
+}, {
+  key: "kqc",
+  emoji: "🔍",
+  tr: "Kumaş Kontrolü",
+  en: "Fabric Inspection",
+  ar: "فحص القماش",
+  color: "#0D9488",
+  unit: "tons",
+  keywords: []
+}, {
+  key: "kout",
+  emoji: "🚚",
+  tr: "Kesime Sevk",
+  en: "Dispatch to Cutting",
+  ar: "الشحن للقص",
+  color: "#14B8A6",
+  unit: "tons",
+  keywords: []
+}, {
   key: "cut",
   emoji: "✂️",
   tr: "Kesim Miktarı",
@@ -76247,6 +76281,8 @@ const PROD_GROUPS = {
     steps: [ [ "İplik Kabul", "Yarn Receiving" ], [ "Örme", "Knitting" ], [ "Ham Kumaş Kontrol", "Greige Inspection" ], [ "Depo", "Storage" ] ] },
   boya: { emoji: "🎨", tr: "Boya", en: "Dyeing", ar: "الصباغة", c1: "#F472B6", c2: "#BE185D", keys: [ "fabric" ],
     steps: [ [ "Ön Terbiye", "Pre-treatment" ], [ "Boyama", "Dyeing" ], [ "Ram/Kurutma", "Stenter/Drying" ], [ "Kalite Kontrol", "Quality Control" ] ] },
+  kumas: { emoji: "📜", tr: "Kumaş", en: "Fabric", ar: "القماش", c1: "#2DD4BF", c2: "#0F766E", keys: [ "kin", "kqc", "kout" ],
+    steps: [ [ "Kumaş Kabul", "Fabric Receiving" ], [ "Kumaş Kontrol (4 Puan)", "Fabric Inspection (4-Point)" ], [ "Depo", "Storage" ], [ "Kesime Sevk", "Dispatch to Cutting" ] ] },
   baski: { emoji: "🖨️", tr: "Baskı", en: "Printing", ar: "الطباعة", c1: "#C084FC", c2: "#7E22CE", keys: [ "print" ],
     steps: [ [ "Desen/Şablon", "Artwork/Screen" ], [ "Baskı Mutfağı", "Print Kitchen" ], [ "Baskı Hattı", "Printing Line" ], [ "Kurutma/Fikse", "Curing" ], [ "Kalite", "Quality" ] ] },
   nakis: { emoji: "🪡", tr: "Nakış", en: "Embroidery", ar: "التطريز", c1: "#F472B6", c2: "#BE185D", keys: [ "embroider" ],
@@ -85828,6 +85864,9 @@ function _qcFormulaHtml(plan, lot) {
     <div class="ug-muted" style="margin:6px 0;">★ ${t3("Yaygın AQL değerleri. Küçük AQL = daha sıkı kabul.", "Common AQL values. A smaller AQL means stricter acceptance.", "قيم AQL الشائعة. AQL أصغر = قبول أشد.")}</div>
     <table class="qc-ftbl"><thead><tr><th>AQL</th><th>${t3("Kabul (Ac)", "Accept (Ac)", "قبول (Ac)")}</th><th>${t3("Ret (Re)", "Reject (Re)", "رفض (Re)")}</th><th>${t3("Numune", "Sample", "العينة")}</th><th>${t3("Seçili", "Selected", "المختار")}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
+
+// Kumaş bölümü (Üretim Raporları → Kumaş): kumaş kontrolü (4 puan) ilk sırada, diğer kalite modülleri arkasında.
+QC_DEPT_TABS.kumas = [ "fab", "cmp", "fmea", "lab", "sup" ];
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -88085,7 +88124,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 22:00";
+const EMS_BUILD = "2026-11-28 22:04";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
