@@ -50,3 +50,4 @@
 - AQL sıkılık ve AQL: Normal (AQL 2,5), Gevşek (AQL 4,0), Sıkı (AQL 1,5); seçince AQL otomatik gelir, elle değiştirilebilir; örnek ve yardım metinleri AQL 2,5 normale göre.
 - Üretim menüsü: bölüm adları 'Departmanı' ile biter (menü, alt bilgi bağlantıları, 3 dil).
 - AQL planı (tablo esaslı): AQL 2,5 Normal · 4,0 Gevşek · 1,5 Sıkı; parti adedi yazılınca kontrol edilecek adet ve majör / minör hakkı tablodan; 'AQL planı tablosunu gör' tablonun aynısını açar; raporlar plan ve AQL'yi yazar.
+- Bölüme özel hata listesi: formda hangi bölüm seçiliyse hata adı listesi, arşiv ve otomatik fotoğraf yalnız o bölümün hatalarını gösterir (Baskı: baskı hataları; Nakış: nakış; Konfeksiyon: dikim, etiket, aksesuar, leke, yıkama; Boya; Kumaş ve örgü; İplik).
