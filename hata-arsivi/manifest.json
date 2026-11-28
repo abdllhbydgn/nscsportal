@@ -1,0 +1,2582 @@
+[
+ {
+  "g": "kumas",
+  "tr": "Eksik atkı",
+  "en": "Missing weft",
+  "ar": "لحمة ناقصة",
+  "f": "",
+  "d": {
+   "tr": "Kumaşta enlemesine bulunması gereken atkı ipliği eksik olduğunda oluşan boş hattır.",
+   "en": "An empty line across the fabric where the weft yarn that should be there is missing.",
+   "ar": "خط فاضي بالعرض في القماش بسبب نقص خيط اللحمة اللي المفروض يكون موجود."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Atkı bandı",
+  "en": "Weft band",
+  "ar": "شريط لحمة",
+  "f": "kumas/k03.jpg",
+  "d": {
+   "tr": "Kumaşın eninde çeşitli sebeplerle oluşan görüntü farklılıklarıdır.",
+   "en": "Differences in appearance across the width of the fabric, caused by various reasons.",
+   "ar": "اختلافات في شكل القماش بعرضه لأسباب مختلفة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Gerilmiş atkı",
+  "en": "Stretched weft",
+  "ar": "لحمة مشدودة",
+  "f": "",
+  "d": {
+   "tr": "Kumaş kenarlarında ve enlemesine olarak görülen izlerdir.",
+   "en": "Marks seen at the fabric edges and across the width.",
+   "ar": "علامات بتظهر على حواف القماش وبالعرض."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Gevşek atkı",
+  "en": "Loose weft",
+  "ar": "لحمة مرتخية",
+  "f": "kumas/k01.jpg",
+  "d": {
+   "tr": "Atkı ipliğinin gevşemesi sebebiyle oluşur; kumaşta enlemesine bir iz şeklinde görülür.",
+   "en": "Caused by the weft yarn becoming slack; seen as a mark across the fabric.",
+   "ar": "بيحصل بسبب ارتخاء خيط اللحمة؛ وبيظهر كعلامة بالعرض في القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Atkı ipliğinin boncuklanması",
+  "en": "Weft yarn pilling",
+  "ar": "تكوّر خيط اللحمة",
+  "f": "",
+  "d": {
+   "tr": "Atkı ipliğinin lif uçlarının kumaş yüzeyinden dışarı çıkmasıdır.",
+   "en": "Fibre ends of the weft yarn sticking out of the fabric surface.",
+   "ar": "أطراف ألياف خيط اللحمة بتطلع بره سطح القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Eksik çözgü",
+  "en": "Missing warp",
+  "ar": "سداة ناقصة",
+  "f": "kumas/k04.jpg",
+  "d": {
+   "tr": "Çözgü ipliğinin kopması sonucu kumaşta boylamasına olarak görülür.",
+   "en": "Seen lengthwise in the fabric when a warp yarn breaks.",
+   "ar": "بتظهر بالطول في القماش لما خيط السداة بيتقطع."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Çözgü bandı",
+  "en": "Warp band",
+  "ar": "شريط سداة",
+  "f": "",
+  "d": {
+   "tr": "Kumaşta boylamasına olarak çözgü iplikleri üzerinde oluşan bant izidir.",
+   "en": "A band mark lengthwise along the warp yarns.",
+   "ar": "علامة شريط بالطول على خيوط السداة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Kalın çözgü",
+  "en": "Thick warp",
+  "ar": "سداة سميكة",
+  "f": "",
+  "d": {
+   "tr": "Diğer çözgü ipliklerine göre daha kalın bir çözgü ipliğinin kumaşta görülmesidir.",
+   "en": "A warp yarn that is thicker than the other warp yarns is visible in the fabric.",
+   "ar": "خيط سداة أسمك من باقي خيوط السداة ظاهر في القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "İnce çözgü",
+  "en": "Thin warp",
+  "ar": "سداة رفيعة",
+  "f": "",
+  "d": {
+   "tr": "Diğer çözgü ipliklerine göre daha ince bir çözgü ipliğinin kumaşta görülmesidir.",
+   "en": "A warp yarn that is thinner than the other warp yarns is visible in the fabric.",
+   "ar": "خيط سداة أرفع من باقي خيوط السداة ظاهر في القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Gergin çözgü (gergin uç)",
+  "en": "Tight warp (tight end)",
+  "ar": "سداة مشدودة",
+  "f": "",
+  "d": {
+   "tr": "Çözgü ipliğinin çok gergin olduğu bölgelerde görülür ve atkı ipliğinin çarpılıp bükülmesine sebep olur.",
+   "en": "Seen where warp yarns are too tight; it distorts and bends the weft yarn.",
+   "ar": "بتظهر في المناطق اللي خيط السداة فيها مشدود أوي وبتسبب التواء خيط اللحمة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Gevşek çözgü",
+  "en": "Loose warp",
+  "ar": "سداة مرتخية",
+  "f": "kumas/k02.jpg",
+  "d": {
+   "tr": "Bazı çözgü ipliklerinin diğerlerinden daha gevşek olması sebebiyle kumaşta boylamasına oluşan oyuk ve çukurlardır.",
+   "en": "Lengthwise hollows and dips caused by some warp yarns being looser than the others.",
+   "ar": "حفر وتجاويف بالطول بسبب إن بعض خيوط السداة أرخى من الباقي."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Kirli, yağlı çözgü",
+  "en": "Dirty or oily warp",
+  "ar": "سداة متسخة أو زيتية",
+  "f": "",
+  "d": {
+   "tr": "Çözgü ipliklerinde görülen leke ve kirlerdir.",
+   "en": "Stains and dirt on the warp yarns.",
+   "ar": "بقع ووسخ على خيوط السداة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Tasarım hatası",
+  "en": "Design error",
+  "ar": "خطأ تصميم",
+  "f": "",
+  "d": {
+   "tr": "Çözgü ipliklerinin yanlış taharlanması sonrası enlemesine görülen izlerdir.",
+   "en": "Marks across the fabric after the warp yarns were drawn in wrongly.",
+   "ar": "علامات بالعرض بعد تمرير خيوط السداة غلط."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Uyumsuz lif",
+  "en": "Mismatched fibre",
+  "ar": "ألياف غير متوافقة",
+  "f": "",
+  "d": {
+   "tr": "Değişik renkteki liflerin eğirme sırasında karıştırılması veya örme sırasında liflerin kirlenmesi sonucu oluşur.",
+   "en": "Caused by fibres of different colours being mixed during spinning, or fibres getting dirty during knitting.",
+   "ar": "بيحصل لما ألياف بألوان مختلفة تتخلط أثناء الغزل أو تتسخ أثناء التريكو."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Lif düğümlenmesi",
+  "en": "Neps (fibre knots)",
+  "ar": "عقد ألياف",
+  "f": "kumas/k18.jpg",
+  "d": {
+   "tr": "Atkı ve çözgülerin birbirine geçmesi sonrası belirli noktalarda oluşan hatalardır; boyama hatasına yol açar.",
+   "en": "Defects at certain points where weft and warp tangle; they lead to dyeing defects.",
+   "ar": "عيوب في نقاط معينة بعد تشابك اللحمة والسداة؛ وبتسبب عيب صباغة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Yağ izi",
+  "en": "Oil mark",
+  "ar": "بقعة زيت",
+  "f": "kumas/k12.jpg",
+  "d": {
+   "tr": "Örmenin dış faktörlerinden ve kumaşa makineden yağ bulaşmasından kaynaklanır.",
+   "en": "Caused by external factors in knitting and by oil transferred from the machine to the fabric.",
+   "ar": "بسبب عوامل خارجية في التريكو أو زيت من الماكينة على القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Cımbar izi",
+  "en": "Pin (clip) mark",
+  "ar": "علامة الكلاب",
+  "f": "",
+  "d": {
+   "tr": "Kumaşın enini sabitlemek için kullanılan keskin iğneli çubuk düzgün sabitlenmezse iğneler arasında kirlilik oluşur.",
+   "en": "If the pinned bar that fixes the fabric width is not set properly, dirt forms between the pins.",
+   "ar": "لو قضيب الدبابيس اللي بيثبت عرض القماش مش متثبت صح بيتكوّن وسخ بين الدبابيس."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Lot farkı",
+  "en": "Lot variation",
+  "ar": "فرق لوط",
+  "f": "",
+  "d": {
+   "tr": "İplik farkından kaynaklanan atkı ve çözgülerdeki renk farkıdır; boyama sonrası renk tonları farklı olur.",
+   "en": "Colour difference in weft and warp caused by yarn differences; shades differ after dyeing.",
+   "ar": "فرق لون في اللحمة والسداة بسبب اختلاف الخيط؛ والدرجات بتختلف بعد الصباغة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Hav farkı",
+  "en": "Pile variation",
+  "ar": "فرق الوبرة",
+  "f": "",
+  "d": {
+   "tr": "Havlı kumaşlarda farklı uzunluk ve kalınlıkta havlı iplik kullanımı sonrası oluşan dalgalanmalardır.",
+   "en": "Waviness in pile fabrics from using pile yarns of different length and thickness.",
+   "ar": "تموجات في الأقمشة الوبرية بسبب استخدام خيوط وبرة بأطوال وسُمك مختلفة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Delik",
+  "en": "Hole",
+  "ar": "خرم",
+  "f": "kumas/k14.jpg",
+  "d": {
+   "tr": "Makine veya dış sebeplerden kaynaklanan deliklerdir.",
+   "en": "Holes caused by the machine or external reasons.",
+   "ar": "خروم بسبب الماكينة أو أسباب خارجية."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Hasar",
+  "en": "Damage",
+  "ar": "تلف",
+  "f": "kumas/k13.jpg",
+  "d": {
+   "tr": "Makine veya dış sebeplerden kaynaklanan hasarlardır.",
+   "en": "Damage caused by the machine or external reasons.",
+   "ar": "تلف بسبب الماكينة أو أسباب خارجية."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Tarak (reed) izi",
+  "en": "Reed mark",
+  "ar": "علامة المشط",
+  "f": "kumas/k07.jpg",
+  "d": {
+   "tr": "Hasarlı tarak veya yanlış taharlama sonrası atkı ipliğinin yer değiştirmesi ve kumaşta bir çizgi iz bırakmasıdır.",
+   "en": "A damaged reed or wrong drawing-in moves the weft yarn and leaves a line mark on the fabric.",
+   "ar": "مشط تالف أو تمرير غلط بيزحزح خيط اللحمة ويسيب خط على القماش."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Baskı renk farkı",
+  "en": "Print colour difference",
+  "ar": "فرق لون الطباعة",
+  "f": "kumas/k20.jpg",
+  "d": {
+   "tr": "Baskıda kullanılan renk tonlarının farklılığı sonucu oluşan hatadır.",
+   "en": "A defect from differences in the colour shades used in printing.",
+   "ar": "عيب بسبب اختلاف درجات الألوان المستخدمة في الطباعة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Baskı hatası",
+  "en": "Print defect",
+  "ar": "عيب طباعة",
+  "f": "kumas/k19.jpg",
+  "d": {
+   "tr": "Baskı makinesinin yerleşiminden kaynaklı hatalardır.",
+   "en": "Defects caused by the setup of the printing machine.",
+   "ar": "عيوب بسبب ضبط ماكينة الطباعة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Boyanın sızması",
+  "en": "Dye bleeding",
+  "ar": "نزول الصبغة",
+  "f": "",
+  "d": {
+   "tr": "Sızan boyanın boyama işleminden sonra düzeltilememesidir.",
+   "en": "Bleeding dye that could not be corrected after dyeing.",
+   "ar": "صبغة نازلة مقدرناش نصلحها بعد الصباغة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Boyama hatası",
+  "en": "Dyeing defect",
+  "ar": "عيب صباغة",
+  "f": "kumas/k23.jpg",
+  "d": {
+   "tr": "Kumaşta tepeden aşağıya veya kenardan kenara oluşan renk tonu farkıdır; lot farkından kaynaklanır.",
+   "en": "A shade difference from top to bottom or edge to edge, caused by lot variation.",
+   "ar": "فرق درجة لون من فوق لتحت أو من حافة لحافة؛ بسبب فرق اللوط."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Nokta hatası",
+  "en": "Point defect",
+  "ar": "عيب نقطة",
+  "f": "kumas/k11.jpg",
+  "d": {
+   "tr": "Kumaşın eninde sadece tek bir noktada oluşan hatadır; atkı hataları nokta hata sayılır.",
+   "en": "A defect at a single point across the fabric width; weft defects count as point defects.",
+   "ar": "عيب في نقطة واحدة بعرض القماش؛ وعيوب اللحمة بتتحسب عيوب نقطة."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Hata tekrarı",
+  "en": "Repeating defect",
+  "ar": "عيب متكرر",
+  "f": "",
+  "d": {
+   "tr": "Kumaşın bir metresinden başlayıp diğer metrelerde de devam eden hatalardır.",
+   "en": "Defects that start at one metre of the fabric and continue in the following metres.",
+   "ar": "عيوب بتبدأ من متر وتكمل في الأمتار اللي بعده."
+  },
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Yumru",
+  "en": "Slub",
+  "ar": "نتوء خيط",
+  "f": "kumas/k06.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Kalın iplik",
+  "en": "Thick yarn",
+  "ar": "خيط سميك",
+  "f": "kumas/k05.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Siyah nokta",
+  "en": "Black spot",
+  "ar": "نقطة سوداء",
+  "f": "kumas/k08.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Renkli nokta",
+  "en": "Color spot",
+  "ar": "نقطة ملونة",
+  "f": "kumas/k10.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Kimyasal nokta",
+  "en": "Chemical spot",
+  "ar": "بقعة كيميائية",
+  "f": "kumas/k09.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Yanık",
+  "en": "Burn",
+  "ar": "حرق",
+  "f": "kumas/k16.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Uyumsuz iplik",
+  "en": "Foreign yarn",
+  "ar": "خيط غريب",
+  "f": "kumas/k15.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Düğüm",
+  "en": "Knot",
+  "ar": "عقدة",
+  "f": "kumas/k17.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Germe izi",
+  "en": "Stenter mark",
+  "ar": "علامة الشد (رامة)",
+  "f": "kumas/k21.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "tr": "Kırışık izi",
+  "en": "Crease mark",
+  "ar": "علامة تكسير",
+  "f": "kumas/k22.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1001",
+  "tr": "Bakım etiketi veya fiyat etiketi üzerinde hatalı ülke menşei bilgisi",
+  "en": "Incorrect country of origin on care label or price ticket",
+  "ar": "معلومة بلد المنشأ غلط على ليبل العناية أو ليبل السعر",
+  "cls": "c",
+  "f": "etiket/1001.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1002",
+  "tr": "Bakım etiketi veya fiyat etiketi üzerinde eksik ülke menşei bilgisi",
+  "en": "Missing country of origin on care label or price ticket",
+  "ar": "معلومة بلد المنشأ ناقصة على ليبل العناية أو ليبل السعر",
+  "cls": "c",
+  "f": "etiket/1002.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1003",
+  "tr": "Bakım etiketi üzerinde eksik kumaş içeriği",
+  "en": "Missing fiber content on care label",
+  "ar": "محتوى الألياف ناقص على ليبل العناية",
+  "cls": "c",
+  "f": "etiket/1003.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1179",
+  "tr": "Bakım etiketi üzerinde hatalı kumaş içeriği",
+  "en": "Incorrect fiber content on care label",
+  "ar": "محتوى الألياف غلط على ليبل العناية",
+  "cls": "c",
+  "f": "etiket/1179.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1180",
+  "tr": "Hatalı bakım (yıkama) talimatı",
+  "en": "Incorrect washing instruction",
+  "ar": "تعليمات غسيل غلط",
+  "cls": "c",
+  "f": "etiket/1180.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem kritik hem majör sütununda işaretli.",
+   "en": "Marked in both the critical and the major columns of the list.",
+   "ar": "معلّم في عمودي الحرج والرئيسي في القائمة."
+  }
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1181",
+  "tr": "Eksik veya fazla bakım sembolleri",
+  "en": "Missing or excess care symbols",
+  "ar": "رموز العناية ناقصة أو زيادة",
+  "cls": "c",
+  "f": "etiket/1181.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1182",
+  "tr": "Bakım sembolleri ile açıklamaların uyuşmaması",
+  "en": "Washing instruction does not match the care symbol",
+  "ar": "تعليمات الغسيل مش مطابقة لرمز العناية",
+  "cls": "c",
+  "f": "etiket/1182.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1183",
+  "tr": "İç etiketten eksik dil (eksik dil ülkeleri için sistemsel kısıt konmalıdır)",
+  "en": "Missing language on the inner label (a systemic referral constraint should be set for countries with missing languages)",
+  "ar": "لغة ناقصة على الليبل الداخلي (لازم يتحط قيد في النظام للدول ذات اللغات الناقصة)",
+  "cls": "ma",
+  "f": "etiket/1183.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1184",
+  "tr": "İç etikette LC Waikiki Mağazacılık Hiz. Tic. A.Ş. bilgisinin eksik veya hatalı olması",
+  "en": "Missing or wrong LC Waikiki company information on the inner label",
+  "ar": "بيانات شركة LC Waikiki ناقصة أو غلط على الليبل الداخلي",
+  "cls": "c",
+  "f": "etiket/1184.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1185",
+  "tr": "Ateşten Uzak Tutunuz uyarısının eksik veya hatalı olması",
+  "en": "Missing or wrong Keep Away From Fire warning",
+  "ar": "تحذير الابتعاد عن النار ناقص أو غلط",
+  "cls": "c",
+  "f": "etiket/1185.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk grubunda ve yetişkin pijama, gecelikte geçerlidir.",
+   "en": "Applies to children's groups and adult pyjamas and nightgowns.",
+   "ar": "بينطبق على مجموعات الأطفال وبيجامات وقمصان نوم الكبار."
+  }
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1186",
+  "tr": "Deri içeren ürünlerde Tekstil Olmayan Hayvansal Menşeili Parçalar İçerir uyarısının eksik olması",
+  "en": "Missing warning: leather products contain non-textile parts of animal origin",
+  "ar": "تحذير ناقص: المنتجات الجلدية فيها أجزاء حيوانية مش نسيجية",
+  "cls": "c",
+  "f": "etiket/1186.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1187",
+  "tr": "İç etikette özel kod, beden, renk adı, barkod, model adı bilgisinin eksik veya hatalı olması",
+  "en": "Missing or wrong special code, size, colour name, barcode or style name on the inner label",
+  "ar": "الكود الخاص أو المقاس أو اسم اللون أو الباركود أو اسم الموديل ناقص أو غلط على الليبل الداخلي",
+  "cls": "c",
+  "f": "etiket/1187.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1289",
+  "tr": "Üründeki etiketler arasında beden (fit) uyumsuzluğu",
+  "en": "Fit mismatch between labels on the product",
+  "ar": "عدم تطابق المقاس بين الليبلات على المنتج",
+  "cls": "c",
+  "f": "etiket/1289.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1233",
+  "tr": "İç etikette eksik veya hatalı sipariş (P.O.) numarası",
+  "en": "Missing or wrong P.O. number on the inner label",
+  "ar": "رقم الأوردر ناقص أو غلط على الليبل الداخلي",
+  "cls": "ma",
+  "f": "etiket/1233.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1189",
+  "tr": "İç etiketin eksik veya hatalı olması",
+  "en": "Missing or wrong inner label",
+  "ar": "الليبل الداخلي ناقص أو غلط",
+  "cls": "c",
+  "f": "etiket/1189.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1005",
+  "tr": "Fiyat etiketi üzerinde eksik veya hatalı fiyat bilgisi",
+  "en": "Missing or incorrect price information on the price ticket",
+  "ar": "معلومة السعر ناقصة أو غلط على ليبل السعر",
+  "cls": "c",
+  "f": "etiket/1005.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1290",
+  "tr": "Farklı marka etiketi",
+  "en": "Different brand label",
+  "ar": "ليبل ماركة مختلف",
+  "cls": "c",
+  "f": "etiket/1290.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1191",
+  "tr": "Hangtag üzerinde eksik veya hatalı beden",
+  "en": "Missing or incorrect size on the hangtag",
+  "ar": "المقاس ناقص أو غلط على الهانج تاج",
+  "cls": "c",
+  "f": "etiket/1191.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1192",
+  "tr": "Hangtag üzerinde yanlış veya eksik özel kod",
+  "en": "Missing or incorrect special code on the hangtag",
+  "ar": "الكود الخاص غلط أو ناقص على الهانج تاج",
+  "cls": "c",
+  "f": "etiket/1192.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1193",
+  "tr": "Hangtag üzerinde eksik veya hatalı sipariş numarası",
+  "en": "Missing or incorrect order number on the hangtag",
+  "ar": "رقم الأوردر ناقص أو غلط على الهانج تاج",
+  "cls": "ma",
+  "f": "etiket/1193.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1194",
+  "tr": "Hangtag üzerinde eksik veya hatalı model adı veya renk adı",
+  "en": "Missing or incorrect style name and colour on the hangtag",
+  "ar": "اسم الموديل أو اللون ناقص أو غلط على الهانج تاج",
+  "cls": "c",
+  "f": "etiket/1194.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1195",
+  "tr": "Hangtag üzerinde eksik veya hatalı koleksiyon (range) bilgisi",
+  "en": "Missing or wrong range information on the hangtag",
+  "ar": "معلومة الرينج ناقصة أو غلط على الهانج تاج",
+  "cls": "mi",
+  "f": "etiket/1195.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1196",
+  "tr": "Hangtag üzerinde hatalı veya eksik ürün ana tanımı bilgisi",
+  "en": "Missing or wrong main product definition on the hangtag",
+  "ar": "التعريف الأساسي للمنتج غلط أو ناقص على الهانج تاج",
+  "cls": "c",
+  "f": "etiket/1196.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1199",
+  "tr": "Hangtag üzerinde eksik veya hatalı merch alt grup, hat veya ekipman ID bilgisi",
+  "en": "Missing or wrong merch sub group, line or equipment ID information on the hangtag",
+  "ar": "معلومة المجموعة الفرعية أو الخط أو ID الجهاز ناقصة أو غلط على الهانج تاج",
+  "cls": "ma",
+  "f": "etiket/1199.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1200",
+  "tr": "Hangtag üzerinde hatalı veya eksik KDV dahildir bilgisi",
+  "en": "Missing or wrong VAT included (KDV dahildir) information on the hangtag",
+  "ar": "معلومة شامل الضريبة (KDV) غلط أو ناقصة على الهانج تاج",
+  "cls": "c",
+  "f": "etiket/1200.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1008",
+  "tr": "Hangtag'in kağıt kalitesi, yerleşimi, ebadı ve yazısının hatalı olması",
+  "en": "Incorrect paper quality, layout, size and wording of the hangtag",
+  "ar": "جودة ورق الهانج تاج أو تخطيطه أو حجمه أو صياغته غلط",
+  "cls": "ma",
+  "f": "etiket/1008.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1009",
+  "tr": "Hangtag veya iç barkod etiketi üzerinde eksik barkod bilgisi",
+  "en": "Missing barcode information on the hangtag or inner barcode label",
+  "ar": "معلومة الباركود ناقصة على الهانج تاج أو ليبل الباركود الداخلي",
+  "cls": "c",
+  "f": "etiket/1009.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1011",
+  "tr": "Ana etiketlerin GS numuneye göre hatalı konumlanması",
+  "en": "Incorrect positioning of main labels according to GS sample",
+  "ar": "مكان الليبلات الأساسية غلط حسب عينة GS",
+  "cls": "ma",
+  "f": "etiket/1011.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1012",
+  "tr": "İç etiketlerin hatalı sıralanması (önce barkod, en son menşei)",
+  "en": "Incorrect order placement of inside labels (barcode first, country of origin last)",
+  "ar": "ترتيب الليبلات الداخلية غلط (الباركود الأول وبلد المنشأ الأخير)",
+  "cls": "mi",
+  "f": "etiket/1012.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1013",
+  "tr": "İç etiketlerin hatalı konumu",
+  "en": "Incorrect position of inside labels",
+  "ar": "مكان الليبلات الداخلية غلط",
+  "cls": "mi",
+  "f": "etiket/1013.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1015",
+  "tr": "Bakım etiketi üzerindeki yazıların anlaşılır ve açık okunmaması, okunaksız olması",
+  "en": "Writing on the care label is illegible or obscured",
+  "ar": "الكتابة على ليبل العناية مش مقروءة أو مش واضحة",
+  "cls": "c",
+  "f": "etiket/1015.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1143",
+  "tr": "Hangtag veya etiket tutturmasının kumaşa zarar vermesi",
+  "en": "Hangtag or label attachment is causing fabric damage",
+  "ar": "تثبيت الهانج تاج أو الليبل بيسبب تلف في القماش",
+  "cls": "ma",
+  "f": "etiket/1143.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1019",
+  "tr": "Eksik veya hatalı uyarı etiketi (ışık, pul vb.)",
+  "en": "Missing or incorrect warning label (light, sequin etc.)",
+  "ar": "ليبل التحذير ناقص أو غلط (إضاءة، ترتر إلخ)",
+  "cls": "ma",
+  "f": "etiket/1019.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "etiket",
+  "main": "101",
+  "code": "1201",
+  "tr": "Farklı model (kontrole alınan ürün partisinde)",
+  "en": "Different style (from the inspected batch)",
+  "ar": "موديل مختلف (عن دفعة المنتج المفحوصة)",
+  "cls": "c",
+  "f": "etiket/1201.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1120",
+  "tr": "Kırık, gevşek veya kolay sökülen düğme ve aksesuarlar (fermuar, çıtçıt, kanca, pul, boncuk, taş vb.)",
+  "en": "Buttons or trims broken, loose or easily removed (zipper, snaps, eyelet, spangle, beads, rhinestones etc.)",
+  "ar": "أزرار أو إكسسوارات مكسورة أو مرتخية أو بتتشال بسهولة (سوستة، كبسون، عراوي، ترتر، خرز، ستراس إلخ)",
+  "cls": "ma",
+  "f": "aksesuar/1120.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1121",
+  "tr": "Hatalı çıtçıt, fermuar, metal kanca ve perçin",
+  "en": "Defective snap-stud button, zipper, metal eyelets and rivets",
+  "ar": "كبسون أو سوستة أو عراوي معدن أو برشام معيب",
+  "cls": "ma",
+  "f": "aksesuar/1121.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1225",
+  "tr": "Çıtçıt ve düğmelerin yanlış konumu",
+  "en": "Incorrect position of snaps and buttons",
+  "ar": "مكان الكبسون والأزرار غلط",
+  "cls": "ma",
+  "f": "aksesuar/1225.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1139",
+  "tr": "Düğme, çıtçıt, kanca vb. kenarında kumaş hasarı",
+  "en": "Fabric damage on the edge of buttons, snaps, eyelets etc.",
+  "ar": "تلف في القماش على حافة الأزرار والكبسون والعراوي إلخ",
+  "cls": "ma",
+  "f": "aksesuar/1139.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1122",
+  "tr": "Düğme, iliks veya diğer kapamalarda yanlış ölçü",
+  "en": "Buttons, buttonholes or other fastenings of incorrect size",
+  "ar": "أزرار أو عراوي أو قفلات تانية مقاسها غلط",
+  "cls": "ma",
+  "f": "aksesuar/1122.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1123",
+  "tr": "Eksik aksesuar veya trim",
+  "en": "Accessories or trims missing",
+  "ar": "إكسسوارات أو تريمات ناقصة",
+  "cls": "ma",
+  "f": "aksesuar/1123.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1124",
+  "tr": "Trimlerin altın mühür (gold seal) numuneye göre doğru konumlanmaması",
+  "en": "Trims not positioned correctly according to the gold seal sample",
+  "ar": "التريمات مش في مكانها الصح حسب عينة الجولد سيل",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1125",
+  "tr": "Düğme ve iliklerin veya diğer kapamaların kayık olması",
+  "en": "Misalignment of buttons and buttonholes or other fastenings",
+  "ar": "عدم محاذاة الأزرار والعراوي أو القفلات التانية",
+  "cls": "ma",
+  "f": "aksesuar/1125.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1126",
+  "tr": "Ana kumaş ile trim arasında ton farkı",
+  "en": "Shading variation between body fabric and trims",
+  "ar": "فرق درجة اللون بين القماش الأساسي والتريمات",
+  "cls": "ma",
+  "f": "aksesuar/1126.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1127",
+  "tr": "Aynı üründe trimler arasında gold seal numuneye göre ton farkı",
+  "en": "Shading variations of trims on one garment according to the gold seal sample",
+  "ar": "فرق درجة لون التريمات في نفس القطعة حسب عينة الجولد سيل",
+  "cls": "ma",
+  "f": "aksesuar/1127.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1129",
+  "tr": "Arma veya dokuma etiket kenarlarının düzgün bitirilmemesi (ısıl kesim, lazer kesim vb.)",
+  "en": "Badges or woven label edges not properly finished (heat-sealed, laser cut etc.)",
+  "ar": "حواف الشارات أو الليبل المنسوج مش مخلصة صح (قطع حراري، ليزر إلخ)",
+  "cls": "ma",
+  "f": "aksesuar/1129.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1130",
+  "tr": "Astarın kalite, renk ve şeklinin hatalı olması",
+  "en": "Incorrect lining quality, colour and shape",
+  "ar": "جودة أو لون أو شكل البطانة غلط",
+  "cls": "ma",
+  "f": "aksesuar/1130.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1255",
+  "tr": "Astarda yırtık veya kumaş hatası",
+  "en": "Tear or fabric defect of the lining",
+  "ar": "قطع أو عيب قماش في البطانة",
+  "cls": "ma",
+  "f": "aksesuar/1255.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1132",
+  "tr": "Tam veya kısmen çalışmayan fonksiyonel aksesuarlar (fermuar, klips, toka vb.)",
+  "en": "Functional accessories that do not work completely or partially (zips, clips, buckles etc.)",
+  "ar": "إكسسوارات وظيفية مش شغالة بالكامل أو جزئياً (سوست، كليبس، إبزيم إلخ)",
+  "cls": "ma",
+  "f": "aksesuar/1132.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1133",
+  "tr": "Metal aksesuarlarda deforme kaplama",
+  "en": "Deformed plating on metal accessories",
+  "ar": "طلاء مشوّه على الإكسسوارات المعدنية",
+  "cls": "ma",
+  "f": "aksesuar/1133.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1134",
+  "tr": "Paslı metal aksesuarlar",
+  "en": "Rusty metal accessories",
+  "ar": "إكسسوارات معدنية صدئة",
+  "cls": "c",
+  "f": "aksesuar/1134.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1135",
+  "tr": "Onaysız fermuar kullanımı",
+  "en": "Using unapproved zipper",
+  "ar": "استخدام سوستة غير معتمدة",
+  "cls": "ma",
+  "f": "aksesuar/1135.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1131",
+  "tr": "Aksesuar ve trimlerde bulaşma (renk geçişi) lekesi",
+  "en": "Cross staining on accessories and trims",
+  "ar": "بقع انتقال لون على الإكسسوارات والتريمات",
+  "cls": "c",
+  "f": "aksesuar/1131.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "109",
+  "code": "1228",
+  "tr": "Alarmsız ürün",
+  "en": "Unalarmed product",
+  "ar": "منتج بدون إنذار",
+  "cls": "c",
+  "f": "aksesuar/1228.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1021",
+  "tr": "Üründe herhangi bir metal yabancı cisim (iğne vb.)",
+  "en": "Any metallic foreign body found in the garment (needle etc.)",
+  "ar": "أي جسم معدني غريب في القطعة (إبرة إلخ)",
+  "cls": "c",
+  "f": "aksesuar/1021.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1023",
+  "tr": "Kemer ucu ve metal aksesuarlarda keskinlik (fermuar, çıtçıt, kanca, pul, boncuk, taş vb.)",
+  "en": "Sharpness of belt end and metal accessories (zipper, snaps, eyelet, spangle, beads, rhinestones etc.)",
+  "ar": "حدة طرف الحزام والإكسسوارات المعدنية (سوستة، كبسون، عراوي، ترتر، خرز، ستراس إلخ)",
+  "cls": "c",
+  "f": "aksesuar/1023.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1024",
+  "tr": "Pul, boncuk, taş veya benzeri aksesuarlarda keskinlik",
+  "en": "Sharpness of sequins, spangles, beads, rhinestones or similar accessories",
+  "ar": "حدة الترتر أو الخرز أو الستراس أو إكسسوارات مشابهة",
+  "cls": "ma",
+  "f": "aksesuar/1024.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1025",
+  "tr": "Herhangi bir aksesuarın gevşek veya sağlam tutturulmamış olması (çıtçıt, düğme, kanca vb.)",
+  "en": "Looseness or insecurity of any accessories (snaps, button, eyelet etc.)",
+  "ar": "أي إكسسوار مرتخي أو مش متثبت (كبسون، زرار، عراوي إلخ)",
+  "cls": "ma",
+  "f": "aksesuar/1025.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1026",
+  "tr": "Minimum yaka esnekliği (baş geçme) sorunu",
+  "en": "Minimum neck stretch problem",
+  "ar": "مشكلة أقل مط للرقبة",
+  "cls": "ma",
+  "f": "aksesuar/1026.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1022",
+  "tr": "Herhangi bir böcek veya haşere bulaşması",
+  "en": "Any infestation",
+  "ar": "أي إصابة بالحشرات",
+  "cls": "c",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "aksesuar",
+  "main": "102",
+  "code": "1027",
+  "tr": "İstenmeyen büyük ve küçük cisimler (yaprak, taş vb.)",
+  "en": "Large and small undesired objects (leaves, stone etc.)",
+  "ar": "أجسام غير مرغوبة كبيرة وصغيرة (أوراق، حجارة إلخ)",
+  "cls": "ma",
+  "f": "aksesuar/1027.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Çocuk ürününde kritik, yetişkin ürününde majör.",
+   "en": "Critical on kidswear, major on adult wear.",
+   "ar": "حرج في ملابس الأطفال، رئيسي في ملابس الكبار."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1096",
+  "tr": "Pas",
+  "en": "Rust",
+  "ar": "صدأ",
+  "cls": "c",
+  "f": "leke/1096.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1106",
+  "tr": "Islak veya nemli ürün",
+  "en": "Wet or damp products",
+  "ar": "منتجات مبلولة أو رطبة",
+  "cls": "c",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1105",
+  "tr": "Üründe kötü koku",
+  "en": "Bad smells in products",
+  "ar": "رائحة وحشة في المنتجات",
+  "cls": "c",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1232",
+  "tr": "Küf",
+  "en": "Mildew",
+  "ar": "عفن",
+  "cls": "c",
+  "f": "leke/1232.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1160",
+  "tr": "Belirgin kir izi veya leke, geniş alan",
+  "en": "Obvious dirty marks or stains, large area",
+  "ar": "علامات وسخ أو بقع واضحة، مساحة كبيرة",
+  "cls": "ma",
+  "f": "leke/1160.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1098",
+  "tr": "Belirgin kir izi veya leke, küçük alan",
+  "en": "Obvious dirty marks or stains, small area",
+  "ar": "علامات وسخ أو بقع واضحة، مساحة صغيرة",
+  "cls": "ma",
+  "f": "leke/1098.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1099",
+  "tr": "Etiket (sticker) yapıştırıcısından leke",
+  "en": "Stains due to sticker glue",
+  "ar": "بقع من غراء الاستيكر",
+  "cls": "ma",
+  "f": "leke/1099.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1100",
+  "tr": "İşaretleme (kalem, boya) lekeleri",
+  "en": "Marking stains",
+  "ar": "بقع علامات (قلم، حبر)",
+  "cls": "ma",
+  "f": "leke/1100.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1101",
+  "tr": "Ürün üzerinde yağ lekesi",
+  "en": "Oil marks on the garment",
+  "ar": "بقع زيت على القطعة",
+  "cls": "ma",
+  "f": "leke/1101.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "108",
+  "code": "1224",
+  "tr": "Sprey lekesi",
+  "en": "Spray stain",
+  "ar": "بقعة بخاخ",
+  "cls": "ma",
+  "f": "leke/1224.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "115",
+  "code": "1102",
+  "tr": "Ütü hataları, parlama, yanık veya kırışıklık izleri",
+  "en": "Pressing defects, glazing, scorching or crease marks",
+  "ar": "عيوب الكي، لمعان، حرق أو علامات تكسير",
+  "cls": "ma",
+  "f": "leke/1102.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "115",
+  "code": "1103",
+  "tr": "Ürünün belirtildiği şekilde ütülenmemesi",
+  "en": "Garments not pressed as specified",
+  "ar": "القطع مش مكوية زي المطلوب",
+  "cls": "ma",
+  "f": "leke/1103.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "leke",
+  "main": "115",
+  "code": "1104",
+  "tr": "Kötü taşımadan kaynaklı parlama izleri (askı, kemer tokası, düğme)",
+  "en": "Glazing marks due to poor transit (hanger, belt buckle, buttons)",
+  "ar": "علامات لمعان بسبب النقل السيئ (علاقة، إبزيم حزام، أزرار)",
+  "cls": "ma",
+  "f": "leke/1104.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "leke",
+  "main": "115",
+  "code": "1163",
+  "tr": "Asorti (beden veya renk dağılımı) hatası",
+  "en": "Assortment fault",
+  "ar": "خطأ في التوزيع (الأسورتمنت)",
+  "cls": "c",
+  "f": "leke/1163.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1041",
+  "tr": "Düzensiz baskı ve hatalı konum",
+  "en": "Uneven print and incorrect position",
+  "ar": "طباعة غير منتظمة ومكان غلط",
+  "cls": "ma",
+  "f": "baski/1041.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1042",
+  "tr": "Belirgin baskı hatası (yanlış yazım, boş noktalar, kayma vb.)",
+  "en": "Obvious print defect (incorrect spelling, empty spots, misalignment etc.)",
+  "ar": "عيب طباعة واضح (إملاء غلط، فراغات، عدم محاذاة إلخ)",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1043",
+  "tr": "Marka adı veya logo baskı hatası (yanlış yazım)",
+  "en": "Brand name or logo print defect (incorrect spelling)",
+  "ar": "عيب في طباعة اسم الماركة أو اللوجو (إملاء غلط)",
+  "cls": "ma",
+  "f": "baski/1043.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1044",
+  "tr": "Baskı lekeleri",
+  "en": "Print stains",
+  "ar": "بقع طباعة",
+  "cls": "ma",
+  "f": "baski/1044.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1045",
+  "tr": "Çatlak baskı",
+  "en": "Cracked print",
+  "ar": "طباعة متشققة",
+  "cls": "ma",
+  "f": "baski/1045.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1046",
+  "tr": "Baskı fiksajından kaynaklı sararma",
+  "en": "Yellowing due to print fixation",
+  "ar": "اصفرار بسبب تثبيت الطباعة",
+  "cls": "ma",
+  "f": "baski/1046.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "104",
+  "code": "1047",
+  "tr": "Baskıda düşük sürtme haslığı veya renk akması",
+  "en": "Weak rubbing fastness of print or colour bleeding",
+  "ar": "ثبات احتكاك ضعيف للطباعة أو نزول اللون",
+  "cls": "c",
+  "f": "baski/1047.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1048",
+  "tr": "Düzensiz nakış, hatalı konum veya yanlış renk",
+  "en": "Uneven embroidery, incorrect position or wrong colour",
+  "ar": "تطريز غير منتظم أو مكان أو لون غلط",
+  "cls": "ma",
+  "f": "baski/1048.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1049",
+  "tr": "Marka adı veya logo nakış hatası (yanlış yazım veya eksik harf)",
+  "en": "Brand name or logo embroidery defect (incorrect spelling or missing letters)",
+  "ar": "عيب في تطريز اسم الماركة أو اللوجو (إملاء غلط أو حروف ناقصة)",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1050",
+  "tr": "Nakış çevresinde iğne hasarı",
+  "en": "Needle damage around embroidery",
+  "ar": "تلف إبرة حول التطريز",
+  "cls": "ma",
+  "f": "baski/1050.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1051",
+  "tr": "Nakış çevresinde buruşma",
+  "en": "Puckering around embroidery",
+  "ar": "تجعد حول التطريز",
+  "cls": "ma",
+  "f": "baski/1051.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1052",
+  "tr": "Aplike kumaşta hasar",
+  "en": "Applique fabric damages",
+  "ar": "تلف في قماش الأبليك",
+  "cls": "ma",
+  "f": "baski/1052.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1053",
+  "tr": "Sağlam tutmayan nakış veya aplike, temizlenmemiş alt destek veya çok uzun atlama iplikleri",
+  "en": "Insecure embroidery or applique, backing not cleaned off or with too long floating threads",
+  "ar": "تطريز أو أبليك مش متثبت، دعامة مش متنضفة أو خيوط طايرة طويلة أوي",
+  "cls": "c",
+  "f": "baski/1053.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "36 aya kadar kritik, 36 aydan büyük bedenlerde majör.",
+   "en": "Critical up to 36 months, major over 36 months.",
+   "ar": "حرج لحد 36 شهر، رئيسي فوق 36 شهر."
+  }
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1054",
+  "tr": "Nakış hataları, sağlam olmayan veya kopuk nakışlar",
+  "en": "Embroidery defects, insecure or broken embroideries",
+  "ar": "عيوب تطريز، تطريز مش متثبت أو مقطوع",
+  "cls": "ma",
+  "f": "baski/1054.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "baski",
+  "main": "112",
+  "code": "1227",
+  "tr": "Pulların (payetlerin) sökülmesi",
+  "en": "Disassembly of sequins",
+  "ar": "فك الترتر",
+  "cls": "ma",
+  "f": "baski/1227.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1062",
+  "tr": "Kopuk dikiş",
+  "en": "Broken stitch",
+  "ar": "غرزة مقطوعة",
+  "cls": "ma",
+  "f": "dikim/1062.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Minör: B bölgesinde ilerlemeyen dikiş sökükleri.",
+   "en": "Minor: non-progressing seam breaks in Area B.",
+   "ar": "ثانوي: فك خياطة غير متقدم في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1203",
+  "tr": "Açık dikiş (sökük)",
+  "en": "Open seam",
+  "ar": "درز مفتوح",
+  "cls": "ma",
+  "f": "dikim/1203.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1063",
+  "tr": "Atlama dikiş",
+  "en": "Skipped stitch",
+  "ar": "غرزة مفقودة (سكيب)",
+  "cls": "ma",
+  "f": "dikim/1063.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "1 dikişten fazla atlamada majör, 1 dikişe kadar minör.",
+   "en": "Major over 1 skipped stitch, minor up to 1 stitch.",
+   "ar": "رئيسي لو أكتر من غرزة، ثانوي لحد غرزة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1064",
+  "tr": "Hatalı dikiş gerginliği (buruşma, ip gibi çekme)",
+  "en": "Seam tension incorrect (puckered, roping)",
+  "ar": "شد الدرز غلط (تجعد، حبل)",
+  "cls": "ma",
+  "f": "dikim/1064.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1065",
+  "tr": "Dengesiz büzgü (farbela)",
+  "en": "Unbalanced ruffles",
+  "ar": "كشكشة غير متوازنة",
+  "cls": "ma",
+  "f": "dikim/1065.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1219",
+  "tr": "Büzülme (puckering)",
+  "en": "Puckering",
+  "ar": "تجعد الدرز",
+  "cls": "ma",
+  "f": "dikim/1219.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Belirgin görünürse majör, hafifse minör.",
+   "en": "Major if clearly visible, minor if slight.",
+   "ar": "رئيسي لو واضح، ثانوي لو خفيف."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1066",
+  "tr": "Bükülmüş dikiş veya pile",
+  "en": "Twisted seam or pleat",
+  "ar": "درز أو ثنية ملتوية",
+  "cls": "ma",
+  "f": "dikim/1066.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "3 mm'den büyükse majör, küçükse minör.",
+   "en": "Major if larger than 3 mm, minor if smaller.",
+   "ar": "رئيسي لو أكبر من 3 مم، ثانوي لو أصغر."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1067",
+  "tr": "Düzensiz birleşen dikişler",
+  "en": "Untidy joined stitches",
+  "ar": "غرز متصلة بشكل غير مرتب",
+  "cls": "ma",
+  "f": "dikim/1067.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1068",
+  "tr": "Üst dikişin kayması (yoldan çıkması)",
+  "en": "Running off of top stitch",
+  "ar": "خروج الغرزة العلوية عن مسارها",
+  "cls": "ma",
+  "f": "dikim/1068.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1157",
+  "tr": "Makine ayağı izi (parlama)",
+  "en": "Machine foot marks (glaze)",
+  "ar": "علامات رجل الماكينة (لمعان)",
+  "cls": "ma",
+  "f": "dikim/1157.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1070",
+  "tr": "Gizli dikişin dışarıdan görünmesi",
+  "en": "Blind stitch visible from outside",
+  "ar": "الغرزة المخفية ظاهرة من بره",
+  "cls": "ma",
+  "f": "dikim/1070.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1071",
+  "tr": "Hasarlı dikiş veya sabitlenmemiş iplik uçlarından sökülme",
+  "en": "Unraveling due to damaged stitches or unsecured thread ends",
+  "ar": "فك الخياطة بسبب غرز تالفة أو أطراف خيط مش مثبتة",
+  "cls": "ma",
+  "f": "dikim/1071.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Zincir dikiş veya 3 iplik overlokta majör; atlama dikiş veya 4 ve 5 iplik overlokta minör.",
+   "en": "Major on chain stitch or 3-thread overlock; minor on skip stitch or 4 and 5-thread overlock.",
+   "ar": "رئيسي في الغرزة السلسلة أو الأوفرلوك 3 خيوط؛ ثانوي في الغرزة المتروكة أو الأوفرلوك 4 و5 خيوط."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1072",
+  "tr": "İğne hasarı",
+  "en": "Needle damage",
+  "ar": "تلف إبرة",
+  "cls": "ma",
+  "f": "dikim/1072.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1073",
+  "tr": "İğne izi",
+  "en": "Needle marks",
+  "ar": "علامات إبرة",
+  "cls": "ma",
+  "f": "dikim/1073.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1074",
+  "tr": "Eğik dikiş",
+  "en": "Slanted seam",
+  "ar": "درز مائل",
+  "cls": "ma",
+  "f": "dikim/1074.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "1 cm'den büyükse majör, 1 cm'ye kadar minör.",
+   "en": "Major over 1 cm, minor up to 1 cm.",
+   "ar": "رئيسي لو أكتر من 1 سم، ثانوي لحد 1 سم."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1075",
+  "tr": "Fermuar veya gizli fermuar işçiliğinin standartlara uygun olmaması",
+  "en": "Zipper or invisible zipper workmanship not according to standards",
+  "ar": "شغل السوستة أو السوستة المخفية مش مطابق للمعايير",
+  "cls": "ma",
+  "f": "dikim/1075.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1217",
+  "tr": "Kol takma hatası",
+  "en": "Arm attachment fault",
+  "ar": "عيب تركيب الكم",
+  "cls": "ma",
+  "f": "dikim/1217.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1218",
+  "tr": "Eksik dikiş",
+  "en": "Missing stitch",
+  "ar": "غرزة ناقصة",
+  "cls": "ma",
+  "f": "dikim/1218.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1220",
+  "tr": "Hatalı dikiş (yanlış dikiş yapısı)",
+  "en": "Incorrect seam",
+  "ar": "درز غلط",
+  "cls": "ma",
+  "f": "dikim/1220.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1221",
+  "tr": "Cep ağzı açılması",
+  "en": "Pocket opening yawn",
+  "ar": "فتحة الجيب بتتفتح",
+  "cls": "ma",
+  "f": "dikim/1221.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1222",
+  "tr": "Gevşeklik",
+  "en": "Looseness",
+  "ar": "ارتخاء",
+  "cls": "ma",
+  "f": "dikim/1222.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1223",
+  "tr": "Dikiş ipliği renginin farklı olması",
+  "en": "Seam yarn colour different",
+  "ar": "لون خيط الدرز مختلف",
+  "cls": "ma",
+  "f": "dikim/1223.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "106",
+  "code": "1231",
+  "tr": "Hatalı SPI (inç başına dikiş sayısı)",
+  "en": "Incorrect SPI (stitches per inch)",
+  "ar": "عدد الغرز في البوصة غلط (SPI)",
+  "cls": "ma",
+  "f": "dikim/1231.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1081",
+  "tr": "Bükülmüş yaka",
+  "en": "Twisted collars",
+  "ar": "ياقة ملتوية",
+  "cls": "ma",
+  "f": "dikim/1081.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1082",
+  "tr": "Eğri, dengesiz patent (plaket)",
+  "en": "Crooked, unbalanced placket",
+  "ar": "بليسية (بلاكيت) معوجة وغير متوازنة",
+  "cls": "ma",
+  "f": "dikim/1082.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1083",
+  "tr": "Eğik etek veya paça ağzı",
+  "en": "Slanted hem or leg opening",
+  "ar": "ذيل أو فتحة رجل مائلة",
+  "cls": "ma",
+  "f": "dikim/1083.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1084",
+  "tr": "Ceplerin hizasız ve eşit olmaması",
+  "en": "Pockets not level and not equal",
+  "ar": "الجيوب مش في مستوى واحد ومش متساوية",
+  "cls": "ma",
+  "f": "dikim/1084.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "0,5 cm'den büyükse majör, 0,5 cm'ye kadar minör.",
+   "en": "Major over 0.5 cm, minor up to 0.5 cm.",
+   "ar": "رئيسي لو أكتر من 0.5 سم، ثانوي لحد 0.5 سم."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1204",
+  "tr": "Asimetrik yaka",
+  "en": "Unsymmetric collar",
+  "ar": "ياقة غير متماثلة",
+  "cls": "ma",
+  "f": "dikim/1204.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1205",
+  "tr": "Asimetrik patent (plaket)",
+  "en": "Unsymmetric placket",
+  "ar": "بليسية غير متماثلة",
+  "cls": "ma",
+  "f": "dikim/1205.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1206",
+  "tr": "Asimetrik omuz",
+  "en": "Unsymmetric shoulder",
+  "ar": "كتف غير متماثل",
+  "cls": "ma",
+  "f": "dikim/1206.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1207",
+  "tr": "Asimetrik kol boyu",
+  "en": "Unsymmetric sleeve length",
+  "ar": "طول كم غير متماثل",
+  "cls": "ma",
+  "f": "dikim/1207.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1208",
+  "tr": "Asimetrik yan boy",
+  "en": "Unsymmetric side length",
+  "ar": "طول جنب غير متماثل",
+  "cls": "ma",
+  "f": "dikim/1208.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1209",
+  "tr": "Asimetrik manşet",
+  "en": "Unsymmetric cuff",
+  "ar": "أسورة غير متماثلة",
+  "cls": "ma",
+  "f": "dikim/1209.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1210",
+  "tr": "Asimetrik kol manşeti",
+  "en": "Unsymmetric arm cuff",
+  "ar": "أسورة كم غير متماثلة",
+  "cls": "ma",
+  "f": "dikim/1210.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1211",
+  "tr": "Asimetrik yoke (pasa)",
+  "en": "Unsymmetric yoke",
+  "ar": "يوك غير متماثل",
+  "cls": "ma",
+  "f": "dikim/1211.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1085",
+  "tr": "Asimetrik ürün özellikleri",
+  "en": "Unsymmetric garment features",
+  "ar": "مواصفات القطعة غير متماثلة",
+  "cls": "ma",
+  "f": "dikim/1085.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1212",
+  "tr": "Pantolon cep torbasının ölçü tablosuna uymaması",
+  "en": "Pants pocket bag not matching the measure table",
+  "ar": "كيس جيب البنطلون مش مطابق لجدول المقاسات",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1086",
+  "tr": "Bükülme (paça, kol, yan vb.)",
+  "en": "Twisting (leg, sleeve, sides etc.)",
+  "ar": "التواء (رجل، كم، جنب إلخ)",
+  "cls": "ma",
+  "f": "dikim/1086.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "1 cm'den büyükse majör, 1 cm'ye kadar minör.",
+   "en": "Major over 1 cm, minor up to 1 cm.",
+   "ar": "رئيسي لو أكتر من 1 سم، ثانوي لحد 1 سم."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1087",
+  "tr": "Astarın çok uzun olması (ana kumaşın altından sarkma)",
+  "en": "Lining too long, hanging below the main fabric",
+  "ar": "البطانة طويلة أوي وبتنزل تحت القماش الأساسي",
+  "cls": "ma",
+  "f": "dikim/1087.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1088",
+  "tr": "Kareli veya çizgili desen uyumsuzluğu (anlaşılan standart dışı)",
+  "en": "Checks or stripes mismatch outside of agreed standards",
+  "ar": "عدم تطابق الكاروهات أو الخطوط خارج المعايير المتفق عليها",
+  "cls": "ma",
+  "f": "dikim/1088.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Ana gövdede majör, kol altında minör.",
+   "en": "Major on the main body, minor under the arm.",
+   "ar": "رئيسي في الجسم الأساسي، ثانوي تحت الإبط."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1089",
+  "tr": "Yapıştırmalı (fusing) parçalarda parlama, ayrılma veya yapışkan kalıntısı",
+  "en": "Fused components glazed, delaminated or showing adhesive residue",
+  "ar": "قطع الدخيل (فيوزنج) لامعة أو منفصلة أو فيها أثر لاصق",
+  "cls": "ma",
+  "f": "dikim/1089.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1041",
+  "tr": "Eğik yaka",
+  "en": "Slanted collar",
+  "ar": "ياقة مائلة",
+  "cls": "ma",
+  "f": "dikim/113_1041.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1042",
+  "tr": "Boyun (yaka) bölgesinde gevşeklik",
+  "en": "Looseness on neck",
+  "ar": "ارتخاء عند الرقبة",
+  "cls": "ma",
+  "f": "dikim/1042.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1213",
+  "tr": "Yaka düğmesinin hatalı konumu",
+  "en": "Incorrect position of the collar button",
+  "ar": "مكان زرار الياقة غلط",
+  "cls": "ma",
+  "f": "dikim/1213.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1216",
+  "tr": "Üründeki parçalar arasında renk farkı",
+  "en": "Colour difference between parts of the product",
+  "ar": "فرق لون بين أجزاء المنتج",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "dikim",
+  "main": "113",
+  "code": "1226",
+  "tr": "Yakanın hatalı şekli",
+  "en": "Incorrect shape of collar",
+  "ar": "شكل الياقة غلط",
+  "cls": "ma",
+  "f": "dikim/1226.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "107",
+  "code": "1058",
+  "tr": "Tutumun anlaşılan standart dışı olması (çok yumuşak veya çok sert)",
+  "en": "Hand feel outside of agreed standards (too soft or too harsh)",
+  "ar": "الملمس خارج المعيار المتفق عليه (ناعم أو خشن أوي)",
+  "cls": "ma",
+  "f": "yikama/1058.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "107",
+  "code": "1059",
+  "tr": "Yıkama efektinin anlaşılan standart dışı olması (fazla, az veya yanlış)",
+  "en": "Washing effect outside of agreed standards (over, under or wrong)",
+  "ar": "تأثير الغسيل خارج المعيار المتفق عليه (زيادة أو ناقص أو غلط)",
+  "cls": "ma",
+  "f": "yikama/1059.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "107",
+  "code": "1177",
+  "tr": "Yıkama hataları",
+  "en": "Washing defects",
+  "ar": "عيوب الغسيل",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1090",
+  "tr": "Ürün üzerinde sticker",
+  "en": "Sticker on the garment",
+  "ar": "استيكر على القطعة",
+  "cls": "ma",
+  "f": "yikama/1090.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Dışta majör, içte minör.",
+   "en": "Major outside, minor inside.",
+   "ar": "رئيسي من بره، ثانوي من جوه."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1091",
+  "tr": "Ürünün içinde temizlenmemiş iplik uçları (36 ay üstü)",
+  "en": "Untrimmed thread ends inside the garment (over 36 months)",
+  "ar": "أطراف خيوط مش مقصوصة جوه القطعة (فوق 36 شهر)",
+  "cls": "mi",
+  "f": "yikama/1091.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1092",
+  "tr": "Temizlenmemiş iplik uçları (el ve ayak bölgeleri), 0 ile 36 ay",
+  "en": "Untrimmed thread ends (hands and foot areas), 0 to 36 months",
+  "ar": "أطراف خيوط مش مقصوصة (منطقة اليدين والقدمين)، من 0 إلى 36 شهر",
+  "cls": "c",
+  "f": "yikama/1092.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "1 cm'den uzunsa kritik, 0,5 ile 1 cm arası majör, 0,5 cm'ye kadar minör.",
+   "en": "Critical over 1 cm, major 0.5 to 1 cm, minor up to 0.5 cm.",
+   "ar": "حرج لو أكتر من 1 سم، رئيسي من 0.5 إلى 1 سم، ثانوي لحد 0.5 سم."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1093",
+  "tr": "Üründe veya içinde temizlenmemiş iplik uçları (diğer bölgeler), 0 ile 36 ay",
+  "en": "Untrimmed thread ends on or inside the garment (other areas), 0 to 36 months",
+  "ar": "أطراف خيوط مش مقصوصة على القطعة أو جوّاها (مناطق تانية)، من 0 إلى 36 شهر",
+  "cls": "c",
+  "f": "yikama/1093.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "İlmik veya ilmik riski olan iplik kritik; 3 cm'den uzun majör; 1 ile 3 cm arası minör.",
+   "en": "Loop or thread at risk of looping is critical; over 3 cm major; 1 to 3 cm minor.",
+   "ar": "الحلقة أو الخيط اللي ممكن يعمل حلقة حرج؛ أكتر من 3 سم رئيسي؛ من 1 إلى 3 سم ثانوي."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1094",
+  "tr": "Ürünün dışında temizlenmemiş iplik uçları (36 ay üstü)",
+  "en": "Untrimmed thread ends outside on the garment (over 36 months)",
+  "ar": "أطراف خيوط مش مقصوصة على الجزء الخارجي من القطعة (فوق 36 شهر)",
+  "cls": "ma",
+  "f": "yikama/1094.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "3 cm'den uzunsa majör, 3 cm'ye kadar minör.",
+   "en": "Major over 3 cm, minor up to 3 cm.",
+   "ar": "رئيسي لو أكتر من 3 سم، ثانوي لحد 3 سم."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1095",
+  "tr": "İplik ucunun kapama fonksiyonunu engellemesi",
+  "en": "Thread end preventing the function of a fastener",
+  "ar": "طرف خيط بيمنع شغل القفل",
+  "cls": "ma",
+  "f": "yikama/1095.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1167",
+  "tr": "0 ile 36 ay bedenlerde ilmik (burun veya parmak bölgesi)",
+  "en": "Loop on sizes 0 to 36 months, toe area (loop present)",
+  "ar": "حلقة في المقاسات من 0 إلى 36 شهر (منطقة الأصابع)",
+  "cls": "c",
+  "f": "yikama/1167.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1168",
+  "tr": "0 ile 36 ay bedenlerde ilmik (bacak bölgesi)",
+  "en": "Loop on sizes 0 to 36 months, leg area (loop present)",
+  "ar": "حلقة في المقاسات من 0 إلى 36 شهر (منطقة الرجل)",
+  "cls": "c",
+  "f": "yikama/1168.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1169",
+  "tr": "Çorabın iç yüzeyinde 2 cm'den uzun iplikler",
+  "en": "Yarns longer than 2 cm on the inner surface of the sock",
+  "ar": "خيوط أطول من 2 سم على السطح الداخلي للشراب",
+  "cls": "ma",
+  "f": "yikama/1169.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Giyimi engelleyecek kadar uzun serbest iplik majör, diğerleri minör.",
+   "en": "Free threads long enough to prevent wearing are major, the others minor.",
+   "ar": "الخيوط الحرة الطويلة لدرجة تمنع اللبس رئيسي، والباقي ثانوي."
+  }
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1170",
+  "tr": "4 ile 16 yaş bedenlerde 1 cm'den uzun fazla ilmik (burun ve bacak bölgesi)",
+  "en": "Sizes 4 to 16 years: excessive loop longer than 1 cm (toe and leg area)",
+  "ar": "المقاسات من 4 إلى 16 سنة: حلقة زيادة أطول من 1 سم (منطقة الأصابع والرجل)",
+  "cls": "ma",
+  "f": "yikama/1170.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1172",
+  "tr": "Yetişkin beden (16 yaş üstü): 1,5 cm'den uzun fazla ilmik (burun ve bacak bölgesi)",
+  "en": "Adult size (above 16 years): excessive loop longer than 1.5 cm (toe and leg area)",
+  "ar": "مقاس الكبار (فوق 16 سنة): حلقة زيادة أطول من 1.5 سم (منطقة الأصابع والرجل)",
+  "cls": "ma",
+  "f": "yikama/1172.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "yikama",
+  "main": "114",
+  "code": "1237",
+  "tr": "4 yaş üstü tüm gruplar, ev ve kozy çorapları: 2 cm'den uzun fazla ilmik (burun ve bacak bölgesi)",
+  "en": "Above 4 years, all groups, home and cosy socks: excessive loop longer than 2 cm (toe and leg area)",
+  "ar": "فوق 4 سنين لكل المجموعات، شرابات البيت والكوزي: حلقة زيادة أطول من 2 سم (منطقة الأصابع والرجل)",
+  "cls": "ma",
+  "f": "yikama/1237.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1146",
+  "tr": "Belirgin dokuma ve örme hataları (çatlak kumaş, kayık tahıl çizgisi, eksik veya kalın iplik)",
+  "en": "Obvious woven and knitting faults (cracked fabric, deviated grain line, missing or thick thread)",
+  "ar": "عيوب نسيج وتريكو واضحة (قماش متشقق، اتجاه نسيج مائل، خيط ناقص أو سميك)",
+  "cls": "ma",
+  "f": "kumas/1146.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1148",
+  "tr": "Yumru (dokuma) veya düğüm (örme)",
+  "en": "Slub (woven) or knots (knit)",
+  "ar": "نتوء (نسيج) أو عقد (تريكو)",
+  "cls": "ma",
+  "f": "kumas/1148.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1031",
+  "tr": "Yabancı iplik veya elyaf bulaşması",
+  "en": "Foreign yarn or fibre contamination",
+  "ar": "تلوث بخيط أو ألياف غريبة",
+  "cls": "ma",
+  "f": "kumas/1031.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1032",
+  "tr": "Yırtık veya delik",
+  "en": "Tear or hole",
+  "ar": "قطع أو خرم",
+  "cls": "ma",
+  "f": "kumas/1032.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1202",
+  "tr": "Atık (düşen) ilmek",
+  "en": "Dropped loop",
+  "ar": "غرزة ساقطة",
+  "cls": "ma",
+  "f": "kumas/1202.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1033",
+  "tr": "Boncuklanma (pilling)",
+  "en": "Pilling",
+  "ar": "تكوّر الألياف (بيلينج)",
+  "cls": "c",
+  "f": "kumas/1033.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1034",
+  "tr": "Tutum, apre veya yıkama efektinin gold seal numuneye uymaması",
+  "en": "Hand feel, finish or wash effect not as the gold seal sample",
+  "ar": "الملمس أو التشطيب أو تأثير الغسيل مش زي عينة الجولد سيل",
+  "cls": "c",
+  "f": "kumas/1034.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1035",
+  "tr": "Sararma",
+  "en": "Yellowing",
+  "ar": "اصفرار",
+  "cls": "c",
+  "f": "",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1150",
+  "tr": "Kumaş katlanma izleri",
+  "en": "Fabric fold marks",
+  "ar": "علامات طي القماش",
+  "cls": "c",
+  "f": "kumas/1150.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1214",
+  "tr": "Kumaş kırılması",
+  "en": "Fabric fracture",
+  "ar": "كسر في القماش",
+  "cls": "ma",
+  "f": "kumas/1214.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "103",
+  "code": "1285",
+  "tr": "Derinin gevşek olması (deri gevşekliği)",
+  "en": "Skin looseness of the leather",
+  "ar": "جلد مرتخي",
+  "cls": "ma",
+  "f": "",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "105",
+  "code": "1079",
+  "tr": "Ürün içinde anlaşılan standart dışı ton farkı",
+  "en": "Shading within the garment outside of the agreed standard",
+  "ar": "فرق درجة لون داخل القطعة خارج المعيار المتفق عليه",
+  "cls": "ma",
+  "f": "kumas/1079.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "Listede hem majör hem minör sütununda işaretli.",
+   "en": "Marked in both the major and the minor columns of the list.",
+   "ar": "معلّم في عمودي الرئيسي والثانوي في القائمة."
+  }
+ },
+ {
+  "g": "kumas",
+  "main": "105",
+  "code": "1215",
+  "tr": "Aynı üründe örgü inceliği (gauge) ve tutum farkı",
+  "en": "Knitting gauge and hand feel difference on the same garment",
+  "ar": "فرق في جيج التريكو والملمس في نفس القطعة",
+  "cls": "ma",
+  "f": "kumas/1215.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "105",
+  "code": "1080",
+  "tr": "Asorti içinde shade band dışı ton farkı",
+  "en": "Shading within an assortment out of the shade band",
+  "ar": "فرق درجة لون داخل الأسورتمنت خارج نطاق الشيد",
+  "cls": "ma",
+  "f": "kumas/1080.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "105",
+  "code": "1153",
+  "tr": "Kumaşta boya akması",
+  "en": "Fabric bleeding",
+  "ar": "نزول صبغة من القماش",
+  "cls": "ma",
+  "f": "kumas/1153.jpg",
+  "src": "LC Waikiki"
+ },
+ {
+  "g": "kumas",
+  "main": "105",
+  "code": "1155",
+  "tr": "Aşınma nedeniyle renk değişimi",
+  "en": "Colour change due to abrasion",
+  "ar": "تغير لون بسبب الاحتكاك",
+  "cls": "ma",
+  "f": "kumas/1155.jpg",
+  "src": "LC Waikiki",
+  "n": {
+   "tr": "A bölgesinde majör, B bölgesinde minör.",
+   "en": "Major in Area A, minor in Area B.",
+   "ar": "رئيسي في المنطقة A، ثانوي في المنطقة B."
+  }
+ }
+]

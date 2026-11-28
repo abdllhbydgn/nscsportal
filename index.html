@@ -84047,10 +84047,18 @@ async function vzDownloadXlsx() {
 .qc-ph-add { padding: 4px 10px; font-size: 12px; }
 .ug-form .qc-exbar, .ug-form .qc-hint { grid-column: 1 / -1; }
 .qc-start .ug-lbl { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 12px; color: #1A3660; font-weight: 800; }
+.qf-drow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 38px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.qf-drow .ug-in { width: 100%; box-sizing: border-box; }
+.qc-arc-noimg { height: 150px; background: #F1F5F9; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; color: #94A3B8; gap: 4px; }
+.qc-arc-noimg small { font-size: 11px; font-weight: 700; }
+.qc-arc-m { color: #64748B; font-size: 11.5px; font-weight: 700; }
+.qc-arc-m code { background: #EEF2FF; color: #1A3660; border-radius: 6px; padding: 1px 6px; font-weight: 800; }
+.qc-arc-d { color: #334155; font-size: 12px; line-height: 1.45; }
+.qc-arc-n { color: #92400E; font-size: 11.5px; font-weight: 700; }
 .qc-arc-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .qc-arc-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .qc-arc-card { border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-.qc-arc-card img { width: 100%; height: 130px; object-fit: cover; cursor: zoom-in; background: #F1F5F9; display: block; }
+.qc-arc-card img { width: 100%; height: 150px; object-fit: contain; cursor: zoom-in; background: #F1F5F9; display: block; }
 .qc-arc-t { padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; flex: 1; }
 .qc-arc-card .ug-btn { margin: 0 8px 8px; }
 .qc-stdbtn { display: flex; align-items: flex-end; }
@@ -84194,6 +84202,12 @@ function _qcWhyLines(found, ac, aqls, n) {
 const _qcLvName = k => { const e = QC_LEVEL_LIST.find(x => x[0] === k); if (e) return currentLang === "en" ? e[2] : currentLang === "ar" ? e[3] : e[1]; return k ? t3("Genel Seviye ", "General Level ", "المستوى العام ") + k : QC_LEVEL_LIST[0][currentLang === "en" ? 2 : currentLang === "ar" ? 3 : 1]; };
 function _qcLvOpts(sel) { const s = _qcSev(sel); return QC_LEVEL_LIST.map(e => `<option value="${e[0]}" ${s === e[0] ? "selected" : ""}>${escHtml(currentLang === "en" ? e[2] : currentLang === "ar" ? e[3] : e[1])}</option>`).join(""); }
 function _qcPresetOpts() { return `<option value="">${escHtml(t3("Seç…", "Choose…", "اختر…"))}</option>` + QC_PRESETS.map(p => `<option value="${p.k}">${escHtml(currentLang === "en" ? p.en : currentLang === "ar" ? p.ar : p.tr)}</option>`).join(""); }
+// Muayene sıkılığı seçilince AQL, plan tablosundaki değere (majör 2,5 · minör 4,0) otomatik gelir; sonra elle değiştirilebilir
+function qcLvChange() {
+  const a = document.getElementById("qc-aql-ma"), b = document.getElementById("qc-aql-mi");
+  if (a) a.value = "2.5"; if (b) b.value = "4";
+  qcCalc();
+}
 function qcPreset(sel) {
   const p = QC_PRESETS.find(x => x.k === sel.value); if (p) { const a = document.getElementById("qc-aql-ma"), b = document.getElementById("qc-aql-mi"); if (a) a.value = String(p.ma); if (b) b.value = String(p.mi); }
   sel.value = ""; qcCalc();
@@ -84373,7 +84387,7 @@ function openQcForm(id, dept) {
       ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
       <div class="full qc-start"><div class="ug-lbl">⚙️ ${t3("Muayeneye başlarken seç: parti adedi, sıkılık (Normal / Gevşek / Sıkı) ve AQL (limitler aşağıda otomatik çıkar)", "Choose when starting: lot size, severity (Normal / Relaxed / Tight) and AQL (limits appear automatically below)", "اختار عند البداية: حجم الدفعة والصرامة (عادي / مخفف / مشدد) وAQL (الحدود بتظهر تحت أوتوماتيك)")}</div></div>
       <label class="full">${t3("Parti Adedi *", "Lot Size *", "حجم الدفعة *")}<input id="qc-lot" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.lot || ""}" oninput="qcCalc()"></label>
-      <div class="full qc-aql2"><label>${t3("Muayene Sıkılığı", "Inspection Severity", "صرامة الفحص")}<select id="qc-lvl" class="ug-in" onchange="qcCalc()">${_qcLvOpts(v.lvl)}</select></label>
+      <div class="full qc-aql2"><label>${t3("Muayene Sıkılığı", "Inspection Severity", "صرامة الفحص")}<select id="qc-lvl" class="ug-in" onchange="qcLvChange()">${_qcLvOpts(v.lvl)}</select></label>
         <label>${t3("Hazır AQL seti", "AQL preset", "مجموعة AQL جاهزة")}<select id="qc-preset" class="ug-in" onchange="qcPreset(this)">${_qcPresetOpts()}</select></label>
         <div class="qc-stdbtn"><button type="button" class="ug-btn" onclick="qcStdTable()">📋 ${t3("AQL planı tablosunu gör", "See the AQL plan table", "شوف جدول خطة AQL")}</button></div></div>
       <div class="full qc-aql2"><label>${t3("Kritik AQL", "Critical AQL", "AQL حرج")}<input class="ug-in" value="0" disabled></label>
@@ -84398,6 +84412,7 @@ function openQcForm(id, dept) {
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qcCalc();
   document.querySelectorAll("#qc-defs .qc-dwrap, #qc-prodwrap").forEach(_qcPhRender);
+  _qcArcFill();
 }
 function qcSaveForm(id) {
   if (_qcExampleBlock()) return;
@@ -84548,12 +84563,17 @@ function openQfForm(id, dept) {
       <div class="ug-muted" style="margin-bottom:8px;">${t3("Hata puanı: 1 = 7,5 cm'ye kadar · 2 = 7,5–15 cm · 3 = 15–23 cm · 4 = 23 cm üstü (delik: 2,5 cm'ye kadar 2, üstü 4). Her puanın hata adedini yazın.", "Defect points: 1 = up to 7.5 cm · 2 = 7.5–15 cm · 3 = 15–23 cm · 4 = over 23 cm (hole: up to 2.5 cm 2, larger 4). Enter how many defects of each point.", "نقاط العيب: 1 = لحد 7.5 سم · 2 = 7.5–15 سم · 3 = 15–23 سم · 4 = فوق 23 سم (الخرم: لحد 2.5 سم 2، أكبر 4). اكتب عدد العيوب لكل نقطة.")}</div>
       <div id="qf-rolls">${(v.rolls || []).map(_qfRollRow).join("")}</div>
       <button type="button" class="ug-btn" onclick="qfAddRoll()">＋ ${t3("Top ekle", "Add roll", "إضافة رول")}</button></div>
+    <div class="ug-sec"><h4>🔍 ${t3("Bulunan Hata Türleri", "Defect Types Found", "أنواع العيوب الموجودة")} <span class="ug-muted" style="font-weight:600;">(${t3("isteğe bağlı", "optional", "اختياري")})</span></h4>
+      <div class="ug-muted" style="margin-bottom:8px;">${t3("Hata türünü arşivden seçin (tanım ve örnek fotoğraf raporda yer alır) veya kendiniz yazın; adet ve fotoğraf ekleyin.", "Pick the defect type from the archive (the definition and a sample photo appear in the report) or type it; add a quantity and photos.", "اختار نوع العيب من الأرشيف (التعريف وصورة مثال بيظهروا في التقرير) أو اكتبه؛ وضيف العدد والصور.")}</div>
+      <datalist id="qf-def-list"></datalist><div id="qf-defs">${(v.defs || []).map(_qfDefRow).join("")}</div>
+      <button type="button" class="ug-btn" onclick="qfAddDef()">＋ ${t3("Hata türü ekle", "Add defect type", "إضافة نوع عيب")}</button> <button type="button" class="ug-btn" onclick="qcDefectArchive('kumas')">📚 ${t3("Arşivden seç", "Pick from the archive", "اختار من الأرشيف")}</button></div>
     <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qf-sum"></div></div>
     <div class="ug-sec"><label class="full">${t3("Not (hata türleri, renk farkı, vb.)", "Note (defect types, shade, etc.)", "ملاحظة (أنواع العيوب، فرق اللون، إلخ)")}<textarea id="qf-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
       <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: 4 puan sistemi (ASTM D5430). 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç).", "Method: four-point system (ASTM D5430). Points per 100 sq yd = total points × 3600 / (length yd × width in).", "الطريقة: نظام الـ4 نقاط (ASTM D5430). النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة).")}</div>
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qfSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qfPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qfDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qfCalc();
+  document.querySelectorAll("#qf-defs .qc-dwrap").forEach(_qcPhRender); _qcArcFill();
 }
 function qfSaveForm(id) {
   if (_qcExampleBlock()) return;
@@ -84566,13 +84586,14 @@ function qfSaveForm(id) {
   const rolls = calc.rolls.map(r => { const c = _qfRoll(r, calc.limit); return { no: r.no, len: r.len, w: r.w, p: r.p, pts: c.pts, pts100: Math.round(c.pts100 * 10) / 10, fail: c.fail }; });
   const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, {
     date: date, dept: _qcV("qf-dept"), fabric: fabric, supplier: _qcV("qf-supplier"), po: _qcV("qf-po"), limit: calc.limit, rolls: rolls, len: Math.round(calc.lot.len * 10) / 10, pts: calc.lot.pts,
-    pts100: Math.round(calc.lot.pts100 * 10) / 10, failRolls: calc.lot.failRolls, fail: calc.lot.fail, note: _qcV("qf-note"), lang: currentLang
+    pts100: Math.round(calc.lot.pts100 * 10) / 10, failRolls: calc.lot.failRolls, fail: calc.lot.fail, note: _qcV("qf-note"), lang: currentLang, defs: _qfReadDefs()
   });
   if (old) rec.editedBy = me;
   const oldYm = old ? _qcYm(old.date) : null, ym = _qcYm(date);
   if (old && oldYm !== ym) { _qfByMonth[oldYm] = (_qfByMonth[oldYm] || []).filter(x => x.id !== old.id); _qfSave(oldYm); }
   _qfWatch(ym);
   const arr = _qfByMonth[ym] = (_qfByMonth[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  _qcPhCommit(old ? old.defs : [], rec.defs);
   _qfSave(ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Kumaş kontrolü kaydedildi.", "Fabric inspection saved.", "تم حفظ فحص القماش.")); });
   _qcUI.ym = ym; _qcDlgClose();
 }
@@ -84581,6 +84602,7 @@ function qfDelete(id) {
   const v = _qfFind(id); if (!v) return;
   if (!confirm(t3("Bu kumaş kontrol kaydı silinsin mi?\n", "Delete this fabric inspection record?\n", "تحذف سجل فحص القماش ده؟\n") + (v.fabric || ""))) return;
   const ym = _qcYm(v.date); _qfByMonth[ym] = (_qfByMonth[ym] || []).filter(x => x.id !== id);
+  (v.defs || []).forEach(d => (d.ph || []).forEach(p => { try { _deleteDocFileData("qc", p, "photo"); } catch (e) {} }));
   _qfSave(ym); _qcDlgClose();
 }
 
@@ -84660,7 +84682,7 @@ function _qcAqlReportHtml(it, phMap) {
     <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup>${[ 11, 12, 10, 10, 24, 20, 13 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th style="${_qcTH}">${t3("Hata Sınıfı", "Defect Class", "فئة العيب")}</th><th style="${_qcTH}">${t3("AQL seviyesi", "AQL level", "مستوى AQL")}</th><th style="${_qcTH}">${t3("Bulunan", "Found", "الموجود")}</th><th style="${_qcTH}">${t3("Hata oranı", "Defect rate", "نسبة العيوب")}</th><th style="${_qcTH}">${t3("Kabul edilebilir hata (en çok)", "Acceptable defects (max)", "العيوب المقبولة (أقصى)")}</th><th style="${_qcTH}">${t3("Ret adedi (ve üstü)", "Reject at (and up)", "رفض عند (وأكتر)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${planRows}</tbody></table>
     ${defRows}${whyHtml}${_qcVerdictHtml(it.fail, t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة"), t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة"))}${_qcNoteHtml(it.note)}${_qcPhotosHtml(it, phMap)}${_qcMethodHtml("aql")}${_qcFoot()}`;
 }
-function _qcFabReportHtml(it) {
+function _qcFabReportHtml(it, phMap, arcImg) {
   const esc = escHtml, lim = it.limit || QF_LIMIT, rolls = it.rolls || [];
   const kpi = _pdfKpiBandHtml([
     { label: t3("Toplam Boy", "Total Length", "إجمالي الطول"), val: _qfFmt(it.len || 0) + " m", sub: rolls.length + " " + t3("top", "rolls", "رول") },
@@ -84674,7 +84696,7 @@ function _qcFabReportHtml(it) {
       <tr>${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}${_qcCell(t3("Aşan Top", "Rolls Over Limit", "رولات فوق الحد"), it.failRolls || 0)}</tr></table>
     <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">🧶 ${t3("Top Bazında Sonuç", "Result by Roll", "النتيجة لكل رول")}</div>
     <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup>${[ 11, 10, 10, 5, 5, 5, 5, 8, 19, 22 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th style="${_qcTH}">${t3("Top No", "Roll No", "رقم الرول")}</th><th style="${_qcTH}">${t3("Boy (m)", "Length (m)", "الطول (م)")}</th><th style="${_qcTH}">${t3("En (cm)", "Width (cm)", "العرض (سم)")}</th><th style="${_qcTH}">1 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">2 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">3 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">4 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">${t3("Puan", "Points", "النقاط")}</th><th style="${_qcTH}">${t3("Puan (100 yd²)", "Pts (100 yd²)", "نقاط (100 يارد²)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${rows}</tbody></table>
-    ${_qcVerdictHtml(it.fail, t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد"), t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("fab")}${_qcFoot()}`;
+    ${_qfDefsHtml(it, phMap, arcImg)}${_qcVerdictHtml(it.fail, t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد"), t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("fab")}${_qcFoot()}`;
 }
 function _qcMonthList(tab, dept, ym) {
   if (ym === "arama") return (_qcUI.s.last || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.at || "").localeCompare(String(b.at || "")));
@@ -84708,7 +84730,6 @@ async function _qcSavePdf(htmlFn, file) {
     pdf.save(file);
   } catch (e) { console.error("[Kalite Kontrol PDF]", e); alert(t3("PDF oluşturulurken bir hata oluştu: ", "An error occurred while generating the PDF: ", "حصل خطأ أثناء إنشاء PDF: ") + e.message); }
 }
-function qfPdfOne(id) { if (!_qcIsAdmin()) return; const it = _qfFind(id); if (it) _qcSavePdf(() => _qcFabReportHtml(it), "NSCS_Kumas_Kontrol_" + _qcFile(it.fabric) + "_" + it.date + ".pdf"); }
 function qcPdfMonth(tab, dept, ym) { if (!_qcIsAdmin()) return; ym = ym || _qcUI.ym; _qcSavePdf(() => _qcMonthReportHtml(tab, dept, ym), "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".pdf"); }
 async function qcXlsxMonth(tab, dept, ym) {
   if (!_qcIsAdmin()) return;
@@ -85881,7 +85902,8 @@ const QC_DEFECT_CLS = [ "ma", "ma", "ma", "ma", "ma", "ma", "ma", "ma", "mi", "m
 function qcDefPick(inp) {
   const v = String(inp.value || "").trim().toLocaleLowerCase(); if (!v) return;
   const i = QC_DEFECTS.findIndex(d => d.some(x => x.toLocaleLowerCase() === v));
-  if (i < 0 || !QC_DEFECT_CLS[i]) return;
+  if (i < 0) { const a = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null; if (a && a.cls) { const w0 = inp.closest(".qc-dwrap"), s0 = w0 && w0.querySelector(".qc-dk"); if (s0) { s0.value = a.cls; qcCalc(); } } return; }
+  if (!QC_DEFECT_CLS[i]) return;
   const w = inp.closest(".qc-dwrap"), sel = w && w.querySelector(".qc-dk"); if (sel) sel.value = QC_DEFECT_CLS[i];
   qcCalc();
 }
@@ -85959,50 +85981,121 @@ function _qcFormulaHtml(plan, lot) {
 }
 
 // ═══ HATA FOTOĞRAFI ARŞİVİ (28.11.2026) ═══
-// Referans hata fotoğrafları depoda `hata-arsivi/` klasöründe durur; liste `hata-arsivi/manifest.json` ([{ file, tr, en, ar, cls }], cls: c / ma / mi).
-// Arşiv diyaloğunda aranır, süzülür, büyütülür; AQL formu açıkken "Forma ekle" ile hata satırı + fotoğraf olarak eklenir. Yeni fotoğraf eklemek: dosyayı klasöre koy, manifest.json'a satır yaz.
-let _qcArc = null, _qcArcQ = "", _qcArcC = "";
-async function _qcArcLoad() {
-  if (_qcArc) return _qcArc;
-  try { const r = await fetch("hata-arsivi/manifest.json?v=" + Date.now()); _qcArc = r.ok ? await r.json() : []; } catch (e) { _qcArc = []; }
-  if (!Array.isArray(_qcArc)) _qcArc = [];
-  return _qcArc;
+// Referans hata kayıtları depoda `hata-arsivi/manifest.json` içinde, fotoğrafları gruplara göre klasörlerde durur (kumas, etiket, aksesuar, leke, baski, dikim, yikama).
+// Kayıt: { g: grup, main, code, tr, en, ar, cls: c|ma|mi, n: {tr,en,ar} not, d: {tr,en,ar} tanım, f: fotoğraf yolu, src: kaynak }.
+// Arşiv diyaloğunda gruba, sınıfa ve metne göre aranır; AQL formu açıkken "Forma ekle" hata satırını sınıfı ve fotoğrafıyla ekler, kumaş formunda kumaş hata türü olarak ekler.
+// Yeni fotoğraf: dosyayı klasöre koy (aynı adla değiştirmek yeter), manifest.json'da satırı düzenle, sürümü artır.
+const QC_ARC_GROUPS = [
+  { k: "kumas", ic: "🧵", tr: "Kumaş", en: "Fabric", ar: "القماش" }, { k: "etiket", ic: "🏷️", tr: "Etiket", en: "Labels", ar: "الليبلات" },
+  { k: "aksesuar", ic: "🔘", tr: "Aksesuar ve güvenlik", en: "Accessories and safety", ar: "الإكسسوارات والسلامة" }, { k: "leke", ic: "🧼", tr: "Leke, temizlik ve ütü", en: "Stains, cleanliness and pressing", ar: "البقع والنظافة والكي" },
+  { k: "baski", ic: "🖨️", tr: "Baskı ve nakış", en: "Print and embroidery", ar: "الطباعة والتطريز" }, { k: "dikim", ic: "🪡", tr: "Dikim", en: "Sewing", ar: "الخياطة" },
+  { k: "yikama", ic: "🧺", tr: "Yıkama ve iplik temizliği", en: "Washing and trimming", ar: "الغسيل وتنظيف الخيوط" }
+];
+let _qcArc = null, _qcArcQ = "", _qcArcC = "", _qcArcG = "", _qcArcN = 48, _qcArcLoading = null;
+function _qcArcLoad() {
+  if (_qcArc) return Promise.resolve(_qcArc);
+  if (_qcArcLoading) return _qcArcLoading;
+  _qcArcLoading = fetch("hata-arsivi/manifest.json?v=" + (typeof EMS_BUILD !== "undefined" ? encodeURIComponent(EMS_BUILD) : Date.now())).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { _qcArc = Array.isArray(a) ? a : []; _qcArcLoading = null; return _qcArc; });
+  return _qcArcLoading;
 }
 const _qcArcName = x => currentLang === "en" ? (x.en || x.tr || "") : currentLang === "ar" ? (x.ar || x.tr || "") : (x.tr || "");
-const _qcArcUrl = x => "hata-arsivi/" + encodeURI(x.file);
-async function qcDefectArchive() {
-  await _qcArcLoad(); _qcArcQ = ""; _qcArcC = "";
+const _qcArcLabel = x => (x.code ? x.code + " " : "") + _qcArcName(x);
+const _qcArcLoc = o => o ? (currentLang === "en" ? (o.en || o.tr) : currentLang === "ar" ? (o.ar || o.tr) : o.tr) : "";
+const _qcArcUrl = x => "hata-arsivi/" + encodeURI(x.f);
+const _qcArcGName = k => { const g = QC_ARC_GROUPS.find(x => x.k === k); return g ? g.ic + " " + _qcL(g) : k; };
+// Arşiv kaydını hata adından bul (üç dilde ad veya "kod ad" biçimi)
+function _qcArcFind(name, grp) {
+  const v = String(name || "").trim().toLocaleLowerCase(); if (!v || !_qcArc) return null;
+  return _qcArc.find(x => (!grp || x.g === grp) && [ x.tr, x.en, x.ar, (x.code || "") + " " + x.tr, (x.code || "") + " " + x.en, (x.code || "") + " " + x.ar ].some(s => String(s || "").trim().toLocaleLowerCase() === v)) || null;
+}
+// Hata adı listelerine (datalist) arşiv adlarını ekle: AQL formu → tüm gruplar (kumaş hariç), kumaş formu → kumaş
+function _qcArcFill() {
+  _qcArcLoad().then(arc => {
+    const fill = (id, test) => { const dl = document.getElementById(id); if (!dl) return; dl.querySelectorAll("[data-arc]").forEach(o => o.remove()); dl.insertAdjacentHTML("beforeend", arc.filter(test).map(x => `<option data-arc="1" value="${escHtml(_qcArcLabel(x))}"></option>`).join("")); };
+    fill("qc-def-list", x => x.g !== "kumas"); fill("qf-def-list", x => x.g === "kumas");
+  });
+}
+async function qcDefectArchive(grp) {
+  await _qcArcLoad(); _qcArcQ = ""; _qcArcC = ""; _qcArcN = 48;
+  const inF = !!document.getElementById("qf-defs"), inA = !!document.getElementById("qc-defs");
+  _qcArcG = typeof grp === "string" ? grp : (inF ? "kumas" : "");
   _qcDlg("arc", `<div class="ug-dlg-h"><h3>📚 ${t3("Hata Fotoğrafı Arşivi", "Defect Photo Archive", "أرشيف صور العيوب")}</h3><button type="button" class="ug-x" onclick="document.getElementById('qc-dlg-arc').remove()" aria-label="Kapat / Close">✕</button></div>
-    <div class="ug-dlg-b"><div class="ug-muted" style="margin-bottom:8px;">${t3("Muayenede karşılaşılan hataların örnek fotoğrafları. Hatanın nasıl göründüğünü karşılaştırmak için kullan; AQL formu açıkken 'Forma ekle' hata satırını fotoğrafıyla birlikte ekler.", "Sample photos of defects met in inspection. Use them to compare how a defect looks; while the AQL form is open, 'Add to form' adds the defect row together with its photo.", "صور أمثلة للعيوب اللي بتظهر في الفحص. استخدمها تقارن شكل العيب؛ ولما فورم AQL يكون مفتوح، 'ضيف للفورم' بيضيف سطر العيب مع صورته.")}</div>
-      <div class="qc-arc-bar"><input id="qc-arc-q" class="ug-in" type="search" placeholder="${escHtml(t3("Hata ara (sökük dikiş, leke…)", "Search defects (open seam, stain…)", "دور على عيب (درز مفتوح، بقعة…)"))}" oninput="_qcArcQ = this.value; _qcArcRender()">
-        <div class="qc-filt" id="qc-arc-c"></div></div>
-      <div id="qc-arc-g" class="qc-arc-g"></div></div>
+    <div class="ug-dlg-b"><div class="ug-muted" style="margin-bottom:8px;">${t3("Müşteri denetimlerinde kullanılan hata sınıflandırma listeleri (LC Waikiki): her hata için kod, sınıf (kritik, majör, minör), açıklama ve örnek fotoğraf. Hatanın nasıl göründüğünü karşılaştırmak için kullanın.", "Defect classification lists used in customer audits (LC Waikiki): for each defect the code, class (critical, major, minor), description and a sample photo. Use them to compare how a defect looks.", "قوائم تصنيف العيوب المستخدمة في تدقيقات العملاء (LC Waikiki): لكل عيب الكود والفئة (حرج، رئيسي، ثانوي) والوصف وصورة مثال. استخدمها تقارن شكل العيب.")}${inA || inF ? " " + t3("Forma eklemek için kartın altındaki düğmeyi kullanın.", "To add to the form, use the button under the card.", "للإضافة للفورم استخدم الزرار تحت الكارت.") : ""}</div>
+      <div class="qc-arc-bar"><input id="qc-arc-q" class="ug-in" type="search" placeholder="${escHtml(t3("Hata veya kod ara (1096, sökük dikiş, leke…)", "Search a defect or code (1096, open seam, stain…)", "دور على عيب أو كود (1096، درز مفتوح، بقعة…)"))}" oninput="_qcArcQ = this.value; _qcArcN = 48; _qcArcRender()">
+        <div class="qc-filt" id="qc-arc-g2"></div><div class="qc-filt" id="qc-arc-c"></div></div>
+      <div id="qc-arc-cnt" class="ug-muted" style="margin:4px 0 8px;"></div><div id="qc-arc-g" class="qc-arc-g"></div><div id="qc-arc-more" style="text-align:center; margin-top:10px;"></div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="document.getElementById('qc-dlg-arc').remove()">${t3("Kapat", "Close", "إغلاق")}</button></div>`);
   _qcArcRender();
 }
-function _qcArcSetC(c) { _qcArcC = c; _qcArcRender(); }
+function _qcArcSet(kind, v) { if (kind === "g") _qcArcG = v; else _qcArcC = v; _qcArcN = 48; _qcArcRender(); }
+function _qcArcMore() { _qcArcN += 48; _qcArcRender(); }
 function _qcArcRender() {
   const g = document.getElementById("qc-arc-g"); if (!g) return;
-  const q = _qcArcQ.trim().toLowerCase(), inForm = !!document.getElementById("qc-defs");
-  const bar = document.getElementById("qc-arc-c");
-  if (bar) bar.innerHTML = [ [ "", t3("Tümü", "All", "الكل") ] ].concat(QC_CLASSES.map(c => [ c.k, _qcL(c) ])).map(a => `<button type="button" class="${_qcArcC === a[0] ? "on" : ""}" onclick="_qcArcSetC('${a[0]}')">${escHtml(a[1])}</button>`).join("");
-  const rows = (_qcArc || []).map((x, i) => ({ x: x, i: i })).filter(r => (!_qcArcC || r.x.cls === _qcArcC) && (!q || [ r.x.tr, r.x.en, r.x.ar ].join(" ").toLowerCase().indexOf(q) >= 0));
-  if (!rows.length) { g.innerHTML = `<div class="qc-empty">${(_qcArc || []).length ? t3("Aramaya uyan fotoğraf yok.", "No photo matches the search.", "مفيش صورة بتطابق البحث.") : t3("Arşiv henüz boş. Hata fotoğrafları eklendikçe burada görünecek.", "The archive is empty for now. Defect photos will appear here as they are added.", "الأرشيف فاضي حالياً. صور العيوب هتظهر هنا كل ما تتضاف.")}</div>`; return; }
-  g.innerHTML = rows.map(r => { const c = QC_CLASSES.find(k => k.k === r.x.cls) || QC_CLASSES[2];
-    return `<div class="qc-arc-card"><img loading="lazy" src="${escHtml(_qcArcUrl(r.x))}" alt="${escHtml(_qcArcName(r.x))}" onclick="try{ _ugLightbox(this.src); }catch(e){}"><div class="qc-arc-t"><b>${escHtml(_qcArcName(r.x))}</b><span style="color:${c.c}; font-weight:800;">${escHtml(_qcL(c))}</span></div>${inForm && _qcCan() ? `<button type="button" class="ug-btn" onclick="qcArcUse(${r.i})">➕ ${t3("Forma ekle", "Add to form", "ضيف للفورم")}</button>` : ""}</div>`; }).join("");
+  const q = _qcArcQ.trim().toLocaleLowerCase(), inA = !!document.getElementById("qc-defs"), inF = !!document.getElementById("qf-defs"), arc = _qcArc || [];
+  const chip = (kind, cur, k, label) => `<button type="button" class="${cur === k ? "on" : ""}" onclick="_qcArcSet('${kind}', '${k}')">${escHtml(label)}</button>`;
+  const gb = document.getElementById("qc-arc-g2"), cb = document.getElementById("qc-arc-c");
+  if (gb) gb.innerHTML = chip("g", _qcArcG, "", t3("Tüm gruplar", "All groups", "كل المجموعات") + " (" + arc.length + ")") + QC_ARC_GROUPS.map(x => chip("g", _qcArcG, x.k, x.ic + " " + _qcL(x) + " (" + arc.filter(a => a.g === x.k).length + ")")).join("");
+  if (cb) cb.innerHTML = chip("c", _qcArcC, "", t3("Tüm sınıflar", "All classes", "كل الفئات")) + QC_CLASSES.map(c => chip("c", _qcArcC, c.k, _qcL(c))).join("");
+  const rows = arc.map((x, i) => ({ x: x, i: i })).filter(r => (!_qcArcG || r.x.g === _qcArcG) && (!_qcArcC || r.x.cls === _qcArcC) && (!q || [ r.x.tr, r.x.en, r.x.ar, r.x.code, r.x.main, r.x.d && r.x.d.tr, r.x.d && r.x.d.en ].join(" ").toLocaleLowerCase().indexOf(q) >= 0));
+  const cnt = document.getElementById("qc-arc-cnt"), more = document.getElementById("qc-arc-more");
+  if (cnt) cnt.textContent = rows.length + " " + t3("kayıt", "records", "سجل");
+  if (!rows.length) { g.innerHTML = `<div class="qc-empty">${arc.length ? t3("Aramaya uyan kayıt yok.", "No record matches the search.", "مفيش سجل بيطابق البحث.") : t3("Arşiv yüklenemedi veya henüz boş.", "The archive could not be loaded or is empty.", "الأرشيف ماتحملش أو فاضي.")}</div>`; if (more) more.innerHTML = ""; return; }
+  g.innerHTML = rows.slice(0, _qcArcN).map(r => { const x = r.x, c = x.cls ? QC_CLASSES.find(k => k.k === x.cls) : null, can = _qcCan() && ((inA && x.g !== "kumas") || (inF && x.g === "kumas"));
+    return `<div class="qc-arc-card">${x.f ? `<img loading="lazy" src="${escHtml(_qcArcUrl(x))}" alt="${escHtml(_qcArcName(x))}" onclick="try{ _ugLightbox(this.src); }catch(e){}">` : `<div class="qc-arc-noimg">${escHtml(_qcArcGName(x.g).split(" ")[0])}<small>${t3("Fotoğraf yok", "No photo", "مفيش صورة")}</small></div>`}
+      <div class="qc-arc-t"><b>${escHtml(_qcArcName(x))}</b><span class="qc-arc-m">${x.code ? "<code>" + escHtml((x.main ? x.main + "-" : "") + x.code) + "</code> · " : ""}${escHtml(_qcArcGName(x.g))}${c ? ` · <span style="color:${c.c}; font-weight:800;">${escHtml(_qcL(c))}</span>` : ""}</span>
+      ${x.d ? `<span class="qc-arc-d">${escHtml(_qcArcLoc(x.d))}</span>` : ""}${x.n ? `<span class="qc-arc-n">ℹ️ ${escHtml(_qcArcLoc(x.n))}</span>` : ""}</div>${can ? `<button type="button" class="ug-btn" onclick="qcArcUse(${r.i})">➕ ${t3("Forma ekle", "Add to form", "ضيف للفورم")}</button>` : ""}</div>`; }).join("");
+  if (more) more.innerHTML = rows.length > _qcArcN ? `<button type="button" class="ug-btn" onclick="_qcArcMore()">${t3("Daha fazla göster", "Show more", "اعرض أكتر")} (${rows.length - _qcArcN})</button>` : "";
+}
+// Arşiv fotoğrafını form fotoğrafı olarak al (kaydedilince dosya deposuna yazılır)
+function _qcArcPhoto(x, done) {
+  if (!x.f) { done(""); return; }
+  fetch(_qcArcUrl(x)).then(r => { if (!r.ok) throw new Error("x"); return r.blob(); }).then(b => {
+    _processUploadedFileToImage(new File([ b ], "arsiv.jpg", { type: b.type || "image/jpeg" }), 1100, d => done(d), () => done(""));
+  }).catch(() => done(""));
 }
 function qcArcUse(i) {
-  const x = (_qcArc || [])[i]; if (!x || !document.getElementById("qc-defs")) return;
-  const fail = () => alert(t3("Fotoğraf okunamadı.", "Could not read the photo.", "معرفناش نقرا الصورة."));
-  fetch(_qcArcUrl(x)).then(r => { if (!r.ok) throw new Error("x"); return r.blob(); }).then(b => {
-    _processUploadedFileToImage(new File([ b ], "arsiv.jpg", { type: b.type || "image/jpeg" }), 1100, d => {
-      qcAddDef(); const rows = document.querySelectorAll("#qc-defs .qc-dwrap"), w = rows[rows.length - 1]; if (!w) return;
-      w.querySelector(".qc-dk").value = x.cls || "mi"; w.querySelector(".qc-dname").value = _qcArcName(x);
-      const id = _qcId(); _qcPend[id] = d; _qcPhSet(w, [ id ]); qcCalc();
-      const dl = document.getElementById("qc-dlg-arc"); if (dl) dl.remove();
-      showEmsToast("✅ " + t3("Hata ve fotoğrafı forma eklendi; bulunan adedini yazın.", "Defect and photo added to the form; enter the quantity found.", "اتضاف العيب وصورته للفورم؛ اكتب العدد اللي لقيته."));
-    }, fail);
-  }).catch(fail);
+  const x = (_qcArc || [])[i]; if (!x) return;
+  const done = () => { const dl = document.getElementById("qc-dlg-arc"); if (dl) dl.remove(); showEmsToast("✅ " + t3("Hata forma eklendi; bulunan adedini yazın.", "Defect added to the form; enter the quantity found.", "اتضاف العيب للفورم؛ اكتب العدد اللي لقيته.")); };
+  if (document.getElementById("qf-defs") && x.g === "kumas") {
+    _qcArcPhoto(x, d => { qfAddDef(_qcArcName(x)); const rows = document.querySelectorAll("#qf-defs .qc-dwrap"), w = rows[rows.length - 1]; if (w && d) { const id = _qcId(); _qcPend[id] = d; _qcPhSet(w, [ id ]); } done(); });
+  } else if (document.getElementById("qc-defs") && x.g !== "kumas") {
+    _qcArcPhoto(x, d => { qcAddDef(); const rows = document.querySelectorAll("#qc-defs .qc-dwrap"), w = rows[rows.length - 1]; if (!w) return; w.querySelector(".qc-dk").value = x.cls || "mi"; w.querySelector(".qc-dname").value = _qcArcLabel(x); if (d) { const id = _qcId(); _qcPend[id] = d; _qcPhSet(w, [ id ]); } qcCalc(); done(); });
+  }
+}
+// ── Kumaş kontrol formu: bulunan hata türleri ──
+function _qfDefRow(d) {
+  d = d || { name: "", qty: 1, ph: [] };
+  return `<div class="qc-dwrap" data-ph="${escHtml(JSON.stringify(d.ph || []))}"><div class="qf-drow"><input class="ug-in qf-dname" list="qf-def-list" value="${escHtml(d.name || "")}" placeholder="${escHtml(t3("Hata türü (arşivden seçin veya yazın)", "Defect type (pick from the archive or type)", "نوع العيب (اختار من الأرشيف أو اكتب)"))}" autocomplete="off">
+    <input class="ug-in qf-dq" type="number" min="1" step="1" value="${d.qty || 1}" inputmode="numeric" aria-label="${escHtml(t3("Adet", "Qty", "العدد"))}">
+    <button type="button" class="ug-btn" onclick="this.closest('.qc-dwrap').remove();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div><div class="qc-dph"></div></div>`;
+}
+function qfAddDef(name) { const c = document.getElementById("qf-defs"); if (!c) return; c.insertAdjacentHTML("beforeend", _qfDefRow(name ? { name: name, qty: 1, ph: [] } : null)); _qcPhRender(c.lastElementChild); }
+function _qfReadDefs() { return Array.from(document.querySelectorAll("#qf-defs .qc-dwrap")).map(r => ({ name: r.querySelector(".qf-dname").value.trim(), qty: Math.max(0, Math.floor(Number(r.querySelector(".qf-dq").value) || 0)), ph: _qcPhIds(r) })).filter(d => d.name && d.qty > 0); }
+const _qfPhotosHtml = (it, map) => {
+  const items = []; (it.defs || []).forEach(d => (d.ph || []).forEach(id => { if (map && map[id]) items.push({ src: map[id], d: d }); }));
+  if (!items.length) return "";
+  const card = (x, n) => `<div style="width:calc(50% - 5px); border:1px solid #CBD5E1; border-radius:8px; overflow:hidden;"><div style="background:#F1F5F9; display:flex; align-items:center; justify-content:center; height:180px;"><img src="${x.src}" style="max-width:100%; max-height:180px; display:block;" alt=""></div><div style="padding:5px 10px; font-size:11.5px; font-weight:700;">${escHtml(x.d.name || "—")} <span style="color:#64748B; font-weight:600;">(${n + 1})</span></div></div>`;
+  const rows = []; for (let i = 0; i < items.length; i += 2) rows.push(`<div style="display:flex; gap:10px; margin-bottom:10px;">${card(items[i], i)}${items[i + 1] ? card(items[i + 1], i + 1) : ""}</div>`);
+  return `<div>${_qgTitle("📷", t3("Hata Fotoğrafları", "Defect Photos", "صور العيوب"))}${rows[0]}</div>${rows.slice(1).join("")}`;
+};
+// PDF: bulunan hata türleri tablosu, fotoğraflar ve arşivden hata tanımı (referans fotoğraflı)
+function _qfDefsHtml(it, phMap, arcImg) {
+  const defs = it.defs || []; if (!defs.length) return "";
+  const esc = escHtml, tot = defs.reduce((s, d) => s + d.qty, 0);
+  const tbl = `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:12px 0 6px;">🔍 ${t3("Bulunan Hata Türleri", "Defect Types Found", "أنواع العيوب الموجودة")}</div>
+    <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup><col style="width:78%"><col style="width:22%"></colgroup><thead><tr><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th></tr></thead><tbody>${defs.map(d => `<tr><td style="${_qcTD} font-weight:700;">${esc(d.name)}</td><td style="${_qcTD} font-weight:800;">${d.qty}</td></tr>`).join("")}<tr><td style="${_qcTD} font-weight:900;">${t3("Toplam", "Total", "الإجمالي")}</td><td style="${_qcTD} font-weight:900;">${tot}</td></tr></tbody></table>`;
+  const refs = defs.map(d => ({ d: d, a: _qcArcFind(d.name, "kumas") })).filter(r => r.a && (r.a.d || r.a.f));
+  const seen = {}; const uniq = refs.filter(r => (seen[r.a.tr] ? false : (seen[r.a.tr] = true)));
+  const card = r => `<div style="width:calc(50% - 5px); border:1px solid #CBD5E1; border-radius:8px; overflow:hidden; display:flex; gap:8px; align-items:flex-start; padding:6px;">${arcImg && arcImg[r.a.f] ? `<img src="${arcImg[r.a.f]}" style="width:84px; height:84px; object-fit:cover; border-radius:6px; flex:none;" alt="">` : ""}<div style="font-size:11px; line-height:1.45;"><b style="font-size:12px;">${esc(_qcArcName(r.a))}</b>${r.a.d ? `<div style="color:#475569;">${esc(_qcArcLoc(r.a.d))}</div>` : ""}</div></div>`;
+  const rows = []; for (let i = 0; i < uniq.length; i += 2) rows.push(`<div style="display:flex; gap:10px; margin-bottom:8px;">${card(uniq[i])}${uniq[i + 1] ? card(uniq[i + 1]) : ""}</div>`);
+  const refHtml = rows.length ? `<div>${_qgTitle("📘", t3("Hata Tanımları (LC Waikiki kumaş hata listesi)", "Defect Definitions (LC Waikiki fabric defect list)", "تعريفات العيوب (قائمة عيوب القماش من LC Waikiki)"))}${rows[0]}</div>${rows.slice(1).join("")}` : "";
+  return tbl + _qfPhotosHtml(it, phMap) + refHtml;
+}
+async function qfPdfOne(id) {
+  if (!_qcIsAdmin()) return; const it = _qfFind(id); if (!it) return;
+  await _qcArcLoad(); const map = await _qcLoadPhotos(it), arcImg = {};
+  await Promise.all((it.defs || []).map(d => _qcArcFind(d.name, "kumas")).filter(a => a && a.f).map(a => new Promise(res => { _qcArcPhoto(a, d => { if (d) arcImg[a.f] = d; res(); }); })));
+  _qcSavePdf(() => _qcFabReportHtml(it, map, arcImg), "NSCS_Kumas_Kontrol_" + _qcFile(it.fabric) + "_" + it.date + ".pdf");
 }
 
 // Kumaş bölümü (Üretim Raporları → Kumaş): kumaş kontrolü (4 puan) ilk sırada, diğer kalite modülleri arkasında.
@@ -88264,7 +88357,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 23:01";
+const EMS_BUILD = "2026-11-28 23:25";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
