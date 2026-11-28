@@ -84001,6 +84001,23 @@ async function vzDownloadXlsx() {
 .qc-gl { margin-bottom: 6px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 12px; }
 .qc-gl summary { cursor: pointer; font-weight: 800; font-size: 13.5px; padding: 4px 0; }
 .qc-guidebar { display: flex; justify-content: flex-end; margin: -2px 0 10px; }
+.qc-exbar { background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.5; color: #78350F; font-weight: 700; margin-bottom: 10px; }
+.qc-exbtn { margin-inline-start: 6px; padding: 4px 10px; font-size: 12px; }
+.qc-dwrap { border-bottom: 1px dashed #E2E8F0; margin-bottom: 8px; }
+.qc-dph { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -2px 0 8px; }
+.qc-ph { position: relative; }
+.qc-ph img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #CBD5E1; cursor: zoom-in; display: block; }
+.qc-ph-x { position: absolute; top: -6px; inset-inline-end: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #DC2626; color: #fff; font-size: 11px; cursor: pointer; line-height: 20px; padding: 0; }
+.qc-ph-add { padding: 4px 10px; font-size: 12px; }
+.ug-form .qc-exbar, .ug-form .qc-hint { grid-column: 1 / -1; }
+.qc-formula { border: 1px solid #BFDBFE; background: #F0F7FF; border-radius: 12px; margin-top: 10px; }
+.qc-formula > summary { cursor: pointer; padding: 8px 12px; font-weight: 800; font-size: 13px; color: #1A3660; }
+.qc-formula-b { padding: 0 14px 12px; font-size: 12.5px; line-height: 1.6; }
+.qc-formula-b ol { margin: 0; padding-inline-start: 20px; }
+.qc-ftbl { border-collapse: collapse; width: 100%; }
+.qc-ftbl th, .qc-ftbl td { border: 1px solid #E2E8F0; padding: 4px 8px; text-align: center; font-size: 12px; }
+.qc-ftbl th { background: #1A3660; color: #fff; }
+.qc-ftbl tr.on td { background: #FEF3C7; font-weight: 800; }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84045,7 +84062,11 @@ const QC_CODES = "ABCDEFGHJKLMNPQ";
 const QC_LOT_MAX = [ 8, 15, 25, 50, 90, 150, 280, 500, 1200, 3200, 10000, 35000, 150000, 500000, Infinity ];
 const QC_SAMPLE_N = [ 2, 3, 5, 8, 13, 20, 32, 50, 80, 125, 200, 315, 500, 800, 1250 ];
 const QC_AC_SEQ = [ 0, 1, 2, 3, 5, 7, 10, 14, 21 ];
-const QC_AQLS = [ 0.65, 1.0, 1.5, 2.5, 4.0, 6.5 ];
+// ISO 2859-1 tercih edilen AQL serisi (her basamak yaklaşık ×1,5). Kabul sayısı bu seriden ve parti büyüklüğünden formülle hesaplanır.
+const QC_AQL_SERIES = [ 0.065, 0.10, 0.15, 0.25, 0.40, 0.65, 1.0, 1.5, 2.5, 4.0, 6.5, 10 ];
+const QC_AQLS = [ 0.4, 0.65, 1.0, 1.5, 2.5, 4.0, 6.5 ];
+const QC_AQL_COMMON = [ 1.5, 2.5, 4.0 ];
+const _qcSIdx = aql => QC_AQL_SERIES.findIndex(x => Math.abs(x - Number(aql)) < 1e-9);
 const QC_J = 8; // n = 80 (kod J) — Ac dizisinin hizalama noktası
 
 const _qcL = o => o ? (currentLang === "en" ? o.en : currentLang === "ar" ? o.ar : o.tr) : "";
@@ -84066,22 +84087,21 @@ const _qcShiftYm = (ym, d) => { const [ y, m ] = ym.split("_").map(Number); cons
 
 // ── AQL hesabı ──
 // Her hata sınıfı için (aql=0 → kabul 0) tablo planını bulur; numune adedi sınıfların en büyüğüdür (oklar: küçük n → daha büyük n).
+// Formül: Ac = DİZİ[ (AQL sırası − 4) + (kod sırası − 8) ], DİZİ = 0, 1, 2, 3, 5, 7, 10, 14, 21; Re = Ac + 1. AQL bir basamak sıkılaşınca veya numune bir basamak büyüyünce kabul sayısı dizide bir adım kayar.
+// Dizinin dışına çıkınca (ok kuralı) numune sayısı kayar: çok küçük partide daha büyük, çok büyük partide daha küçük numune. Kritik hata için Ac = 0.
 function _qcPlan(lot, aqls) {
   lot = Math.max(1, Math.floor(Number(lot) || 0));
   const ci0 = QC_LOT_MAX.findIndex(m => lot <= m);
-  // Majör ve minör için tablo satırı: ok yukarı (büyük parti) → daha küçük n; ok aşağı (küçük parti) → daha büyük n. Kritik, aynı numuneyle ve kabul 0 ile değerlendirilir.
   let ciMax = 0;
   [ "ma", "mi" ].forEach(k => {
-    const a = QC_AQLS.indexOf(Number(aqls[k]));
-    let ci = ci0;
-    if (a >= 0) { const idx = a + 1 + (ci0 - QC_J); if (idx < 0) ci = ci0 - idx; else if (idx > 8) ci = ci0 - (idx - 8); }
+    const sx = _qcSIdx(aqls[k]); let ci = ci0;
+    if (sx >= 0) { const idx = (sx - 4) + (ci0 - QC_J); if (idx < 0) ci = ci0 - idx; else if (idx > 8) ci = ci0 - (idx - 8); }
     if (ci > ciMax) ciMax = ci;
   });
-  const out = { code: QC_CODES[ciMax], nStd: QC_SAMPLE_N[ciMax], ac: { c: 0 }, aql: { c: 0 } };
+  const out = { code: QC_CODES[ciMax], nStd: QC_SAMPLE_N[ciMax], ci: ciMax, ci0: ci0, code0: QC_CODES[ci0], n0: QC_SAMPLE_N[ci0], ac: { c: 0 }, aql: { c: 0 } };
   [ "ma", "mi" ].forEach(k => {
-    const a = QC_AQLS.indexOf(Number(aqls[k]));
-    let ac = 0;
-    if (a >= 0) { const idx = Math.max(0, Math.min(8, a + 1 + (ciMax - QC_J))); ac = QC_AC_SEQ[idx]; }
+    const sx = _qcSIdx(aqls[k]); let ac = 0;
+    if (sx >= 0) { const idx = Math.max(0, Math.min(8, (sx - 4) + (ciMax - QC_J))); ac = QC_AC_SEQ[idx]; }
     out.ac[k] = ac; out.aql[k] = Number(aqls[k]);
   });
   out.n = Math.min(out.nStd, lot); out.full = out.nStd >= lot;
@@ -84154,7 +84174,7 @@ function _qcDlg(id, html) {
   document.body.appendChild(o);
   return o;
 }
-function _qcDlgClose() { document.querySelectorAll("[data-qc-dlg]").forEach(o => o.remove()); _qcRefreshIfOpen(); }
+function _qcDlgClose() { _qcExampleOn = ""; Object.keys(_qcPend).forEach(k => { delete _qcPend[k]; }); document.querySelectorAll("[data-qc-dlg]").forEach(o => o.remove()); _qcRefreshIfOpen(); }
 
 // ── Ana ekran ──
 function _qcRender(keepScroll) {
@@ -84199,17 +84219,17 @@ function _qcCardHtml(it) {
 }
 
 // ── Muayene formu ──
-function _qcAqlOpts(sel) { return QC_AQLS.map(a => `<option value="${a}" ${Number(sel) === a ? "selected" : ""}>${a}</option>`).join(""); }
+function _qcAqlOpts(sel) { const o = a => `<option value="${a}" ${Number(sel) === a ? "selected" : ""}>${a}</option>`; return `<optgroup label="${escHtml(t3("Yaygın", "Common", "شائع"))}">${QC_AQL_COMMON.map(o).join("")}</optgroup><optgroup label="${escHtml(t3("Diğer", "Other", "أخرى"))}">${QC_AQLS.filter(a => QC_AQL_COMMON.indexOf(a) < 0).map(o).join("")}</optgroup>`; }
 function _qcDefRow(d) {
-  d = d || { k: "mi", name: "", qty: 1 };
-  return `<div class="qc-drow"><select class="ug-in qc-dk">${QC_CLASSES.map(c => `<option value="${c.k}" ${d.k === c.k ? "selected" : ""}>${escHtml(_qcL(c))}</option>`).join("")}</select>
-    <input class="ug-in qc-dname" list="qc-def-list" value="${escHtml(d.name || "")}" placeholder="${escHtml(t3("Hata adı", "Defect name", "اسم العيب"))}" autocomplete="off">
+  d = d || { k: "mi", name: "", qty: 1, ph: [] };
+  return `<div class="qc-dwrap" data-ph="${escHtml(JSON.stringify(d.ph || []))}"><div class="qc-drow"><select class="ug-in qc-dk">${QC_CLASSES.map(c => `<option value="${c.k}" ${d.k === c.k ? "selected" : ""}>${escHtml(_qcL(c))}</option>`).join("")}</select>
+    <input class="ug-in qc-dname" list="qc-def-list" value="${escHtml(d.name || "")}" placeholder="${escHtml(t3("Hata adı", "Defect name", "اسم العيب"))}" autocomplete="off" oninput="qcDefPick(this)">
     <input class="ug-in qc-dq" type="number" min="1" step="1" value="${d.qty || 1}" inputmode="numeric" oninput="qcCalc()">
-    <button type="button" class="ug-btn" onclick="this.parentNode.remove(); qcCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div>`;
+    <button type="button" class="ug-btn" onclick="this.closest('.qc-dwrap').remove(); qcCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div><div class="qc-dph"></div></div>`;
 }
-function qcAddDef() { const c = document.getElementById("qc-defs"); if (!c) return; c.insertAdjacentHTML("beforeend", _qcDefRow()); qcCalc(); }
+function qcAddDef() { const c = document.getElementById("qc-defs"); if (!c) return; c.insertAdjacentHTML("beforeend", _qcDefRow()); _qcPhRender(c.lastElementChild); qcCalc(); }
 function _qcReadDefs() {
-  return Array.from(document.querySelectorAll("#qc-defs .qc-drow")).map(r => ({ k: r.querySelector(".qc-dk").value, name: r.querySelector(".qc-dname").value.trim(), qty: Math.max(0, Math.floor(Number(r.querySelector(".qc-dq").value) || 0)) })).filter(d => d.qty > 0);
+  return Array.from(document.querySelectorAll("#qc-defs .qc-dwrap")).map(r => ({ k: r.querySelector(".qc-dk").value, name: r.querySelector(".qc-dname").value.trim(), qty: Math.max(0, Math.floor(Number(r.querySelector(".qc-dq").value) || 0)), ph: _qcPhIds(r) })).filter(d => d.qty > 0);
 }
 function _qcFoundOf(defs) { const f = { c: 0, ma: 0, mi: 0 }; defs.forEach(d => { f[d.k] = (f[d.k] || 0) + d.qty; }); return f; }
 function qcCalc() {
@@ -84221,7 +84241,7 @@ function qcCalc() {
   const cell = k => { const c = QC_CLASSES.find(x => x.k === k), b = j.by[k]; return `<div class="${b.bad ? "fail" : "pass"}"><small>${escHtml(_qcL(c))} · AQL ${plan.aql[k]}</small><b>${b.f} / ${b.ac}</b><small>${t3("Bulunan / Kabul", "Found / Accept", "موجود / مقبول")} (${t3("Ret", "Reject", "رفض")} ${b.re})</small></div>`; };
   box.innerHTML = `<div class="ug-muted" style="margin-bottom:8px;">${t3("Kod harfi", "Code letter", "حرف الكود")} <b>${plan.code}</b> · ${t3("Numune adedi", "Sample size", "حجم العينة")} <b>${plan.n}</b>${plan.full ? " · " + t3("(parti numuneden küçük: %100 muayene)", "(lot is not larger than the sample: 100% inspection)", "(الدفعة أصغر من العينة: فحص 100%)") : ""}</div>
     <div class="qc-plan">${cell("c")}${cell("ma")}${cell("mi")}</div>
-    <div class="qc-verdict ${j.fail ? "fail" : "pass"}">${j.fail ? "❌ " + t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة") : "✅ " + t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة")}</div>`;
+    <div class="qc-verdict ${j.fail ? "fail" : "pass"}">${j.fail ? "❌ " + t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة") : "✅ " + t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة")}</div>${_qcFormulaHtml(plan, lot)}`;
   return { plan: plan, defs: defs, found: found, j: j };
 }
 function openQcForm(id, dept) {
@@ -84232,7 +84252,7 @@ function openQcForm(id, dept) {
   _qcDlg("form", `<div class="ug-dlg-h"><h3>📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-form">
       ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
-      ${_qcDeptSelect("qc-dept", "aql", v.dept)}
+      <div class="full"><div class="ug-lbl">📷 ${t3("Ürün fotoğrafı", "Product photo", "صورة المنتج")}</div><div class="qc-dwrap qc-prodwrap" id="qc-prodwrap" data-max="1" data-ph="${escHtml(JSON.stringify(v.prodPh ? [ v.prodPh ] : []))}"><div class="qc-dph"></div></div></div>${_qcDeptSelect("qc-dept", "aql", v.dept)}
       <label>${t3("Tarih", "Date", "التاريخ")}<input id="qc-date" type="date" class="ug-in" value="${v.date}"></label>
       ${fld(t3("Model / Ürün *", "Style / Product *", "الموديل / المنتج *"), "qc-style", v.style, 'autocomplete="off"')}
       ${fld(t3("Sipariş / PO No", "Order / PO No", "رقم الأوردر"), "qc-po", v.po, 'autocomplete="off"')}
@@ -84253,8 +84273,10 @@ function openQcForm(id, dept) {
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qcCalc();
+  document.querySelectorAll("#qc-defs .qc-dwrap, #qc-prodwrap").forEach(_qcPhRender);
 }
 function qcSaveForm(id) {
+  if (_qcExampleBlock()) return;
   const style = _qcV("qc-style"), lot = Math.floor(Number(_qcV("qc-lot")) || 0), date = _qcV("qc-date") || _qcToday();
   if (!style) { alert(t3("Model / Ürün adı zorunludur.", "Style / product name is required.", "اسم الموديل / المنتج مطلوب.")); return; }
   if (lot < 1) { alert(t3("Parti adedi 1 veya daha büyük olmalı.", "Lot size must be 1 or more.", "حجم الدفعة لازم يكون 1 أو أكتر.")); return; }
@@ -84270,6 +84292,8 @@ function qcSaveForm(id) {
   if (old && oldYm !== ym) { _qcByMonth[oldYm] = (_qcByMonth[oldYm] || []).filter(x => x.id !== old.id); _qcSave(oldYm); }
   _qcWatch(ym);
   const arr = _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  const pw = document.getElementById("qc-prodwrap"), pids = pw ? _qcPhIds(pw) : []; rec.prodPh = pids[0] || "";
+  _qcPhCommit((old ? old.defs : []).concat(old && old.prodPh ? [ { ph: [ old.prodPh ] } ] : []), rec.defs.concat(rec.prodPh ? [ { ph: [ rec.prodPh ] } ] : []));
   _qcSave(ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Muayene kaydedildi.", "Inspection saved.", "تم حفظ الفحص.")); });
   _qcUI.ym = ym; _qcDlgClose();
 }
@@ -84277,7 +84301,7 @@ function qcDelete(id) {
   if (currentUserRole !== "admin") return;
   const v = _qcFind(id); if (!v) return;
   if (!confirm(t3("Bu muayene kaydı silinsin mi?\n", "Delete this inspection record?\n", "تحذف سجل الفحص ده؟\n") + (v.style || ""))) return;
-  const ym = _qcYm(v.date); _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== id);
+  const ym = _qcYm(v.date); _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== id); (v.defs || []).forEach(d => (d.ph || []).forEach(p => { try { _deleteDocFileData("qc", p, "photo"); } catch (e) {} })); if (v.prodPh) { try { _deleteDocFileData("qc", v.prodPh, "photo"); } catch (e) {} }
   _qcSave(ym); _qcDlgClose();
 }
 
@@ -84408,6 +84432,7 @@ function openQfForm(id, dept) {
   qfCalc();
 }
 function qfSaveForm(id) {
+  if (_qcExampleBlock()) return;
   const fabric = _qcV("qf-fabric"), date = _qcV("qf-date") || _qcToday();
   if (!fabric) { alert(t3("Kumaş / Ürün adı zorunludur.", "Fabric / article name is required.", "اسم القماش / الصنف مطلوب.")); return; }
   const calc = qfCalc();
@@ -84488,7 +84513,7 @@ const _qcMethodTxt = tab => tab === "fab"
 const _qcNoteHtml = n => n ? `<div style="margin:10px 0; padding:10px 12px; border:1px solid #E2E8F0; border-radius:8px; font-size:12px; background:#F8FAFC;"><b>${t3("Not", "Note", "ملاحظة")}:</b> ${escHtml(n)}</div>` : "";
 const _qcMethodHtml = tab => `<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${_qcMethodTxt(tab)}</div>`;
 
-function _qcAqlReportHtml(it) {
+function _qcAqlReportHtml(it, phMap) {
   const ty = _qcType(it.type), f = it.found || {}, ac = it.ac || {}, esc = escHtml;
   const kpi = _pdfKpiBandHtml([
     { label: t3("Parti Adedi", "Lot Size", "حجم الدفعة"), val: it.lot },
@@ -84501,12 +84526,12 @@ function _qcAqlReportHtml(it) {
   const defs = (it.defs || []);
   const defRows = defs.length ? `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:12px 0 6px;">🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</div>
     <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Sınıf", "Class", "الفئة")}</th><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th></tr></thead><tbody>${defs.map(d => { const c = QC_CLASSES.find(x => x.k === d.k) || QC_CLASSES[2]; return `<tr><td style="${_qcTD} font-weight:800; color:${c.c};">${esc(_qcL(c))}</td><td style="${_qcTD}">${esc(d.name || "—")}</td><td style="${_qcTD} font-weight:800;">${d.qty}</td></tr>`; }).join("")}</tbody></table>` : "";
-  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("AQL Muayene Raporu", "AQL Inspection Report", "تقرير فحص AQL", _qcDateLbl(it.date)), sub: esc([ _qcDeptName(it.dept), _qcL(ty) ].filter(Boolean).join(" · ")), icon: "📏" })}${kpi}
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("AQL Muayene Raporu", "AQL Inspection Report", "تقرير فحص AQL", _qcDateLbl(it.date)), sub: esc([ _qcDeptName(it.dept), _qcL(ty) ].filter(Boolean).join(" · ")), icon: "📏" })}${kpi}${_qcProdPhotoHtml(it, phMap)}
     <table style="width:100%; border-collapse:collapse; margin:12px 0;"><tr>${_qcCell(t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), it.style)}${_qcCell(t3("Sipariş / PO", "Order / PO", "الأوردر"), it.po)}${_qcCell(t3("Müşteri", "Customer", "العميل"), it.customer)}${_qcCell(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), it.source)}</tr>
       <tr>${_qcCell(t3("Muayene Türü", "Inspection Type", "نوع الفحص"), _qcL(ty))}${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}</tr></table>
     <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">📊 ${t3("Kabul Planı ve Sonuç", "Acceptance Plan and Result", "خطة القبول والنتيجة")}</div>
     <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Hata Sınıfı", "Defect Class", "فئة العيب")}</th><th style="${_qcTH}">AQL</th><th style="${_qcTH}">${t3("Bulunan", "Found", "الموجود")}</th><th style="${_qcTH}">${t3("Kabul (Ac)", "Accept (Ac)", "قبول (Ac)")}</th><th style="${_qcTH}">${t3("Ret (Re)", "Reject (Re)", "رفض (Re)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${planRows}</tbody></table>
-    ${defRows}${_qcVerdictHtml(it.fail, t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة"), t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("aql")}${_qcFoot()}`;
+    ${defRows}${_qcVerdictHtml(it.fail, t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة"), t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة"))}${_qcNoteHtml(it.note)}${_qcPhotosHtml(it, phMap)}${_qcMethodHtml("aql")}${_qcFoot()}`;
 }
 function _qcFabReportHtml(it) {
   const esc = escHtml, lim = it.limit || QF_LIMIT, rolls = it.rolls || [];
@@ -84556,7 +84581,6 @@ async function _qcSavePdf(htmlFn, file) {
     pdf.save(file);
   } catch (e) { console.error("[Kalite Kontrol PDF]", e); alert(t3("PDF oluşturulurken bir hata oluştu: ", "An error occurred while generating the PDF: ", "حصل خطأ أثناء إنشاء PDF: ") + e.message); }
 }
-function qcPdfOne(id) { if (!_qcIsAdmin()) return; const it = _qcFind(id); if (it) _qcSavePdf(() => _qcAqlReportHtml(it), "NSCS_AQL_Muayene_" + _qcFile(it.style) + "_" + it.date + ".pdf"); }
 function qfPdfOne(id) { if (!_qcIsAdmin()) return; const it = _qfFind(id); if (it) _qcSavePdf(() => _qcFabReportHtml(it), "NSCS_Kumas_Kontrol_" + _qcFile(it.fabric) + "_" + it.date + ".pdf"); }
 function qcPdfMonth(tab, dept, ym) { if (!_qcIsAdmin()) return; ym = ym || _qcUI.ym; _qcSavePdf(() => _qcMonthReportHtml(tab, dept, ym), "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".pdf"); }
 async function qcXlsxMonth(tab, dept, ym) {
@@ -84764,6 +84788,7 @@ function qgOpenForm(k, id, dept) {
   if (d.after) d.after(v);
 }
 function qgSaveForm(k, id) {
+  if (_qcExampleBlock()) return;
   const d = QG[k], old = id ? _qgFind(k, id) : null, date = _qcV("qg-date") || _qcToday();
   const fields = d.read(old); if (!fields) return;
   const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
@@ -85373,27 +85398,27 @@ const QC_HELP = {
     tr: { short: "Bir partiden örnek alıp hata sayarak partinin kabul mü ret mi edileceğine karar verir.",
       what: "1000 gömleğin hepsini kontrol etmek yerine, standart tabloya göre belirli sayıda parça (örnek) kontrol edilir. Bulunan hata sayısı izin verilen sınırı aşarsa parti reddedilir, aşmazsa kabul edilir.",
       why: "Her parçayı kontrol etmek zaman alır ve yine de hata kaçar. AQL, partinin kalitesine adil ve uluslararası standartla (ISO 2859-1) karar verir; müşteri denetiminde gösterebileceğin kayıt bırakır.",
-      steps: [ "Yeni Muayene'ye bas ve türü seç: Girdi (gelen ürün), Hat (üretim sırasında) veya Final (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı sınıfıyla (kritik, majör, minör) ekle.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
+      steps: [ "Yeni Muayene'ye bas ve türü seç: Girdi (gelen ürün), Hat (üretim sırasında) veya Final (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı listeden seçerek ekle (sökük dikiş, dikiş hatası, leke…); sınıfı (kritik, majör, minör) kendisi önerilir. Hatanın yanındaki 📷 ile fotoğraf ekle; PDF raporda görünür.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
       read: "Kritik hatada sınır her zaman 0'dır (tek kritik hata bile RET). Majör ve minör için sınır AQL değerine göre gelir. Üç sınıftan biri bile sınırı aşarsa parti RET olur.",
-      ex: "1000 adetlik parti → 80 parça kontrol edilir. En fazla 5 majör ve 7 minör hata, hiç kritik hata yoksa KABUL. 6 majör çıkarsa RET.",
+      ex: "3200 adetlik sipariş → kod harfi K → 125 parça kontrol edilir. Majör AQL 0,4 → en fazla 1 majör; minör AQL 4,0 → en fazla 10 minör; hiç kritik hata olmamalı. 2 majör bulunursa (örnek: sökük dikiş + dikiş hatası) parti RET olur. AQL 2,5 seçilseydi majör limiti 7 olurdu. Formda 'Formül ve AQL tablosu' bölümü bu hesabı adım adım gösterir.",
       link: "RET çıkan parti için Şikâyet ve 8D kaydı açıp nedenini araştırabilirsin. Hat hata oranını DHU / RFT'den izleyebilirsin.",
-      terms: [ [ "AQL", "Kabul edilebilir kalite düzeyi: partide hoş görülen en yüksek hata oranı (%). Majör için 2,5, minör için 4,0 tipiktir." ], [ "Kritik hata", "Güvenlik veya yasal risk taşıyan hata (kırık iğne, tehlikeli kimyasal). Hiç kabul edilmez." ], [ "Majör hata", "Müşterinin iade edebileceği, ürünü kullanılmaz veya satılmaz yapan hata (leke, yanlış ölçü, dikiş atlama)." ], [ "Minör hata", "Kullanımı etkilemeyen küçük görünüş hatası (ip ucu gibi)." ], [ "Numune (örnek)", "Partiden kontrol için çekilen parçalar." ], [ "Kabul (Ac) / Ret (Re) sayısı", "Bulunan hata sayısı Ac veya altındaysa kabul, Re ve üstündeyse ret." ], [ "Kod harfi", "Parti büyüklüğüne göre standart tablodaki satır; örnek sayısını belirler." ] ] },
+      terms: [ [ "AQL", "Kabul edilebilir kalite düzeyi (%). Yaygın seçenekler 1,5 / 2,5 / 4,0; ayrıca 0,4 / 0,65 / 1,0 / 6,5. Küçük AQL daha sıkıdır: aynı numunede izin verilen hata sayısı azalır." ], [ "Kritik hata", "Güvenlik veya yasal risk taşıyan hata (kırık iğne, tehlikeli kimyasal). Hiç kabul edilmez." ], [ "Majör hata", "Müşterinin iade edebileceği, ürünü kullanılmaz veya satılmaz yapan hata (leke, yanlış ölçü, dikiş atlama)." ], [ "Minör hata", "Kullanımı etkilemeyen küçük görünüş hatası (ip ucu gibi)." ], [ "Numune (örnek)", "Partiden kontrol için çekilen parçalar." ], [ "Kabul (Ac) / Ret (Re) sayısı", "Bulunan hata sayısı Ac veya altındaysa kabul, Re ve üstündeyse ret." ], [ "Kod harfi", "Parti büyüklüğüne göre standart tablodaki satır; örnek sayısını belirler." ] ] },
     en: { short: "Takes a sample from a lot and counts defects to decide whether the lot is accepted or rejected.",
       what: "Instead of checking all 1000 shirts, a set number of pieces (the sample) is checked according to a standard table. If the defects found exceed the allowed limit, the lot is rejected; otherwise it is accepted.",
       why: "Checking every piece takes time and still misses defects. AQL decides fairly using an international standard (ISO 2859-1) and leaves a record you can show in customer audits.",
-      steps: [ "Press New Inspection and choose the type: Incoming (arriving goods), In-process (during production) or Final (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find with its class (critical, major, minor).", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
+      steps: [ "Press New Inspection and choose the type: Incoming (arriving goods), In-process (during production) or Final (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find by picking it from the list (open seam, stitching defect, stain…); its class (critical, major, minor) is suggested. Add a photo with 📷 next to the defect; it appears in the PDF report.", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
       read: "The limit for critical defects is always 0 (even one critical defect means REJECT). For major and minor the limit comes from the AQL value. If any one of the three classes exceeds its limit, the lot is REJECTED.",
-      ex: "A lot of 1000 pieces → check 80 pieces. ACCEPT if at most 5 major and 7 minor defects and no critical defects. 6 major defects means REJECT.",
+      ex: "An order of 3200 pieces → code letter K → check 125 pieces. Major AQL 0.4 → at most 1 major; minor AQL 4.0 → at most 10 minor; no critical defects. If 2 major defects are found (e.g. open seam + stitching defect) the lot is REJECTED. With AQL 2.5 the major limit would be 7. The 'Formula and AQL table' section in the form shows this calculation step by step.",
       link: "For a rejected lot you can open a Complaints and 8D record to investigate the cause. Follow the line's defect rate in DHU / RFT.",
-      terms: [ [ "AQL", "Acceptable Quality Level: the highest defect rate (%) tolerated in a lot. Typically 2.5 for major, 4.0 for minor." ], [ "Critical defect", "A defect with a safety or legal risk (broken needle, hazardous chemical). Never accepted." ], [ "Major defect", "A defect the customer could return, making the product unusable or unsellable (stain, wrong size, skipped stitch)." ], [ "Minor defect", "A small cosmetic defect that does not affect use (loose thread)." ], [ "Sample", "The pieces drawn from the lot to be checked." ], [ "Accept (Ac) / Reject (Re) number", "If defects found are Ac or fewer the lot is accepted; Re or more it is rejected." ], [ "Code letter", "The row in the standard table for the lot size; it sets the sample size." ] ] },
+      terms: [ [ "AQL", "Acceptable Quality Level (%). Common choices are 1.5 / 2.5 / 4.0, and also 0.4 / 0.65 / 1.0 / 6.5. A smaller AQL is stricter: fewer defects are allowed in the same sample." ], [ "Critical defect", "A defect with a safety or legal risk (broken needle, hazardous chemical). Never accepted." ], [ "Major defect", "A defect the customer could return, making the product unusable or unsellable (stain, wrong size, skipped stitch)." ], [ "Minor defect", "A small cosmetic defect that does not affect use (loose thread)." ], [ "Sample", "The pieces drawn from the lot to be checked." ], [ "Accept (Ac) / Reject (Re) number", "If defects found are Ac or fewer the lot is accepted; Re or more it is rejected." ], [ "Code letter", "The row in the standard table for the lot size; it sets the sample size." ] ] },
     ar: { short: "بياخد عينة من الدفعة ويعد العيوب عشان يقرر الدفعة تتقبل ولا تترفض.",
       what: "بدل ما تفحص 1000 قميص كلهم، بتفحص عدد معين من القطع (العينة) حسب جدول قياسي. لو العيوب اللي لقيتها عدّت الحد المسموح الدفعة بتترفض، ولو لأ بتتقبل.",
       why: "فحص كل قطعة بياخد وقت ومع كده بيفوتك عيوب. AQL بيقرر بشكل عادل وبمعيار دولي (ISO 2859-1) وبيسيب سجل تقدر تورّيه في تدقيق العميل.",
-      steps: [ "اضغط فحص جديد واختار النوع: واردات (بضاعة داخلة)، أثناء الإنتاج، أو نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه مع فئته (حرج، رئيسي، ثانوي).", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
+      steps: [ "اضغط فحص جديد واختار النوع: واردات (بضاعة داخلة)، أثناء الإنتاج، أو نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه بإنك تختاره من القايمة (درز مفتوح، عيب خياطة، بقعة…)؛ وفئته (حرج، رئيسي، ثانوي) بتتقترح لوحدها. ضيف صورة بـ 📷 جنب العيب؛ وبتظهر في تقرير PDF.", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
       read: "حد العيب الحرج دايماً 0 (عيب حرج واحد كفاية للرفض). في الرئيسي والثانوي الحد بيتحدد حسب قيمة AQL. لو فئة واحدة من التلاتة عدّت حدها الدفعة بتترفض.",
-      ex: "دفعة 1000 قطعة ← افحص 80 قطعة. مقبول لو العيوب 5 رئيسية و7 ثانوية على الأكتر ومفيش حرج. لو ظهر 6 رئيسية = مرفوض.",
+      ex: "أوردر 3200 قطعة ← حرف الكود K ← افحص 125 قطعة. AQL الرئيسي 0.4 ← عيب رئيسي واحد على الأكتر؛ AQL الثانوي 4.0 ← 10 عيوب ثانوية على الأكتر؛ ومفيش عيب حرج. لو ظهر عيبين رئيسيين (مثلاً درز مفتوح + عيب خياطة) الدفعة بتترفض. ولو اخترنا AQL 2.5 كان حد الرئيسي هيبقى 7. قسم 'المعادلة وجدول AQL' في الفورم بيورّي الحساب خطوة خطوة.",
       link: "للدفعة المرفوضة افتح سجل شكوى و8D وابحث عن السبب. وتابع نسبة العيوب في الخط من DHU / RFT.",
-      terms: [ [ "AQL", "مستوى الجودة المقبول: أعلى نسبة عيوب (%) مسموحة في الدفعة. غالباً 2.5 للرئيسي و4.0 للثانوي." ], [ "عيب حرج", "عيب فيه خطر على السلامة أو قانوني (إبرة مكسورة، كيماويات خطرة). مبيتقبلش أبداً." ], [ "عيب رئيسي", "عيب العميل ممكن يرجّع بسببه، بيخلي المنتج مش صالح أو مش قابل للبيع (بقعة، مقاس غلط، غرزة مفقودة)." ], [ "عيب ثانوي", "عيب شكلي صغير مش بيأثر على الاستخدام (خيط زايد)." ], [ "العينة", "القطع اللي بتتسحب من الدفعة للفحص." ], [ "رقم القبول (Ac) / الرفض (Re)", "لو العيوب Ac أو أقل الدفعة تتقبل، ولو Re أو أكتر تترفض." ], [ "حرف الكود", "الصف في الجدول القياسي حسب حجم الدفعة؛ هو اللي بيحدد حجم العينة." ] ] }
+      terms: [ [ "AQL", "مستوى الجودة المقبول (%). الاختيارات الشائعة 1.5 / 2.5 / 4.0، وكمان 0.4 / 0.65 / 1.0 / 6.5. AQL أصغر = أشد: عدد العيوب المسموح بيقل في نفس العينة." ], [ "عيب حرج", "عيب فيه خطر على السلامة أو قانوني (إبرة مكسورة، كيماويات خطرة). مبيتقبلش أبداً." ], [ "عيب رئيسي", "عيب العميل ممكن يرجّع بسببه، بيخلي المنتج مش صالح أو مش قابل للبيع (بقعة، مقاس غلط، غرزة مفقودة)." ], [ "عيب ثانوي", "عيب شكلي صغير مش بيأثر على الاستخدام (خيط زايد)." ], [ "العينة", "القطع اللي بتتسحب من الدفعة للفحص." ], [ "رقم القبول (Ac) / الرفض (Re)", "لو العيوب Ac أو أقل الدفعة تتقبل، ولو Re أو أكتر تترفض." ], [ "حرف الكود", "الصف في الجدول القياسي حسب حجم الدفعة؛ هو اللي بيحدد حجم العينة." ] ] }
   },
   fab: {
     tr: { short: "Top kumaştaki hataları puanlayarak kumaş sevkiyatının kabul veya ret edileceğine karar verir.",
@@ -85573,7 +85598,7 @@ const QC_GUIDE = {
 // ── Yardım kutusu, form notu, kutucuk açıklaması ve Rehber (28.11.2026) ──
 const _qcHelpOf = tab => { const h = QC_HELP[tab]; return h ? (h[currentLang] || h.tr) : null; };
 const _qcHelpShort = tab => { const h = _qcHelpOf(tab); return h ? h.short : ""; };
-const _qcFormHint = tab => { const h = _qcHelpOf(tab); return h ? `<div class="qc-hint full"><b>ℹ️ ${t3("Ne için?", "What is it for?", "ده لإيه؟")}</b> ${escHtml(h.short)}</div>` : ""; };
+const _qcFormHint = tab => { const h = _qcHelpOf(tab); return h ? `<div class="qc-hint full"><b>ℹ️ ${t3("Ne için?", "What is it for?", "ده لإيه؟")}</b> ${escHtml(h.short)}${QC_EX[tab] ? ` <button type="button" class="ug-btn qc-exbtn" onclick="qcFillExample('${tab}')">📝 ${t3("Örnek doldur", "Fill example", "املا مثال")}</button>` : ""}</div>` : ""; };
 function qcHelpToggle(tab, open) { try { localStorage.setItem("ems_qc_help_" + tab, open ? "1" : "0"); } catch (e) {} }
 function _qcTermsHtml(terms) { return `<dl class="qc-terms">${terms.map(x => `<dt>${escHtml(x[0])}</dt><dd>${escHtml(x[1])}</dd>`).join("")}</dl>`; }
 function _qcHelpHtml(tab, n) {
@@ -85586,7 +85611,7 @@ function _qcHelpHtml(tab, n) {
       <h5>💡 ${t3("Neden yapılır?", "Why do it?", "ليه بنعمله؟")}</h5><p>${e(H.why)}</p>
       <h5>🪜 ${t3("Nasıl yapılır? (adım adım)", "How? (step by step)", "بنعمله إزاي؟ (خطوة خطوة)")}</h5><ol>${H.steps.map(s => `<li>${e(s)}</li>`).join("")}</ol>
       <h5>📊 ${t3("Sonucu nasıl okurum?", "How do I read the result?", "أقرأ النتيجة إزاي؟")}</h5><p>${e(H.read)}</p>
-      <h5>🧮 ${t3("Örnek", "Example", "مثال")}</h5><p class="qc-help-ex">${e(H.ex)}</p>
+      <h5>🧮 ${t3("Örnek", "Example", "مثال")}</h5><p class="qc-help-ex">${e(H.ex)}</p>${_qcCan() && QC_EX[tab] ? `<button type="button" class="ug-btn" onclick="qcOpenExample('${tab}')">📝 ${t3("Bu örneği formda aç ve dolu hâlini gör", "Open this example in the form and see it filled", "افتح المثال ده في الفورم وشوفه معبّى")}</button>` : ""}
       ${H.link ? `<h5>🔗 ${t3("Diğer bölümlerle bağlantı", "Link to other sections", "الارتباط بالأقسام التانية")}</h5><p>${e(H.link)}</p>` : ""}
       <h5>📄 ${t3("Rapor", "Report", "التقرير")}</h5><p>${t3("Yönetici kayıtları PDF ve Excel olarak indirebilir. Her sayfanın sağ üstündeki düğmelerden alınır.", "An administrator can download the records as PDF and Excel from the buttons at the top of each page.", "المدير يقدر ينزّل السجلات PDF و Excel من الأزرار في أول كل صفحة.")}</p>
       ${H.terms && H.terms.length ? `<h5>📚 ${t3("Terimler", "Terms", "المصطلحات")}</h5>${_qcTermsHtml(H.terms)}` : ""}</div></details>`;
@@ -85603,6 +85628,205 @@ function qcGuide(dept) {
       <h5 class="qc-gh">💡 ${e(G.tipT)}</h5><ul>${G.tips.map(s => `<li>${e(s)}</li>`).join("")}</ul>
       <h5 class="qc-gh">📚 ${e(G.glossT)}</h5>${gl}</div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="_qcDlgClose()">${t3("Kapat", "Close", "قفل")}</button></div>`);
+}
+
+// ═══ ÖRNEK DOLDUR (28.11.2026) ═══ her modülün formunu portalın müşteri listesinden gerçek müşteri adlarıyla dolu bir örnekle doldurur; sonuç anında hesaplanır.
+// Örnek kaydedilmeden önce onay istenir; kaydedilirse notta "ÖRNEK" yazar (kolayca bulunup silinsin diye). Yeni modül eklerken QC_EX[anahtar] da yazılır.
+// "Fill example": fills a module's form with a worked example using customer names from the portal's customer list; results calculate instantly. Saving asks for confirmation and tags the note "EXAMPLE".
+let _qcExampleOn = "";
+const _exC = (key, fb) => { try { const c = customersList.find(x => x.key === key); return c ? c.name : fb; } catch (e) { return fb; } };
+const _exSet = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+const _exTag = () => t3("ÖRNEK: ", "EXAMPLE: ", "مثال: ");
+const _exDate = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+const _exDef = i => _qcLang(QC_DEFECTS[i]);
+function _exTeeSvg(kind) {
+  const body = "M105 78 L158 52 Q200 92 242 52 L295 78 L358 150 L314 184 L286 152 L286 352 L114 352 L114 152 L86 184 L42 150 Z";
+  const T = t3, lab = kind === "seam" ? T("Sökük dikiş — yan dikiş", "Open seam — side seam", "درز مفتوح — الدرز الجانبي") : kind === "hem" ? T("Dikiş hatası — etek ucu (dalgalı dikiş)", "Stitching defect — hem (wavy stitch)", "عيب خياطة — الأسفل (غرزة متموجة)") : T("Basic T-Shirt (bisiklet yaka)", "Basic T-Shirt (crew neck)", "تي شيرت بيزك (رقبة دائرية)");
+  const tee = '<path d="' + body + '" fill="#1E3A8A" stroke="#172554" stroke-width="3"/><path d="M158 52 Q200 92 242 52 Q200 78 158 52 Z" fill="#0F2A63"/><path d="M158 52 Q200 92 242 52" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5 4"/>'
+    + '<path d="M114 152 L114 352 M286 152 L286 352" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 5" fill="none"/><path d="M116 336 L284 336" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 5"/><path d="M86 184 L114 152 M314 184 L286 152" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 5"/>';
+  let view = "0 0 400 400", extra = "";
+  if (kind === "seam") {
+    view = "20 110 190 190";
+    extra = '<rect x="108" y="226" width="14" height="62" fill="#0B1220"/><path d="M114 226 L104 214 M114 288 L126 302 M114 238 L100 250 M114 276 L128 262" stroke="#E2E8F0" stroke-width="2" fill="none"/><circle cx="114" cy="257" r="52" fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="10 6"/>';
+  } else if (kind === "hem") {
+    view = "70 250 260 150";
+    extra = '<path d="M116 336 Q140 326 160 338 Q180 350 200 332 Q222 318 244 338 Q262 350 284 334" fill="none" stroke="#E2E8F0" stroke-width="3"/><path d="M116 342 L284 342" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="200" cy="336" rx="105" ry="30" fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="10 6"/>';
+  }
+  const vb = view.split(" ").map(Number), w = vb[2], h = vb[3];
+  const caption = kind === "prod" ? "" : '<rect x="' + vb[0] + '" y="' + (vb[1] + h - 30) + '" width="' + w + '" height="30" fill="#DC2626"/><text x="' + (vb[0] + w / 2) + '" y="' + (vb[1] + h - 10) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + (kind === "hem" ? 14 : 13) + '" font-weight="700" fill="#fff">' + lab.replace(/&/g, "&amp;") + "</text>";
+  const prodCap = kind === "prod" ? '<text x="200" y="385" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#334155">' + lab + "</text>" : "";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + view + '" width="' + w * 4 + '" height="' + h * 4 + '"><rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + w + '" height="' + h + '" fill="#F1F5F9"/>' + tee + extra + prodCap + caption + "</svg>";
+}
+function _exSvgToJpg(svg, w, h) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); res(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+}
+async function _exTeeImages() {
+  const make = async k => { const svg = _exTeeSvg(k), m = svg.match(/width="(\d+)" height="(\d+)"/); return _exSvgToJpg(svg, +m[1], +m[2]); };
+  return { prod: await make("prod"), seam: await make("seam"), hem: await make("hem") };
+}
+const QC_EX = {
+  aql: () => {
+    const r = document.querySelector('input[name="qc-type"][value="final"]'); if (r) r.checked = true;
+    _exSet("qc-style", "Basic T-Shirt"); _exSet("qc-po", "PO-4471"); _exSet("qc-customer", _exC("lcwaikiki", "LC Waikiki")); _exSet("qc-source", t3("Konfeksiyon Hat 3", "Garment Line 3", "خط الملابس 3")); _exSet("qc-lot", 3200);
+    _exSet("qc-aql-ma", "0.4"); _exSet("qc-aql-mi", "4");
+    const c = document.getElementById("qc-defs"); if (c) c.innerHTML = "";
+    const rowsEl = [];
+    [ [ "ma", 12, 1 ], [ "ma", 13, 1 ], [ "mi", 9, 5 ], [ "mi", 15, 3 ] ].forEach(d => { qcAddDef(); const rows = document.querySelectorAll("#qc-defs .qc-drow"), row = rows[rows.length - 1]; row.querySelector(".qc-dk").value = d[0]; row.querySelector(".qc-dname").value = _exDef(d[1]); row.querySelector(".qc-dq").value = d[2]; rowsEl.push(row.closest(".qc-dwrap")); });
+    _exSet("qc-note", _exTag() + t3("3200 adetlik siparişte 125 parça kontrol edildi: 2 majör (sökük dikiş, dikiş hatası) çıktı, majör limiti 1; parti RET. Minör 8 (limit 10).", "125 pieces were checked in the 3200-piece order: 2 major defects (open seam, stitching defect) against a major limit of 1; lot REJECTED. Minor 8 (limit 10).", "اتفحص 125 قطعة من أوردر 3200: عيبين رئيسيين (درز مفتوح، عيب خياطة) والحد 1؛ الدفعة مرفوضة. الثانوي 8 (الحد 10).")); qcCalc();
+    _exTeeImages().then(im => {
+      const put = (wrap, src) => { if (!wrap || !src || !wrap.isConnected) return; const id = _qcId(); _qcPend[id] = src; _qcPhSet(wrap, _qcPhIds(wrap).concat(id)); };
+      put(document.getElementById("qc-prodwrap"), im.prod); put(rowsEl[0], im.seam); put(rowsEl[1], im.hem);
+    });
+  },
+  fab: () => {
+    _exSet("qf-fabric", "Penye 30/1 Beyaz"); _exSet("qf-supplier", t3("Tedarikçi A", "Supplier A", "المورد أ")); _exSet("qf-po", "IP-221 / Parti 7"); _exSet("qf-limit", 40);
+    const c = document.getElementById("qf-rolls"); if (c) c.innerHTML = "";
+    [ [ "T-01", 91.4, 152.4, [ 10, 5, 4, 3 ] ], [ "T-02", 91.4, 152.4, [ 40, 30, 20, 10 ] ], [ "T-03", 88.2, 152.4, [ 6, 3, 1, 0 ] ] ].forEach(r => { qfAddRoll(); const rows = document.querySelectorAll("#qf-rolls .qf-roll"), e = rows[rows.length - 1]; e.querySelector(".qf-no").value = r[0]; e.querySelector(".qf-len").value = r[1]; e.querySelector(".qf-w").value = r[2]; r[3].forEach((n, i) => { e.querySelector(".qf-p" + (i + 1)).value = n; }); });
+    _exSet("qf-note", _exTag() + t3("T-02 topunda yoğun delik ve leke; tedarikçiye bildirildi.", "Roll T-02 has many holes and stains; the supplier was informed.", "الرول T-02 فيه خروم وبقع كتير؛ اتبلّغ المورد.")); qfCalc();
+  },
+  cmp: () => {
+    _exSet("cm-src", "cust"); _exSet("cm-sev", "c"); _exSet("cm-customer", _exC("next", "Next")); _exSet("cm-style", "Kadın Pantolon 8802"); _exSet("cm-po", "PO-4475"); _exSet("cm-qty", 60);
+    _exSet("cm-desc", _exTag() + t3("Next teslimatında 60 adet pantolonda kırık iğne parçası bulundu.", "A broken needle fragment was found in 60 trousers of the Next delivery.", "اتلقى جزء إبرة مكسورة في 60 بنطلون من شحنة Next."));
+    _exSet("cm-status", "prog"); _exSet("cm-owner", t3("Kalite Müdürü", "Quality Manager", "مدير الجودة")); _exSet("cm-due", _exDate(7));
+    [ t3("İğne parçası kumaşta kaldı", "The needle fragment stayed in the fabric", "جزء الإبرة فضل في القماش"), t3("İğne değişimi kaydı tutulmuyor", "Needle changes are not recorded", "تغيير الإبر مش متسجّل"), t3("Prosedürde değişim sıklığı tanımlı değil", "The procedure has no change frequency", "الإجراء مفيهوش تكرار التغيير"), t3("Operatör eğitimi yetersiz", "Operator training is weak", "تدريب العامل ضعيف"), t3("Eğitim planında iğne kontrolü yok", "The training plan has no needle check", "خطة التدريب مفيهاش فحص الإبر") ].forEach((w, i) => _exSet("cm-w" + (i + 1), w));
+    _exSet("cm-d1", t3("Kalite, hat şefi, bakım", "Quality, line chief, maintenance", "الجودة، رئيس الخط، الصيانة")); _exSet("cm-d2", t3("Next teslimatında 60 pantolonda metal parça; PO-4475.", "Metal part in 60 trousers of the Next delivery; PO-4475.", "جزء معدني في 60 بنطلون من شحنة Next؛ PO-4475."));
+    _exSet("cm-d3", t3("Tüm stok metal dedektörden geçirildi.", "All stock was passed through the metal detector.", "كل المخزون اتمرر على كاشف المعادن.")); _exSet("cm-d4", t3("İğne değişim sıklığı tanımsız.", "Needle change frequency is undefined.", "تكرار تغيير الإبر مش محدد."));
+    _exSet("cm-d5", t3("İğne değişim prosedürü ve formu eklendi.", "A needle change procedure and form were added.", "اتضاف إجراء ونموذج لتغيير الإبر.")); _exSet("cm-d6", t3("Hat 3'te 2 hafta izleniyor.", "Being monitored on Line 3 for 2 weeks.", "بيتتابع على الخط 3 لمدة أسبوعين."));
+  },
+  dhu: () => {
+    _exSet("dh-line", t3("Hat 3", "Line 3", "الخط 3")); _exSet("dh-style", "Erkek Gömlek 2417"); _exSet("dh-po", "PO-4471"); _exSet("dh-insp", 400); _exSet("dh-du", 14); _exSet("dh-tgt", 3);
+    const c = document.getElementById("dh-defs"); if (c) c.innerHTML = "";
+    [ [ 0, 10 ], [ 3, 8 ] ].forEach(d => { dhuAddDef(); const rows = document.querySelectorAll("#dh-defs .dh-row"), row = rows[rows.length - 1]; row.querySelector(".dh-n").value = _exDef(d[0]); row.querySelector(".dh-q").value = d[1]; });
+    _exSet("dh-note", _exTag() + t3("Hat 3 sabah vardiyası; iğne değişimi gecikti.", "Line 3 morning shift; needle change was late.", "الخط 3 وردية الصبح؛ تغيير الإبرة اتأخر.")); dhuLive();
+  },
+  fmea: () => {
+    _exSet("fm-title", t3("Dikim hattı — gömlek yaka", "Sewing line — shirt collar", "خط الخياطة — ياقة القميص")); _exSet("fm-team", t3("Kalite, hat şefi, bakım", "Quality, line chief, maintenance", "الجودة، رئيس الخط، الصيانة"));
+    const c = document.getElementById("fm-rows"); if (c) c.innerHTML = "";
+    const rows = [ [ [ "Yaka takma", "Collar attaching", "تركيب الياقة" ], [ "Yaka çarpık dikilir", "Collar sewn crooked", "الياقة بتتخيط مايلة" ], [ "Müşteri iadesi", "Customer return", "مرتجع عميل" ], [ "Operatör becerisi", "Operator skill", "مهارة العامل" ], [ "Hat sonu kontrol", "End-of-line check", "فحص آخر الخط" ], 8, 5, 4, [ "Yaka şablonu kullan", "Use a collar template", "استخدام شابلون للياقة" ] ],
+      [ [ "Pres", "Pressing", "الكي" ], [ "Yanık / leke", "Burn / stain", "حرق / بقعة" ], [ "Ürün kaybı", "Product loss", "خسارة منتج" ], [ "Sıcaklık ayarı", "Temperature setting", "ضبط الحرارة" ], [ "Sıcaklık takibi", "Temperature monitoring", "متابعة الحرارة" ], 6, 3, 3, null ],
+      [ [ "Metal kontrol", "Metal check", "فحص المعادن" ], [ "Kırık iğne ürün içinde kalır", "Broken needle stays in product", "إبرة مكسورة بتفضل في المنتج" ], [ "Müşteriye zarar", "Harm to customer", "ضرر للعميل" ], [ "İğne değişim kaydı yok", "No needle change record", "مفيش سجل تغيير إبر" ], [ "Yok", "None", "مفيش" ], 10, 2, 5, [ "Metal dedektör", "Metal detector", "كاشف معادن" ] ] ];
+    rows.forEach(r => { fmAddRow(); const all = document.querySelectorAll("#fm-rows .fm-row"), e = all[all.length - 1], v = (cls, x) => { e.querySelector("." + cls).value = _qcLang(x); };
+      v("fm-step", r[0]); v("fm-mode", r[1]); v("fm-eff", r[2]); v("fm-cause", r[3]); v("fm-ctrl", r[4]); e.querySelector(".fm-s").value = r[5]; e.querySelector(".fm-o").value = r[6]; e.querySelector(".fm-d").value = r[7];
+      if (r[8]) { v("fm-act", r[8]); e.querySelector(".fm-own").value = t3("Kalite Müdürü", "Quality Manager", "مدير الجودة"); e.querySelector(".fm-due").value = _exDate(14); } });
+    _exSet("fm-note", _exTag() + t3("LC Waikiki gömlek siparişi için hazırlandı.", "Prepared for the LC Waikiki shirt order.", "اتعمل لأوردر قمصان LC Waikiki.")); fmLive();
+  },
+  lab: () => {
+    _exSet("lb-item", "Penye 30/1 Beyaz"); _exSet("lb-batch", t3("Parti 7", "Batch 7", "الدفعة 7")); _exSet("lb-cust", _exC("inditex", "Inditex") + " / PO-3902"); _exSet("lb-lab", t3("Dahili laboratuvar / LB-2026-114", "In-house laboratory / LB-2026-114", "المعمل الداخلي / LB-2026-114"));
+    const c = document.getElementById("lb-rows"); if (c) c.innerHTML = "";
+    const add = (id, o) => { _exSet("lb-add", id); lbAddRow(); const all = document.querySelectorAll("#lb-rows .lb-row"), e = all[all.length - 1]; Object.keys(o).forEach(k => { const el = e.querySelector("." + k); if (el) el.value = o[k]; }); };
+    add("wash_cc", { "lb-v": 4.5 }); add("rub_wet", { "lb-v": 2.5 }); add("shr_l", { "lb-a": 50, "lb-b": 47.5 }); add("gsm", { "lb-a": 160, "lb-b": 166 }); add("ph", { "lb-v": 6.8 });
+    _exSet("lb-note", _exTag() + t3("Yaş sürtme haslığı şartnamenin altında; boyahane bilgilendirildi.", "Wet rubbing fastness is below the specification; the dye house was informed.", "ثبات الاحتكاك المبلل أقل من المواصفات؛ اتبلّغت المصبغة.")); lbLive();
+  },
+  sup: () => {
+    _exSet("su-name", t3("Tedarikçi A", "Supplier A", "المورد أ")); _exSet("su-cat", "fabric"); _exSet("su-del", 20); _exSet("su-ot", 18); _exSet("su-q", 88); _exSet("su-c", 80); _exSet("su-s", 70); _exSet("su-p", 60);
+    _exSet("su-note", _exTag() + t3("Gecikmeler iplik kaynaklı; " + _exC("lcwaikiki", "LC Waikiki") + " siparişlerini etkiledi. İyileştirme planı istendi.", "Delays came from yarn; they affected " + _exC("lcwaikiki", "LC Waikiki") + " orders. An improvement plan was requested.", "التأخير من الخيط؛ أثّر على أوردرات " + _exC("lcwaikiki", "LC Waikiki") + ". اتطلبت خطة تحسين.")); suLive();
+  }
+};
+function qcFillExample(tab) {
+  const dlg = document.querySelector("[data-qc-dlg]"); if (!dlg || !QC_EX[tab]) return;
+  QC_EX[tab]();
+  _qcExampleOn = tab;
+  const hint = dlg.querySelector(".qc-hint");
+  if (hint && !dlg.querySelector(".qc-exbar")) hint.insertAdjacentHTML("afterend", `<div class="qc-exbar">📝 ${t3("Örnek dolduruldu. Bu bilgiler gerçek değildir: aşağıdaki Sonuç bölümünün nasıl hesaplandığına bakın. İsterseniz değerleri değiştirip deneyin; kaydetmeden Vazgeç ile kapatabilirsiniz.", "Example filled in. This information is not real: see how the Result section is calculated below. Feel free to change the values and try; you can close with Cancel without saving.", "اتملا مثال. المعلومات دي مش حقيقية: شوف إزاي قسم النتيجة تحت بيتحسب. جرّب غيّر القيم؛ وتقدر تقفل بـ إلغاء من غير حفظ.")}</div>`);
+  const res = dlg.querySelector("#qc-res, #qf-sum, #dh-res, #fm-sum, #lb-sum, #su-res"); if (res) res.scrollIntoView({ block: "center" });
+}
+function qcOpenExample(tab) {
+  if (!_qcCan()) return;
+  if (tab === "aql") openQcForm("", _qcUI.dept); else if (tab === "fab") openQfForm("", _qcUI.dept); else qgOpenForm(tab, "", _qcUI.dept);
+  qcFillExample(tab);
+}
+function _qcExampleBlock() {
+  if (!_qcExampleOn) return false;
+  if (!confirm(t3("Bu form örnek verilerle dolduruldu. Örnek bilgiler gerçek kayıt olarak kaydedilsin mi?\n\nHayır derseniz kayıt yapılmaz; formu kapatabilir veya değiştirebilirsiniz.", "This form was filled with example data. Save the example as a real record?\n\nIf you say No nothing is saved; you can close or edit the form.", "الفورم ده اتملا ببيانات مثال. تحفظ المثال كسجل حقيقي؟\n\nلو قلت لأ مفيش حاجة هتتحفظ؛ تقدر تقفل أو تعدّل الفورم."))) return true;
+  _qcExampleOn = ""; return false;
+}
+
+// ═══ HATA KATALOĞU VE FOTOĞRAFLAR (AQL) (28.11.2026) ═══
+// Katalog: sık dikiş ve kumaş hataları; hata adı seçilince sınıfı (kritik/majör/minör) önerilir. Fotoğraf: her hata satırına en çok 3 fotoğraf; kayıt belgesine DEĞİL, portalın dosya deposuna ("ems_csr_files", depo "qc", tür "photo") yazılır,
+// kayıtta yalnız fotoğraf kimlikleri (defs[].ph) durur. Kaydedilmeden kapatılırsa hiçbir şey yazılmaz. Tek muayene PDF'inde "Hata Fotoğrafları" bölümü olur. Silinen hata satırının fotoğrafı kayıt kaydedilince silinir (silme yetkisi yöneticide).
+// Defect catalogue with suggested class; up to 3 photos per defect row stored in the portal's file store (not in the record), shown in the single-inspection PDF.
+QC_DEFECTS.push(
+  [ "Sökük dikiş", "Open seam", "درز مفتوح" ], [ "Dikiş hatası (genel)", "Stitching defect (general)", "عيب خياطة (عام)" ], [ "Eğri / kayık dikiş", "Crooked seam", "درز مايل" ],
+  [ "Büzgülü dikiş", "Puckered seam", "درز مجعّد" ], [ "Dikiş payı yetersiz", "Insufficient seam allowance", "حاشية درز غير كافية" ], [ "Tekrar dikiş izi", "Re-sew mark", "أثر إعادة خياطة" ],
+  [ "Kırışık veya ütü izi", "Wrinkle or pressing mark", "تجعيد أو أثر كي" ], [ "Fermuar dalgalı veya takılıyor", "Wavy or sticking zipper", "سوستة متموجة أو بتعلّق" ], [ "Düğme deliği hatası", "Buttonhole defect", "عيب عروة الزرار" ], [ "Etiket yanlış yerde", "Label in wrong position", "الليبل في مكان غلط" ]
+);
+const QC_DEFECT_CLS = [ "ma", "ma", "ma", "ma", "ma", "ma", "ma", "ma", "mi", "mi", "mi", "c", "ma", "ma", "mi", "mi", "ma", "mi", "mi", "ma", "ma", "mi" ];
+function qcDefPick(inp) {
+  const v = String(inp.value || "").trim().toLocaleLowerCase(); if (!v) return;
+  const i = QC_DEFECTS.findIndex(d => d.some(x => x.toLocaleLowerCase() === v));
+  if (i < 0 || !QC_DEFECT_CLS[i]) return;
+  const w = inp.closest(".qc-dwrap"), sel = w && w.querySelector(".qc-dk"); if (sel) sel.value = QC_DEFECT_CLS[i];
+  qcCalc();
+}
+const _qcPend = {};
+const QC_PH_MAX = 3;
+const _qcPhIds = row => { try { return JSON.parse(row.dataset.ph || "[]"); } catch (e) { return []; } };
+function _qcPhSet(row, ids) { row.dataset.ph = JSON.stringify(ids); _qcPhRender(row); }
+function _qcPhRender(row) {
+  const box = row && row.querySelector(".qc-dph"); if (!box) return;
+  const ids = _qcPhIds(row), mx = +row.dataset.max || QC_PH_MAX;
+  box.innerHTML = ids.map(id => `<span class="qc-ph"><img data-qph="${id}" alt="" style="visibility:hidden"><button type="button" class="qc-ph-x" onclick="qcPhDel(this, '${id}')" aria-label="${escHtml(t3("Fotoğrafı kaldır", "Remove photo", "شيل الصورة"))}">✕</button></span>`).join("")
+    + (ids.length < mx ? `<button type="button" class="ug-btn qc-ph-add" onclick="qcPhAdd(this)">📷 ${t3("Fotoğraf ekle", "Add photo", "ضيف صورة")}${ids.length ? " (" + ids.length + "/" + mx + ")" : ""}</button>` : "");
+  box.querySelectorAll("img[data-qph]").forEach(im => {
+    const id = im.dataset.qph, show = d => { if (d && im.isConnected) { im.src = d; im.style.visibility = "visible"; im.onclick = () => { try { _ugLightbox(d); } catch (e) {} }; } };
+    if (_qcPend[id]) show(_qcPend[id]); else _loadDocFileData("qc", id, "photo", show);
+  });
+}
+function qcPhAdd(btn) {
+  const row = btn.closest(".qc-dwrap"); if (!row) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+  inp.addEventListener("change", ev => {
+    const f = ev.target.files && ev.target.files[0]; inp.remove(); if (!f) return;
+    _processUploadedFileToImage(f, 1100, dataUrl => { const id = _qcId(); _qcPend[id] = dataUrl; _qcPhSet(row, _qcPhIds(row).concat(id)); }, () => alert(t3("Dosya okunamadı.", "Could not read the file.", "معرفناش نقرا الملف.")));
+  }, { once: true });
+  document.body.appendChild(inp); inp.click();
+}
+function qcPhDel(btn, id) {
+  const row = btn.closest(".qc-dwrap"); if (!row) return;
+  if (!confirm(t3("Bu fotoğraf kaldırılsın mı?", "Remove this photo?", "عايز تشيل الصورة دي؟"))) return;
+  _qcPhSet(row, _qcPhIds(row).filter(x => x !== id));
+}
+// Kayıt sonrası: bekleyen fotoğrafları yaz, kaldırılanları sil
+function _qcPhCommit(oldDefs, newDefs) {
+  const ids = defs => { const a = []; (defs || []).forEach(d => (d.ph || []).forEach(i => a.push(i))); return a; };
+  const oldIds = ids(oldDefs), newIds = ids(newDefs);
+  newIds.forEach(id => { if (_qcPend[id]) _saveDocFileData("qc", id, "photo", _qcPend[id], ok => { if (!ok) alert(t3("Bir hata fotoğrafı kaydedilemedi.", "A defect photo could not be saved.", "مقدرناش نحفظ صورة عيب.")); }); });
+  oldIds.filter(id => newIds.indexOf(id) < 0).forEach(id => { try { _deleteDocFileData("qc", id, "photo"); } catch (e) {} });
+  Object.keys(_qcPend).forEach(k => { delete _qcPend[k]; });
+}
+async function _qcLoadPhotos(it) {
+  const ids = []; (it.defs || []).forEach(d => (d.ph || []).forEach(i => ids.push(i))); if (it.prodPh) ids.push(it.prodPh); const map = {};
+  await Promise.all(ids.map(id => Promise.race([ new Promise(res => _loadDocFileData("qc", id, "photo", d => { if (d) map[id] = d; res(); })), new Promise(res => setTimeout(res, 20000)) ])));
+  return map;
+}
+const _qcPhotosHtml = (it, map) => {
+  const items = []; (it.defs || []).forEach(d => (d.ph || []).forEach(id => { if (map && map[id]) items.push({ src: map[id], d: d }); }));
+  if (!items.length) return "";
+  const card = (x, n) => { const c = QC_CLASSES.find(k => k.k === x.d.k) || QC_CLASSES[2]; return `<div style="width:calc(50% - 5px); border:1px solid #CBD5E1; border-radius:8px; overflow:hidden;"><div style="background:#F1F5F9; display:flex; align-items:center; justify-content:center; height:180px;"><img src="${x.src}" style="max-width:100%; max-height:180px; display:block;" alt=""></div><div style="padding:5px 10px; font-size:11.5px; font-weight:700;"><span style="color:${c.c};">${escHtml(_qcL(c))}</span> · ${escHtml(x.d.name || "—")} <span style="color:#64748B; font-weight:600;">(${n + 1})</span></div></div>`; };
+  const rows = []; for (let i = 0; i < items.length; i += 2) rows.push(`<div style="display:flex; gap:10px; margin-bottom:10px;">${card(items[i], i)}${items[i + 1] ? card(items[i + 1], i + 1) : ""}</div>`);
+  return `<div>${_qgTitle("📷", t3("Hata Fotoğrafları", "Defect Photos", "صور العيوب"))}${rows[0]}</div>${rows.slice(1).join("")}`;
+};
+function qcPdfOne(id) {
+  if (!_qcIsAdmin()) return; const it = _qcFind(id); if (!it) return;
+  _qcLoadPhotos(it).then(map => _qcSavePdf(() => _qcAqlReportHtml(it, map), "NSCS_AQL_Muayene_" + _qcFile(it.style) + "_" + it.date + ".pdf"));
+}
+
+const _qcProdPhotoHtml = (it, map) => (it.prodPh && map && map[it.prodPh]) ? `<div style="margin:12px 0; border:1px solid #CBD5E1; border-radius:8px; overflow:hidden;"><div style="background:#F1F5F9; display:flex; align-items:center; justify-content:center; height:200px;"><img src="${map[it.prodPh]}" style="max-width:100%; max-height:200px; display:block;" alt=""></div><div style="padding:5px 10px; font-size:11.5px; font-weight:700; color:#334155;">📷 ${t3("Ürün", "Product", "المنتج")}: ${escHtml(it.style || "—")}</div></div>` : "";
+
+let _qcFmOpen = false;
+const _qcPa = (n, c, p) => { if (p <= 0) return 1; if (p >= 1) return 0; const lf = [ 0 ]; for (let i = 1; i <= n; i++) lf[i] = lf[i - 1] + Math.log(i); let s = 0; for (let d = 0; d <= c && d <= n; d++) s += Math.exp(lf[n] - lf[d] - lf[n - d] + d * Math.log(p) + (n - d) * Math.log(1 - p)); return Math.min(1, s); };
+function _qcFormulaHtml(plan, lot) {
+  const f = x => String(x).replace(".", currentLang === "en" ? "." : ","), pa = k => Math.round(_qcPa(plan.n, plan.ac[k], plan.aql[k] / 100) * 1000) / 10;
+  const rows = QC_AQLS.map(a => { const p = _qcPlan(lot, { ma: a, mi: a }), m1 = a === plan.aql.ma, m2 = a === plan.aql.mi;
+    return `<tr class="${m1 || m2 ? "on" : ""}"><td>${QC_AQL_COMMON.indexOf(a) >= 0 ? "★ " : ""}${f(a)}</td><td>${p.ac.ma}</td><td>${p.ac.ma + 1}</td><td>${p.n}</td><td>${[ m1 ? t3("majör", "major", "رئيسي") : "", m2 ? t3("minör", "minor", "ثانوي") : "" ].filter(Boolean).join(" + ")}</td></tr>`; }).join("");
+  const shifted = plan.code !== plan.code0 ? ` <span class="ug-muted">(${t3("AQL nedeniyle numune kaydı", "sample shifted by the AQL", "العينة اتحركت بسبب AQL")}: ${plan.code} → ${plan.nStd})</span>` : "";
+  return `<details class="qc-formula" ${_qcFmOpen ? "open" : ""} ontoggle="_qcFmOpen = this.open"><summary>🧮 ${t3("Formül ve AQL tablosu (bu parti için)", "Formula and AQL table (for this lot)", "المعادلة وجدول AQL (للدفعة دي)")}</summary><div class="qc-formula-b">
+    <ol><li>${t3("Parti", "Lot", "الدفعة")} <b>${lot}</b> → ${t3("kod harfi", "code letter", "حرف الكود")} <b>${plan.code0}</b> → ${t3("standart numune", "standard sample", "العينة القياسية")} <b>${plan.n0}</b>${shifted}</li>
+      <li>${t3("Kabul sayısı", "Accept number", "رقم القبول")}: <b>Ac = DİZİ[(AQL ${t3("sırası", "rank", "ترتيب")} − 4) + (${t3("kod sırası", "code rank", "ترتيب الكود")} − 8)]</b>, DİZİ = 0, 1, 2, 3, 5, 7, 10, 14, 21 · <b>Re = Ac + 1</b></li>
+      <li>${t3("Majör", "Major", "رئيسي")} AQL ${f(plan.aql.ma)} → Ac = <b>${plan.ac.ma}</b>, Re = ${plan.ac.ma + 1} · ${t3("Minör", "Minor", "ثانوي")} AQL ${f(plan.aql.mi)} → Ac = <b>${plan.ac.mi}</b>, Re = ${plan.ac.mi + 1} · ${t3("Kritik", "Critical", "حرج")} → Ac = <b>0</b>, Re = 1</li>
+      <li>${t3("Kabul olasılığı (parti tam AQL kadar hatalıysa)", "Acceptance probability (if the lot is exactly at the AQL)", "احتمال القبول (لو الدفعة على الـ AQL بالظبط)")}: ${t3("majör", "major", "رئيسي")} <b>%${pa("ma")}</b> · ${t3("minör", "minor", "ثانوي")} <b>%${pa("mi")}</b> <span class="ug-muted">(${t3("binom dağılımı", "binomial", "توزيع ذو الحدين")})</span></li></ol>
+    <div class="ug-muted" style="margin:6px 0;">★ ${t3("Yaygın AQL değerleri. Küçük AQL = daha sıkı kabul.", "Common AQL values. A smaller AQL means stricter acceptance.", "قيم AQL الشائعة. AQL أصغر = قبول أشد.")}</div>
+    <table class="qc-ftbl"><thead><tr><th>AQL</th><th>${t3("Kabul (Ac)", "Accept (Ac)", "قبول (Ac)")}</th><th>${t3("Ret (Re)", "Reject (Re)", "رفض (Re)")}</th><th>${t3("Numune", "Sample", "العينة")}</th><th>${t3("Seçili", "Selected", "المختار")}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 </script>
 <style id="avans-css">
@@ -87861,7 +88085,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 21:30";
+const EMS_BUILD = "2026-11-28 22:00";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
