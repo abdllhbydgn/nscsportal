@@ -33,6 +33,7 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - Arapça (arapca) ve nscstr özetleri: arşivde "17.11.2026" ve "Arapça" kayıtları.
 
 ## Son notlar (en yeni üstte)
+- 2026-11-28: Dal `claude/kalite-kontrol` (main değil, onay bekliyor): Üretim menüsüne "Kalite Kontrol" (`openQc`, `<script id="qc-module">`, belge `qc_aql_YYYY_MM`, yetki `qc`); 1. sekme AQL Muayene (ISO 2859-1). Sıradaki sekmeler (her biri önce kullanıcıya gösterilir): Şikâyet kaydı, 8D/5 Neden, FMEA, DHU, Lab test, Tedarikçi puan kartı. Yeni sekme = `QC_TABS` dizisine satır.
 - 2026-11-23: Token tasarrufu: eski HAFIZA → `HAFIZA_ARSIV.md`; CLAUDE.md'den Ür-Ge/Kimyasal/Ziyaretçi bölümleri `docs/MODULLER.md`'ye taşındı, eski satır numaralı dosya haritası kaldırıldı (index.html ~86.000 satır). Site dışı işler: şeffaf/HD kaşe, Arapça iş sözleşmesi düzenleme (Word+PDF).
 - 2026-11-22: Admin Paneli'nde "Yasal Dökümanlar" (`legalDocs`, `_ahubOpenLegalDocs`): Prosedürler'deki "yasal/legal" klasörleri orada açılır, Prosedürler listesinden gizlenir (veri taşınmadı). Şirket Profili Admin Paneli'nde, sol menüde yok.
 - 2026-11-21: Sertifikalar = 23 kişisel sertifika (`sertifikalar/`, kimlik no/barkod/QR gizli); Hakkımızda'da "EMS" geçmemeli; Mısır+Türkiye saatleri (Arapça Öğren, nscstr).
