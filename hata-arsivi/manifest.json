@@ -52,7 +52,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Atkı ipliğinin boncuklanması",
   "en": "Weft yarn pilling",
   "ar": "تكوّر خيط اللحمة",
@@ -91,7 +91,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Kalın çözgü",
   "en": "Thick warp",
   "ar": "سداة سميكة",
@@ -104,7 +104,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "İnce çözgü",
   "en": "Thin warp",
   "ar": "سداة رفيعة",
@@ -169,7 +169,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Uyumsuz lif",
   "en": "Mismatched fibre",
   "ar": "ألياف غير متوافقة",
@@ -182,7 +182,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Lif düğümlenmesi",
   "en": "Neps (fibre knots)",
   "ar": "عقد ألياف",
@@ -208,7 +208,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Cımbar izi",
   "en": "Pin (clip) mark",
   "ar": "علامة الكلاب",
@@ -221,7 +221,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Lot farkı",
   "en": "Lot variation",
   "ar": "فرق لوط",
@@ -286,7 +286,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "baski",
   "tr": "Baskı renk farkı",
   "en": "Print colour difference",
   "ar": "فرق لون الطباعة",
@@ -299,7 +299,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "baski",
   "tr": "Baskı hatası",
   "en": "Print defect",
   "ar": "عيب طباعة",
@@ -312,7 +312,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Boyanın sızması",
   "en": "Dye bleeding",
   "ar": "نزول الصبغة",
@@ -325,7 +325,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Boyama hatası",
   "en": "Dyeing defect",
   "ar": "عيب صباغة",
@@ -364,7 +364,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Yumru",
   "en": "Slub",
   "ar": "نتوء خيط",
@@ -372,7 +372,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Kalın iplik",
   "en": "Thick yarn",
   "ar": "خيط سميك",
@@ -388,7 +388,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Renkli nokta",
   "en": "Color spot",
   "ar": "نقطة ملونة",
@@ -396,7 +396,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Kimyasal nokta",
   "en": "Chemical spot",
   "ar": "بقعة كيميائية",
@@ -412,7 +412,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Uyumsuz iplik",
   "en": "Foreign yarn",
   "ar": "خيط غريب",
@@ -420,7 +420,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "iplik",
   "tr": "Düğüm",
   "en": "Knot",
   "ar": "عقدة",
@@ -428,7 +428,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Germe izi",
   "en": "Stenter mark",
   "ar": "علامة الشد (رامة)",
@@ -436,7 +436,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "tr": "Kırışık izi",
   "en": "Crease mark",
   "ar": "علامة تكسير",
@@ -1420,7 +1420,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1048",
   "tr": "Düzensiz nakış, hatalı konum veya yanlış renk",
@@ -1431,7 +1431,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1049",
   "tr": "Marka adı veya logo nakış hatası (yanlış yazım veya eksik harf)",
@@ -1442,7 +1442,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1050",
   "tr": "Nakış çevresinde iğne hasarı",
@@ -1453,7 +1453,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1051",
   "tr": "Nakış çevresinde buruşma",
@@ -1469,7 +1469,7 @@
   }
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1052",
   "tr": "Aplike kumaşta hasar",
@@ -1480,7 +1480,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1053",
   "tr": "Sağlam tutmayan nakış veya aplike, temizlenmemiş alt destek veya çok uzun atlama iplikleri",
@@ -1496,7 +1496,7 @@
   }
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1054",
   "tr": "Nakış hataları, sağlam olmayan veya kopuk nakışlar",
@@ -1507,7 +1507,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "baski",
+  "g": "nakis",
   "main": "112",
   "code": "1227",
   "tr": "Pulların (payetlerin) sökülmesi",
@@ -2515,7 +2515,7 @@
   }
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "main": "105",
   "code": "1079",
   "tr": "Ürün içinde anlaşılan standart dışı ton farkı",
@@ -2542,7 +2542,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "main": "105",
   "code": "1080",
   "tr": "Asorti içinde shade band dışı ton farkı",
@@ -2553,7 +2553,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "main": "105",
   "code": "1153",
   "tr": "Kumaşta boya akması",
@@ -2564,7 +2564,7 @@
   "src": "LC Waikiki"
  },
  {
-  "g": "kumas",
+  "g": "boya",
   "main": "105",
   "code": "1155",
   "tr": "Aşınma nedeniyle renk değişimi",
