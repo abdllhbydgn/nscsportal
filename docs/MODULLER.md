@@ -44,3 +44,4 @@
 - AQL uyarı bandı: sıkılık Gevşek veya Sıkı seçilince formda limitlerin üstünde ve PDF raporun başında 'GEVŞEK / SIKI MUAYENE' bandı çıkar.
 - AQL muayene türleri: Ara Kontrol (`in`), Band İçi Proses Kontrol (`proc`), Final Kontrol (`final`); yardım metinleri 3 dilde güncellendi.
 - Hata Fotoğrafı Arşivi (AQL): depodaki `hata-arsivi/manifest.json` listesinden galeri; arama, sınıf süzgeci, büyütme; formda 'Arşivden hata seç' → 'Forma ekle'. Başlangıçta boş.
+- Hata Fotoğrafı Arşivi: 7 grup, kod/sınıf/not/tanım/foto; arama + grup + sınıf süzgeci; AQL formunda hata adı listesine arşiv adları eklenir (sınıf otomatik); Kumaş Kontrol formunda 'Bulunan Hata Türleri' (adet + foto) ve PDF'te hata tanımları.
