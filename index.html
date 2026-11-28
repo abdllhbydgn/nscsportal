@@ -85258,6 +85258,91 @@ _qgRegister("lab", {
       <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.lab.method()}</div>${_qcFoot()}`;
   }
 }, [ "orgu", "boya", "iplik", "baski", "nakis", "konfeksiyon" ]);
+
+// ═══ TEDARİKÇİ PUAN KARTI (28.11.2026) ═══ aylık tedarikçi değerlendirmesi; puan = Σ (ağırlık × kriter puanı) / 100.
+// Ağırlıklar: Kalite 40, Teslimat 25, Uyum 15, Servis 10, Fiyat 10. Teslimat puanı = zamanında teslimat % = zamanında / toplam teslimat × 100.
+// Kalite puanı o ayın AQL ve kumaş muayene kayıtlarından otomatik hesaplanabilir (kabul edilen / toplam muayene × 100; tedarikçi adı "tedarikçi veya bölüm" alanında geçen kayıtlar).
+// Sınıf: A ≥ 90, B 75–89,9, C 60–74,9, D < 60 (riskli). Monthly supplier scorecard: score = Σ(weight × criterion score) / 100; on-time delivery % = on-time / total deliveries × 100.
+const SUP_W = [ { k: "q", w: 40, tr: "Kalite", en: "Quality", ar: "الجودة" }, { k: "d", w: 25, tr: "Teslimat (zamanında %)", en: "Delivery (on-time %)", ar: "التسليم (في الميعاد %)" }, { k: "c", w: 15, tr: "Uyum ve sertifikalar", en: "Compliance and certificates", ar: "الالتزام والشهادات" }, { k: "s", w: 10, tr: "Servis ve iletişim", en: "Service and communication", ar: "الخدمة والتواصل" }, { k: "p", w: 10, tr: "Fiyat ve maliyet", en: "Price and cost", ar: "السعر والتكلفة" } ];
+const SUP_CAT = [ { k: "yarn", tr: "İplik", en: "Yarn", ar: "خيوط" }, { k: "fabric", tr: "Kumaş", en: "Fabric", ar: "قماش" }, { k: "trim", tr: "Aksesuar / Malzeme", en: "Trim / Material", ar: "إكسسوار / خامات" }, { k: "chem", tr: "Kimyasal / Boya", en: "Chemical / Dye", ar: "كيماويات / صبغات" }, { k: "sub", tr: "Taşeron", en: "Subcontractor", ar: "مقاول من الباطن" }, { k: "other", tr: "Diğer", en: "Other", ar: "أخرى" } ];
+const SUP_G = { A: { c: "#16A34A", tr: "A · Stratejik tedarikçi", en: "A · Strategic supplier", ar: "A · مورد استراتيجي" }, B: { c: "#0EA5E9", tr: "B · Onaylı tedarikçi", en: "B · Approved supplier", ar: "B · مورد معتمد" }, C: { c: "#F59E0B", tr: "C · İzlemede, iyileştirme planı istenir", en: "C · Under watch, improvement plan required", ar: "C · تحت المراقبة، مطلوب خطة تحسين" }, D: { c: "#DC2626", tr: "D · Riskli, yönetim kararı gerekir", en: "D · At risk, management decision needed", ar: "D · خطر، مطلوب قرار إدارة" } };
+const _supCat = k => SUP_CAT.find(x => x.k === k) || SUP_CAT[SUP_CAT.length - 1];
+const _supGrade = s => s >= 90 ? "A" : s >= 75 ? "B" : s >= 60 ? "C" : "D";
+const _supOtd = (n, m) => n > 0 ? m * 100 / n : 0;
+const _supScore = sc => Math.round(SUP_W.reduce((a, x) => a + x.w * (sc[x.k] || 0), 0)) / 100;
+const _supSc = it => ({ q: it.q || 0, d: _supOtd(it.deliv, it.onTime), c: it.c || 0, s: it.s || 0, p: it.p || 0 });
+function _supQuality(name, date) {
+  const ym = _qcYm(date), nm = _qcLow(String(name || "").trim()); if (!nm) return null;
+  const hit = (x, f) => _qcLow(f || "").indexOf(nm) >= 0;
+  const l = ((_qcByMonth[ym] || []).filter(x => hit(x, x.source))).concat((_qfByMonth[ym] || []).filter(x => hit(x, x.supplier)));
+  return l.length ? { n: l.length, ok: l.filter(x => !x.fail).length, pct: l.filter(x => !x.fail).length * 100 / l.length } : null;
+}
+function suAuto() {
+  const r = _supQuality(_qcV("su-name"), _qcV("qg-date") || _qcToday()), box = document.getElementById("su-auto");
+  if (!r) { if (box) box.textContent = t3("Bu ay için bu tedarikçinin muayene kaydı bulunamadı (tedarikçi adı AQL veya kumaş kaydındaki \"Tedarikçi veya Bölüm\" alanında geçmeli).", "No inspection record found for this supplier this month (the name must appear in the \"Supplier or Department\" field of the AQL or fabric record).", "مفيش سجل فحص للمورد ده الشهر ده (الاسم لازم يظهر في خانة \"المورد أو القسم\" في سجل AQL أو القماش)."); return; }
+  document.getElementById("su-q").value = Math.round(r.pct * 10) / 10;
+  if (box) box.textContent = r.ok + " / " + r.n + " " + t3("muayene kabul edildi", "inspections accepted", "فحص مقبول"); suLive();
+}
+function suLive() {
+  const box = document.getElementById("su-res"); if (!box) return null;
+  const n = Math.floor(_qgNum(_qcV("su-del"))), m = Math.floor(_qgNum(_qcV("su-ot"))), v = k => _qcV("su-" + k) === "" ? null : _qgNum(_qcV("su-" + k));
+  const sc = { q: v("q"), d: _supOtd(n, m), c: v("c"), s: v("s"), p: v("p") };
+  if (n < 1 || [ sc.q, sc.c, sc.s, sc.p ].some(x => x == null)) { box.innerHTML = `<div class="ug-muted">${t3("Teslimat sayısını ve dört puanı (kalite, uyum, servis, fiyat) girin; puan ve sınıf otomatik hesaplanır.", "Enter the delivery counts and four scores (quality, compliance, service, price); the score and grade are calculated automatically.", "اكتب عدد التسليمات والدرجات الأربع (الجودة، الالتزام، الخدمة، السعر)؛ الدرجة والفئة بتتحسب لوحدها.")}</div>`; return null; }
+  const score = _supScore(sc), g = _supGrade(score), G = SUP_G[g];
+  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Zamanında teslimat", "On-time delivery", "التسليم في الميعاد")}</small><b>${_qfFmt(sc.d)} %</b></div><div style="background:${G.c}22; border-color:${G.c};"><small>${t3("Puan", "Score", "الدرجة")}</small><b style="color:${G.c}">${_qfFmt(score)}</b></div><div style="background:${G.c}22; border-color:${G.c};"><small>${t3("Sınıf", "Grade", "الفئة")}</small><b style="color:${G.c}">${g}</b></div></div>
+    <div class="ug-muted" style="margin-bottom:6px;">${SUP_W.map(x => x.w + "% × " + _qfFmt(sc[x.k])).join(" + ")} = ${_qfFmt(score)}</div><div class="qc-verdict" style="background:${G.c}22; color:${G.c};">${escHtml(_qcL(G))}</div>`;
+  return { n: n, m: m, sc: sc, score: score, g: g };
+}
+_qgRegister("sup", {
+  ic: "🏭", tab: [ "Tedarikçi Puan Kartı", "Supplier Scorecard", "بطاقة تقييم الموردين" ], file: "Tedarikci_Puan", rep: { tr: "Tedarikçi Puan Kartı Raporu", en: "Supplier Scorecard Report", ar: "تقرير بطاقة تقييم الموردين" },
+  sheet: () => t3("Tedarikçi Puanları", "Supplier Scores", "درجات الموردين"),
+  newTitle: () => t3("Yeni Tedarikçi Değerlendirmesi", "New Supplier Evaluation", "تقييم مورد جديد"),
+  title: it => it.name || t3("Tedarikçi", "Supplier", "مورد"), name: it => it.name || "tedarikci",
+  blank: dept => ({ date: _qcToday(), dept: dept, cat: "fabric" }),
+  form: v => `<div class="ug-form">${_qgIn(t3("Tedarikçi adı *", "Supplier name *", "اسم المورد *"), "su-name", v.name, 'autocomplete="off"')}${_qgSel(t3("Kategori", "Category", "الفئة"), "su-cat", SUP_CAT.map(x => [ x.k, _qcL(x) ]), v.cat)}
+      <label>${t3("Toplam teslimat *", "Total deliveries *", "إجمالي التسليمات *")}<input id="su-del" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.deliv || ""}" oninput="suLive()"></label>
+      <label>${t3("Zamanında teslimat", "On-time deliveries", "تسليمات في الميعاد")}<input id="su-ot" type="number" min="0" step="1" inputmode="numeric" class="ug-in" value="${v.onTime == null ? "" : v.onTime}" oninput="suLive()"></label></div>
+    <div class="ug-sec"><h4>⭐ ${t3("Kriter Puanları (0–100)", "Criteria Scores (0–100)", "درجات المعايير (0–100)")}</h4>
+      <div class="ug-form">${[ [ "q", v.q ], [ "c", v.c ], [ "s", v.s ], [ "p", v.p ] ].map(a => { const x = SUP_W.find(w => w.k === a[0]); return `<label>${escHtml(_qcL(x))} (${x.w}%)<input id="su-${a[0]}" type="number" min="0" max="100" step="0.1" inputmode="decimal" class="ug-in" value="${a[1] == null ? "" : a[1]}" oninput="suLive()"></label>`; }).join("")}</div>
+      <button type="button" class="ug-btn" onclick="suAuto()">🔄 ${t3("Kalite puanını muayene kayıtlarından hesapla", "Calculate the quality score from inspection records", "احسب درجة الجودة من سجلات الفحص")}</button><div id="su-auto" class="ug-muted" style="margin-top:6px;"></div>
+      <div class="ug-muted" style="margin-top:6px;">${t3("Teslimat puanı zamanında teslimat yüzdesinden otomatik hesaplanır (ağırlık 25%).", "The delivery score is calculated automatically from the on-time percentage (weight 25%).", "درجة التسليم بتتحسب لوحدها من نسبة التسليم في الميعاد (الوزن 25%).")}</div></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="su-res"></div></div><div class="ug-sec">${_qgTa(t3("Not / iyileştirme talebi", "Note / improvement request", "ملاحظة / طلب تحسين"), "su-note", v.note, 2)}</div>`,
+  after: () => suLive(),
+  read: old => {
+    const name = _qcV("su-name"); if (!name) { alert(t3("Tedarikçi adı zorunludur.", "The supplier name is required.", "اسم المورد مطلوب.")); return null; }
+    const r = suLive(); if (!r) { alert(t3("Teslimat sayısını ve kalite, uyum, servis, fiyat puanlarını girin.", "Enter the delivery counts and the quality, compliance, service and price scores.", "اكتب عدد التسليمات ودرجات الجودة والالتزام والخدمة والسعر.")); return null; }
+    if (r.m > r.n) { alert(t3("Zamanında teslimat, toplam teslimattan fazla olamaz.", "On-time deliveries cannot exceed total deliveries.", "التسليمات في الميعاد مينفعش تزيد عن الإجمالي.")); return null; }
+    if ([ r.sc.q, r.sc.c, r.sc.s, r.sc.p ].some(x => x < 0 || x > 100)) { alert(t3("Puanlar 0 ile 100 arasında olmalı.", "Scores must be between 0 and 100.", "الدرجات لازم تكون بين 0 و100.")); return null; }
+    return { name: name, cat: _qcV("su-cat"), deliv: r.n, onTime: r.m, q: r.sc.q, c: r.sc.c, s: r.sc.s, p: r.sc.p, otd: Math.round(r.sc.d * 10) / 10, score: Math.round(r.score * 10) / 10, grade: r.g, fail: r.g === "D", note: _qcV("su-note") };
+  },
+  kpis: l => [ [ l.length, t3("Değerlendirme", "Evaluations", "التقييمات"), "#1A3660" ], [ l.length ? _qfFmt(l.reduce((a, x) => a + (x.score || 0), 0) / l.length) : "—", t3("Ort. puan", "Avg score", "متوسط الدرجة"), "#FF8000" ], [ l.filter(x => x.grade === "A").length, t3("A sınıfı", "Grade A", "فئة A"), "#16A34A" ], [ l.filter(x => x.grade === "D").length, t3("D (riskli)", "D (at risk)", "D (خطر)"), "#DC2626" ] ],
+  band: l => [ { label: t3("Değerlendirme", "Evaluations", "التقييمات"), val: l.length }, { label: t3("Ort. Puan", "Avg Score", "متوسط الدرجة"), val: l.length ? _qfFmt(l.reduce((a, x) => a + (x.score || 0), 0) / l.length) : "—" }, { label: t3("A Sınıfı", "Grade A", "فئة A"), val: l.filter(x => x.grade === "A").length, color: "#16A34A" }, { label: t3("D (Riskli)", "D (At Risk)", "D (خطر)"), val: l.filter(x => x.grade === "D").length, color: "#DC2626" } ],
+  card: it => { const G = SUP_G[it.grade] || SUP_G.D;
+    return _qgCard("sup", it, { c: G.c, title: escHtml(it.name || "—"), small: `📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""} · ${escHtml(_qcL(_supCat(it.cat)))}`,
+      badges: _qgBadge(t3("Sınıf", "Grade", "الفئة") + " " + it.grade, G.c) + _qgBadge(t3("Puan", "Score", "الدرجة") + " " + _qfFmt(it.score || 0), G.c), nums: [ [ t3("Zamanında", "On-time", "في الميعاد"), _qfFmt(it.otd || 0) + " %" ], [ t3("Kalite", "Quality", "الجودة"), _qfFmt(it.q || 0) ] ] }); },
+  tile: l => l.length ? t3("Ort. puan", "Avg score", "متوسط الدرجة") + " " + _qfFmt(l.reduce((a, x) => a + (x.score || 0), 0) / l.length) + " · D: " + l.filter(x => x.grade === "D").length : "—",
+  cols: [ { h: () => t3("Dönem", "Period", "الفترة"), v: it => _qcMonLbl(_qcYm(it.date)), s: " white-space:nowrap;", w: 13 }, { h: () => t3("Tedarikçi", "Supplier", "المورد"), v: it => escHtml(it.name || "—"), s: " font-weight:700;", w: 24 }, { h: () => t3("Kategori", "Category", "الفئة"), v: it => escHtml(_qcL(_supCat(it.cat))), w: 13 },
+    { h: () => t3("Bölüm", "Section", "القسم"), v: it => escHtml(_qcDeptName(it.dept) || "—"), w: 12 }, { h: () => t3("Zamanında %", "On-time %", "في الميعاد %"), v: it => _qfFmt(it.otd || 0), w: 10 }, { h: () => t3("Kalite", "Quality", "الجودة"), v: it => _qfFmt(it.q || 0), w: 8 },
+    { h: () => t3("Puan", "Score", "الدرجة"), v: it => _qfFmt(it.score || 0), s: " font-weight:900;", w: 9 }, { h: () => t3("Sınıf", "Grade", "الفئة"), v: it => `<span style="font-weight:900; color:${(SUP_G[it.grade] || SUP_G.D).c};">${it.grade}</span>`, w: 11 } ],
+  xrow: it => ({ [t3("Dönem", "Period", "الفترة")]: _qcYm(it.date).replace("_", "-"), [t3("Bölüm", "Section", "القسم")]: _qcDeptName(it.dept), [t3("Tedarikçi", "Supplier", "المورد")]: it.name || "", [t3("Kategori", "Category", "الفئة")]: _qcL(_supCat(it.cat)), [t3("Toplam teslimat", "Total deliveries", "إجمالي التسليمات")]: it.deliv || 0, [t3("Zamanında teslimat", "On-time deliveries", "تسليمات في الميعاد")]: it.onTime || 0, [t3("Zamanında %", "On-time %", "في الميعاد %")]: it.otd || 0, [t3("Kalite puanı", "Quality score", "درجة الجودة")]: it.q || 0, [t3("Uyum puanı", "Compliance score", "درجة الالتزام")]: it.c || 0, [t3("Servis puanı", "Service score", "درجة الخدمة")]: it.s || 0, [t3("Fiyat puanı", "Price score", "درجة السعر")]: it.p || 0, [t3("Toplam puan", "Total score", "الدرجة الكلية")]: it.score || 0, [t3("Sınıf", "Grade", "الفئة")]: it.grade || "", [t3("Not", "Note", "ملاحظة")]: it.note || "" }),
+  states: [ "A", "B", "C", "D" ].map(g => [ g, () => _qcL(SUP_G[g]) ]), state: it => it.grade,
+  hay: it => [ it.name, it.note, _qcL(_supCat(it.cat)) ].join(" "),
+  extra: l => {
+    const m = {}; l.forEach(x => { const o = m[x.name] || (m[x.name] = { n: 0, s: 0, otd: 0, q: 0 }); o.n++; o.s += x.score || 0; o.otd += x.otd || 0; o.q += x.q || 0; });
+    const keys = Object.keys(m).sort((a, b) => m[b].s / m[b].n - m[a].s / m[a].n);
+    return keys.length > 1 ? `${_qgTitle("🏆", t3("Tedarikçi Sıralaması", "Supplier Ranking", "ترتيب الموردين"))}${keys.map((k, i) => { const o = m[k], sc = o.s / o.n, G = SUP_G[_supGrade(sc)]; return `<div style="display:flex; align-items:center; gap:8px; margin:4px 0; font-size:11.5px;"><span style="width:22px; font-weight:900; color:#64748B;">${i + 1}</span><span style="width:150px; font-weight:700; overflow-wrap:anywhere;">${escHtml(k)}</span><div style="flex:1; background:#F1F5F9; border-radius:4px; height:14px;"><div style="width:${Math.min(100, sc)}%; height:100%; border-radius:4px; background:${G.c};"></div></div><b style="width:46px; text-align:end; color:${G.c};">${_qfFmt(sc)}</b></div>`; }).join("")}` : "";
+  },
+  method: () => t3("Yöntem: puan = Σ (ağırlık × kriter puanı) / 100. Ağırlıklar: kalite 40, teslimat 25, uyum 15, servis 10, fiyat 10. Teslimat puanı = zamanında teslimat % (zamanında / toplam × 100). Kalite puanı muayene kayıtlarından (kabul / toplam × 100) hesaplanabilir. Sınıf: A ≥ 90, B 75–89,9, C 60–74,9, D < 60 (riskli).", "Method: score = Σ (weight × criterion score) / 100. Weights: quality 40, delivery 25, compliance 15, service 10, price 10. Delivery score = on-time % (on-time / total × 100). The quality score can be calculated from inspection records (accepted / total × 100). Grade: A ≥ 90, B 75–89.9, C 60–74.9, D < 60 (at risk).", "الطريقة: الدرجة = Σ (الوزن × درجة المعيار) / 100. الأوزان: الجودة 40، التسليم 25، الالتزام 15، الخدمة 10، السعر 10. درجة التسليم = نسبة التسليم في الميعاد (في الميعاد / الإجمالي × 100). درجة الجودة تتحسب من سجلات الفحص (المقبول / الإجمالي × 100). الفئة: A ≥ 90، B 75–89.9، C 60–74.9، D < 60 (خطر)."),
+  pdf: it => {
+    const sc = _supSc(it), score = _supScore(sc), g = _supGrade(score), G = SUP_G[g], esc = escHtml;
+    const rows = SUP_W.map(x => `<tr><td style="${_qcTD} font-weight:700;">${esc(_qcL(x))}</td><td style="${_qcTD}">${x.w} %</td><td style="${_qcTD}">${_qfFmt(sc[x.k])}</td><td style="${_qcTD} font-weight:900;">${_qfFmt(x.w * sc[x.k] / 100)}</td></tr>`).join("");
+    return `${_qgHead(QG.sup, it, "Tedarikçi Puan Kartı", "Supplier Scorecard", "بطاقة تقييم المورد", [ it.name, _qcDeptName(it.dept) ].filter(Boolean).join(" · "))}${_pdfKpiBandHtml([ { label: t3("Toplam Puan", "Total Score", "الدرجة الكلية"), val: _qfFmt(score), color: G.c }, { label: t3("Sınıf", "Grade", "الفئة"), val: g, color: G.c }, { label: t3("Zamanında Teslimat", "On-time Delivery", "التسليم في الميعاد"), val: _qfFmt(sc.d) + " %", sub: (it.onTime || 0) + " / " + (it.deliv || 0) }, { label: t3("Kalite", "Quality", "الجودة"), val: _qfFmt(sc.q) } ], { narrow: true })}
+      ${_qgInfoTable([ [ [ t3("Tedarikçi", "Supplier", "المورد"), it.name ], [ t3("Kategori", "Category", "الفئة"), _qcL(_supCat(it.cat)) ], [ t3("Dönem", "Period", "الفترة"), _qcMonLbl(_qcYm(it.date)) ], [ t3("Bölüm", "Section", "القسم"), _qcDeptName(it.dept) ] ] ])}
+      ${_qgTitle("⭐", t3("Kriterler", "Criteria", "المعايير"))}<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup><col style="width:46%"><col style="width:16%"><col style="width:18%"><col style="width:20%"></colgroup><thead><tr><th style="${_qcTH}">${t3("Kriter", "Criterion", "المعيار")}</th><th style="${_qcTH}">${t3("Ağırlık", "Weight", "الوزن")}</th><th style="${_qcTH}">${t3("Puan", "Score", "الدرجة")}</th><th style="${_qcTH}">${t3("Katkı", "Contribution", "المساهمة")}</th></tr></thead><tbody>${rows}</tbody></table>
+      ${_qgTitle("🧮", t3("Hesap", "Calculation", "الحساب"))}<div style="border:1px solid #CBD5E1; border-radius:8px; padding:10px 14px; font-size:13px; line-height:1.8;">${SUP_W.map(x => x.w + " % × " + _qfFmt(sc[x.k])).join(" + ")} = <b>${_qfFmt(score)}</b></div>
+      ${_qgBanner(G.c, esc(_qcL(G)))}${_qcNoteHtml(it.note)}<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.sup.method()}</div>${_qcFoot()}`;
+  }
+}, [ "iplik", "orgu", "boya", "baski", "nakis", "konfeksiyon" ]);
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -87515,7 +87600,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:46";
+const EMS_BUILD = "2026-11-28 19:49";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
