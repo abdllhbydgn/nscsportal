@@ -49,3 +49,4 @@
 - AQL özet kutusu: parti adedi yazılınca kontrol edilecek adet ve majör / minör hakkı otomatik görünür (varsayılan AQL majör 2,5 · minör 4,0).
 - AQL sıkılık ve AQL: Normal (AQL 2,5), Gevşek (AQL 4,0), Sıkı (AQL 1,5); seçince AQL otomatik gelir, elle değiştirilebilir; örnek ve yardım metinleri AQL 2,5 normale göre.
 - Üretim menüsü: bölüm adları 'Departmanı' ile biter (menü, alt bilgi bağlantıları, 3 dil).
+- AQL planı (tablo esaslı): AQL 2,5 Normal · 4,0 Gevşek · 1,5 Sıkı; parti adedi yazılınca kontrol edilecek adet ve majör / minör hakkı tablodan; 'AQL planı tablosunu gör' tablonun aynısını açar; raporlar plan ve AQL'yi yazar.
