@@ -51,3 +51,4 @@
 - Üretim menüsü: bölüm adları 'Departmanı' ile biter (menü, alt bilgi bağlantıları, 3 dil).
 - AQL planı (tablo esaslı): AQL 2,5 Normal · 4,0 Gevşek · 1,5 Sıkı; parti adedi yazılınca kontrol edilecek adet ve majör / minör hakkı tablodan; 'AQL planı tablosunu gör' tablonun aynısını açar; raporlar plan ve AQL'yi yazar.
 - Bölüme özel hata listesi: formda hangi bölüm seçiliyse hata adı listesi, arşiv ve otomatik fotoğraf yalnız o bölümün hatalarını gösterir (Baskı: baskı hataları; Nakış: nakış; Konfeksiyon: dikim, etiket, aksesuar, leke, yıkama; Boya; Kumaş ve örgü; İplik).
+- AQL planı: aynı numune, plana göre kabul sayıları (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5); - Band İçi Proses Kontrol: operasyon x saat dilimi tablosu (K / H), toplam hata, hatalı oranı, RFT, karar; PDF ve Excel detay sayfası.
