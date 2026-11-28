@@ -83956,6 +83956,17 @@ async function vzDownloadXlsx() {
 .cm-why input { flex: 1; min-width: 0; }
 .dh-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 38px; gap: 8px; margin-bottom: 8px; align-items: center; }
 .dh-row .ug-in { width: 100%; box-sizing: border-box; }
+.fm-row { border: 2px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #F8FAFC; }
+.fm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.fm-grid .full { grid-column: 1 / -1; }
+.fm-row .ug-in { width: 100%; box-sizing: border-box; }
+.fm-sod { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.fm-sod label { display: flex; flex-direction: column; gap: 2px; width: 62px; font-size: 11px; font-weight: 900; color: #64748B; }
+.fm-sod small { align-self: center; font-weight: 900; color: #64748B; min-width: 90px; }
+.fm-rpn, .fm-rpn2 { font-size: 14px; font-weight: 800; color: #334155; min-width: 70px; padding-bottom: 8px; }
+.fm-done { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #334155; }
+.fm-new .ug-btn { margin-inline-start: auto; }
+@media (max-width: 640px) { .fm-grid { grid-template-columns: 1fr; } }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -85033,6 +85044,105 @@ _qgRegister("dhu", {
   }
 }, [ "konfeksiyon", "baski", "nakis" ]);
 QG.dhu.cols.forEach((c, i) => { c.w = [ 10, 8, 22, 9, 9, 9, 7, 8, 8, 10 ][i]; });
+
+// ═══ FMEA (28.11.2026) ═══ süreç hata türleri ve etkileri analizi. RPN = Ciddiyet (S) × Oluşma (O) × Tespit (D), her biri 1–10.
+// Risk: Yüksek = RPN ≥ 100 veya S ≥ 9; Orta = 50–99; Düşük = < 50. Aksiyon tamamlanınca (✔) yeniden değerlendirilen S, O, D varsa "etkin RPN" o değerlerden hesaplanır.
+// Process FMEA. RPN = Severity × Occurrence × Detection (1–10 each). High = RPN ≥ 100 or S ≥ 9; Medium 50–99; Low < 50. When an action is done and re-scored, the effective RPN uses the new S, O, D.
+const FM_LV = {
+  high: { c: "#DC2626", tr: "Yüksek", en: "High", ar: "عالي" },
+  mid: { c: "#F59E0B", tr: "Orta", en: "Medium", ar: "متوسط" },
+  low: { c: "#16A34A", tr: "Düşük", en: "Low", ar: "منخفض" }
+};
+const _fmN = v => { const n = Math.floor(_qgNum(v)); return n >= 1 && n <= 10 ? n : 0; };
+function _fmRow(r) {
+  const s = _fmN(r.s), o = _fmN(r.o), d = _fmN(r.d), s2 = _fmN(r.s2), o2 = _fmN(r.o2), d2 = _fmN(r.d2);
+  const rpn = s * o * d, re = !!(r.done && s2 && o2 && d2), eff = re ? s2 * o2 * d2 : rpn, sev = re ? s2 : s;
+  const lvl = !rpn ? "low" : (sev >= 9 || eff >= 100) ? "high" : eff >= 50 ? "mid" : "low";
+  return { rpn: rpn, rpn2: s2 && o2 && d2 ? s2 * o2 * d2 : 0, eff: eff, lvl: lvl, open: !!(r.act && !r.done) };
+}
+const _fmStats = it => {
+  const rs = (it.rows || []).map(_fmRow), cnt = k => rs.filter(x => x.lvl === k).length;
+  return { n: rs.length, high: cnt("high"), mid: cnt("mid"), low: cnt("low"), max: rs.reduce((a, x) => Math.max(a, x.eff), 0), avg: rs.length ? Math.round(rs.reduce((a, x) => a + x.eff, 0) / rs.length) : 0, open: rs.filter(x => x.open).length, lvl: cnt("high") ? "high" : cnt("mid") ? "mid" : "low" };
+};
+function _fmRowHtml(r) {
+  r = r || {};
+  const t = (cls, ph, v) => `<input class="ug-in ${cls}" value="${escHtml(v || "")}" placeholder="${escHtml(ph)}" autocomplete="off">`;
+  const n = (cls, ph, v) => `<input class="ug-in ${cls}" type="number" min="1" max="10" step="1" inputmode="numeric" value="${v || ""}" placeholder="${escHtml(ph)}" oninput="fmLive()">`;
+  return `<div class="fm-row"><div class="fm-grid">${t("fm-step", t3("Süreç adımı", "Process step", "خطوة العملية"), r.step)}${t("fm-mode", t3("Hata şekli *", "Failure mode *", "نمط الفشل *"), r.mode)}
+    ${t("fm-eff", t3("Etkisi", "Effect", "التأثير"), r.effect)}${t("fm-cause", t3("Nedeni", "Cause", "السبب"), r.cause)}<span class="full">${t("fm-ctrl", t3("Mevcut kontrol", "Current control", "الرقابة الحالية"), r.ctrl)}</span></div>
+    <div class="fm-sod"><label><span>S</span>${n("fm-s", "1-10", r.s)}</label><label><span>O</span>${n("fm-o", "1-10", r.o)}</label><label><span>D</span>${n("fm-d", "1-10", r.d)}</label><div class="fm-rpn"></div></div>
+    <div class="fm-grid">${t("fm-act", t3("Önerilen aksiyon", "Recommended action", "الإجراء المقترح"), r.act)}${t("fm-own", t3("Sorumlu", "Owner", "المسؤول"), r.owner)}
+      <input class="ug-in fm-due" type="date" value="${r.due || ""}" aria-label="${escHtml(t3("Termin", "Due date", "الموعد"))}"><label class="fm-done"><input type="checkbox" class="fm-dn" ${r.done ? "checked" : ""} onchange="fmLive()"> ${t3("Aksiyon tamamlandı", "Action done", "الإجراء اتنفذ")}</label></div>
+    <div class="fm-sod fm-new"><small>${t3("Aksiyon sonrası", "After action", "بعد الإجراء")}</small><label><span>S</span>${n("fm-s2", "1-10", r.s2)}</label><label><span>O</span>${n("fm-o2", "1-10", r.o2)}</label><label><span>D</span>${n("fm-d2", "1-10", r.d2)}</label><div class="fm-rpn2"></div>
+      <button type="button" class="ug-btn" onclick="this.closest('.fm-row').remove(); fmLive();" aria-label="${escHtml(t3("Satırı sil", "Remove row", "حذف الصف"))}">✕</button></div></div>`;
+}
+function fmAddRow() { const c = document.getElementById("fm-rows"); if (c) { c.insertAdjacentHTML("beforeend", _fmRowHtml()); fmLive(); } }
+function _fmReadRows() {
+  return Array.from(document.querySelectorAll("#fm-rows .fm-row")).map(e => {
+    const v = c => (e.querySelector("." + c) || {}).value || "";
+    return { el: e, step: v("fm-step").trim(), mode: v("fm-mode").trim(), effect: v("fm-eff").trim(), cause: v("fm-cause").trim(), ctrl: v("fm-ctrl").trim(), s: _fmN(v("fm-s")), o: _fmN(v("fm-o")), d: _fmN(v("fm-d")), act: v("fm-act").trim(), owner: v("fm-own").trim(), due: v("fm-due"), done: !!e.querySelector(".fm-dn").checked, s2: _fmN(v("fm-s2")), o2: _fmN(v("fm-o2")), d2: _fmN(v("fm-d2")) };
+  });
+}
+function fmLive() {
+  const rows = _fmReadRows(), box = document.getElementById("fm-sum"); if (!box) return null;
+  rows.forEach(r => { const c = _fmRow(r), L = FM_LV[c.lvl]; r.el.style.borderColor = r.mode ? L.c : ""; r.el.querySelector(".fm-rpn").innerHTML = c.rpn ? `RPN <b style="color:${L.c}">${c.rpn}</b>` : ""; r.el.querySelector(".fm-rpn2").innerHTML = c.rpn2 ? `RPN <b>${c.rpn2}</b>` : ""; });
+  const used = rows.filter(r => r.mode), st = _fmStats({ rows: used });
+  box.innerHTML = used.length ? `<div class="qc-plan"><div><small>${t3("Satır", "Rows", "الصفوف")}</small><b>${st.n}</b></div><div class="${st.high ? "fail" : "pass"}"><small>${t3("Yüksek risk", "High risk", "خطر عالي")}</small><b>${st.high}</b></div><div><small>${t3("En yüksek RPN", "Highest RPN", "أعلى RPN")}</small><b>${st.max}</b></div></div>` : `<div class="ug-muted">${t3("En az bir satıra hata şekli ve S, O, D puanlarını girin.", "Enter a failure mode and S, O, D scores for at least one row.", "اكتب نمط فشل ودرجات S و O و D لصف واحد على الأقل.")}</div>`;
+  return used;
+}
+_qgRegister("fmea", {
+  ic: "⚠️", tab: [ "FMEA", "FMEA", "FMEA" ], file: "FMEA", rep: { tr: "FMEA Raporu", en: "FMEA Report", ar: "تقرير FMEA" },
+  sheet: () => "FMEA",
+  newTitle: () => t3("Yeni FMEA Sayfası", "New FMEA Sheet", "ورقة FMEA جديدة"),
+  title: it => it.title || "FMEA", name: it => it.title || "fmea",
+  blank: dept => ({ date: _qcToday(), dept: dept, rows: [ {} ] }),
+  form: v => `<div class="ug-form">${_qgIn(t3("Başlık (süreç / ürün) *", "Title (process / product) *", "العنوان (العملية / المنتج) *"), "fm-title", v.title, 'autocomplete="off"', "full")}
+      ${_qgIn(t3("FMEA ekibi", "FMEA team", "فريق FMEA"), "fm-team", v.team, 'autocomplete="off"', "full")}</div>
+    <div class="ug-sec"><h4>⚠️ ${t3("Hata Modları", "Failure Modes", "أنماط الفشل")}</h4>
+      <div class="ug-muted" style="margin-bottom:8px;">${t3("S ciddiyet (1 etkisiz, 10 güvenlik/yasal), O oluşma (1 çok nadir, 10 hemen hemen kesin), D tespit (1 kesin yakalanır, 10 yakalanamaz). RPN = S × O × D. Yüksek: RPN ≥ 100 veya S ≥ 9.", "S severity (1 no effect, 10 safety/legal), O occurrence (1 very rare, 10 almost certain), D detection (1 certain to catch, 10 cannot detect). RPN = S × O × D. High: RPN ≥ 100 or S ≥ 9.", "S الخطورة (1 مفيش تأثير، 10 سلامة/قانوني)، O الحدوث (1 نادر جداً، 10 شبه مؤكد)، D الاكتشاف (1 أكيد يتكشف، 10 مايتكشفش). RPN = S × O × D. عالي: RPN ≥ 100 أو S ≥ 9.")}</div>
+      <div id="fm-rows">${(v.rows || [ {} ]).map(_fmRowHtml).join("")}</div><button type="button" class="ug-btn" onclick="fmAddRow()">＋ ${t3("Satır ekle", "Add row", "إضافة صف")}</button></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="fm-sum"></div></div><div class="ug-sec">${_qgTa(t3("Not", "Note", "ملاحظة"), "fm-note", v.note, 2)}</div>`,
+  after: () => fmLive(),
+  read: old => {
+    const title = _qcV("fm-title"); if (!title) { alert(t3("Başlık zorunludur.", "The title is required.", "العنوان مطلوب.")); return null; }
+    const raw = _fmReadRows().filter(r => r.mode || r.step || r.effect || r.cause);
+    if (!raw.length) { alert(t3("En az bir hata modu girin.", "Enter at least one failure mode.", "اكتب نمط فشل واحد على الأقل.")); return null; }
+    for (const r of raw) {
+      if (!r.mode) { alert(t3("Her satırda hata şekli zorunludur.", "Every row needs a failure mode.", "كل صف لازم يكون فيه نمط فشل.")); return null; }
+      if (!r.s || !r.o || !r.d) { alert(t3("Her satırda S, O ve D puanı 1 ile 10 arasında olmalı: ", "S, O and D must be between 1 and 10 on every row: ", "درجات S و O و D لازم تكون بين 1 و10 في كل صف: ") + r.mode); return null; }
+    }
+    const rows = raw.map(r => { const o = Object.assign({}, r); delete o.el; return o; });
+    return { title: title, team: _qcV("fm-team"), rows: rows, note: _qcV("fm-note") };
+  },
+  kpis: l => { const st = l.map(_fmStats); return [ [ l.length, t3("Sayfa", "Sheets", "الأوراق"), "#1A3660" ], [ st.reduce((a, x) => a + x.n, 0), t3("Satır", "Rows", "الصفوف"), "#0EA5E9" ], [ st.reduce((a, x) => a + x.high, 0), t3("Yüksek risk", "High risk", "خطر عالي"), "#DC2626" ], [ st.reduce((a, x) => a + x.open, 0), t3("Açık aksiyon", "Open actions", "إجراءات مفتوحة"), "#F59E0B" ] ]; },
+  band: l => { const st = l.map(_fmStats); return [ { label: t3("Sayfa", "Sheets", "الأوراق"), val: l.length }, { label: t3("Satır", "Rows", "الصفوف"), val: st.reduce((a, x) => a + x.n, 0) }, { label: t3("Yüksek Risk", "High Risk", "خطر عالي"), val: st.reduce((a, x) => a + x.high, 0), color: "#DC2626" }, { label: t3("Açık Aksiyon", "Open Actions", "إجراءات مفتوحة"), val: st.reduce((a, x) => a + x.open, 0), color: "#F59E0B" } ]; },
+  card: it => { const st = _fmStats(it), L = FM_LV[st.lvl];
+    return _qgCard("fmea", it, { c: L.c, title: escHtml(it.title || "—"), small: `📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""}${it.team ? " · 👥 " + escHtml(it.team) : ""}`,
+      badges: _qgBadge(escHtml(_qcL(L)) + " " + t3("risk", "risk", "خطر"), L.c) + _qgBadge(t3("Maks RPN", "Max RPN", "أعلى RPN") + " " + st.max, L.c) + (st.open ? _qgBadge(st.open + " " + t3("açık aksiyon", "open actions", "إجراء مفتوح"), "#F59E0B") : ""),
+      nums: [ [ t3("Satır", "Rows", "الصفوف"), st.n ], [ t3("Yüksek", "High", "عالي"), st.high ] ] }); },
+  tile: l => { const st = l.map(_fmStats); return "🔴 " + st.reduce((a, x) => a + x.high, 0) + " " + t3("yüksek", "high", "عالي") + " · " + st.reduce((a, x) => a + x.open, 0) + " " + t3("aksiyon", "actions", "إجراء"); },
+  cols: [ { h: () => t3("Tarih", "Date", "التاريخ"), v: it => _qcDateLbl(it.date), s: " white-space:nowrap;", w: 11 }, { h: () => t3("Başlık / Süreç", "Title / Process", "العنوان / العملية"), v: it => escHtml(it.title || "—"), s: " font-weight:700;", w: 27 },
+    { h: () => t3("Bölüm", "Section", "القسم"), v: it => escHtml(_qcDeptName(it.dept) || "—"), w: 13 }, { h: () => t3("Satır", "Rows", "الصفوف"), v: it => _fmStats(it).n, w: 8 }, { h: () => t3("Yüksek", "High", "عالي"), v: it => _fmStats(it).high, s: " font-weight:800; color:#DC2626;", w: 9 },
+    { h: () => t3("Orta", "Medium", "متوسط"), v: it => _fmStats(it).mid, w: 8 }, { h: () => t3("Maks RPN", "Max RPN", "أعلى RPN"), v: it => _fmStats(it).max, s: " font-weight:900;", w: 10 }, { h: () => t3("Açık aksiyon", "Open actions", "إجراءات مفتوحة"), v: it => _fmStats(it).open, w: 14 } ],
+  xrow: it => { const st = _fmStats(it); return { [t3("Tarih", "Date", "التاريخ")]: it.date, [t3("Bölüm", "Section", "القسم")]: _qcDeptName(it.dept), [t3("Başlık", "Title", "العنوان")]: it.title || "", [t3("Ekip", "Team", "الفريق")]: it.team || "", [t3("Satır", "Rows", "الصفوف")]: st.n, [t3("Yüksek risk", "High risk", "خطر عالي")]: st.high, [t3("Orta risk", "Medium risk", "خطر متوسط")]: st.mid, [t3("Maks RPN", "Max RPN", "أعلى RPN")]: st.max, [t3("Ort. RPN", "Avg RPN", "متوسط RPN")]: st.avg, [t3("Açık aksiyon", "Open actions", "إجراءات مفتوحة")]: st.open, [t3("Not", "Note", "ملاحظة")]: it.note || "" }; },
+  states: [ [ "high", () => _qcL(FM_LV.high) ], [ "mid", () => _qcL(FM_LV.mid) ], [ "low", () => _qcL(FM_LV.low) ] ], state: it => _fmStats(it).lvl,
+  hay: it => [ it.title, it.team, it.note, (it.rows || []).map(r => [ r.step, r.mode, r.effect, r.cause, r.ctrl, r.act, r.owner ].join(" ")).join(" ") ].join(" "),
+  extra: l => {
+    const all = []; l.forEach(it => (it.rows || []).forEach(r => { const c = _fmRow(r); all.push({ it: it, r: r, c: c }); }));
+    const top = all.sort((a, b) => b.c.eff - a.c.eff).slice(0, 8);
+    return top.length ? `${_qgTitle("🔝", t3("En Yüksek Riskler", "Highest Risks", "أعلى المخاطر"))}<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup><col style="width:24%"><col style="width:30%"><col style="width:12%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th style="${_qcTH}">${t3("Başlık", "Title", "العنوان")}</th><th style="${_qcTH}">${t3("Hata şekli", "Failure mode", "نمط الفشل")}</th><th style="${_qcTH}">RPN</th><th style="${_qcTH}">${t3("Risk", "Risk", "خطر")}</th><th style="${_qcTH}">${t3("Aksiyon", "Action", "الإجراء")}</th></tr></thead><tbody>${top.map(x => `<tr><td style="${_qcTD}">${escHtml(x.it.title || "—")}</td><td style="${_qcTD}">${escHtml(x.r.mode || "—")}</td><td style="${_qcTD} font-weight:900; color:${FM_LV[x.c.lvl].c};">${x.c.eff}</td><td style="${_qcTD}">${escHtml(_qcL(FM_LV[x.c.lvl]))}</td><td style="${_qcTD}">${escHtml(x.r.act || "—")}${x.r.done ? " ✔" : ""}</td></tr>`).join("")}</tbody></table>` : "";
+  },
+  method: () => t3("Yöntem: süreç FMEA. RPN = Ciddiyet (S) × Oluşma (O) × Tespit (D), her biri 1–10. Risk: Yüksek RPN ≥ 100 veya S ≥ 9; Orta 50–99; Düşük < 50. Aksiyon tamamlandığında yeniden puanlanan S, O, D ile etkin RPN hesaplanır.", "Method: process FMEA. RPN = Severity (S) × Occurrence (O) × Detection (D), each 1–10. Risk: High RPN ≥ 100 or S ≥ 9; Medium 50–99; Low < 50. When an action is done, the effective RPN uses the re-scored S, O, D.", "الطريقة: FMEA للعمليات. RPN = الخطورة (S) × الحدوث (O) × الاكتشاف (D)، كل واحد 1–10. الخطر: عالي RPN ≥ 100 أو S ≥ 9؛ متوسط 50–99؛ منخفض < 50. بعد تنفيذ الإجراء بيتحسب RPN الفعلي بدرجات S و O و D الجديدة."),
+  pdf: it => {
+    const st = _fmStats(it), L = FM_LV[st.lvl], esc = escHtml;
+    const rows = (it.rows || []).map((r, i) => { const c = _fmRow(r), LL = FM_LV[c.lvl]; return `<tr><td style="${_qcTD}">${i + 1}</td><td style="${_qcTD}">${esc(r.step || "—")}</td><td style="${_qcTD} font-weight:700;">${esc(r.mode || "—")}</td><td style="${_qcTD}">${esc(r.effect || "—")}</td><td style="${_qcTD}">${esc(r.cause || "—")}</td><td style="${_qcTD}">${esc(r.ctrl || "—")}</td><td style="${_qcTD}">${r.s}</td><td style="${_qcTD}">${r.o}</td><td style="${_qcTD}">${r.d}</td><td style="${_qcTD} font-weight:900; color:${LL.c};">${c.rpn}</td><td style="${_qcTD}">${esc(r.act || "—")}${r.owner ? "<br><small style='color:#64748B;'>" + esc(r.owner) + (r.due ? " · " + _qcDateLbl(r.due) : "") + "</small>" : ""}${r.done ? " ✔" : ""}</td><td style="${_qcTD} font-weight:900; color:${LL.c};">${c.rpn2 || "—"}</td></tr>`; }).join("");
+    return `${_qgHead(QG.fmea, it, "FMEA Raporu", "FMEA Report", "تقرير FMEA")}${_pdfKpiBandHtml([ { label: t3("Satır", "Rows", "الصفوف"), val: st.n }, { label: t3("Yüksek Risk", "High Risk", "خطر عالي"), val: st.high, color: "#DC2626" }, { label: t3("En Yüksek RPN", "Highest RPN", "أعلى RPN"), val: st.max, color: L.c }, { label: t3("Açık Aksiyon", "Open Actions", "إجراءات مفتوحة"), val: st.open, color: "#F59E0B" } ], { narrow: true })}
+      ${_qgInfoTable([ [ [ t3("Başlık / Süreç", "Title / Process", "العنوان / العملية"), it.title ], [ t3("FMEA Ekibi", "FMEA Team", "فريق FMEA"), it.team ], [ t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date) ], [ t3("Bölüm", "Section", "القسم"), _qcDeptName(it.dept) ] ] ])}
+      <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-top:6px;"><colgroup>${[ 4, 10, 13, 12, 12, 11, 4, 4, 4, 6, 13, 7 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr>${[ "#", t3("Adım", "Step", "الخطوة"), t3("Hata Şekli", "Failure Mode", "نمط الفشل"), t3("Etki", "Effect", "التأثير"), t3("Neden", "Cause", "السبب"), t3("Kontrol", "Control", "الرقابة"), "S", "O", "D", "RPN", t3("Aksiyon", "Action", "الإجراء"), t3("Yeni RPN", "New RPN", "RPN الجديد") ].map(h => `<th style="${_qcTH} font-size:9.5px;">${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+      ${_qgBanner(L.c, (st.lvl === "high" ? "🔴 " : st.lvl === "mid" ? "🟠 " : "🟢 ") + t3("EN YÜKSEK RİSK SEVİYESİ: ", "HIGHEST RISK LEVEL: ", "أعلى مستوى خطر: ") + _qcL(L).toLocaleUpperCase(currentLang === "tr" ? "tr-TR" : undefined))}${_qcNoteHtml(it.note)}
+      <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.fmea.method()}</div>${_qcFoot()}`;
+  }
+}, [ "konfeksiyon", "baski", "nakis", "orgu", "boya", "iplik" ]);
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -87290,7 +87400,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:38";
+const EMS_BUILD = "2026-11-28 19:42";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
