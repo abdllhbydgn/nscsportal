@@ -43,3 +43,4 @@
 - AQL planı (Normal / Gevşek / Sıkı): muayeneye başlarken parti adedi, sıkılık ve AQL (1,5 / 2,5 / 4,0) seçilir; kabul edilebilir hata ve ret adedi ekranda anında; 'AQL planı tablosunu gör' tüm planı gösterir; PDF'te 'Kontrol esası', sıkılık, AQL, kabul edilebilir hata adedi, ret adedi ve karar gerekçesi.
 - AQL uyarı bandı: sıkılık Gevşek veya Sıkı seçilince formda limitlerin üstünde ve PDF raporun başında 'GEVŞEK / SIKI MUAYENE' bandı çıkar.
 - AQL muayene türleri: Ara Kontrol (`in`), Band İçi Proses Kontrol (`proc`), Final Kontrol (`final`); yardım metinleri 3 dilde güncellendi.
+- Hata Fotoğrafı Arşivi (AQL): depodaki `hata-arsivi/manifest.json` listesinden galeri; arama, sınıf süzgeci, büyütme; formda 'Arşivden hata seç' → 'Forma ekle'. Başlangıçta boş.
