@@ -84047,6 +84047,12 @@ async function vzDownloadXlsx() {
 .qc-ph-add { padding: 4px 10px; font-size: 12px; }
 .ug-form .qc-exbar, .ug-form .qc-hint { grid-column: 1 / -1; }
 .qc-start .ug-lbl { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 8px 12px; color: #1A3660; font-weight: 800; }
+.qc-arc-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.qc-arc-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.qc-arc-card { border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.qc-arc-card img { width: 100%; height: 130px; object-fit: cover; cursor: zoom-in; background: #F1F5F9; display: block; }
+.qc-arc-t { padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; flex: 1; }
+.qc-arc-card .ug-btn { margin: 0 8px 8px; }
 .qc-stdbtn { display: flex; align-items: flex-end; }
 .qc-stdbtn .ug-btn { width: 100%; }
 .qc-lim > div { background: #EFF6FF; border-color: #BFDBFE; }
@@ -84311,6 +84317,7 @@ function _qcAqlHtml() {
     <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("aql", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Muayene eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحوصات. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + rate, t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
+  h += `<div style="margin:0 0 8px;"><button type="button" class="ug-btn" onclick="qcDefectArchive()">📚 ${t3("Hata Fotoğrafı Arşivi", "Defect Photo Archive", "أرشيف صور العيوب")}</button></div>`;
   h += `<div class="qc-filt"><button type="button" class="${_qcUI.f ? "" : "on"}" onclick="qcFilter('')">${t3("Tümü", "All", "الكل")} (${all.length})</button>${QC_TYPES.map(x => `<button type="button" class="${_qcUI.f === x.k ? "on" : ""}" onclick="qcFilter('${x.k}')">${x.ic} ${escHtml(_qcL(x))} (${all.filter(i => i.type === x.k).length})</button>`).join("")}<span class="ug-muted" style="align-self:center;">${t3("Toplam hata", "Total defects", "إجمالي العيوب")}: ${defTotal}</span></div>`;
   if (!list.length) return h + `<div class="qc-empty">${t3("Bu ay için muayene kaydı yok.", "No inspection records for this month.", "مفيش سجلات فحص للشهر ده.")}</div>`;
   h += `<div class="qc-list">${list.map(_qcCardHtml).join("")}</div>`;
@@ -84383,7 +84390,7 @@ function openQcForm(id, dept) {
     <div class="ug-sec"><h4>🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</h4>
       <datalist id="qc-def-list">${QC_DEFECTS.map(d => `<option value="${escHtml(_qcLang(d))}"></option>`).join("")}</datalist>
       <div id="qc-defs">${(v.defs || []).map(_qcDefRow).join("")}</div>
-      <button type="button" class="ug-btn" onclick="qcAddDef()">＋ ${t3("Hata ekle", "Add defect", "إضافة عيب")}</button></div>
+      <button type="button" class="ug-btn" onclick="qcAddDef()">＋ ${t3("Hata ekle", "Add defect", "إضافة عيب")}</button> <button type="button" class="ug-btn" onclick="qcDefectArchive()">📚 ${t3("Arşivden hata seç", "Pick a defect from the archive", "اختار عيب من الأرشيف")}</button></div>
     <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qc-res"></div></div>
     <div class="ug-sec"><label class="full">${t3("Not", "Note", "ملاحظة")}<textarea id="qc-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
       <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: ISO 2859-1 (ANSI/ASQ Z1.4), tek örnekleme, normal muayene. Muayene sıkılığı (Normal / Gevşek / Sıkı) ve AQL yukarıdan seçilir; sınırlar otomatik gelir. Kritik hata için kabul sayısı 0'dır.", "Method: ISO 2859-1 (ANSI/ASQ Z1.4), single sampling, normal inspection. Pick the severity (Normal / Relaxed / Tight) and AQL above; the limits follow automatically. Critical defects: accept number 0.", "الطريقة: ISO 2859-1 (ANSI/ASQ Z1.4)، عينة واحدة، فحص عادي. اختار صرامة الفحص (عادي / مخفف / مشدد) وAQL فوق؛ والحدود بتيجي لوحدها. العيوب الحرجة: رقم القبول 0.")}</div>
@@ -85949,6 +85956,53 @@ function _qcFormulaHtml(plan, lot) {
     <div class="ug-muted" style="margin:6px 0;">${t3("Küçük AQL = daha sıkı kabul. Aynı numunede AQL'ye göre kabul sayıları:", "A smaller AQL means stricter acceptance. Accept numbers by AQL for the same sample:", "AQL أصغر = قبول أشد. أرقام القبول حسب AQL لنفس العينة:")}</div>
     <table class="qc-ftbl"><thead><tr><th>AQL</th><th>${t3("Kabul (Ac)", "Accept (Ac)", "قبول (Ac)")}</th><th>${t3("Ret (Re)", "Reject (Re)", "رفض (Re)")}</th><th>${t3("Numune", "Sample", "العينة")}</th><th>${t3("Seçili", "Selected", "المختار")}</th></tr></thead><tbody>${rows}</tbody></table>
     <div style="margin-top:8px;"><button type="button" class="ug-btn" onclick="qcStdTable()">📋 ${t3("AQL planı tablosunu gör", "See the AQL plan table", "شوف جدول خطة AQL")}</button></div></div></details>`;
+}
+
+// ═══ HATA FOTOĞRAFI ARŞİVİ (28.11.2026) ═══
+// Referans hata fotoğrafları depoda `hata-arsivi/` klasöründe durur; liste `hata-arsivi/manifest.json` ([{ file, tr, en, ar, cls }], cls: c / ma / mi).
+// Arşiv diyaloğunda aranır, süzülür, büyütülür; AQL formu açıkken "Forma ekle" ile hata satırı + fotoğraf olarak eklenir. Yeni fotoğraf eklemek: dosyayı klasöre koy, manifest.json'a satır yaz.
+let _qcArc = null, _qcArcQ = "", _qcArcC = "";
+async function _qcArcLoad() {
+  if (_qcArc) return _qcArc;
+  try { const r = await fetch("hata-arsivi/manifest.json?v=" + Date.now()); _qcArc = r.ok ? await r.json() : []; } catch (e) { _qcArc = []; }
+  if (!Array.isArray(_qcArc)) _qcArc = [];
+  return _qcArc;
+}
+const _qcArcName = x => currentLang === "en" ? (x.en || x.tr || "") : currentLang === "ar" ? (x.ar || x.tr || "") : (x.tr || "");
+const _qcArcUrl = x => "hata-arsivi/" + encodeURI(x.file);
+async function qcDefectArchive() {
+  await _qcArcLoad(); _qcArcQ = ""; _qcArcC = "";
+  _qcDlg("arc", `<div class="ug-dlg-h"><h3>📚 ${t3("Hata Fotoğrafı Arşivi", "Defect Photo Archive", "أرشيف صور العيوب")}</h3><button type="button" class="ug-x" onclick="document.getElementById('qc-dlg-arc').remove()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><div class="ug-muted" style="margin-bottom:8px;">${t3("Muayenede karşılaşılan hataların örnek fotoğrafları. Hatanın nasıl göründüğünü karşılaştırmak için kullan; AQL formu açıkken 'Forma ekle' hata satırını fotoğrafıyla birlikte ekler.", "Sample photos of defects met in inspection. Use them to compare how a defect looks; while the AQL form is open, 'Add to form' adds the defect row together with its photo.", "صور أمثلة للعيوب اللي بتظهر في الفحص. استخدمها تقارن شكل العيب؛ ولما فورم AQL يكون مفتوح، 'ضيف للفورم' بيضيف سطر العيب مع صورته.")}</div>
+      <div class="qc-arc-bar"><input id="qc-arc-q" class="ug-in" type="search" placeholder="${escHtml(t3("Hata ara (sökük dikiş, leke…)", "Search defects (open seam, stain…)", "دور على عيب (درز مفتوح، بقعة…)"))}" oninput="_qcArcQ = this.value; _qcArcRender()">
+        <div class="qc-filt" id="qc-arc-c"></div></div>
+      <div id="qc-arc-g" class="qc-arc-g"></div></div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="document.getElementById('qc-dlg-arc').remove()">${t3("Kapat", "Close", "إغلاق")}</button></div>`);
+  _qcArcRender();
+}
+function _qcArcSetC(c) { _qcArcC = c; _qcArcRender(); }
+function _qcArcRender() {
+  const g = document.getElementById("qc-arc-g"); if (!g) return;
+  const q = _qcArcQ.trim().toLowerCase(), inForm = !!document.getElementById("qc-defs");
+  const bar = document.getElementById("qc-arc-c");
+  if (bar) bar.innerHTML = [ [ "", t3("Tümü", "All", "الكل") ] ].concat(QC_CLASSES.map(c => [ c.k, _qcL(c) ])).map(a => `<button type="button" class="${_qcArcC === a[0] ? "on" : ""}" onclick="_qcArcSetC('${a[0]}')">${escHtml(a[1])}</button>`).join("");
+  const rows = (_qcArc || []).map((x, i) => ({ x: x, i: i })).filter(r => (!_qcArcC || r.x.cls === _qcArcC) && (!q || [ r.x.tr, r.x.en, r.x.ar ].join(" ").toLowerCase().indexOf(q) >= 0));
+  if (!rows.length) { g.innerHTML = `<div class="qc-empty">${(_qcArc || []).length ? t3("Aramaya uyan fotoğraf yok.", "No photo matches the search.", "مفيش صورة بتطابق البحث.") : t3("Arşiv henüz boş. Hata fotoğrafları eklendikçe burada görünecek.", "The archive is empty for now. Defect photos will appear here as they are added.", "الأرشيف فاضي حالياً. صور العيوب هتظهر هنا كل ما تتضاف.")}</div>`; return; }
+  g.innerHTML = rows.map(r => { const c = QC_CLASSES.find(k => k.k === r.x.cls) || QC_CLASSES[2];
+    return `<div class="qc-arc-card"><img loading="lazy" src="${escHtml(_qcArcUrl(r.x))}" alt="${escHtml(_qcArcName(r.x))}" onclick="try{ _ugLightbox(this.src); }catch(e){}"><div class="qc-arc-t"><b>${escHtml(_qcArcName(r.x))}</b><span style="color:${c.c}; font-weight:800;">${escHtml(_qcL(c))}</span></div>${inForm && _qcCan() ? `<button type="button" class="ug-btn" onclick="qcArcUse(${r.i})">➕ ${t3("Forma ekle", "Add to form", "ضيف للفورم")}</button>` : ""}</div>`; }).join("");
+}
+function qcArcUse(i) {
+  const x = (_qcArc || [])[i]; if (!x || !document.getElementById("qc-defs")) return;
+  const fail = () => alert(t3("Fotoğraf okunamadı.", "Could not read the photo.", "معرفناش نقرا الصورة."));
+  fetch(_qcArcUrl(x)).then(r => { if (!r.ok) throw new Error("x"); return r.blob(); }).then(b => {
+    _processUploadedFileToImage(new File([ b ], "arsiv.jpg", { type: b.type || "image/jpeg" }), 1100, d => {
+      qcAddDef(); const rows = document.querySelectorAll("#qc-defs .qc-dwrap"), w = rows[rows.length - 1]; if (!w) return;
+      w.querySelector(".qc-dk").value = x.cls || "mi"; w.querySelector(".qc-dname").value = _qcArcName(x);
+      const id = _qcId(); _qcPend[id] = d; _qcPhSet(w, [ id ]); qcCalc();
+      const dl = document.getElementById("qc-dlg-arc"); if (dl) dl.remove();
+      showEmsToast("✅ " + t3("Hata ve fotoğrafı forma eklendi; bulunan adedini yazın.", "Defect and photo added to the form; enter the quantity found.", "اتضاف العيب وصورته للفورم؛ اكتب العدد اللي لقيته."));
+    }, fail);
+  }).catch(fail);
 }
 
 // Kumaş bölümü (Üretim Raporları → Kumaş): kumaş kontrolü (4 puan) ilk sırada, diğer kalite modülleri arkasında.
@@ -88210,7 +88264,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 22:58";
+const EMS_BUILD = "2026-11-28 23:01";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
