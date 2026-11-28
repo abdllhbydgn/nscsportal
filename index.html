@@ -83933,6 +83933,8 @@ async function vzDownloadXlsx() {
 .qc-sec-row b { font-size: 14px; color: #0F172A; overflow-wrap: anywhere; }
 .qc-sec-row small { color: #64748B; font-weight: 700; }
 .qc-sec-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.qc-hero .qc-mon + .ug-btn { margin-inline-start: auto; }
+@media (max-width: 640px) { .qc-hero .qc-mon + .ug-btn { margin-inline-start: 0; } .qc-hero .ug-btn { flex: 1 1 auto; } }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84110,7 +84112,7 @@ function _qcAqlHtml() {
   const defTotal = all.reduce((s, x) => s + (x.found ? (x.found.c || 0) + (x.found.ma || 0) + (x.found.mi || 0) : 0), 0);
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
   let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQcForm()">＋ ${t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
-    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div></div>`;
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcRepBtns("aql", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Muayene eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحوصات. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + rate, t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
   h += `<div class="qc-filt"><button type="button" class="${_qcUI.f ? "" : "on"}" onclick="qcFilter('')">${t3("Tümü", "All", "الكل")} (${all.length})</button>${QC_TYPES.map(x => `<button type="button" class="${_qcUI.f === x.k ? "on" : ""}" onclick="qcFilter('${x.k}')">${x.ic} ${escHtml(_qcL(x))} (${all.filter(i => i.type === x.k).length})</button>`).join("")}<span class="ug-muted" style="align-self:center;">${t3("Toplam hata", "Total defects", "إجمالي العيوب")}: ${defTotal}</span></div>`;
@@ -84182,7 +84184,7 @@ function openQcForm(id, dept) {
     <div class="ug-sec"><label class="full">${t3("Not", "Note", "ملاحظة")}<textarea id="qc-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
       <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: ISO 2859-1 (ANSI Z1.4), tek örnekleme, normal muayene, Genel Seviye II. Kritik hata için kabul sayısı 0'dır.", "Method: ISO 2859-1 (ANSI Z1.4), single sampling, normal inspection, General Level II. Critical defects: accept number 0.", "الطريقة: ISO 2859-1 (ANSI Z1.4)، عينة واحدة، فحص عادي، المستوى العام II. العيوب الحرجة: رقم القبول 0.")}</div>
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
-    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qcCalc();
 }
 function qcSaveForm(id) {
@@ -84269,7 +84271,7 @@ function _qfFabHtml() {
   const avg = all.length ? all.reduce((s, x) => s + (x.pts100 || 0), 0) / all.length : 0;
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
   let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
-    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div></div>`;
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcRepBtns("fab", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kumaş kontrolü eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add fabric inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحص قماش. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")}</div>`;
   if (!all.length) return h + `<div class="qc-empty">${t3("Bu ay için kumaş kontrol kaydı yok.", "No fabric inspection records for this month.", "مفيش سجلات فحص قماش للشهر ده.")}</div>`;
@@ -84334,7 +84336,7 @@ function openQfForm(id, dept) {
     <div class="ug-sec"><label class="full">${t3("Not (hata türleri, renk farkı, vb.)", "Note (defect types, shade, etc.)", "ملاحظة (أنواع العيوب، فرق اللون، إلخ)")}<textarea id="qf-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
       <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: 4 puan sistemi (ASTM D5430). 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç).", "Method: four-point system (ASTM D5430). Points per 100 sq yd = total points × 3600 / (length yd × width in).", "الطريقة: نظام الـ4 نقاط (ASTM D5430). النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة).")}</div>
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
-    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qfSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qfDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qfSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qfPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qfDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qfCalc();
 }
 function qfSaveForm(id) {
@@ -84395,7 +84397,7 @@ function _qcSectionInner(gk) {
     <div class="qc-kpis">${kpi(all.length, isFab ? t3("Parti", "Lots", "الدفعات") : t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${second}</div>
     ${rows || `<div class="pgx-empty">${t3("Bu ay bu bölüm için muayene kaydı yok.", "No inspection records for this section this month.", "مفيش سجلات فحص للقسم ده الشهر ده.")}</div>`}
     <div class="qc-sec-acts">${_qcCan() ? `<button type="button" class="ug-btn pri" onclick="${open}('', '${gk}')">＋ ${isFab ? t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد") : t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
-      <button type="button" class="ug-btn" onclick="closeProdGroup(); openQc('${tab}', '${gk}')">📋 ${t3("Tüm kayıtlar", "All records", "كل السجلات")}</button></div></div>`;
+      <button type="button" class="ug-btn" onclick="closeProdGroup(); openQc('${tab}', '${gk}')">📋 ${t3("Tüm kayıtlar", "All records", "كل السجلات")}</button>${_qcRepBtns(tab, gk, ym)}</div></div>`;
 }
 function _qcSectionHtml(gk, panel) {
   const tab = _qcSectionTab(gk); if (!tab) return "";
@@ -84409,6 +84411,126 @@ function _qcSectionRefresh() {
   const el = document.getElementById("qc-sec-" + _prodGroupKey);
   if (el) el.innerHTML = _qcSectionInner(_prodGroupKey);
 }
+
+// ═══ RAPORLAR (PDF ve Excel) — portalın ortak rapor biçimi (28.11.2026) ═══
+// Başlık: _pdfHeadHtml (logo solda, ad ortada, sağda konu ikonu); özet bandı: _pdfKpiBandHtml; imza bandı: _pdfAddSignature. Rapor indirme YALNIZ yönetici.
+// Tek muayene raporu (qcPdfOne / qfPdfOne), aylık bölüm raporu (qcPdfMonth) ve aylık Excel (qcXlsxMonth).
+// Report format = the portal's shared format. Downloads are admin only.
+async function _qcPdfSetup(fn) {
+  await _ensureLibs();
+  const jsPDFLib = window.jspdf && window.jspdf.jsPDF || window.jsPDF;
+  if (typeof html2canvas === "undefined" || !jsPDFLib) { alert(t3("PDF bileşenleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.", "PDF components failed to load. Check your connection and try again.", "معرفناش نحمّل مكونات PDF. اتأكد من الاتصال وجرب تاني.")); return null; }
+  const wrap = document.createElement("div");
+  wrap.style.cssText = 'position:fixed; left:-99999px; top:0; width:900px; background:#fff; font-family:"Plus Jakarta Sans",Arial,sans-serif; padding:36px; box-sizing:border-box;' + (currentLang === "ar" ? " direction:rtl;" : "");
+  wrap.innerHTML = fn();
+  document.body.appendChild(wrap);
+  try {
+    await waitForImagesReady(wrap);
+    const canvas = await _h2c(wrap, { scale: _pdfCanvasScale(), backgroundColor: "#ffffff", useCORS: true });
+    return _pdfStampPages(_pdfAddCanvasA4(null, jsPDFLib, canvas, wrap, { scale: _pdfCanvasScale(), orientation: "portrait" }));
+  } finally { document.body.removeChild(wrap); }
+}
+const _qcIsAdmin = () => currentUserRole === "admin";
+const _qcHex = ok => ok ? "#16A34A" : "#DC2626";
+const _qcTH = "padding:7px 8px; text-align:start; font-size:11px; color:#fff; background:#1A3660;";
+const _qcTD = "padding:6px 8px; font-size:11px; border-bottom:1px solid #E2E8F0; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word;";
+const _qcFile = s => String(s || "").replace(/ı/g, "i").replace(/İ/g, "I").normalize("NFKD").replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "");
+const _qcFoot = () => `<div style="margin-top:14px; padding-top:10px; border-top:1px solid #E2E8F0; font-size:9.5px; color:#94A3B8; text-align:center;">NSCS · ${t3("Kalite Kontrol", "Quality Control", "مراقبة الجودة")} · ${new Date().toLocaleString(_qcLoc())}</div>`;
+const _qcCell = (l, x) => `<td style="padding:8px 10px; border:1px solid #CBD5E1; vertical-align:top; width:25%;"><div style="font-size:10px; color:#64748B; font-weight:800;">${l}</div><div style="font-size:13.5px; font-weight:700; min-height:18px; overflow-wrap:anywhere;">${escHtml(x == null || x === "" ? "—" : x)}</div></td>`;
+const _qcVerdictHtml = (fail, ok, bad) => `<div style="margin:14px 0; padding:14px; border-radius:10px; text-align:center; font-size:20px; font-weight:900; color:#fff; background:${_qcHex(!fail)};">${fail ? "❌ " + bad : "✅ " + ok}</div>`;
+const _qcOkTxt = ok => ok ? "✅ " + t3("KABUL", "ACCEPT", "مقبول") : "❌ " + t3("RET", "REJECT", "مرفوض");
+const _qcMethodTxt = tab => tab === "fab"
+  ? t3("Yöntem: 4 puan sistemi (ASTM D5430). Hata puanı: 1 = 7,5 cm'ye kadar, 2 = 7,5–15 cm, 3 = 15–23 cm, 4 = 23 cm üstü. 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç). Parti ortalaması alan ağırlıklıdır.", "Method: four-point system (ASTM D5430). Defect points: 1 = up to 7.5 cm, 2 = 7.5–15 cm, 3 = 15–23 cm, 4 = over 23 cm. Points per 100 sq yd = total points × 3600 / (length yd × width in). The lot average is area-weighted.", "الطريقة: نظام الـ4 نقاط (ASTM D5430). نقاط العيب: 1 = لحد 7.5 سم، 2 = 7.5–15 سم، 3 = 15–23 سم، 4 = فوق 23 سم. النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة). متوسط الدفعة موزون بالمساحة.")
+  : t3("Yöntem: ISO 2859-1 (ANSI Z1.4), tek örnekleme, normal muayene, Genel Seviye II. Kritik hata için kabul sayısı 0'dır. Kabul: her sınıfta bulunan hata sayısı kabul sayısını aşmaz.", "Method: ISO 2859-1 (ANSI Z1.4), single sampling, normal inspection, General Level II. Critical defects: accept number 0. Accept: in every class the defects found do not exceed the accept number.", "الطريقة: ISO 2859-1 (ANSI Z1.4)، عينة واحدة، فحص عادي، المستوى العام II. العيوب الحرجة: رقم القبول 0. القبول: عدد العيوب في كل فئة مايتعداش رقم القبول.");
+const _qcNoteHtml = n => n ? `<div style="margin:10px 0; padding:10px 12px; border:1px solid #E2E8F0; border-radius:8px; font-size:12px; background:#F8FAFC;"><b>${t3("Not", "Note", "ملاحظة")}:</b> ${escHtml(n)}</div>` : "";
+const _qcMethodHtml = tab => `<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${_qcMethodTxt(tab)}</div>`;
+
+function _qcAqlReportHtml(it) {
+  const ty = _qcType(it.type), f = it.found || {}, ac = it.ac || {}, esc = escHtml;
+  const kpi = _pdfKpiBandHtml([
+    { label: t3("Parti Adedi", "Lot Size", "حجم الدفعة"), val: it.lot },
+    { label: t3("Numune", "Sample", "العينة"), val: it.n, sub: t3("Kod harfi", "Code letter", "حرف الكود") + " " + (it.code || "") },
+    { label: t3("Hata (Kr · Ma · Mi)", "Defects (Cr · Ma · Mi)", "العيوب (حر · رئ · ثا)"), val: (f.c || 0) + " · " + (f.ma || 0) + " · " + (f.mi || 0) },
+    { label: t3("Karar", "Decision", "القرار"), val: it.fail ? t3("RET", "REJECT", "مرفوض") : t3("KABUL", "ACCEPT", "مقبول"), color: _qcHex(!it.fail) }
+  ], { narrow: true });
+  const planRows = QC_CLASSES.map(c => { const fo = f[c.k] || 0, a = ac[c.k] || 0, bad = fo > a, aqlv = c.k === "c" ? 0 : (it.aql || {})[c.k];
+    return `<tr><td style="${_qcTD} font-weight:800; color:${c.c};">${esc(_qcL(c))}</td><td style="${_qcTD}">${aqlv}</td><td style="${_qcTD} font-weight:800;">${fo}</td><td style="${_qcTD}">${a}</td><td style="${_qcTD}">${a + 1}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(!bad)};">${_qcOkTxt(!bad)}</td></tr>`; }).join("");
+  const defs = (it.defs || []);
+  const defRows = defs.length ? `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:12px 0 6px;">🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</div>
+    <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Sınıf", "Class", "الفئة")}</th><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th></tr></thead><tbody>${defs.map(d => { const c = QC_CLASSES.find(x => x.k === d.k) || QC_CLASSES[2]; return `<tr><td style="${_qcTD} font-weight:800; color:${c.c};">${esc(_qcL(c))}</td><td style="${_qcTD}">${esc(d.name || "—")}</td><td style="${_qcTD} font-weight:800;">${d.qty}</td></tr>`; }).join("")}</tbody></table>` : "";
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("AQL Muayene Raporu", "AQL Inspection Report", "تقرير فحص AQL", _qcDateLbl(it.date)), sub: esc([ _qcDeptName(it.dept), _qcL(ty) ].filter(Boolean).join(" · ")), icon: "📏" })}${kpi}
+    <table style="width:100%; border-collapse:collapse; margin:12px 0;"><tr>${_qcCell(t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), it.style)}${_qcCell(t3("Sipariş / PO", "Order / PO", "الأوردر"), it.po)}${_qcCell(t3("Müşteri", "Customer", "العميل"), it.customer)}${_qcCell(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), it.source)}</tr>
+      <tr>${_qcCell(t3("Muayene Türü", "Inspection Type", "نوع الفحص"), _qcL(ty))}${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}</tr></table>
+    <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">📊 ${t3("Kabul Planı ve Sonuç", "Acceptance Plan and Result", "خطة القبول والنتيجة")}</div>
+    <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Hata Sınıfı", "Defect Class", "فئة العيب")}</th><th style="${_qcTH}">AQL</th><th style="${_qcTH}">${t3("Bulunan", "Found", "الموجود")}</th><th style="${_qcTH}">${t3("Kabul (Ac)", "Accept (Ac)", "قبول (Ac)")}</th><th style="${_qcTH}">${t3("Ret (Re)", "Reject (Re)", "رفض (Re)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${planRows}</tbody></table>
+    ${defRows}${_qcVerdictHtml(it.fail, t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة"), t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("aql")}${_qcFoot()}`;
+}
+function _qcFabReportHtml(it) {
+  const esc = escHtml, lim = it.limit || QF_LIMIT, rolls = it.rolls || [];
+  const kpi = _pdfKpiBandHtml([
+    { label: t3("Toplam Boy", "Total Length", "إجمالي الطول"), val: _qfFmt(it.len || 0) + " m", sub: rolls.length + " " + t3("top", "rolls", "رول") },
+    { label: t3("Toplam Puan", "Total Points", "إجمالي النقاط"), val: it.pts || 0 },
+    { label: t3("Puan (100 yd²)", "Points (100 yd²)", "النقاط (100 يارد²)"), val: _qfFmt(it.pts100 || 0), sub: t3("Limit", "Limit", "الحد") + " " + lim, color: _qcHex(!it.fail) },
+    { label: t3("Karar", "Decision", "القرار"), val: it.fail ? t3("RET", "REJECT", "مرفوض") : t3("KABUL", "ACCEPT", "مقبول"), color: _qcHex(!it.fail) }
+  ], { narrow: true });
+  const rows = rolls.map(r => `<tr><td style="${_qcTD} font-weight:800;">${esc(r.no || "—")}</td><td style="${_qcTD}">${_qfFmt(r.len)}</td><td style="${_qcTD}">${_qfFmt(r.w)}</td>${[ 0, 1, 2, 3 ].map(i => `<td style="${_qcTD}">${(r.p || [])[i] || 0}</td>`).join("")}<td style="${_qcTD} font-weight:800;">${r.pts}</td><td style="${_qcTD} font-weight:800;">${_qfFmt(r.pts100)}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(!r.fail)};">${_qcOkTxt(!r.fail)}</td></tr>`).join("");
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("Kumaş Kontrol Raporu (4 Puan)", "Fabric Inspection Report (4-Point)", "تقرير فحص القماش (4 نقاط)", _qcDateLbl(it.date)), sub: esc(_qcDeptName(it.dept)), icon: "📏" })}${kpi}
+    <table style="width:100%; border-collapse:collapse; margin:12px 0;"><tr>${_qcCell(t3("Kumaş / Ürün", "Fabric / Article", "القماش / الصنف"), it.fabric)}${_qcCell(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), it.supplier)}${_qcCell(t3("Sipariş, Parti veya Renk", "Order, Batch or Colour", "الأوردر أو الدفعة أو اللون"), it.po)}${_qcCell(t3("Limit (puan / 100 yd²)", "Limit (points / 100 yd²)", "الحد (نقاط / 100 يارد²)"), lim)}</tr>
+      <tr>${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}${_qcCell(t3("Aşan Top", "Rolls Over Limit", "رولات فوق الحد"), it.failRolls || 0)}</tr></table>
+    <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">🧶 ${t3("Top Bazında Sonuç", "Result by Roll", "النتيجة لكل رول")}</div>
+    <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup>${[ 11, 10, 10, 5, 5, 5, 5, 8, 19, 22 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th style="${_qcTH}">${t3("Top No", "Roll No", "رقم الرول")}</th><th style="${_qcTH}">${t3("Boy (m)", "Length (m)", "الطول (م)")}</th><th style="${_qcTH}">${t3("En (cm)", "Width (cm)", "العرض (سم)")}</th><th style="${_qcTH}">1 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">2 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">3 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">4 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">${t3("Puan", "Points", "النقاط")}</th><th style="${_qcTH}">${t3("Puan (100 yd²)", "Pts (100 yd²)", "نقاط (100 يارد²)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${_qcVerdictHtml(it.fail, t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد"), t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("fab")}${_qcFoot()}`;
+}
+function _qcMonthList(tab, dept, ym) {
+  const src = (tab === "fab" ? _qfByMonth : _qcByMonth)[ym] || [];
+  return src.filter(x => !dept || x.dept === dept).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.at || "").localeCompare(String(b.at || "")));
+}
+function _qcMonthReportHtml(tab, dept, ym) {
+  const list = _qcMonthList(tab, dept, ym), isFab = tab === "fab", esc = escHtml;
+  const pass = list.filter(x => !x.fail).length, fail = list.length - pass;
+  const sub = "📅 " + _qcMonLbl(ym) + (dept ? " · " + esc(_qcDeptName(dept)) : "");
+  let kpi, body;
+  if (isFab) {
+    const avg = list.length ? list.reduce((s, x) => s + (x.pts100 || 0), 0) / list.length : 0;
+    kpi = _pdfKpiBandHtml([ { label: t3("Parti", "Lots", "الدفعات"), val: list.length, sub: _qcMonLbl(ym) }, { label: t3("Top", "Rolls", "الرولات"), val: list.reduce((s, x) => s + (x.rolls || []).length, 0) }, { label: t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), val: pass + " / " + fail, color: _qcHex(!fail) }, { label: t3("Ort. Puan (100 yd²)", "Avg Points (100 yd²)", "متوسط النقاط (100 يارد²)"), val: _qfFmt(avg) } ], { narrow: true });
+    body = `<table style="width:100%; border-collapse:collapse; margin:10px 0;"><thead><tr>${[ t3("Tarih", "Date", "التاريخ"), t3("Kumaş / Sipariş", "Fabric / Order", "القماش / الأوردر"), t3("Tedarikçi", "Supplier", "المورد"), t3("Top", "Rolls", "رول"), t3("Boy (m)", "Length (m)", "الطول (م)"), t3("Puan / 100 yd²", "Pts / 100 yd²", "نقاط / 100 يارد²"), t3("Limit", "Limit", "الحد"), t3("Karar", "Decision", "القرار") ].map(h => `<th style="${_qcTH}">${h}</th>`).join("")}</tr></thead><tbody>${list.map(x => `<tr><td style="${_qcTD}">${_qcDateLbl(x.date)}</td><td style="${_qcTD} font-weight:700;">${esc(x.fabric || "—")}${x.po ? " · " + esc(x.po) : ""}</td><td style="${_qcTD}">${esc(x.supplier || "—")}</td><td style="${_qcTD}">${(x.rolls || []).length}</td><td style="${_qcTD}">${_qfFmt(x.len || 0)}</td><td style="${_qcTD} font-weight:800;">${_qfFmt(x.pts100 || 0)}</td><td style="${_qcTD}">${x.limit || QF_LIMIT}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(!x.fail)};">${_qcOkTxt(!x.fail)}</td></tr>`).join("")}</tbody></table>`;
+  } else {
+    const defN = {}; let defAll = 0;
+    list.forEach(x => (x.defs || []).forEach(d => { const k = (d.name || "—").trim() || "—"; defN[k] = (defN[k] || 0) + d.qty; defAll += d.qty; }));
+    const top = Object.keys(defN).sort((a, b) => defN[b] - defN[a]).slice(0, 8); let cum = 0;
+    kpi = _pdfKpiBandHtml([ { label: t3("Muayene", "Inspections", "الفحوصات"), val: list.length, sub: _qcMonLbl(ym) }, { label: t3("Kabul", "Accepted", "مقبول"), val: pass, color: "#16A34A" }, { label: t3("Ret", "Rejected", "مرفوض"), val: fail, color: _qcHex(!fail) }, { label: t3("Kabul Oranı", "Acceptance Rate", "نسبة القبول"), val: "%" + (list.length ? Math.round(pass * 100 / list.length) : 0) } ], { narrow: true });
+    body = `<table style="width:100%; border-collapse:collapse; margin:10px 0;"><thead><tr>${[ t3("Tarih", "Date", "التاريخ"), t3("Model / Sipariş", "Style / Order", "الموديل / الأوردر"), t3("Tür", "Type", "النوع"), t3("Parti / Numune", "Lot / Sample", "الدفعة / العينة"), t3("Kr · Ma · Mi", "Cr · Ma · Mi", "حر · رئ · ثا"), t3("Karar", "Decision", "القرار") ].map(h => `<th style="${_qcTH}">${h}</th>`).join("")}</tr></thead><tbody>${list.map(x => { const f = x.found || {}; return `<tr><td style="${_qcTD}">${_qcDateLbl(x.date)}</td><td style="${_qcTD} font-weight:700;">${esc(x.style || "—")}${x.po ? " · " + esc(x.po) : ""}</td><td style="${_qcTD}">${esc(_qcL(_qcType(x.type)))}</td><td style="${_qcTD}">${x.lot} / ${x.n}</td><td style="${_qcTD} font-weight:800;">${f.c || 0} · ${f.ma || 0} · ${f.mi || 0}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(!x.fail)};">${_qcOkTxt(!x.fail)}</td></tr>`; }).join("")}</tbody></table>
+      ${top.length ? `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:14px 0 6px;">🔍 ${t3("En Sık Hatalar (Pareto)", "Most Frequent Defects (Pareto)", "أكثر العيوب تكراراً (باريتو)")}</div><table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th><th style="${_qcTH}">%</th><th style="${_qcTH}">${t3("Kümülatif %", "Cumulative %", "التراكمي %")}</th></tr></thead><tbody>${top.map(k => { cum += defN[k]; return `<tr><td style="${_qcTD}">${esc(k)}</td><td style="${_qcTD} font-weight:800;">${defN[k]}</td><td style="${_qcTD}">${Math.round(defN[k] * 1000 / defAll) / 10}</td><td style="${_qcTD}">${Math.round(cum * 1000 / defAll) / 10}</td></tr>`; }).join("")}</tbody></table>` : ""}`;
+  }
+  const title = isFab ? _reportTitle("Kumaş Kontrol Raporu", "Fabric Inspection Report", "تقرير فحص القماش", _qcMonLbl(ym)) : _reportTitle("AQL Muayene Raporu", "AQL Inspection Report", "تقرير فحص AQL", _qcMonLbl(ym));
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: title, sub: sub, icon: "📏" })}${kpi}${list.length ? body : `<div style="padding:30px; text-align:center; color:#64748B; font-weight:800;">${t3("Bu dönem için kayıt yok.", "No records for this period.", "مفيش سجلات للفترة دي.")}</div>`}${_qcMethodHtml(isFab ? "fab" : "aql")}${_qcFoot()}`;
+}
+async function _qcSavePdf(htmlFn, file) {
+  try {
+    const pdf = await _qcPdfSetup(htmlFn); if (!pdf) return;
+    try { _pdfAddSignature(pdf); } catch (e) { console.warn("[imza]", e); }
+    pdf.save(file);
+  } catch (e) { console.error("[Kalite Kontrol PDF]", e); alert(t3("PDF oluşturulurken bir hata oluştu: ", "An error occurred while generating the PDF: ", "حصل خطأ أثناء إنشاء PDF: ") + e.message); }
+}
+function qcPdfOne(id) { if (!_qcIsAdmin()) return; const it = _qcFind(id); if (it) _qcSavePdf(() => _qcAqlReportHtml(it), "NSCS_AQL_Muayene_" + _qcFile(it.style) + "_" + it.date + ".pdf"); }
+function qfPdfOne(id) { if (!_qcIsAdmin()) return; const it = _qfFind(id); if (it) _qcSavePdf(() => _qcFabReportHtml(it), "NSCS_Kumas_Kontrol_" + _qcFile(it.fabric) + "_" + it.date + ".pdf"); }
+function qcPdfMonth(tab, dept, ym) { if (!_qcIsAdmin()) return; ym = ym || _qcUI.ym; _qcSavePdf(() => _qcMonthReportHtml(tab, dept, ym), "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".pdf"); }
+async function qcXlsxMonth(tab, dept, ym) {
+  if (!_qcIsAdmin()) return;
+  try {
+    ym = ym || _qcUI.ym;
+    await _ensureLibs();
+    if (typeof XLSX === "undefined") { alert(t3("Excel bileşeni yüklenemedi.", "Excel component failed to load.", "معرفناش نحمّل مكوّن Excel.")); return; }
+    const list = _qcMonthList(tab, dept, ym), L = (a, b, c) => t3(a, b, c);
+    const rows = tab === "fab"
+      ? list.map(x => ({ [L("Tarih", "Date", "التاريخ")]: x.date, [L("Bölüm", "Section", "القسم")]: _qcDeptName(x.dept), [L("Kumaş", "Fabric", "القماش")]: x.fabric || "", [L("Tedarikçi", "Supplier", "المورد")]: x.supplier || "", [L("Sipariş / Parti", "Order / Batch", "الأوردر / الدفعة")]: x.po || "", [L("Top sayısı", "Rolls", "الرولات")]: (x.rolls || []).length, [L("Toplam boy (m)", "Total length (m)", "إجمالي الطول (م)")]: x.len || 0, [L("Toplam puan", "Total points", "إجمالي النقاط")]: x.pts || 0, [L("Puan / 100 yd²", "Points / 100 yd²", "النقاط / 100 يارد²")]: x.pts100 || 0, [L("Limit", "Limit", "الحد")]: x.limit || QF_LIMIT, [L("Aşan top", "Rolls over limit", "رولات فوق الحد")]: x.failRolls || 0, [L("Karar", "Decision", "القرار")]: x.fail ? L("RET", "REJECT", "مرفوض") : L("KABUL", "ACCEPT", "مقبول"), [L("Not", "Note", "ملاحظة")]: x.note || "" }))
+      : list.map(x => { const f = x.found || {}; return { [L("Tarih", "Date", "التاريخ")]: x.date, [L("Bölüm", "Section", "القسم")]: _qcDeptName(x.dept), [L("Tür", "Type", "النوع")]: _qcL(_qcType(x.type)), [L("Model", "Style", "الموديل")]: x.style || "", [L("Sipariş / PO", "Order / PO", "الأوردر")]: x.po || "", [L("Müşteri", "Customer", "العميل")]: x.customer || "", [L("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم")]: x.source || "", [L("Parti", "Lot", "الدفعة")]: x.lot, [L("Numune", "Sample", "العينة")]: x.n, [L("Kritik", "Critical", "حرج")]: f.c || 0, [L("Majör", "Major", "رئيسي")]: f.ma || 0, [L("Minör", "Minor", "ثانوي")]: f.mi || 0, [L("Kabul (Majör/Minör)", "Accept (Major/Minor)", "قبول (رئيسي/ثانوي)")]: ((x.ac || {}).ma || 0) + " / " + ((x.ac || {}).mi || 0), [L("Karar", "Decision", "القرار")]: x.fail ? L("RET", "REJECT", "مرفوض") : L("KABUL", "ACCEPT", "مقبول"), [L("Not", "Note", "ملاحظة")]: x.note || "" }; });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [ {} ]), tab === "fab" ? L("Kumaş Kontrol", "Fabric Inspection", "فحص القماش") : L("AQL Muayene", "AQL Inspection", "فحص AQL"));
+    XLSX.writeFile(wb, "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".xlsx");
+  } catch (e) { console.error("[Kalite Kontrol Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
+}
+const _qcRepBtns = (tab, dept, ym) => _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcXlsxMonth('${tab}', '${dept || ""}', '${ym}')">📊 Excel</button><button type="button" class="ug-btn pri" onclick="qcPdfMonth('${tab}', '${dept || ""}', '${ym}')">📄 PDF</button>` : "";
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -86666,7 +86788,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:06";
+const EMS_BUILD = "2026-11-28 19:16";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
