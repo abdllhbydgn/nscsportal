@@ -83967,6 +83967,18 @@ async function vzDownloadXlsx() {
 .fm-done { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #334155; }
 .fm-new .ug-btn { margin-inline-start: auto; }
 @media (max-width: 640px) { .fm-grid { grid-template-columns: 1fr; } }
+.lb-row { border: 2px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #F8FAFC; }
+.lb-row.bad { border-color: #FCA5A5; background: #FEF2F2; }
+.lb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.lb-grid .full { grid-column: 1 / -1; }
+.lb-row label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 800; color: #64748B; }
+.lb-row .ug-in { width: 100%; box-sizing: border-box; }
+.lb-vals { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.lb-vals label { width: 96px; }
+.lb-res { font-size: 13px; font-weight: 800; color: #334155; min-width: 110px; padding-bottom: 8px; flex: 1 1 110px; }
+.lb-addbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lb-addbar select { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 640px) { .lb-grid { grid-template-columns: 1fr; } }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -85143,6 +85155,109 @@ _qgRegister("fmea", {
       <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.fmea.method()}</div>${_qcFoot()}`;
   }
 }, [ "konfeksiyon", "baski", "nakis", "orgu", "boya", "iplik" ]);
+
+// ═══ LABORATUVAR TESTLERİ (28.11.2026) ═══ kumaş ve ürün test sonuçları; her test spesifikasyona (min–max) göre geçti/kaldı değerlendirilir.
+// Hesap: boyutsal değişim % = (sonra − önce) / önce × 100 (eksi = çekme); gramaj sapması % = (ölçülen − beyan) / beyan × 100; haslık derecesi doğrudan değerdir. Geçti: değer min ile max arasında (boş sınır = sınırsız).
+// Laboratory results vs. specification. Dimensional change % = (after − before) / before × 100 (negative = shrinkage); GSM deviation % = (measured − declared) / declared × 100.
+const LB_PRESETS = [
+  { id: "wash_cc", t: [ "Yıkama haslığı — renk değişimi", "Washing fastness — colour change", "ثبات الغسيل — تغير اللون" ], std: "ISO 105-C06", kind: "val", unit: "1-5", min: 4 },
+  { id: "wash_st", t: [ "Yıkama haslığı — bulaşma", "Washing fastness — staining", "ثبات الغسيل — التلوث" ], std: "ISO 105-C06", kind: "val", unit: "1-5", min: 4 },
+  { id: "rub_dry", t: [ "Sürtme haslığı — kuru", "Rubbing fastness — dry", "ثبات الاحتكاك — جاف" ], std: "ISO 105-X12", kind: "val", unit: "1-5", min: 4 },
+  { id: "rub_wet", t: [ "Sürtme haslığı — yaş", "Rubbing fastness — wet", "ثبات الاحتكاك — مبلل" ], std: "ISO 105-X12", kind: "val", unit: "1-5", min: 3 },
+  { id: "sweat", t: [ "Ter haslığı", "Perspiration fastness", "ثبات العرق" ], std: "ISO 105-E04", kind: "val", unit: "1-5", min: 4 },
+  { id: "light", t: [ "Işık haslığı", "Light fastness", "ثبات الضوء" ], std: "ISO 105-B02", kind: "val", unit: "1-8", min: 4 },
+  { id: "shr_w", t: [ "Boyutsal değişim — en", "Dimensional change — width", "التغير الأبعادي — العرض" ], std: "ISO 6330 / ISO 5077", kind: "shrink", unit: "%", min: -5, max: 5 },
+  { id: "shr_l", t: [ "Boyutsal değişim — boy", "Dimensional change — length", "التغير الأبعادي — الطول" ], std: "ISO 6330 / ISO 5077", kind: "shrink", unit: "%", min: -5, max: 5 },
+  { id: "gsm", t: [ "Gramaj (GSM) sapması", "Fabric weight (GSM) deviation", "انحراف وزن القماش (GSM)" ], std: "ISO 3801", kind: "gsm", unit: "%", min: -5, max: 5 },
+  { id: "pill", t: [ "Boncuklanma", "Pilling", "التوبير" ], std: "ISO 12945-2", kind: "val", unit: "1-5", min: 4 },
+  { id: "ph", t: [ "pH değeri", "pH value", "قيمة pH" ], std: "ISO 3071", kind: "val", unit: "pH", min: 4, max: 7.5 },
+  { id: "custom", t: [ "Özel test", "Custom test", "اختبار مخصص" ], std: "", kind: "val", unit: "" }
+];
+const _lbNum = v => (v === "" || v == null || !isFinite(Number(String(v).replace(",", ".")))) ? null : Number(String(v).replace(",", "."));
+const _lbVal = r => (r.kind === "shrink" || r.kind === "gsm") ? (_lbNum(r.a) > 0 && _lbNum(r.b) != null ? (_lbNum(r.b) - _lbNum(r.a)) / _lbNum(r.a) * 100 : null) : _lbNum(r.v);
+const _lbPass = r => { const v = _lbVal(r), mn = _lbNum(r.min), mx = _lbNum(r.max); if (v == null) return null; return !((mn != null && v < mn) || (mx != null && v > mx)); };
+const _lbSpec = r => { const mn = _lbNum(r.min), mx = _lbNum(r.max); return mn != null && mx != null ? mn + " – " + mx : mn != null ? "≥ " + mn : mx != null ? "≤ " + mx : "—"; };
+const _lbStats = it => { const rs = it.tests || [], p = rs.map(_lbPass); return { n: rs.length, ok: p.filter(x => x === true).length, bad: p.filter(x => x === false).length }; };
+function _lbRowHtml(r) {
+  const p = LB_PRESETS.find(x => x.id === r.pid) || LB_PRESETS[LB_PRESETS.length - 1];
+  const kind = r.kind || p.kind, numv = (cls, lab, v, st) => `<label><span>${lab}</span><input class="ug-in ${cls}" type="number" step="${st || "any"}" inputmode="decimal" value="${v == null || v === "" ? "" : v}" oninput="lbLive()"></label>`;
+  const vals = kind === "shrink" ? numv("lb-a", t3("Önce (cm)", "Before (cm)", "قبل (سم)"), r.a) + numv("lb-b", t3("Sonra (cm)", "After (cm)", "بعد (سم)"), r.b)
+    : kind === "gsm" ? numv("lb-a", t3("Beyan (g/m²)", "Declared (g/m²)", "المعلن (جم/م²)"), r.a) + numv("lb-b", t3("Ölçülen (g/m²)", "Measured (g/m²)", "المقاس (جم/م²)"), r.b)
+    : numv("lb-v", t3("Sonuç", "Result", "النتيجة"), r.v);
+  return `<div class="lb-row" data-kind="${kind}" data-pid="${p.id}"><div class="lb-grid"><label class="full"><span>${t3("Test", "Test", "الاختبار")}</span><input class="ug-in lb-t" value="${escHtml(r.t || _qcLang(p.t))}" autocomplete="off"></label>
+    <label><span>${t3("Standart", "Standard", "المعيار")}</span><input class="ug-in lb-std" value="${escHtml(r.t ? r.std : p.std)}" autocomplete="off"></label><label><span>${t3("Birim", "Unit", "الوحدة")}</span><input class="ug-in lb-unit" value="${escHtml(r.t ? r.unit : p.unit)}" autocomplete="off"></label></div>
+    <div class="lb-vals">${vals}${numv("lb-min", "min", r.t ? r.min : p.min)}${numv("lb-max", "max", r.t ? r.max : p.max)}
+      <div class="lb-res"></div><button type="button" class="ug-btn" onclick="this.closest('.lb-row').remove(); lbLive();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div></div>`;
+}
+function lbAddRow() {
+  const sel = document.getElementById("lb-add"), c = document.getElementById("lb-rows"); if (!sel || !c) return;
+  const p = LB_PRESETS.find(x => x.id === sel.value) || LB_PRESETS[LB_PRESETS.length - 1];
+  c.insertAdjacentHTML("beforeend", _lbRowHtml({ pid: p.id, kind: p.kind })); lbLive();
+}
+function _lbReadRows() {
+  return Array.from(document.querySelectorAll("#lb-rows .lb-row")).map(e => {
+    const q = c => (e.querySelector("." + c) || {}).value, kind = e.dataset.kind;
+    return { el: e, pid: e.dataset.pid, kind: kind, t: (q("lb-t") || "").trim(), std: (q("lb-std") || "").trim(), unit: (q("lb-unit") || "").trim(), v: _lbNum(q("lb-v")), a: _lbNum(q("lb-a")), b: _lbNum(q("lb-b")), min: _lbNum(q("lb-min")), max: _lbNum(q("lb-max")) };
+  });
+}
+function lbLive() {
+  const rows = _lbReadRows(), box = document.getElementById("lb-sum"); if (!box) return null;
+  rows.forEach(r => { const v = _lbVal(r), ok = _lbPass(r), res = r.el.querySelector(".lb-res"); r.el.classList.toggle("bad", ok === false);
+    res.innerHTML = v == null ? `<span class="ug-muted">${t3("Değer girin", "Enter value", "اكتب القيمة")}</span>` : `${r.kind === "val" ? "" : "<b>" + _qfFmt(v) + " %</b> · "}${ok ? "✅ " + t3("GEÇTİ", "PASS", "نجح") : "❌ " + t3("KALDI", "FAIL", "فشل")}`; });
+  const done = rows.filter(r => _lbVal(r) != null), st = _lbStats({ tests: done });
+  box.innerHTML = done.length ? `<div class="qc-plan"><div><small>${t3("Test", "Tests", "الاختبارات")}</small><b>${st.n}</b></div><div class="pass"><small>${t3("Geçti", "Passed", "نجح")}</small><b>${st.ok}</b></div><div class="${st.bad ? "fail" : ""}"><small>${t3("Kaldı", "Failed", "فشل")}</small><b>${st.bad}</b></div></div><div class="qc-verdict ${st.bad ? "fail" : "pass"}">${st.bad ? "❌ " + t3("RET — en az bir test spesifikasyon dışı", "REJECT — at least one test is out of specification", "مرفوض — اختبار واحد على الأقل خارج المواصفات") : "✅ " + t3("KABUL — tüm testler spesifikasyonda", "ACCEPT — all tests are within specification", "مقبول — كل الاختبارات ضمن المواصفات")}</div>` : `<div class="ug-muted">${t3("En az bir test ekleyip sonucunu girin.", "Add at least one test and enter its result.", "ضيف اختبار واحد على الأقل واكتب نتيجته.")}</div>`;
+  return done;
+}
+_qgRegister("lab", {
+  ic: "🧪", tab: [ "Laboratuvar Testleri", "Laboratory Tests", "اختبارات المعمل" ], file: "Lab_Test", rep: { tr: "Laboratuvar Test Raporu", en: "Laboratory Test Report", ar: "تقرير اختبارات المعمل" },
+  sheet: () => t3("Laboratuvar", "Laboratory", "المعمل"),
+  newTitle: () => t3("Yeni Test Raporu", "New Test Report", "تقرير اختبار جديد"),
+  title: it => it.item || t3("Test raporu", "Test report", "تقرير اختبار"), name: it => it.item || "lab",
+  blank: dept => ({ date: _qcToday(), dept: dept, tests: [] }),
+  form: v => `<div class="ug-form">${_qgIn(t3("Kumaş / Ürün *", "Fabric / Product *", "القماش / المنتج *"), "lb-item", v.item, 'autocomplete="off"')}${_qgIn(t3("Parti / Lot", "Batch / Lot", "الدفعة"), "lb-batch", v.batch, 'autocomplete="off"')}
+      ${_qgIn(t3("Müşteri / Sipariş", "Customer / Order", "العميل / الأوردر"), "lb-cust", v.customer, 'autocomplete="off"')}${_qgIn(t3("Laboratuvar / Rapor No", "Laboratory / Report No", "المعمل / رقم التقرير"), "lb-lab", v.lab, 'autocomplete="off"')}</div>
+    <div class="ug-sec"><h4>🧪 ${t3("Testler", "Tests", "الاختبارات")}</h4>
+      <div class="ug-muted" style="margin-bottom:8px;">${t3("Spesifikasyonlar tipik değerlerdir; müşteri şartnamesine göre min ve max değerlerini değiştirin. Boyutsal değişim ve gramajda önce/sonra değerlerini girin, yüzde otomatik hesaplanır.", "Specifications are typical values; change min and max to the customer's specification. For dimensional change and GSM enter before/after values; the percentage is calculated automatically.", "المواصفات قيم نموذجية؛ غيّر min و max حسب مواصفات العميل. في التغير الأبعادي والجرام اكتب قبل/بعد والنسبة بتتحسب لوحدها.")}</div>
+      <div id="lb-rows">${(v.tests || []).map(_lbRowHtml).join("")}</div>
+      <div class="lb-addbar"><select id="lb-add" class="ug-in">${LB_PRESETS.map(p => `<option value="${p.id}">${escHtml(_qcLang(p.t))}${p.std ? " (" + escHtml(p.std) + ")" : ""}</option>`).join("")}</select><button type="button" class="ug-btn" onclick="lbAddRow()">＋ ${t3("Test ekle", "Add test", "إضافة اختبار")}</button></div></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="lb-sum"></div></div><div class="ug-sec">${_qgTa(t3("Not", "Note", "ملاحظة"), "lb-note", v.note, 2)}</div>`,
+  after: () => lbLive(),
+  read: old => {
+    const item = _qcV("lb-item"); if (!item) { alert(t3("Kumaş / ürün adı zorunludur.", "The fabric / product name is required.", "اسم القماش / المنتج مطلوب.")); return null; }
+    const rows = _lbReadRows(); if (!rows.length) { alert(t3("En az bir test ekleyin.", "Add at least one test.", "ضيف اختبار واحد على الأقل.")); return null; }
+    for (const r of rows) { if (!r.t) { alert(t3("Her testin adı olmalı.", "Every test needs a name.", "كل اختبار لازم يكون له اسم.")); return null; } if (_lbVal(r) == null) { alert(t3("Sonuç değeri eksik: ", "Missing result value: ", "قيمة النتيجة ناقصة: ") + r.t); return null; } if (r.min != null && r.max != null && r.min > r.max) { alert(t3("min, max değerinden büyük olamaz: ", "min cannot be greater than max: ", "min مينفعش يكون أكبر من max: ") + r.t); return null; } }
+    const tests = rows.map(r => { const o = Object.assign({}, r); delete o.el; o.val = Math.round(_lbVal(r) * 100) / 100; o.pass = _lbPass(r); return o; });
+    return { item: item, batch: _qcV("lb-batch"), customer: _qcV("lb-cust"), lab: _qcV("lb-lab"), tests: tests, fail: tests.some(x => x.pass === false), note: _qcV("lb-note") };
+  },
+  kpis: l => [ [ l.length, t3("Rapor", "Reports", "التقارير"), "#1A3660" ], [ l.filter(x => !x.fail).length, t3("Kabul", "Accepted", "مقبول"), "#16A34A" ], [ l.filter(x => x.fail).length, t3("Ret", "Rejected", "مرفوض"), "#DC2626" ], [ l.reduce((a, x) => a + _lbStats(x).bad, 0), t3("Kalan test", "Failed tests", "اختبارات فاشلة"), "#EA580C" ] ],
+  band: l => [ { label: t3("Rapor", "Reports", "التقارير"), val: l.length }, { label: t3("Kabul", "Accepted", "مقبول"), val: l.filter(x => !x.fail).length, color: "#16A34A" }, { label: t3("Ret", "Rejected", "مرفوض"), val: l.filter(x => x.fail).length, color: "#DC2626" }, { label: t3("Kalan Test", "Failed Tests", "اختبارات فاشلة"), val: l.reduce((a, x) => a + _lbStats(x).bad, 0), color: "#EA580C" } ],
+  card: it => { const st = _lbStats(it);
+    return _qgCard("lab", it, { c: it.fail ? "#DC2626" : "#16A34A", title: escHtml(it.item || "—") + (it.batch ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.batch)}</span>` : ""), small: `📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""}${it.lab ? " · 🔬 " + escHtml(it.lab) : ""}`,
+      badges: _qgBadge(it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول"), it.fail ? "#DC2626" : "#16A34A") + (st.bad ? _qgBadge(st.bad + " " + t3("test kaldı", "failed", "فشل"), "#EA580C") : ""), nums: [ [ t3("Test", "Tests", "الاختبارات"), st.n ], [ t3("Kalan", "Failed", "فاشل"), st.bad ] ] }); },
+  tile: l => "✅ " + l.filter(x => !x.fail).length + " · ❌ " + l.filter(x => x.fail).length,
+  cols: [ { h: () => t3("Tarih", "Date", "التاريخ"), v: it => _qcDateLbl(it.date), s: " white-space:nowrap;", w: 11 }, { h: () => t3("Kumaş / Ürün", "Fabric / Product", "القماش / المنتج"), v: it => escHtml(it.item || "—"), s: " font-weight:700;", w: 27 }, { h: () => t3("Parti", "Batch", "الدفعة"), v: it => escHtml(it.batch || "—"), w: 14 },
+    { h: () => t3("Bölüm", "Section", "القسم"), v: it => escHtml(_qcDeptName(it.dept) || "—"), w: 13 }, { h: () => t3("Test", "Tests", "الاختبارات"), v: it => _lbStats(it).n, w: 8 }, { h: () => t3("Kalan", "Failed", "فاشل"), v: it => _lbStats(it).bad, s: " font-weight:800;", w: 9 },
+    { h: () => t3("Sonuç", "Result", "النتيجة"), v: it => it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول"), s: " font-weight:900;", w: 18 } ],
+  xrow: it => ({ [t3("Tarih", "Date", "التاريخ")]: it.date, [t3("Bölüm", "Section", "القسم")]: _qcDeptName(it.dept), [t3("Kumaş / Ürün", "Fabric / Product", "القماش / المنتج")]: it.item || "", [t3("Parti", "Batch", "الدفعة")]: it.batch || "", [t3("Müşteri / Sipariş", "Customer / Order", "العميل / الأوردر")]: it.customer || "", [t3("Laboratuvar", "Laboratory", "المعمل")]: it.lab || "", [t3("Test sayısı", "Tests", "الاختبارات")]: _lbStats(it).n, [t3("Kalan test", "Failed tests", "اختبارات فاشلة")]: _lbStats(it).bad, [t3("Karar", "Decision", "القرار")]: it.fail ? t3("RET", "REJECT", "مرفوض") : t3("KABUL", "ACCEPT", "مقبول"), [t3("Kalan testler", "Failed test names", "أسماء الاختبارات الفاشلة")]: (it.tests || []).filter(x => x.pass === false).map(x => x.t + " (" + x.val + ")").join("; "), [t3("Not", "Note", "ملاحظة")]: it.note || "" }),
+  states: [ [ "ok", () => t3("Kabul", "Accept", "مقبول") ], [ "bad", () => t3("Ret", "Reject", "مرفوض") ] ], state: it => it.fail ? "bad" : "ok",
+  hay: it => [ it.item, it.batch, it.customer, it.lab, it.note, (it.tests || []).map(x => x.t + " " + x.std).join(" ") ].join(" "),
+  extra: l => {
+    const m = {}; l.forEach(it => (it.tests || []).forEach(x => { const o = m[x.t] || (m[x.t] = { n: 0, bad: 0 }); o.n++; if (x.pass === false) o.bad++; }));
+    const keys = Object.keys(m).sort((a, b) => m[b].bad - m[a].bad || m[b].n - m[a].n).slice(0, 10);
+    return keys.length ? `${_qgTitle("🔍", t3("Teste Göre Sonuçlar", "Results by Test", "النتائج حسب الاختبار"))}<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup><col style="width:46%"><col style="width:16%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th style="${_qcTH}">${t3("Test", "Test", "الاختبار")}</th><th style="${_qcTH}">${t3("Yapılan", "Done", "المنفذ")}</th><th style="${_qcTH}">${t3("Kalan", "Failed", "فاشل")}</th><th style="${_qcTH}">${t3("Kalma %", "Fail %", "فشل %")}</th></tr></thead><tbody>${keys.map(k => `<tr><td style="${_qcTD}">${escHtml(k)}</td><td style="${_qcTD}">${m[k].n}</td><td style="${_qcTD} font-weight:800; color:${m[k].bad ? "#DC2626" : "#16A34A"};">${m[k].bad}</td><td style="${_qcTD}">${Math.round(m[k].bad * 1000 / m[k].n) / 10}</td></tr>`).join("")}</tbody></table>` : "";
+  },
+  method: () => t3("Yöntem: her test spesifikasyona (min–max) göre değerlendirilir; boş sınır sınırsızdır. Boyutsal değişim % = (sonra − önce) / önce × 100 (eksi = çekme). Gramaj sapması % = (ölçülen − beyan) / beyan × 100. Rapor: tüm testler geçerse KABUL, biri kalırsa RET.", "Method: each test is judged against its specification (min–max); a blank limit is unlimited. Dimensional change % = (after − before) / before × 100 (negative = shrinkage). GSM deviation % = (measured − declared) / declared × 100. Report: ACCEPT if every test passes, REJECT if any fails.", "الطريقة: كل اختبار بيتقيّم حسب مواصفاته (min–max)؛ الحد الفاضي معناه مفتوح. التغير الأبعادي % = (بعد − قبل) / قبل × 100 (سالب = انكماش). انحراف الجرام % = (المقاس − المعلن) / المعلن × 100. التقرير: مقبول لو كل الاختبارات نجحت، مرفوض لو واحد فشل."),
+  pdf: it => {
+    const st = _lbStats(it), esc = escHtml;
+    const rows = (it.tests || []).map(r => { const v = _lbVal(r), ok = _lbPass(r), det = r.kind === "shrink" ? esc(_qfFmt(r.a)) + " → " + esc(_qfFmt(r.b)) + " cm" : r.kind === "gsm" ? esc(_qfFmt(r.a)) + " → " + esc(_qfFmt(r.b)) + " g/m²" : "";
+      return `<tr><td style="${_qcTD} font-weight:700;">${esc(r.t)}</td><td style="${_qcTD}">${esc(r.std || "—")}</td><td style="${_qcTD}">${esc(r.unit || "—")}</td><td style="${_qcTD}">${esc(_lbSpec(r))}</td><td style="${_qcTD} font-weight:900;">${esc(_qfFmt(v))}${r.kind === "val" ? "" : " %"}${det ? `<br><small style="color:#64748B; font-weight:600;">${det}</small>` : ""}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(ok)};">${ok ? "✅ " + t3("GEÇTİ", "PASS", "نجح") : "❌ " + t3("KALDI", "FAIL", "فشل")}</td></tr>`; }).join("");
+    return `${_qgHead(QG.lab, it, "Laboratuvar Test Raporu", "Laboratory Test Report", "تقرير اختبارات المعمل")}${_pdfKpiBandHtml([ { label: t3("Test", "Tests", "الاختبارات"), val: st.n }, { label: t3("Geçti", "Passed", "نجح"), val: st.ok, color: "#16A34A" }, { label: t3("Kaldı", "Failed", "فشل"), val: st.bad, color: st.bad ? "#DC2626" : "#16A34A" }, { label: t3("Karar", "Decision", "القرار"), val: it.fail ? t3("RET", "REJECT", "مرفوض") : t3("KABUL", "ACCEPT", "مقبول"), color: _qcHex(!it.fail) } ], { narrow: true })}
+      ${_qgInfoTable([ [ [ t3("Kumaş / Ürün", "Fabric / Product", "القماش / المنتج"), it.item ], [ t3("Parti / Lot", "Batch / Lot", "الدفعة"), it.batch ], [ t3("Müşteri / Sipariş", "Customer / Order", "العميل / الأوردر"), it.customer ], [ t3("Laboratuvar / Rapor No", "Laboratory / Report No", "المعمل / رقم التقرير"), it.lab ] ], [ [ t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date) ], [ t3("Bölüm", "Section", "القسم"), _qcDeptName(it.dept) ], [ t3("Kaydeden", "Recorded by", "سجّله"), it.byName || it.by ], [ t3("Test Sayısı", "Number of Tests", "عدد الاختبارات"), st.n ] ] ])}
+      <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup>${[ 27, 17, 8, 14, 18, 16 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr>${[ t3("Test", "Test", "الاختبار"), t3("Standart", "Standard", "المعيار"), t3("Birim", "Unit", "الوحدة"), t3("Spesifikasyon", "Specification", "المواصفات"), t3("Sonuç", "Result", "النتيجة"), t3("Durum", "Status", "الحالة") ].map(h => `<th style="${_qcTH}">${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+      ${_qgBanner(_qcHex(!it.fail), it.fail ? "❌ " + t3("RET — en az bir test spesifikasyon dışı", "REJECT — at least one test out of specification", "مرفوض — اختبار واحد على الأقل خارج المواصفات") : "✅ " + t3("KABUL — tüm testler spesifikasyonda", "ACCEPT — all tests within specification", "مقبول — كل الاختبارات ضمن المواصفات"))}${_qcNoteHtml(it.note)}
+      <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.lab.method()}</div>${_qcFoot()}`;
+  }
+}, [ "orgu", "boya", "iplik", "baski", "nakis", "konfeksiyon" ]);
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -87400,7 +87515,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:42";
+const EMS_BUILD = "2026-11-28 19:46";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
