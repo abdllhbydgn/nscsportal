@@ -83943,6 +83943,17 @@ async function vzDownloadXlsx() {
 .qc-sfilt .full { grid-column: 1 / -1; }
 .qc-sfilt label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 800; color: #64748B; }
 .qc-sfilt .ug-in { width: 100%; box-sizing: border-box; }
+.qc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.qc-tile { background: #fff; border: 1px solid var(--border, #DCE3EC); border-radius: 14px; padding: 12px; box-shadow: 0 2px 10px rgba(15,23,42,.05); display: flex; flex-direction: column; gap: 4px; }
+.qc-tile-h { display: flex; align-items: center; gap: 8px; }
+.qc-tile-h i { font-style: normal; font-size: 20px; }
+.qc-tile-h b { font-size: 13.5px; color: #0F172A; }
+.qc-tile-n { font-size: 28px; font-weight: 900; color: var(--navy, #1A3660); line-height: 1.1; }
+.qc-tile small { color: #64748B; font-weight: 800; font-size: 12px; }
+.qc-tile-a { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cm-why { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cm-why span { flex: none; min-width: 64px; font-size: 12px; font-weight: 900; color: #64748B; }
+.cm-why input { flex: 1; min-width: 0; }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84074,7 +84085,7 @@ function openQc(tab, dept) {
   if (tab && QC_TABS.some(x => x.k === tab)) _qcUI.tab = tab;
   if (_qcUI.dept && QC_DEPT_TABS[_qcUI.dept].indexOf(_qcUI.tab) < 0) _qcUI.tab = QC_DEPT_TABS[_qcUI.dept][0];
   if (!_qcUI.ym) _qcUI.ym = _qcYm(_qcToday());
-  _qcLoadLocal(); _qcWatch(_qcUI.ym); _qfLoadLocal(); _qfWatch(_qcUI.ym);
+  _qcLoadLocal(); _qcWatch(_qcUI.ym); _qfLoadLocal(); _qfWatch(_qcUI.ym); _qgWatchAll(_qcUI.ym);
   saveLastView("qc", { tab: _qcUI.tab, dept: _qcUI.dept });
   document.getElementById("qc-modal").classList.add("open");
   _qcRender();
@@ -84086,8 +84097,8 @@ function closeQc() {
 }
 const _qcIsOpen = () => { const m = document.getElementById("qc-modal"); return !!(m && m.classList.contains("open")); };
 function _qcRefreshIfOpen() { if (_qcIsOpen() && !document.querySelector("[data-qc-dlg]")) _qcRender(true); try { _qcSectionRefresh(); } catch (e) {} }
-function qcTab(t) { _qcUI.tab = t; saveLastView("qc", { tab: t, dept: _qcUI.dept }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
-function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qfWatch(_qcUI.ym); _qcRender(); }
+function qcTab(t) { _qcUI.tab = t; _qcUI.s.res = ""; _qcUI.s.type = ""; saveLastView("qc", { tab: t, dept: _qcUI.dept }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
+function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qfWatch(_qcUI.ym); _qgWatchAll(_qcUI.ym); _qcRender(); }
 function qcFilter(f) { _qcUI.f = f; _qcRender(true); }
 function _qcDlg(id, html) {
   document.querySelectorAll("#qc-dlg-" + id).forEach(o => o.remove());
@@ -84390,31 +84401,6 @@ function _qcDeptSelect(id, tab, cur) {
   return `<label>${t3("Bölüm", "Section", "القسم")}<select id="${id}" class="ug-in">${(cur ? [] : [ "" ]).concat(pre, ds).map(d => `<option value="${d}" ${d === (cur || "") ? "selected" : ""}>${escHtml(d ? (_qcDeptName(d) || d) : "—")}</option>`).join("")}</select></label>`;
 }
 const _qcSectionTab = gk => (QC_DEPT_TABS[gk] || [])[0] || "";
-function _qcSectionInner(gk) {
-  const tab = _qcSectionTab(gk), isFab = tab === "fab";
-  if (!currentUserIsNamedAccount) return `<div class="pgx-empty">🔒 ${t3("Muayene kayıtlarını görmek için giriş yapmanız gerekiyor.", "Sign in to see inspection records.", "سجل دخول عشان تشوف سجلات الفحص.")}</div>`;
-  const ym = _qcYm(_qcToday());
-  const all = ((isFab ? _qfByMonth : _qcByMonth)[ym] || []).filter(x => x.dept === gk).sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
-  const pass = all.filter(x => !x.fail).length, fail = all.length - pass;
-  const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
-  const second = isFab ? kpi(_qfFmt(all.length ? all.reduce((s, x) => s + (x.pts100 || 0), 0) / all.length : 0), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")
-    : kpi("%" + (all.length ? Math.round(pass * 100 / all.length) : 0), t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000");
-  const open = isFab ? "openQfForm" : "openQcForm";
-  const rows = all.slice(0, 3).map(it => `<div class="qc-sec-row ${it.fail ? "fail" : ""}" onclick="${open}('${it.id}')">
-    <div style="flex:1 1 150px; min-width:0;"><b>${escHtml((isFab ? it.fabric : it.style) || "—")}</b><br><small>${_qcDateLbl(it.date)}${isFab ? " · " + _qfFmt(it.pts100 || 0) + " " + t3("puan/100 yd²", "pts/100 yd²", "نقطة/100 يارد²") : " · " + (it.lot || 0) + " / " + (it.n || 0)}</small></div>
-    <span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span></div>`).join("");
-  return `<div class="qc-sec"><div class="ug-muted" style="margin-bottom:8px;">${t3("Bu ay", "This month", "الشهر ده")} · ${escHtml(_qcMonLbl(ym))}</div>
-    <div class="qc-kpis">${kpi(all.length, isFab ? t3("Parti", "Lots", "الدفعات") : t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${second}</div>
-    ${rows || `<div class="pgx-empty">${t3("Bu ay bu bölüm için muayene kaydı yok.", "No inspection records for this section this month.", "مفيش سجلات فحص للقسم ده الشهر ده.")}</div>`}
-    <div class="qc-sec-acts">${_qcCan() ? `<button type="button" class="ug-btn pri" onclick="${open}('', '${gk}')">＋ ${isFab ? t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد") : t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
-      <button type="button" class="ug-btn" onclick="closeProdGroup(); openQc('${tab}', '${gk}')">📋 ${t3("Tüm kayıtlar", "All records", "كل السجلات")}</button>${_qcRepBtns(tab, gk, ym)}</div></div>`;
-}
-function _qcSectionHtml(gk, panel) {
-  const tab = _qcSectionTab(gk); if (!tab) return "";
-  if (currentUserIsNamedAccount) { const ym = _qcYm(_qcToday()); _qcLoadLocal(); _qfLoadLocal(); _qcWatch(ym); _qfWatch(ym); }
-  const isFab = tab === "fab";
-  return panel(isFab ? "🧶" : "📏", isFab ? t3("Kumaş Kontrol (4 Puan)", "Fabric Inspection (4-Point)", "فحص القماش (4 نقاط)") : t3("Kalite Muayenesi (AQL)", "Quality Inspection (AQL)", "فحص الجودة (AQL)"), "", `<div id="qc-sec-${gk}">${_qcSectionInner(gk)}</div>`, 150);
-}
 function _qcSectionRefresh() {
   const m = document.getElementById("prod-group-modal");
   if (!m || !m.classList.contains("open") || !_prodGroupKey) return;
@@ -84541,7 +84527,7 @@ async function qcXlsxMonth(tab, dept, ym) {
     XLSX.writeFile(wb, "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".xlsx");
   } catch (e) { console.error("[Kalite Kontrol Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
 }
-const _qcRepBtns = (tab, dept, ym) => _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcXlsxMonth('${tab}', '${dept || ""}', '${ym}')">📊 Excel</button><button type="button" class="ug-btn pri" onclick="qcPdfMonth('${tab}', '${dept || ""}', '${ym}')">📄 PDF</button>` : "";
+const _qcRepBtns = (tab, dept, ym) => !_qcIsAdmin() ? "" : QG[tab] ? `<button type="button" class="ug-btn" onclick="qgXlsx('${tab}', '${dept || ""}', '${ym}')">📊 Excel</button><button type="button" class="ug-btn pri" onclick="qgPdfMonth('${tab}', '${dept || ""}', '${ym}')">📄 PDF</button>` : `<button type="button" class="ug-btn" onclick="qcXlsxMonth('${tab}', '${dept || ""}', '${ym}')">📊 Excel</button><button type="button" class="ug-btn pri" onclick="qcPdfMonth('${tab}', '${dept || ""}', '${ym}')">📄 PDF</button>`;
 
 // ═══ TÜM AYLARDA ARAMA (28.11.2026) — geriye dönük erişim ═══
 // Son 36 ayın belgeleri bir kez okunur (get); metin, tarih aralığı, sonuç ve tür süzgeçleriyle aranır. Sonuçlar PDF/Excel olarak indirilebilir (yalnız yönetici).
@@ -84615,7 +84601,7 @@ function _qcSearchHtml(tab) {
 function qcSearchSet() {
   const s = _qcUI.s, v = id => { const e = document.getElementById(id); return e ? e.value : ""; };
   s.q = v("qs-q"); s.from = v("qs-from"); s.to = v("qs-to"); s.res = v("qs-res"); s.type = v("qs-type");
-  const box = document.getElementById("qc-sres"); if (box) box.innerHTML = _qcSearchResHtml(_qcUI.tab);
+  const box = document.getElementById("qc-sres"); if (box) box.innerHTML = QG[_qcUI.tab] ? _qgSearchResHtml(_qcUI.tab) : _qcSearchResHtml(_qcUI.tab);
 }
 function qcSearchToggle(on) { _qcUI.s.on = !!on; _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
 
@@ -84623,23 +84609,23 @@ function qcSearchToggle(on) { _qcUI.s.on = !!on; _qcRender(); const b = document
 // exportBackup: buluttaki tüm qc_aql_* ve qc_fab_* belgeleri `qualityControl` alanına yazılır. Geri yükleme (importBackup) mevcut kayıtları SİLMEZ; yalnız eksik kayıtları (id'ye göre) ekler.
 // exportBackup writes every qc_aql_* and qc_fab_* cloud doc into `qualityControl`. Restore never deletes: it only adds records missing by id.
 async function _qcBackupData() {
-  const out = { aql: {}, fab: {} };
+  const out = { aql: {}, fab: {} }; Object.keys(QG).forEach(k => { out[k] = {}; });
   if (FIREBASE_ENABLED && fbDb) {
-    for (const p of [ [ "qc_aql_", "aql" ], [ "qc_fab_", "fab" ] ]) {
+    for (const p of [ [ "qc_aql_", "aql" ], [ "qc_fab_", "fab" ] ].concat(Object.keys(QG).map(k => [ "qc_" + k + "_", k ]))) {
       try {
         const snap = await fbDb.collection("ems_csr").where(firebase.firestore.FieldPath.documentId(), ">=", p[0]).where(firebase.firestore.FieldPath.documentId(), "<", p[0] + "").get();
         snap.forEach(d => { const a = d.data().items; if (Array.isArray(a) && a.length) out[p[1]][d.id.slice(p[0].length)] = a; });
       } catch (e) { console.error("[Yedekleme] Kalite Kontrol (" + p[1] + ") getirilemedi:", e); throw e; }
     }
   }
-  [ [ "aql", _qcByMonth ], [ "fab", _qfByMonth ] ].forEach(p => Object.keys(p[1]).forEach(ym => { if (!out[p[0]][ym] && (p[1][ym] || []).length) out[p[0]][ym] = p[1][ym]; }));
+  [ [ "aql", _qcByMonth ], [ "fab", _qfByMonth ] ].concat(Object.keys(QG).map(k => [ k, _qgS(k) ])).forEach(p => Object.keys(p[1]).forEach(ym => { if (!out[p[0]][ym] && (p[1][ym] || []).length) out[p[0]][ym] = p[1][ym]; }));
   return out;
 }
 async function _qcRestoreBackup(src) {
   const q = src && src.qualityControl;
   if (!q || !(FIREBASE_ENABLED && fbDb)) return 0;
   let n = 0;
-  for (const p of [ [ "aql", "qc_aql_" ], [ "fab", "qc_fab_" ] ]) {
+  for (const p of [ [ "aql", "qc_aql_" ], [ "fab", "qc_fab_" ] ].concat(Object.keys(QG).map(k => [ k, "qc_" + k + "_" ]))) {
     const months = q[p[0]] || {};
     for (const ym of Object.keys(months)) {
       const items = (months[ym] || []).filter(x => x && x.id);
@@ -84654,6 +84640,303 @@ async function _qcRestoreBackup(src) {
   }
   return n;
 }
+
+// ═══ ORTAK KAYIT ÇATISI (28.11.2026) — Şikâyet/8D, DHU, FMEA, Laboratuvar, Tedarikçi puan kartı ═══
+// Her kayıt türü bir "tanımlayıcı"dır (QG[anahtar]); çatı şunları ortak yapar: aylık bulut belgesi `qc_<anahtar>_YYYY_MM` (alan items), yenile/ara, form + kaydet + sil,
+// kart listesi + özet kartları, tüm aylarda arama, PDF (tek kayıt ve aylık) + Excel (yalnız yönetici), tam yedek, bölüm panosu kutucuğu.
+// Tanımlayıcı alanları: ic, tab[tr,en,ar], newTitle(), title(it), name(it), file, rep{tr,en,ar}, sheet(), blank(dept), form(v), after(v), read(old)→alanlar|null,
+//   kpis(list)→[[n,etiket,renk]×4], band(list)→PDF özet bandı, card(it), tile(list)→metin, cols[{h,v,s}], xrow(it), pdf(it), method(), states[[değer,etiket]], state(it), hay(it), extra(list).
+// Each record kind is a descriptor (QG[key]); the framework shares storage, forms, search, reports (admin only), backup and the section-dashboard tile.
+const QG = {};
+const _qgBy = {}, _qgReady = {}, _qgWatching = {}, _qgAllLoaded = {};
+const _qgS = k => _qgBy[k] || (_qgBy[k] = {});
+const _qgR = k => _qgReady[k] || (_qgReady[k] = {});
+const _qgW = k => _qgWatching[k] || (_qgWatching[k] = {});
+const _qgDocId = (k, ym) => "qc_" + k + "_" + ym;
+const _qgLs = k => "ems_qcg_" + k + "_v1";
+const _qgAllOf = k => { const st = _qgS(k); return Object.keys(st).reduce((a, m) => a.concat(st[m] || []), []); };
+const _qgFind = (k, id) => _qgAllOf(k).find(x => x.id === id);
+const _qgDesc = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || ""));
+const _qgIn = (lab, id, val, extra, cls) => `<label${cls ? ` class="${cls}"` : ""}>${lab}<input id="${id}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
+const _qgTa = (lab, id, val, rows) => `<label class="full">${lab}<textarea id="${id}" class="ug-in" rows="${rows || 2}" style="width:100%; box-sizing:border-box;">${escHtml(val || "")}</textarea></label>`;
+const _qgSel = (lab, id, opts, cur, extra) => `<label>${lab}<select id="${id}" class="ug-in" ${extra || ""}>${opts.map(o => `<option value="${escHtml(o[0])}" ${String(o[0]) === String(cur) ? "selected" : ""}>${escHtml(o[1])}</option>`).join("")}</select></label>`;
+const _qgBadge = (txt, c) => `<span class="qc-badge" style="background:${c}22; color:${c};">${txt}</span>`;
+const _qgNum = v => { const n = Number(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+function _qgCard(k, it, o) {
+  return `<div class="qc-card" style="--c:${o.c || "#16A34A"}" onclick="qgOpenForm('${k}', '${it.id}')"><div class="qc-main"><h4>${o.title}</h4><small>${o.small}</small><div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">${o.badges || ""}</div></div>${(o.nums || []).map(n => `<div class="qc-nums">${n[0]}<b>${n[1]}</b></div>`).join("")}</div>`;
+}
+function _qgLoadLocal(k) {
+  try { const o = JSON.parse(localStorage.getItem(_qgLs(k)) || "null"); if (o) Object.keys(o).forEach(ym => { if (!_qgR(k)[ym]) _qgS(k)[ym] = o[ym] || []; }); } catch (e) {}
+}
+function _qgWatch(k, ym) {
+  if (_qgW(k)[ym]) return;
+  if (!(FIREBASE_ENABLED && fbDb)) { _qgR(k)[ym] = true; return; }
+  _qgW(k)[ym] = true;
+  const docId = _qgDocId(k, ym);
+  fbDb.collection("ems_csr").doc(docId).onSnapshot(snap => {
+    const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+    _qgS(k)[ym] = arr; _snapshotBaseline(docId, arr); _qgR(k)[ym] = true;
+    try { _qcRefreshIfOpen(); } catch (e) {}
+  }, err => { _qgW(k)[ym] = false; console.error("Firestore okuma hatası (" + docId + "):", err); });
+}
+function _qgWatchAll(ym) { Object.keys(QG).forEach(k => { _qgLoadLocal(k); _qgWatch(k, ym); }); }
+function _qgSave(k, ym) {
+  try { localStorage.setItem(_qgLs(k), JSON.stringify(_qgS(k))); } catch (e) {}
+  if (!(FIREBASE_ENABLED && fbDb)) return Promise.resolve(true);
+  if (!_qgR(k)[ym]) { showEmsToast(t3("⏳ Veriler buluttan yükleniyor; birkaç saniye sonra tekrar deneyin.", "⏳ Data is loading from the cloud; try again in a few seconds.", "⏳ البيانات بتتحمل من السحابة؛ جرب تاني بعد ثواني.")); return Promise.resolve(false); }
+  if (!_canSaveNow()) return Promise.resolve(false);
+  if (JSON.stringify(_qgS(k)[ym] || []).length > 900000) { alert(t3("Bu ayın belgesi dolmak üzere. Lütfen yöneticiye bildirin.", "This month's document is nearly full. Please tell the administrator.", "ملف الشهر ده قرب يمتلي. بلّغ المدير.")); return Promise.resolve(false); }
+  const docId = _qgDocId(k, ym);
+  return _transactionalMergeSave(docId, cloud => ({ items: _mergeArrayById(cloud.items, _qgS(k)[ym] || [], _cloudBaselines[docId]), ..._saveMeta() }));
+}
+function _qgList(k, dept, ym) {
+  if (ym === "arama") return (_qcUI.s.last || []).slice();
+  return (_qgS(k)[ym] || []).filter(x => !dept || x.dept === dept).slice().sort((a, b) => _qgDesc(b, a));
+}
+// ── Aylık görünüm ──
+function _qgHtml(k) {
+  if (_qcUI.s.on) return _qgSearchHtml(k);
+  const d = QG[k], ym = _qcUI.ym, all = (_qgS(k)[ym] || []).filter(_qcInDept).slice().sort(_qgDesc);
+  const kpi = x => `<div class="qc-kpi" style="--c:${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`;
+  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="qgOpenForm('${k}')">＋ ${d.newTitle()}</button>` : ""}
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns(k, _qcUI.dept, ym)}</div>`;
+  if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kayıt eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add records. You can view them.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف سجلات. تقدر تشوفها.")}</div>`;
+  h += `<div class="qc-kpis">${d.kpis(all).map(kpi).join("")}</div>`;
+  if (!all.length) return h + `<div class="qc-empty">${t3("Bu ay için kayıt yok.", "No records for this month.", "مفيش سجلات للشهر ده.")}</div>`;
+  return h + `<div class="qc-list">${all.map(d.card).join("")}</div>`;
+}
+// ── Form ──
+function qgOpenForm(k, id, dept) {
+  if (!_qcCan()) return;
+  const d = QG[k], isNew = !id, v = isNew ? d.blank(dept || _qcUI.dept || "") : _qgFind(k, id);
+  if (!v) return;
+  _qcDlg("g", `<div class="ug-dlg-h"><h3>${d.ic} ${isNew ? d.newTitle() : escHtml(d.title(v))}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><div class="ug-form">${_qcDeptSelect("qg-dept", k, v.dept)}<label>${t3("Tarih", "Date", "التاريخ")}<input id="qg-date" type="date" class="ug-in" value="${v.date}"></label></div>${d.form(v)}
+      ${v.by ? `<div class="ug-muted" style="margin-top:10px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qgSaveForm('${k}', '${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qgPdfOne('${k}', '${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qgDelete('${k}', '${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+  if (d.after) d.after(v);
+}
+function qgSaveForm(k, id) {
+  const d = QG[k], old = id ? _qgFind(k, id) : null, date = _qcV("qg-date") || _qcToday();
+  const fields = d.read(old); if (!fields) return;
+  const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
+  const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, fields, { date: date, dept: _qcV("qg-dept"), lang: currentLang });
+  if (old) rec.editedBy = me;
+  const oldYm = old ? _qcYm(old.date) : null, ym = _qcYm(date);
+  if (old && oldYm !== ym) { _qgS(k)[oldYm] = (_qgS(k)[oldYm] || []).filter(x => x.id !== old.id); _qgSave(k, oldYm); }
+  _qgWatch(k, ym);
+  const arr = _qgS(k)[ym] = (_qgS(k)[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  _qgSave(k, ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Kayıt kaydedildi.", "Record saved.", "تم حفظ السجل.")); });
+  _qcUI.ym = ym; _qcDlgClose();
+}
+function qgDelete(k, id) {
+  if (currentUserRole !== "admin") return;
+  const d = QG[k], v = _qgFind(k, id); if (!v) return;
+  if (!confirm(t3("Bu kayıt silinsin mi?\n", "Delete this record?\n", "تحذف السجل ده؟\n") + d.name(v))) return;
+  const ym = _qcYm(v.date); _qgS(k)[ym] = (_qgS(k)[ym] || []).filter(x => x.id !== id);
+  _qgSave(k, ym); _qcDlgClose();
+}
+// ── Tüm aylarda arama ──
+async function _qgLoadAll(k) {
+  if (_qgAllLoaded[k] === true || _qgAllLoaded[k] === "loading") return;
+  _qgAllLoaded[k] = "loading";
+  try {
+    if (FIREBASE_ENABLED && fbDb) {
+      const yms = []; let ym = _qcYm(_qcToday());
+      for (let i = 0; i < QC_SEARCH_MONTHS; i++) { yms.push(ym); ym = _qcShiftYm(ym, -1); }
+      await Promise.all(yms.map(async m => {
+        if (_qgR(k)[m]) return;
+        try {
+          const snap = await fbDb.collection("ems_csr").doc(_qgDocId(k, m)).get();
+          const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+          _qgS(k)[m] = arr; _snapshotBaseline(_qgDocId(k, m), arr); _qgR(k)[m] = true;
+        } catch (e) { console.warn("[Kalite Kontrol arama] " + _qgDocId(k, m), e); }
+      }));
+    }
+    _qgAllLoaded[k] = true;
+  } catch (e) { _qgAllLoaded[k] = false; }
+  try { if (_qcIsOpen() && _qcUI.s.on && _qcUI.tab === k) _qcRender(true); } catch (e) {}
+}
+function _qgSearchList(k) {
+  const d = QG[k], s = _qcUI.s, q = _qcLow(s.q.trim());
+  return _qgAllOf(k).filter(_qcInDept).filter(x => (!s.from || x.date >= s.from) && (!s.to || x.date <= s.to) && (!s.res || d.state(x) === s.res) && (!q || _qcLow(d.hay(x) + " " + _qcDeptName(x.dept) + " " + (x.byName || "")).indexOf(q) >= 0)).sort(_qgDesc);
+}
+function _qgSearchResHtml(k) {
+  const d = QG[k], list = _qgSearchList(k);
+  _qcUI.s.last = list.slice().reverse();
+  const kpi = x => `<div class="qc-kpi" style="--c:${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`;
+  let h = `<div class="qc-kpis">${d.kpis(list).map(kpi).join("")}</div>`;
+  if (_qcIsAdmin() && list.length) h += `<div class="qc-hero" style="margin-top:-4px;">${_qcRepBtns(k, _qcUI.dept, "arama")}</div>`;
+  if (!list.length) return h + `<div class="qc-empty">${t3("Aramaya uyan kayıt yok.", "No records match your search.", "مفيش سجلات مطابقة للبحث.")}</div>`;
+  h += `<div class="qc-list">${list.slice(0, 200).map(d.card).join("")}</div>`;
+  if (list.length > 200) h += `<div class="ug-muted" style="margin-top:8px;">${t3("İlk 200 kayıt gösteriliyor; PDF ve Excel tüm sonuçları içerir.", "Showing the first 200 records; PDF and Excel include all results.", "بيتعرض أول 200 سجل؛ الـ PDF والـ Excel فيهم كل النتائج.")}</div>`;
+  return h;
+}
+function _qgSearchHtml(k) {
+  const d = QG[k], s = _qcUI.s;
+  let h = `<div class="qc-hero"><button type="button" class="ug-btn" onclick="qcSearchToggle(false)">← ${t3("Aylık görünüm", "Monthly view", "العرض الشهري")}</button><b style="font-size:16px;">🔎 ${t3("Tüm Aylarda Ara", "Search All Months", "بحث في كل الشهور")}</b></div>`;
+  if (_qgAllLoaded[k] !== true) { _qgLoadAll(k); return h + `<div class="qc-empty">⏳ ${t3("Geçmiş kayıtlar yükleniyor…", "Loading past records…", "بيتحمل السجلات القديمة…")}</div>`; }
+  h += `<div class="qc-sfilt">
+    <label class="full">${t3("Ara", "Search", "بحث")}<input id="qs-q" class="ug-in" value="${escHtml(s.q)}" oninput="qcSearchSet()" autocomplete="off"></label>
+    <label>${t3("Başlangıç", "From", "من")}<input id="qs-from" type="date" class="ug-in" value="${s.from}" onchange="qcSearchSet()"></label>
+    <label>${t3("Bitiş", "To", "إلى")}<input id="qs-to" type="date" class="ug-in" value="${s.to}" onchange="qcSearchSet()"></label>
+    <label>${t3("Durum", "Status", "الحالة")}<select id="qs-res" class="ug-in" onchange="qcSearchSet()"><option value="">${t3("Tümü", "All", "الكل")}</option>${d.states.map(x => `<option value="${x[0]}" ${s.res === x[0] ? "selected" : ""}>${escHtml(x[1]())}</option>`).join("")}</select></label>
+    </div><div class="ug-muted" style="margin-bottom:10px;">${t3("Son " + QC_SEARCH_MONTHS + " ay taranır.", "The last " + QC_SEARCH_MONTHS + " months are searched.", "بيتم البحث في آخر " + QC_SEARCH_MONTHS + " شهر.")}</div><div id="qc-sres">${_qgSearchResHtml(k)}</div>`;
+  return h;
+}
+// ── Raporlar (PDF ve Excel; yalnız yönetici) ──
+function _qgMonthReportHtml(k, dept, ym) {
+  const d = QG[k], list = _qgList(k, dept, ym), esc = escHtml;
+  const sub = "📅 " + _qcMonLbl(ym) + (dept ? " · " + esc(_qcDeptName(dept)) : "");
+  const table = list.length ? `<table style="width:100%; border-collapse:collapse; margin:10px 0;"><thead><tr>${d.cols.map(c => `<th style="${_qcTH}">${c.h()}</th>`).join("")}</tr></thead><tbody>${list.map(it => `<tr>${d.cols.map(c => `<td style="${_qcTD}${c.s || ""}">${c.v(it)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+    : `<div style="padding:30px; text-align:center; color:#64748B; font-weight:800;">${t3("Bu dönem için kayıt yok.", "No records for this period.", "مفيش سجلات للفترة دي.")}</div>`;
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle(d.rep.tr, d.rep.en, d.rep.ar, _qcMonLbl(ym)), sub: sub, icon: d.ic })}${_pdfKpiBandHtml(d.band(list), { narrow: true })}${table}${d.extra ? d.extra(list) : ""}<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${d.method()}</div>${_qcFoot()}`;
+}
+function qgPdfOne(k, id) { if (!_qcIsAdmin()) return; const d = QG[k], it = _qgFind(k, id); if (it) _qcSavePdf(() => d.pdf(it), "NSCS_" + d.file + "_" + _qcFile(d.name(it)) + "_" + it.date + ".pdf"); }
+function qgPdfMonth(k, dept, ym) { if (!_qcIsAdmin()) return; ym = ym || _qcUI.ym; _qcSavePdf(() => _qgMonthReportHtml(k, dept, ym), "NSCS_" + QG[k].file + "_" + (dept ? _qcFile(dept) + "_" : "") + ym + ".pdf"); }
+async function qgXlsx(k, dept, ym) {
+  if (!_qcIsAdmin()) return;
+  try {
+    ym = ym || _qcUI.ym;
+    await _ensureLibs();
+    if (typeof XLSX === "undefined") { alert(t3("Excel bileşeni yüklenemedi.", "Excel component failed to load.", "معرفناش نحمّل مكوّن Excel.")); return; }
+    const d = QG[k], rows = _qgList(k, dept, ym).map(d.xrow), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [ {} ]), d.sheet());
+    XLSX.writeFile(wb, "NSCS_" + d.file + "_" + (dept ? _qcFile(dept) + "_" : "") + ym + ".xlsx");
+  } catch (e) { console.error("[Kalite Kontrol Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
+}
+// ── Bölüm panosu kutucukları ──
+const _qcTabMeta = tab => QC_TABS.find(x => x.k === tab);
+function _qcTileInfo(tab, gk) {
+  const ym = _qcYm(_qcToday());
+  if (tab === "aql" || tab === "fab") {
+    const all = ((tab === "fab" ? _qfByMonth : _qcByMonth)[ym] || []).filter(x => x.dept === gk), pass = all.filter(x => !x.fail).length;
+    return { n: all.length, sub: "✅ " + pass + " · ❌ " + (all.length - pass) };
+  }
+  const all = (_qgS(tab)[ym] || []).filter(x => x.dept === gk);
+  return { n: all.length, sub: QG[tab].tile(all) };
+}
+const _qcTileForm = (tab, gk) => tab === "aql" ? `openQcForm('', '${gk}')` : tab === "fab" ? `openQfForm('', '${gk}')` : `qgOpenForm('${tab}', '', '${gk}')`;
+function _qcSectionInner(gk) {
+  if (!currentUserIsNamedAccount) return `<div class="pgx-empty">🔒 ${t3("Kalite kayıtlarını görmek için giriş yapmanız gerekiyor.", "Sign in to see quality records.", "سجل دخول عشان تشوف سجلات الجودة.")}</div>`;
+  const ym = _qcYm(_qcToday());
+  return `<div class="qc-sec"><div class="ug-muted" style="margin-bottom:8px;">${t3("Bu ay", "This month", "الشهر ده")} · ${escHtml(_qcMonLbl(ym))}</div><div class="qc-tiles">${(QC_DEPT_TABS[gk] || []).map(tab => {
+    const m = _qcTabMeta(tab); if (!m) return "";
+    const inf = _qcTileInfo(tab, gk);
+    return `<div class="qc-tile"><div class="qc-tile-h"><i>${m.ic}</i><b>${escHtml(_qcL(m))}</b></div><div class="qc-tile-n">${inf.n}</div><small>${inf.sub}</small>
+      <div class="qc-tile-a">${_qcCan() ? `<button type="button" class="ug-btn pri" onclick="${_qcTileForm(tab, gk)}">＋ ${t3("Yeni", "New", "جديد")}</button>` : ""}<button type="button" class="ug-btn" onclick="closeProdGroup(); openQc('${tab}', '${gk}')">📋 ${t3("Aç", "Open", "فتح")}</button></div></div>`;
+  }).join("")}</div></div>`;
+}
+function _qcSectionHtml(gk, panel) {
+  const tabs = QC_DEPT_TABS[gk]; if (!tabs || !tabs.length) return "";
+  if (currentUserIsNamedAccount) { const ym = _qcYm(_qcToday()); _qcLoadLocal(); _qfLoadLocal(); _qcWatch(ym); _qfWatch(ym); tabs.forEach(t => { if (QG[t]) { _qgLoadLocal(t); _qgWatch(t, ym); } }); }
+  return panel("🔬", t3("Kalite Kontrol", "Quality Control", "مراقبة الجودة"), "", `<div id="qc-sec-${gk}">${_qcSectionInner(gk)}</div>`, 150);
+}
+function _qgRegister(k, d, depts) {
+  QG[k] = d;
+  QC_TABS.push({ k: k, ic: d.ic, tr: d.tab[0], en: d.tab[1], ar: d.tab[2], render: () => _qgHtml(k) });
+  (depts || []).forEach(g => { (QC_DEPT_TABS[g] = QC_DEPT_TABS[g] || []).push(k); });
+}
+// Ortak PDF yardımcıları (modüller kullanır)
+const _qgParetoHtml = list => {
+  const defN = {}; let all = 0;
+  list.forEach(x => (x.defs || []).forEach(d => { const nm = (d.name || "—").trim() || "—"; defN[nm] = (defN[nm] || 0) + d.qty; all += d.qty; }));
+  const top = Object.keys(defN).sort((a, b) => defN[b] - defN[a]).slice(0, 8); let cum = 0;
+  if (!top.length) return "";
+  return `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:14px 0 6px;">🔍 ${t3("En Sık Hatalar (Pareto)", "Most Frequent Defects (Pareto)", "أكثر العيوب تكراراً (باريتو)")}</div><table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th><th style="${_qcTH}">%</th><th style="${_qcTH}">${t3("Kümülatif %", "Cumulative %", "التراكمي %")}</th></tr></thead><tbody>${top.map(nm => { cum += defN[nm]; return `<tr><td style="${_qcTD}">${escHtml(nm)}</td><td style="${_qcTD} font-weight:800;">${defN[nm]}</td><td style="${_qcTD}">${Math.round(defN[nm] * 1000 / all) / 10}</td><td style="${_qcTD}">${Math.round(cum * 1000 / all) / 10}</td></tr>`; }).join("")}</tbody></table>`;
+};
+const _qgInfoTable = rows => `<table style="width:100%; border-collapse:collapse; margin:12px 0;">${rows.map(r => `<tr>${r.map(c => _qcCell(c[0], c[1])).join("")}</tr>`).join("")}</table>`;
+const _qgTitle = (ic, txt) => `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:12px 0 6px;">${ic} ${txt}</div>`;
+const _qgBanner = (color, txt) => `<div style="margin:14px 0; padding:14px; border-radius:10px; text-align:center; font-size:20px; font-weight:900; color:#fff; background:${color};">${txt}</div>`;
+const _qgHead = (d, it, titleTr, titleEn, titleAr, sub) => _pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle(titleTr, titleEn, titleAr, _qcDateLbl(it.date)), sub: escHtml(sub || _qcDeptName(it.dept)), icon: d.ic });
+
+// ═══ ŞİKÂYET VE 8D (28.11.2026) ═══ müşteri şikâyeti, iç uygunsuzluk ve denetim bulgusu için kayıt + 5 Neden + 8D düzeltici faaliyet.
+// Hesap: gecikme (gün) = bugün − termin (kayıt kapanmadıysa); kapanış süresi (gün) = kapanış tarihi − şikâyet tarihi. Şiddet: kritik / majör / minör.
+// Complaint, internal nonconformity and audit finding record with 5-Why and 8D corrective action. Overdue days = today − due date (while open); closure days = closed date − complaint date.
+const CMP_ST = [
+  { k: "open", c: "#DC2626", tr: "Açık", en: "Open", ar: "مفتوح" },
+  { k: "prog", c: "#F59E0B", tr: "Devam Ediyor", en: "In Progress", ar: "جاري" },
+  { k: "closed", c: "#16A34A", tr: "Kapandı", en: "Closed", ar: "مقفول" }
+];
+const CMP_SRC = [
+  { k: "cust", tr: "Müşteri Şikâyeti", en: "Customer Complaint", ar: "شكوى عميل" },
+  { k: "int", tr: "İç Uygunsuzluk", en: "Internal Nonconformity", ar: "عدم مطابقة داخلية" },
+  { k: "aud", tr: "Denetim Bulgusu", en: "Audit Finding", ar: "ملاحظة تدقيق" }
+];
+const CMP_D8 = [
+  [ "d1", "D1 · Ekip", "D1 · Team", "D1 · الفريق" ], [ "d2", "D2 · Problem Tanımı (ne, nerede, ne zaman, kaç adet)", "D2 · Problem Description (what, where, when, how many)", "D2 · وصف المشكلة (إيه، فين، إمتى، كام)" ],
+  [ "d3", "D3 · Geçici (Kapsama) Önlem", "D3 · Interim (Containment) Action", "D3 · إجراء مؤقت (احتواء)" ], [ "d4", "D4 · Kök Neden (özet)", "D4 · Root Cause (summary)", "D4 · السبب الجذري (ملخص)" ],
+  [ "d5", "D5 · Kalıcı Düzeltici Faaliyet", "D5 · Permanent Corrective Action", "D5 · إجراء تصحيحي دائم" ], [ "d6", "D6 · Uygulama ve Doğrulama", "D6 · Implementation and Verification", "D6 · التنفيذ والتحقق" ],
+  [ "d7", "D7 · Tekrarını Önleme", "D7 · Prevent Recurrence", "D7 · منع التكرار" ], [ "d8", "D8 · Kapanış ve Ekibi Takdir", "D8 · Closure and Team Recognition", "D8 · الإقفال وتقدير الفريق" ]
+];
+const _cmpSt = k => CMP_ST.find(x => x.k === k) || CMP_ST[0];
+const _cmpSev = k => QC_CLASSES.find(x => x.k === k) || QC_CLASSES[1];
+const _cmpSrc = k => CMP_SRC.find(x => x.k === k) || CMP_SRC[0];
+const _cmpDays = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
+const _cmpLate = it => (it.status !== "closed" && it.due && it.due < _qcToday()) ? _cmpDays(it.due, _qcToday()) : 0;
+const _cmpClose = it => (it.status === "closed" && it.closedAt && it.date) ? Math.max(0, _cmpDays(it.date, it.closedAt)) : null;
+const _cmpAvg = l => { const c = l.map(_cmpClose).filter(x => x != null); return c.length ? Math.round(c.reduce((a, b) => a + b, 0) / c.length * 10) / 10 : null; };
+_qgRegister("cmp", {
+  ic: "📣", tab: [ "Şikâyet ve 8D", "Complaints and 8D", "الشكاوى و8D" ], file: "Sikayet_8D", rep: { tr: "Şikâyet ve 8D Raporu", en: "Complaint and 8D Report", ar: "تقرير الشكاوى و8D" },
+  sheet: () => t3("Şikâyet ve 8D", "Complaints and 8D", "الشكاوى و8D"),
+  newTitle: () => t3("Yeni Şikâyet / Uygunsuzluk", "New Complaint / Nonconformity", "شكوى / عدم مطابقة جديدة"),
+  title: it => it.customer || it.style || t3("Şikâyet", "Complaint", "شكوى"), name: it => it.customer || it.style || "sikayet",
+  blank: dept => ({ date: _qcToday(), dept: dept, src: "cust", sev: "ma", status: "open", why: [ "", "", "", "", "" ] }),
+  form: v => `<div class="ug-form">
+      ${_qgSel(t3("Kaynak", "Source", "المصدر"), "cm-src", CMP_SRC.map(x => [ x.k, _qcL(x) ]), v.src)}
+      ${_qgSel(t3("Şiddet", "Severity", "الخطورة"), "cm-sev", QC_CLASSES.map(x => [ x.k, _qcL(x) ]), v.sev)}
+      ${_qgIn(t3("Müşteri", "Customer", "العميل"), "cm-customer", v.customer, 'autocomplete="off"')}
+      ${_qgIn(t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), "cm-style", v.style, 'autocomplete="off"')}
+      ${_qgIn(t3("Sipariş / PO No", "Order / PO No", "رقم الأوردر"), "cm-po", v.po, 'autocomplete="off"')}
+      <label>${t3("Etkilenen adet", "Affected quantity", "الكمية المتأثرة")}<input id="cm-qty" type="number" min="0" step="1" inputmode="numeric" class="ug-in" value="${v.qty || ""}"></label>
+      ${_qgTa(t3("Şikâyet / uygunsuzluk açıklaması *", "Complaint / nonconformity description *", "وصف الشكوى / عدم المطابقة *"), "cm-desc", v.desc, 3)}
+      ${_qgSel(t3("Durum", "Status", "الحالة"), "cm-status", CMP_ST.map(x => [ x.k, _qcL(x) ]), v.status)}
+      ${_qgIn(t3("Sorumlu", "Owner", "المسؤول"), "cm-owner", v.owner, 'autocomplete="off"')}
+      <label>${t3("Termin", "Due date", "الموعد النهائي")}<input id="cm-due" type="date" class="ug-in" value="${v.due || ""}"></label>
+      <label>${t3("Kapanış tarihi", "Closed date", "تاريخ الإقفال")}<input id="cm-closed" type="date" class="ug-in" value="${v.closedAt || ""}"></label>
+    </div>
+    <div class="ug-sec"><h4>❓ ${t3("5 Neden (kök neden analizi)", "5 Whys (root cause analysis)", "5 أسباب (تحليل السبب الجذري)")}</h4>
+      ${[ 0, 1, 2, 3, 4 ].map(i => `<label class="cm-why"><span>${t3("Neden", "Why", "لماذا")} ${i + 1}</span><input id="cm-w${i + 1}" class="ug-in" value="${escHtml((v.why || [])[i] || "")}" autocomplete="off"></label>`).join("")}</div>
+    <div class="ug-sec"><h4>🛠️ 8D</h4><div class="ug-form">${CMP_D8.map(r => _qgTa(_qcLang([ r[1], r[2], r[3] ]), "cm-" + r[0], v[r[0]], 2)).join("")}</div></div>`,
+  read: old => {
+    const desc = _qcV("cm-desc");
+    if (!desc) { alert(t3("Şikâyet veya uygunsuzluk açıklaması zorunludur.", "The complaint or nonconformity description is required.", "وصف الشكوى أو عدم المطابقة مطلوب.")); return null; }
+    const status = _qcV("cm-status") || "open", date = _qcV("qg-date") || _qcToday();
+    let ca = _qcV("cm-closed"); if (status === "closed" && !ca) ca = _qcToday(); if (status !== "closed") ca = "";
+    if (ca && ca < date) { alert(t3("Kapanış tarihi şikâyet tarihinden önce olamaz.", "The closed date cannot be before the complaint date.", "تاريخ الإقفال مينفعش يكون قبل تاريخ الشكوى.")); return null; }
+    const o = { src: _qcV("cm-src"), sev: _qcV("cm-sev"), customer: _qcV("cm-customer"), style: _qcV("cm-style"), po: _qcV("cm-po"), qty: Math.max(0, Math.floor(_qgNum(_qcV("cm-qty")))), desc: desc, status: status, owner: _qcV("cm-owner"), due: _qcV("cm-due"), closedAt: ca, why: [ 1, 2, 3, 4, 5 ].map(i => _qcV("cm-w" + i)) };
+    CMP_D8.forEach(r => { o[r[0]] = _qcV("cm-" + r[0]); });
+    return o;
+  },
+  kpis: l => { const a = _cmpAvg(l); return [ [ l.length, t3("Kayıt", "Records", "السجلات"), "#1A3660" ], [ l.filter(x => x.status !== "closed").length, t3("Açık", "Open", "مفتوح"), "#DC2626" ], [ l.filter(x => _cmpLate(x) > 0).length, t3("Geciken", "Overdue", "متأخر"), "#EA580C" ], [ a == null ? "—" : _qfFmt(a), t3("Ort. kapanış (gün)", "Avg closure (days)", "متوسط الإقفال (يوم)"), "#16A34A" ] ]; },
+  band: l => { const a = _cmpAvg(l); return [ { label: t3("Kayıt", "Records", "السجلات"), val: l.length }, { label: t3("Açık", "Open", "مفتوح"), val: l.filter(x => x.status !== "closed").length, color: "#DC2626" }, { label: t3("Geciken", "Overdue", "متأخر"), val: l.filter(x => _cmpLate(x) > 0).length, color: "#EA580C" }, { label: t3("Ort. Kapanış (gün)", "Avg Closure (days)", "متوسط الإقفال (يوم)"), val: a == null ? "—" : _qfFmt(a), color: "#16A34A" } ]; },
+  card: it => { const st = _cmpSt(it.status), sv = _cmpSev(it.sev), late = _cmpLate(it);
+    return _qgCard("cmp", it, { c: st.c, title: escHtml(it.customer || it.style || "—") + (it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""),
+      small: `📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""}${it.customer && it.style ? " · " + escHtml(it.style) : ""}`,
+      badges: _qgBadge(escHtml(_qcL(st)), st.c) + _qgBadge(escHtml(_qcL(sv)), sv.c) + _qgBadge(escHtml(_qcL(_cmpSrc(it.src))), "#475569") + (late ? _qgBadge("⏰ " + late + " " + t3("gün", "days", "يوم"), "#DC2626") : ""),
+      nums: [ [ t3("Termin", "Due", "الموعد"), it.due ? _qcDateLbl(it.due) : "—" ], [ t3("Sorumlu", "Owner", "المسؤول"), escHtml(it.owner || "—") ] ] }); },
+  tile: l => "🔴 " + l.filter(x => x.status !== "closed").length + " " + t3("açık", "open", "مفتوح") + " · ⏰ " + l.filter(x => _cmpLate(x) > 0).length,
+  cols: [ { h: () => t3("Tarih", "Date", "التاريخ"), v: it => _qcDateLbl(it.date) }, { h: () => t3("Müşteri / Model", "Customer / Style", "العميل / الموديل"), v: it => escHtml(it.customer || "—") + (it.style ? " · " + escHtml(it.style) : ""), s: " font-weight:700;" },
+    { h: () => t3("Bölüm", "Section", "القسم"), v: it => escHtml(_qcDeptName(it.dept) || "—") }, { h: () => t3("Şiddet", "Severity", "الخطورة"), v: it => escHtml(_qcL(_cmpSev(it.sev))) },
+    { h: () => t3("Durum", "Status", "الحالة"), v: it => escHtml(_qcL(_cmpSt(it.status))), s: " font-weight:800;" }, { h: () => t3("Termin", "Due", "الموعد"), v: it => it.due ? _qcDateLbl(it.due) : "—" },
+    { h: () => t3("Sorumlu", "Owner", "المسؤول"), v: it => escHtml(it.owner || "—") }, { h: () => t3("Gecikme (gün)", "Overdue (days)", "التأخير (يوم)"), v: it => _cmpLate(it) || "—", s: " font-weight:800;" } ],
+  xrow: it => ({ [t3("Tarih", "Date", "التاريخ")]: it.date, [t3("Bölüm", "Section", "القسم")]: _qcDeptName(it.dept), [t3("Kaynak", "Source", "المصدر")]: _qcL(_cmpSrc(it.src)), [t3("Şiddet", "Severity", "الخطورة")]: _qcL(_cmpSev(it.sev)), [t3("Müşteri", "Customer", "العميل")]: it.customer || "", [t3("Model", "Style", "الموديل")]: it.style || "", [t3("Sipariş / PO", "Order / PO", "الأوردر")]: it.po || "", [t3("Etkilenen adet", "Affected qty", "الكمية المتأثرة")]: it.qty || 0, [t3("Açıklama", "Description", "الوصف")]: it.desc || "", [t3("Durum", "Status", "الحالة")]: _qcL(_cmpSt(it.status)), [t3("Sorumlu", "Owner", "المسؤول")]: it.owner || "", [t3("Termin", "Due", "الموعد")]: it.due || "", [t3("Kapanış tarihi", "Closed date", "تاريخ الإقفال")]: it.closedAt || "", [t3("Gecikme (gün)", "Overdue (days)", "التأخير (يوم)")]: _cmpLate(it), [t3("Kapanış süresi (gün)", "Closure (days)", "مدة الإقفال (يوم)")]: _cmpClose(it) == null ? "" : _cmpClose(it), [t3("Kök neden (D4)", "Root cause (D4)", "السبب الجذري (D4)")]: it.d4 || "", [t3("Kalıcı faaliyet (D5)", "Permanent action (D5)", "الإجراء الدائم (D5)")]: it.d5 || "" }),
+  states: CMP_ST.map(x => [ x.k, () => _qcL(x) ]), state: it => it.status,
+  hay: it => [ it.customer, it.style, it.po, it.desc, it.owner, it.d4, it.d5, (it.why || []).join(" ") ].join(" "),
+  method: () => t3("Yöntem: 8D (sekiz disiplin) ve 5 Neden. Gecikme = bugün − termin (kayıt kapanmadıysa). Kapanış süresi = kapanış tarihi − şikâyet tarihi.", "Method: 8D (eight disciplines) and 5 Whys. Overdue = today − due date (while open). Closure time = closed date − complaint date.", "الطريقة: 8D (ثماني خطوات) و5 أسباب. التأخير = النهارده − الموعد (طالما مفتوح). مدة الإقفال = تاريخ الإقفال − تاريخ الشكوى."),
+  pdf: it => {
+    const st = _cmpSt(it.status), sv = _cmpSev(it.sev), late = _cmpLate(it), cl = _cmpClose(it), esc = escHtml, box = x => `<div style="border:1px solid #CBD5E1; border-radius:8px; padding:8px 12px; font-size:12.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;">${esc(x || "—")}</div>`;
+    const why = (it.why || []).map((w, i) => w ? `<div style="display:flex; gap:8px; align-items:center; margin:4px 0;"><span style="flex:none; width:24px; height:24px; border-radius:50%; background:#1A3660; color:#fff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;">${i + 1}</span><div style="flex:1; border:1px solid #CBD5E1; border-radius:8px; padding:6px 10px; font-size:12px; overflow-wrap:anywhere;">${esc(w)}</div></div>` : "").join("");
+    return `${_qgHead(QG.cmp, it, "8D Şikâyet ve Düzeltici Faaliyet Raporu", "8D Complaint and Corrective Action Report", "تقرير شكوى 8D والإجراء التصحيحي")}${_pdfKpiBandHtml([ { label: t3("Durum", "Status", "الحالة"), val: _qcL(st), color: st.c }, { label: t3("Şiddet", "Severity", "الخطورة"), val: _qcL(sv), color: sv.c }, { label: t3("Termin", "Due", "الموعد"), val: it.due ? _qcDateLbl(it.due) : "—", sub: late ? late + " " + t3("gün gecikti", "days overdue", "يوم تأخير") : "" }, { label: t3("Kapanış Süresi", "Closure Time", "مدة الإقفال"), val: cl == null ? "—" : cl + " " + t3("gün", "days", "يوم") } ], { narrow: true })}
+      ${_qgInfoTable([ [ [ t3("Müşteri", "Customer", "العميل"), it.customer ], [ t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), it.style ], [ t3("Sipariş / PO", "Order / PO", "الأوردر"), it.po ], [ t3("Etkilenen Adet", "Affected Qty", "الكمية المتأثرة"), it.qty || "" ] ],
+        [ [ t3("Kaynak", "Source", "المصدر"), _qcL(_cmpSrc(it.src)) ], [ t3("Şikâyet Tarihi", "Complaint Date", "تاريخ الشكوى"), _qcDateLbl(it.date) ], [ t3("Bölüm", "Section", "القسم"), _qcDeptName(it.dept) ], [ t3("Sorumlu", "Owner", "المسؤول"), it.owner ] ] ])}
+      ${_qgTitle("📋", t3("Şikâyet / Uygunsuzluk", "Complaint / Nonconformity", "الشكوى / عدم المطابقة"))}${box(it.desc)}
+      ${why ? _qgTitle("❓", t3("5 Neden", "5 Whys", "5 أسباب")) + why : ""}
+      ${_qgTitle("🛠️", "8D")}<table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><tbody>${CMP_D8.map(r => `<tr><td style="${_qcTD} font-weight:800; color:#1A3660; background:#F8FAFC; vertical-align:top;">${esc(_qcLang([ r[1], r[2], r[3] ]))}</td><td style="${_qcTD} white-space:pre-wrap;">${esc(it[r[0]] || "—")}</td></tr>`).join("")}</tbody></table>
+      ${_qgBanner(st.c, st.k === "closed" ? "✅ " + t3("KAPANDI", "CLOSED", "مقفول") : st.k === "prog" ? "🟠 " + t3("DEVAM EDİYOR", "IN PROGRESS", "جاري") : "🔴 " + t3("AÇIK", "OPEN", "مفتوح"))}
+      <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.cmp.method()}</div>${_qcFoot()}`;
+  }
+}, [ "konfeksiyon", "baski", "nakis", "orgu", "boya", "iplik" ]);
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -86911,7 +87194,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:21";
+const EMS_BUILD = "2026-11-28 19:33";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
