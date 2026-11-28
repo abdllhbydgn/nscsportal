@@ -46,3 +46,4 @@
 - Hata Fotoğrafı Arşivi (AQL): depodaki `hata-arsivi/manifest.json` listesinden galeri; arama, sınıf süzgeci, büyütme; formda 'Arşivden hata seç' → 'Forma ekle'. Başlangıçta boş.
 - Hata Fotoğrafı Arşivi: 7 grup, kod/sınıf/not/tanım/foto; arama + grup + sınıf süzgeci; AQL formunda hata adı listesine arşiv adları eklenir (sınıf otomatik); Kumaş Kontrol formunda 'Bulunan Hata Türleri' (adet + foto) ve PDF'te hata tanımları.
 - AQL hata seçimi: listeden hata seçmek sınıfı ve arşivdeki örnek fotoğrafı satıra otomatik ekler.
+- AQL özet kutusu: parti adedi yazılınca kontrol edilecek adet ve majör / minör hakkı otomatik görünür (varsayılan AQL majör 2,5 · minör 4,0).

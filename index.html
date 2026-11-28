@@ -84061,6 +84061,15 @@ async function vzDownloadXlsx() {
 .qc-arc-card img { width: 100%; height: 150px; object-fit: contain; cursor: zoom-in; background: #F1F5F9; display: block; }
 .qc-arc-t { padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; flex: 1; }
 .qc-arc-card .ug-btn { margin: 0 8px 8px; }
+.qc-sum { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 8px; margin: 2px 0 6px; }
+.qc-sum > div { border: 1px solid #E2E8F0; border-top: 4px solid #1A3660; border-radius: 12px; padding: 8px 8px 9px; text-align: center; background: #F8FAFC; display: flex; flex-direction: column; gap: 1px; justify-content: center; min-width: 0; }
+.qc-sum small { color: #64748B; font-weight: 800; font-size: 11.5px; }
+.qc-sum b { font-size: 30px; line-height: 1.1; color: #0F172A; }
+.qc-sum span { color: #475569; font-size: 11.5px; font-weight: 700; }
+.qc-sum em { color: #991B1B; font-size: 11px; font-style: normal; font-weight: 800; }
+.qc-sum .qc-sum-n { border-top-color: #1A3660; background: #EFF6FF; }
+.qc-sum .qc-sum-n b { font-size: 36px; color: #1A3660; }
+@media (max-width: 640px) { .qc-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qc-sum .qc-sum-n { grid-column: 1 / -1; } .qc-sum b { font-size: 26px; } .qc-sum small { font-size: 10.5px; } }
 .qc-stdbtn { display: flex; align-items: flex-end; }
 .qc-stdbtn .ug-btn { width: 100%; }
 .qc-lim > div { background: #EFF6FF; border-color: #BFDBFE; }
@@ -84221,9 +84230,9 @@ function _qcSevBanner(sev, pdf) {
 }
 // Seçilen sıkılık ve AQL'ye göre kabul / ret sınırlarını ekranda anında gösterir
 function _qcLimHtml(plan) {
-  const cell = (k, lab) => `<div><small>${lab}${k === "c" ? "" : " · AQL " + _qcFmtAql(plan.aql[k])}</small><b>${t3("Kabul edilebilir", "Acceptable", "المقبول")} ≤ ${plan.ac[k]} · ${t3("Ret", "Reject", "رفض")} ≥ ${plan.ac[k] + 1}</b></div>`;
-  return _qcSevBanner(plan.level, false) + `<div class="ug-muted" style="margin-bottom:4px;">📐 ${t3("Sınırlar (seçime göre otomatik)", "Limits (automatic from your selection)", "الحدود (أوتوماتيك حسب اختيارك)")}: ${t3("Sıkılık", "Severity", "الصرامة")} <b>${_qcLvName(plan.level)}</b> · ${t3("Numune", "Sample", "العينة")} <b>${plan.n}</b></div>
-    <div class="qc-plan qc-lim">${cell("c", t3("Kritik", "Critical", "حرج"))}${cell("ma", t3("Majör", "Major", "رئيسي"))}${cell("mi", t3("Minör", "Minor", "ثانوي"))}</div>`;
+  const lot = Math.floor(Number(_qcV("qc-lot")) || 0);
+  const lim = (k, lab, col) => `<div class="qc-sum-c" style="border-top-color:${col};"><small>${lab}${k === "c" ? "" : " · AQL " + _qcFmtAql(plan.aql[k])}</small><b>${plan.ac[k]}</b><span>${t3("adet hakkı", "allowed", "مسموح")}</span><em>${plan.ac[k] + 1} ${t3("ve üstü = RET", "or more = REJECT", "أو أكتر = رفض")}</em></div>`;
+  return _qcSevBanner(plan.level, false) + `<div class="qc-sum"><div class="qc-sum-n"><small>${t3("Kontrol edilecek adet", "Pieces to inspect", "عدد القطع للفحص")}</small><b>${plan.n}</b><span>${t3("Parti", "Lot", "الدفعة")} ${lot} · ${_qcLvName(plan.level)} · ${t3("kod", "code", "الكود")} ${plan.code}${plan.full ? " · " + t3("%100 muayene", "100% inspection", "فحص 100%") : ""}</span></div>${lim("c", t3("Kritik", "Critical", "حرج"), "#DC2626")}${lim("ma", t3("Majör", "Major", "رئيسي"), "#EA580C")}${lim("mi", t3("Minör", "Minor", "ثانوي"), "#CA8A04")}</div>`;
 }
 // EMS AQL planı tablosu: parti büyüklüğüne göre Normal / Gevşek / Sıkı numune ve kabul / ret sayıları. Seçili parti satırı ve sıkılık işaretlenir.
 function qcStdTable() {
@@ -84387,13 +84396,13 @@ function openQcForm(id, dept) {
       ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
       <div class="full qc-start"><div class="ug-lbl">⚙️ ${t3("Muayeneye başlarken seç: parti adedi, sıkılık (Normal / Gevşek / Sıkı) ve AQL (limitler aşağıda otomatik çıkar)", "Choose when starting: lot size, severity (Normal / Relaxed / Tight) and AQL (limits appear automatically below)", "اختار عند البداية: حجم الدفعة والصرامة (عادي / مخفف / مشدد) وAQL (الحدود بتظهر تحت أوتوماتيك)")}</div></div>
       <label class="full">${t3("Parti Adedi *", "Lot Size *", "حجم الدفعة *")}<input id="qc-lot" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.lot || ""}" oninput="qcCalc()"></label>
+      <div class="full" id="qc-lim"></div>
       <div class="full qc-aql2"><label>${t3("Muayene Sıkılığı", "Inspection Severity", "صرامة الفحص")}<select id="qc-lvl" class="ug-in" onchange="qcLvChange()">${_qcLvOpts(v.lvl)}</select></label>
         <label>${t3("Hazır AQL seti", "AQL preset", "مجموعة AQL جاهزة")}<select id="qc-preset" class="ug-in" onchange="qcPreset(this)">${_qcPresetOpts()}</select></label>
         <div class="qc-stdbtn"><button type="button" class="ug-btn" onclick="qcStdTable()">📋 ${t3("AQL planı tablosunu gör", "See the AQL plan table", "شوف جدول خطة AQL")}</button></div></div>
       <div class="full qc-aql2"><label>${t3("Kritik AQL", "Critical AQL", "AQL حرج")}<input class="ug-in" value="0" disabled></label>
         <label>${t3("Majör AQL", "Major AQL", "AQL رئيسي")}<select id="qc-aql-ma" class="ug-in" onchange="qcCalc()">${_qcAqlOpts(v.aql.ma)}</select></label>
         <label>${t3("Minör AQL", "Minor AQL", "AQL ثانوي")}<select id="qc-aql-mi" class="ug-in" onchange="qcCalc()">${_qcAqlOpts(v.aql.mi)}</select></label></div>
-      <div class="full" id="qc-lim"></div>
       <div class="full"><div class="ug-lbl">📷 ${t3("Ürün fotoğrafı", "Product photo", "صورة المنتج")}</div><div class="qc-dwrap qc-prodwrap" id="qc-prodwrap" data-max="1" data-ph="${escHtml(JSON.stringify(v.prodPh ? [ v.prodPh ] : []))}"><div class="qc-dph"></div></div></div>${_qcDeptSelect("qc-dept", "aql", v.dept)}
       <label>${t3("Tarih", "Date", "التاريخ")}<input id="qc-date" type="date" class="ug-in" value="${v.date}"></label>
       ${fld(t3("Model / Ürün *", "Style / Product *", "الموديل / المنتج *"), "qc-style", v.style, 'autocomplete="off"')}
@@ -88371,7 +88380,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 23:27";
+const EMS_BUILD = "2026-11-28 23:31";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
