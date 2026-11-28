@@ -83954,6 +83954,8 @@ async function vzDownloadXlsx() {
 .cm-why { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .cm-why span { flex: none; min-width: 64px; font-size: 12px; font-weight: 900; color: #64748B; }
 .cm-why input { flex: 1; min-width: 0; }
+.dh-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 38px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.dh-row .ug-in { width: 100%; box-sizing: border-box; }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84788,7 +84790,8 @@ function _qgSearchHtml(k) {
 function _qgMonthReportHtml(k, dept, ym) {
   const d = QG[k], list = _qgList(k, dept, ym), esc = escHtml;
   const sub = "📅 " + _qcMonLbl(ym) + (dept ? " · " + esc(_qcDeptName(dept)) : "");
-  const table = list.length ? `<table style="width:100%; border-collapse:collapse; margin:10px 0;"><thead><tr>${d.cols.map(c => `<th style="${_qcTH}">${c.h()}</th>`).join("")}</tr></thead><tbody>${list.map(it => `<tr>${d.cols.map(c => `<td style="${_qcTD}${c.s || ""}">${c.v(it)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+  const fx = d.cols.every(c => c.w);
+  const table = list.length ? `<table style="width:100%; border-collapse:collapse; margin:10px 0;${fx ? " table-layout:fixed;" : ""}">${fx ? `<colgroup>${d.cols.map(c => `<col style="width:${c.w}%">`).join("")}</colgroup>` : ""}<thead><tr>${d.cols.map(c => `<th style="${_qcTH}">${c.h()}</th>`).join("")}</tr></thead><tbody>${list.map(it => `<tr>${d.cols.map(c => `<td style="${_qcTD}${c.s || ""}">${c.v(it)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
     : `<div style="padding:30px; text-align:center; color:#64748B; font-weight:800;">${t3("Bu dönem için kayıt yok.", "No records for this period.", "مفيش سجلات للفترة دي.")}</div>`;
   return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle(d.rep.tr, d.rep.en, d.rep.ar, _qcMonLbl(ym)), sub: sub, icon: d.ic })}${_pdfKpiBandHtml(d.band(list), { narrow: true })}${table}${d.extra ? d.extra(list) : ""}<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${d.method()}</div>${_qcFoot()}`;
 }
@@ -84937,6 +84940,99 @@ _qgRegister("cmp", {
       <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.cmp.method()}</div>${_qcFoot()}`;
   }
 }, [ "konfeksiyon", "baski", "nakis", "orgu", "boya", "iplik" ]);
+QG.cmp.cols.forEach((c, i) => { c.w = [ 10, 24, 11, 9, 12, 10, 14, 10 ][i]; });
+
+// ═══ DHU / RFT (28.11.2026) ═══ günlük hat bazında hata oranı: DHU = toplam hata × 100 / incelenen parça; RFT % = (incelenen − hatalı parça) × 100 / incelenen.
+// Hatalı parça = en az bir hata bulunan parça (hatalı parça ≤ toplam hata). Hedef üstü: DHU > hedef (varsayılan 3,0; kayıtta değiştirilebilir). Birden çok kaydın DHU'su toplamlardan hesaplanır (ağırlıklı), ortalamasından değil.
+// Daily line-level defect rate: DHU = total defects × 100 / units inspected; RFT % = (inspected − defective units) × 100 / inspected. Multi-record DHU is weighted (from totals), not an average of rates.
+const DHU_TARGET = 3;
+const _dhuCalc = it => {
+  const insp = it.inspected || 0, tot = it.total || 0, du = it.defUnits || 0;
+  return { dhu: insp > 0 ? tot * 100 / insp : 0, rft: insp > 0 ? (insp - du) * 100 / insp : 0 };
+};
+const _dhuSum = l => {
+  const insp = l.reduce((a, x) => a + (x.inspected || 0), 0), tot = l.reduce((a, x) => a + (x.total || 0), 0), du = l.reduce((a, x) => a + (x.defUnits || 0), 0);
+  return { insp: insp, tot: tot, du: du, dhu: insp > 0 ? tot * 100 / insp : 0, rft: insp > 0 ? (insp - du) * 100 / insp : 0 };
+};
+const _dhuOk = it => !it.fail;
+function _dhuRow(d) {
+  d = d || { name: "", qty: 1 };
+  return `<div class="dh-row"><input class="ug-in dh-n" list="dh-def-list" value="${escHtml(d.name || "")}" placeholder="${escHtml(t3("Hata adı", "Defect name", "اسم العيب"))}" autocomplete="off">
+    <input class="ug-in dh-q" type="number" min="1" step="1" inputmode="numeric" value="${d.qty || 1}" oninput="dhuLive()">
+    <button type="button" class="ug-btn" onclick="this.parentNode.remove(); dhuLive();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div>`;
+}
+function dhuAddDef() { const c = document.getElementById("dh-defs"); if (c) { c.insertAdjacentHTML("beforeend", _dhuRow()); dhuLive(); } }
+function _dhuReadDefs() { return Array.from(document.querySelectorAll("#dh-defs .dh-row")).map(r => ({ name: r.querySelector(".dh-n").value.trim(), qty: Math.max(0, Math.floor(_qgNum(r.querySelector(".dh-q").value))) })).filter(d => d.qty > 0); }
+function dhuLive() {
+  const box = document.getElementById("dh-res"); if (!box) return null;
+  const insp = Math.floor(_qgNum(_qcV("dh-insp"))), du = Math.floor(_qgNum(_qcV("dh-du"))), tgt = _qgNum(_qcV("dh-tgt")) || DHU_TARGET, defs = _dhuReadDefs(), tot = defs.reduce((a, d) => a + d.qty, 0);
+  if (insp < 1) { box.innerHTML = `<div class="ug-muted">${t3("İncelenen parça sayısını girin; DHU ve RFT otomatik hesaplanır.", "Enter the units inspected; DHU and RFT are calculated automatically.", "اكتب عدد القطع المفحوصة؛ DHU و RFT بيتحسبوا لوحدهم.")}</div>`; return null; }
+  const c = _dhuCalc({ inspected: insp, total: tot, defUnits: du }), fail = c.dhu > tgt;
+  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Toplam hata", "Total defects", "إجمالي العيوب")}</small><b>${tot}</b></div><div class="${fail ? "fail" : "pass"}"><small>DHU (${t3("hedef", "target", "الهدف")} ${_qfFmt(tgt)})</small><b>${_qfFmt(c.dhu)}</b></div><div><small>RFT %</small><b>${_qfFmt(c.rft)}</b></div></div>
+    <div class="ug-muted" style="margin-bottom:6px;">DHU = ${tot} × 100 / ${insp} = ${_qfFmt(c.dhu)} · RFT = (${insp} − ${du}) × 100 / ${insp} = ${_qfFmt(c.rft)}</div>
+    <div class="qc-verdict ${fail ? "fail" : "pass"}">${fail ? "❌ " + t3("HEDEF ÜSTÜ", "OVER TARGET", "فوق الهدف") : "✅ " + t3("HEDEFTE", "ON TARGET", "ضمن الهدف")}</div>`;
+  return { insp: insp, du: du, tgt: tgt, defs: defs, tot: tot, c: c, fail: fail };
+}
+const _dhuBandItems = l => { const s = _dhuSum(l), tg = l.length ? _qgNum(l[0].target) || DHU_TARGET : DHU_TARGET; return [ { label: t3("İncelenen Parça", "Units Inspected", "القطع المفحوصة"), val: s.insp }, { label: t3("Toplam Hata", "Total Defects", "إجمالي العيوب"), val: s.tot }, { label: "DHU", val: _qfFmt(s.dhu), color: l.filter(_dhuOk).length === l.length ? "#16A34A" : "#DC2626", sub: t3("Hedef üstü", "Over target", "فوق الهدف") + ": " + l.filter(x => x.fail).length }, { label: "RFT %", val: _qfFmt(s.rft), color: "#16A34A" } ]; };
+_qgRegister("dhu", {
+  ic: "📉", tab: [ "DHU / RFT", "DHU / RFT", "DHU / RFT" ], file: "DHU_RFT", rep: { tr: "DHU ve RFT Raporu", en: "DHU and RFT Report", ar: "تقرير DHU و RFT" },
+  sheet: () => "DHU RFT",
+  newTitle: () => t3("Yeni DHU Kaydı", "New DHU Entry", "تسجيل DHU جديد"),
+  title: it => it.style || it.line || "DHU", name: it => it.style || it.line || "dhu",
+  blank: dept => ({ date: _qcToday(), dept: dept, target: DHU_TARGET, defs: [] }),
+  form: v => `<div class="ug-form">
+      ${_qgIn(t3("Hat / İstasyon", "Line / Station", "الخط / المحطة"), "dh-line", v.line, 'autocomplete="off"')}
+      ${_qgIn(t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), "dh-style", v.style, 'autocomplete="off"')}
+      ${_qgIn(t3("Sipariş / PO No", "Order / PO No", "رقم الأوردر"), "dh-po", v.po, 'autocomplete="off"')}
+      <label>${t3("İncelenen parça *", "Units inspected *", "القطع المفحوصة *")}<input id="dh-insp" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.inspected || ""}" oninput="dhuLive()"></label>
+      <label>${t3("Hatalı parça sayısı", "Defective units", "القطع المعيبة")}<input id="dh-du" type="number" min="0" step="1" inputmode="numeric" class="ug-in" value="${v.defUnits == null ? "" : v.defUnits}" oninput="dhuLive()"></label>
+      <label>${t3("DHU hedefi", "DHU target", "هدف DHU")}<input id="dh-tgt" type="number" min="0.1" step="0.1" inputmode="decimal" class="ug-in" value="${v.target || DHU_TARGET}" oninput="dhuLive()"></label></div>
+    <div class="ug-sec"><h4>🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</h4>
+      <datalist id="dh-def-list">${QC_DEFECTS.map(d => `<option value="${escHtml(_qcLang(d))}"></option>`).join("")}</datalist>
+      <div id="dh-defs">${(v.defs || []).map(_dhuRow).join("")}</div><button type="button" class="ug-btn" onclick="dhuAddDef()">＋ ${t3("Hata ekle", "Add defect", "إضافة عيب")}</button></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="dh-res"></div></div>
+    <div class="ug-sec">${_qgTa(t3("Not", "Note", "ملاحظة"), "dh-note", v.note, 2)}</div>`,
+  after: () => dhuLive(),
+  read: old => {
+    const r = dhuLive();
+    if (!r) { alert(t3("İncelenen parça sayısı 1 veya daha büyük olmalı.", "Units inspected must be 1 or more.", "عدد القطع المفحوصة لازم يكون 1 أو أكتر.")); return null; }
+    if (r.du > r.insp) { alert(t3("Hatalı parça sayısı incelenen parçadan fazla olamaz.", "Defective units cannot exceed units inspected.", "القطع المعيبة مينفعش تزيد عن المفحوصة.")); return null; }
+    if (r.du > r.tot) { alert(t3("Hatalı parça sayısı toplam hatadan fazla olamaz (her hatalı parçada en az bir hata vardır).", "Defective units cannot exceed total defects (each defective unit has at least one defect).", "القطع المعيبة مينفعش تزيد عن إجمالي العيوب (كل قطعة معيبة فيها عيب على الأقل).")); return null; }
+    return { line: _qcV("dh-line"), style: _qcV("dh-style"), po: _qcV("dh-po"), inspected: r.insp, defUnits: r.du, target: r.tgt, defs: r.defs, total: r.tot, dhu: Math.round(r.c.dhu * 100) / 100, rft: Math.round(r.c.rft * 100) / 100, fail: r.fail, note: _qcV("dh-note") };
+  },
+  kpis: l => { const s = _dhuSum(l); return [ [ l.length, t3("Kayıt", "Entries", "التسجيلات"), "#1A3660" ], [ l.length ? _qfFmt(s.dhu) : "—", t3("DHU (ağırlıklı)", "DHU (weighted)", "DHU (موزون)"), l.filter(x => x.fail).length ? "#DC2626" : "#16A34A" ], [ l.length ? _qfFmt(s.rft) : "—", "RFT %", "#16A34A" ], [ l.filter(x => x.fail).length, t3("Hedef üstü", "Over target", "فوق الهدف"), "#DC2626" ] ]; },
+  band: _dhuBandItems,
+  card: it => _qgCard("dhu", it, { c: it.fail ? "#DC2626" : "#16A34A", title: escHtml(it.style || it.line || "—") + (it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""),
+    small: `📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""}${it.line ? " · 🧵 " + escHtml(it.line) : ""}`,
+    badges: _qgBadge("DHU " + _qfFmt(it.dhu || 0), it.fail ? "#DC2626" : "#16A34A") + _qgBadge("RFT %" + _qfFmt(it.rft || 0), "#0EA5E9") + _qgBadge(it.fail ? "❌ " + t3("Hedef üstü", "Over target", "فوق الهدف") : "✅ " + t3("Hedefte", "On target", "ضمن الهدف"), it.fail ? "#DC2626" : "#16A34A"),
+    nums: [ [ t3("İncelenen", "Inspected", "المفحوصة"), it.inspected || 0 ], [ t3("Toplam hata", "Defects", "العيوب"), it.total || 0 ] ] }),
+  tile: l => { const s = _dhuSum(l); return l.length ? "DHU " + _qfFmt(s.dhu) + " · RFT %" + _qfFmt(s.rft) : "—"; },
+  cols: [ { h: () => t3("Tarih", "Date", "التاريخ"), v: it => _qcDateLbl(it.date), s: " white-space:nowrap;" }, { h: () => t3("Hat", "Line", "الخط"), v: it => escHtml(it.line || "—") }, { h: () => t3("Model / Sipariş", "Style / Order", "الموديل / الأوردر"), v: it => escHtml(it.style || "—") + (it.po ? " · " + escHtml(it.po) : ""), s: " font-weight:700;" },
+    { h: () => t3("İncelenen", "Inspected", "المفحوصة"), v: it => it.inspected }, { h: () => t3("Hatalı parça", "Def. units", "قطع معيبة"), v: it => it.defUnits || 0 }, { h: () => t3("Toplam hata", "Defects", "العيوب"), v: it => it.total || 0 },
+    { h: () => "DHU", v: it => _qfFmt(it.dhu || 0), s: " font-weight:900;" }, { h: () => "RFT %", v: it => _qfFmt(it.rft || 0) }, { h: () => t3("Hedef", "Target", "الهدف"), v: it => _qfFmt(it.target || DHU_TARGET) },
+    { h: () => t3("Durum", "Status", "الحالة"), v: it => it.fail ? "❌" : "✅", s: " font-weight:800; text-align:center;" } ],
+  xrow: it => ({ [t3("Tarih", "Date", "التاريخ")]: it.date, [t3("Bölüm", "Section", "القسم")]: _qcDeptName(it.dept), [t3("Hat", "Line", "الخط")]: it.line || "", [t3("Model", "Style", "الموديل")]: it.style || "", [t3("Sipariş / PO", "Order / PO", "الأوردر")]: it.po || "", [t3("İncelenen parça", "Units inspected", "القطع المفحوصة")]: it.inspected || 0, [t3("Hatalı parça", "Defective units", "قطع معيبة")]: it.defUnits || 0, [t3("Toplam hata", "Total defects", "إجمالي العيوب")]: it.total || 0, DHU: it.dhu || 0, "RFT %": it.rft || 0, [t3("Hedef DHU", "Target DHU", "هدف DHU")]: it.target || DHU_TARGET, [t3("Durum", "Status", "الحالة")]: it.fail ? t3("Hedef üstü", "Over target", "فوق الهدف") : t3("Hedefte", "On target", "ضمن الهدف"), [t3("Not", "Note", "ملاحظة")]: it.note || "" }),
+  states: [ [ "ok", () => t3("Hedefte", "On target", "ضمن الهدف") ], [ "over", () => t3("Hedef üstü", "Over target", "فوق الهدف") ] ], state: it => it.fail ? "over" : "ok",
+  hay: it => [ it.line, it.style, it.po, it.note, (it.defs || []).map(d => d.name).join(" ") ].join(" "),
+  extra: l => {
+    const days = {}; l.forEach(x => { const d = days[x.date] || (days[x.date] = { i: 0, t: 0 }); d.i += x.inspected || 0; d.t += x.total || 0; });
+    const keys = Object.keys(days).sort(), vals = keys.map(k => days[k].i > 0 ? days[k].t * 100 / days[k].i : 0), tg = l.length ? _qgNum(l[0].target) || DHU_TARGET : DHU_TARGET, mx = Math.max(tg * 1.5, ...vals, 1);
+    const trend = keys.length ? `${_qgTitle("📈", t3("Günlük DHU Eğilimi", "Daily DHU Trend", "اتجاه DHU اليومي"))}${keys.map((k, i) => `<div style="display:flex; align-items:center; gap:8px; margin:3px 0; font-size:11px;"><span style="width:52px; color:#64748B; font-weight:700;">${_qcDateLbl(k).slice(0, 5)}</span><div style="flex:1; background:#F1F5F9; border-radius:4px; height:14px; position:relative;"><div style="width:${Math.min(100, vals[i] * 100 / mx)}%; height:100%; border-radius:4px; background:${vals[i] > tg ? "#DC2626" : "#16A34A"};"></div><div style="position:absolute; top:-2px; bottom:-2px; left:${Math.min(100, tg * 100 / mx)}%; border-inline-start:2px dashed #1A3660;"></div></div><b style="width:36px; text-align:end;">${_qfFmt(vals[i])}</b></div>`).join("")}<div style="font-size:10px; color:#64748B; margin-top:4px;">┆ ${t3("Kesikli çizgi = hedef", "Dashed line = target", "الخط المتقطع = الهدف")} (${_qfFmt(tg)})</div>` : "";
+    return trend + _qgParetoHtml(l);
+  },
+  method: () => t3("Yöntem: DHU (100 parçadaki hata) = toplam hata × 100 / incelenen parça. RFT % = (incelenen − hatalı parça) × 100 / incelenen. Hatalı parça en az bir hata bulunan parçadır. Birden çok kaydın DHU'su toplamlardan (ağırlıklı) hesaplanır. Hedef üstü: DHU > hedef.", "Method: DHU (defects per hundred units) = total defects × 100 / units inspected. RFT % = (inspected − defective units) × 100 / inspected. A defective unit has at least one defect. DHU over several entries is weighted (from totals). Over target: DHU > target.", "الطريقة: DHU (العيوب لكل 100 قطعة) = إجمالي العيوب × 100 / القطع المفحوصة. RFT % = (المفحوصة − المعيبة) × 100 / المفحوصة. القطعة المعيبة فيها عيب على الأقل. DHU لعدة تسجيلات موزون (من الإجماليات). فوق الهدف: DHU > الهدف."),
+  pdf: it => {
+    const c = _dhuCalc(it), tg = it.target || DHU_TARGET, esc = escHtml;
+    const rows = (it.defs || []).map(d => `<tr><td style="${_qcTD}">${esc(d.name || "—")}</td><td style="${_qcTD} font-weight:800;">${d.qty}</td><td style="${_qcTD}">${it.total ? Math.round(d.qty * 1000 / it.total) / 10 : 0}</td></tr>`).join("");
+    return `${_qgHead(QG.dhu, it, "Günlük DHU ve RFT Raporu", "Daily DHU and RFT Report", "تقرير DHU و RFT اليومي", [ _qcDeptName(it.dept), it.line ].filter(Boolean).join(" · "))}${_pdfKpiBandHtml([ { label: t3("İncelenen Parça", "Units Inspected", "القطع المفحوصة"), val: it.inspected }, { label: t3("Toplam Hata", "Total Defects", "إجمالي العيوب"), val: it.total || 0, sub: t3("Hatalı parça", "Defective units", "قطع معيبة") + " " + (it.defUnits || 0) }, { label: "DHU", val: _qfFmt(c.dhu), color: it.fail ? "#DC2626" : "#16A34A", sub: t3("Hedef", "Target", "الهدف") + " " + _qfFmt(tg) }, { label: "RFT %", val: _qfFmt(c.rft), color: "#16A34A" } ], { narrow: true })}
+      ${_qgInfoTable([ [ [ t3("Hat / İstasyon", "Line / Station", "الخط / المحطة"), it.line ], [ t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), it.style ], [ t3("Sipariş / PO", "Order / PO", "الأوردر"), it.po ], [ t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date) ] ] ])}
+      ${rows ? _qgTitle("🔍", t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")) + `<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th><th style="${_qcTH}">%</th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+      ${_qgTitle("🧮", t3("Hesap", "Calculation", "الحساب"))}<div style="border:1px solid #CBD5E1; border-radius:8px; padding:10px 14px; font-size:13px; line-height:1.8;">DHU = ${it.total || 0} × 100 / ${it.inspected} = <b>${_qfFmt(c.dhu)}</b><br>RFT % = (${it.inspected} − ${it.defUnits || 0}) × 100 / ${it.inspected} = <b>${_qfFmt(c.rft)}</b></div>
+      ${_qgBanner(it.fail ? "#DC2626" : "#16A34A", it.fail ? "❌ " + t3("HEDEF ÜSTÜ", "OVER TARGET", "فوق الهدف") : "✅ " + t3("HEDEFTE", "ON TARGET", "ضمن الهدف"))}${_qcNoteHtml(it.note)}
+      <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.dhu.method()}</div>${_qcFoot()}`;
+  }
+}, [ "konfeksiyon", "baski", "nakis" ]);
+QG.dhu.cols.forEach((c, i) => { c.w = [ 10, 8, 22, 9, 9, 9, 7, 8, 8, 10 ][i]; });
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -87194,7 +87290,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:33";
+const EMS_BUILD = "2026-11-28 19:38";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
