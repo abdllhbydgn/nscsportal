@@ -71671,6 +71671,9 @@ async function exportBackup(opts) {
       teamDb: teamDb,
       ..._extraBackupFields()
     };
+    try { backup.qualityControl = await _qcBackupData(); } catch (qcErr) {
+      if (!confirm(t3("⚠️ Kalite Kontrol kayıtları buluttan getirilemedi. Yedeğe bu kayıtlar OLMADAN devam etmek ister misiniz? (Önerilmez)\n\nHATA: ", "⚠️ Quality Control records could not be fetched from the cloud. Continue the backup WITHOUT them? (Not recommended)\n\nERROR: ", "⚠️ ماقدرناش نجيب سجلات مراقبة الجودة من السحابة. تكمل النسخة الاحتياطية من غيرها؟ (مش مفضّل)\n\nالخطأ: ") + (qcErr && qcErr.message || qcErr))) return;
+    }
     if (opts.returnObject) return backup;
     const blob = new Blob([ JSON.stringify(backup, null, 2) ], {
       type: "application/json"
@@ -71995,6 +71998,7 @@ function importBackup(event) {
       if (Array.isArray(data.chemicalConsumptionRecords)) chemicalConsumptionRecords = data.chemicalConsumptionRecords;
       if (Array.isArray(data.teamDb)) teamDb = data.teamDb;
       _restoreExtraBackupFields(data);
+      try { _qcRestoreBackup(data).catch(e => console.error("[Geri yükleme] Kalite Kontrol:", e)); } catch (e) {}
       if (Array.isArray(data.deletedDefaultQuestionIds)) deletedDefaultQuestionIds = data.deletedDefaultQuestionIds;
       if (Array.isArray(data.customersList) && data.customersList.length > 0) customersList = data.customersList;
       if (Array.isArray(data.proceduresDocs)) proceduresDocs = data.proceduresDocs;
@@ -83935,6 +83939,10 @@ async function vzDownloadXlsx() {
 .qc-sec-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .qc-hero .qc-mon + .ug-btn { margin-inline-start: auto; }
 @media (max-width: 640px) { .qc-hero .qc-mon + .ug-btn { margin-inline-start: 0; } .qc-hero .ug-btn { flex: 1 1 auto; } }
+.qc-sfilt { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.qc-sfilt .full { grid-column: 1 / -1; }
+.qc-sfilt label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 800; color: #64748B; }
+.qc-sfilt .ug-in { width: 100%; box-sizing: border-box; }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -83956,7 +83964,7 @@ async function vzDownloadXlsx() {
 // Data: monthly cloud docs "qc_aql_YYYY_MM" (field: items). Method: ISO 2859-1 single sampling, normal inspection, General Level II. Permission: "qc" scope or admin; only admins delete.
 const _QC_LS = "ems_qc_v1";
 const _qcByMonth = {}, _qcReady = {}, _qcWatching = {};
-let _qcUI = { tab: "aql", ym: "", f: "", dept: "" };
+let _qcUI = { tab: "aql", ym: "", f: "", dept: "", s: { on: false, q: "", from: "", to: "", res: "", type: "", last: [] } };
 
 const QC_TYPES = [
   { k: "in", ic: "📥", c: "#0EA5E9", tr: "Girdi Kontrol", en: "Incoming", ar: "فحص الواردات" },
@@ -83995,7 +84003,7 @@ const _qcAll = () => Object.keys(_qcByMonth).reduce((a, k) => a.concat(_qcByMont
 const _qcFind = id => _qcAll().find(v => v.id === id);
 const _qcV = id => { const e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
 const _qcDateLbl = d => d ? new Date(d + "T00:00:00").toLocaleDateString(_qcLoc(), { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
-const _qcMonLbl = ym => { const [ y, m ] = ym.split("_").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(_qcLoc(), { month: "long", year: "numeric" }); };
+const _qcMonLbl = ym => { if (ym === "arama") return t3("Arama sonuçları", "Search results", "نتائج البحث"); const [ y, m ] = ym.split("_").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(_qcLoc(), { month: "long", year: "numeric" }); };
 const _qcShiftYm = (ym, d) => { const [ y, m ] = ym.split("_").map(Number); const x = new Date(y, m - 1 + d, 1); return x.getFullYear() + "_" + String(x.getMonth() + 1).padStart(2, "0"); };
 
 // ── AQL hesabı ──
@@ -84105,6 +84113,7 @@ function _qcRender(keepScroll) {
   if (body) body.scrollTop = sc;
 }
 function _qcAqlHtml() {
+  if (_qcUI.s.on) return _qcSearchHtml("aql");
   const ym = _qcUI.ym, all = (_qcByMonth[ym] || []).filter(_qcInDept).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
   const list = _qcUI.f ? all.filter(x => x.type === _qcUI.f) : all;
   const pass = all.filter(x => !x.fail).length, fail = all.length - pass;
@@ -84112,7 +84121,7 @@ function _qcAqlHtml() {
   const defTotal = all.reduce((s, x) => s + (x.found ? (x.found.c || 0) + (x.found.ma || 0) + (x.found.mi || 0) : 0), 0);
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
   let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQcForm()">＋ ${t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
-    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcRepBtns("aql", _qcUI.dept, ym)}</div>`;
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("aql", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Muayene eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحوصات. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + rate, t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
   h += `<div class="qc-filt"><button type="button" class="${_qcUI.f ? "" : "on"}" onclick="qcFilter('')">${t3("Tümü", "All", "الكل")} (${all.length})</button>${QC_TYPES.map(x => `<button type="button" class="${_qcUI.f === x.k ? "on" : ""}" onclick="qcFilter('${x.k}')">${x.ic} ${escHtml(_qcL(x))} (${all.filter(i => i.type === x.k).length})</button>`).join("")}<span class="ug-muted" style="align-self:center;">${t3("Toplam hata", "Total defects", "إجمالي العيوب")}: ${defTotal}</span></div>`;
@@ -84265,13 +84274,14 @@ function _qfLot(rolls, limit) {
   return { pts: pts, len: len, pts100: pts100, failRolls: failN, fail: area > 0 && pts100 > limit };
 }
 function _qfFabHtml() {
+  if (_qcUI.s.on) return _qcSearchHtml("fab");
   const ym = _qcUI.ym, all = (_qfByMonth[ym] || []).filter(_qcInDept).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
   const pass = all.filter(x => !x.fail).length, fail = all.length - pass;
   const rolls = all.reduce((s, x) => s + (x.rolls ? x.rolls.length : 0), 0);
   const avg = all.length ? all.reduce((s, x) => s + (x.pts100 || 0), 0) / all.length : 0;
   const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
   let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
-    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcRepBtns("fab", _qcUI.dept, ym)}</div>`;
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("fab", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kumaş kontrolü eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add fabric inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحص قماش. تقدر تشوف السجلات.")}</div>`;
   h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")}</div>`;
   if (!all.length) return h + `<div class="qc-empty">${t3("Bu ay için kumaş kontrol kaydı yok.", "No fabric inspection records for this month.", "مفيش سجلات فحص قماش للشهر ده.")}</div>`;
@@ -84482,6 +84492,7 @@ function _qcFabReportHtml(it) {
     ${_qcVerdictHtml(it.fail, t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد"), t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("fab")}${_qcFoot()}`;
 }
 function _qcMonthList(tab, dept, ym) {
+  if (ym === "arama") return (_qcUI.s.last || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.at || "").localeCompare(String(b.at || "")));
   const src = (tab === "fab" ? _qfByMonth : _qcByMonth)[ym] || [];
   return src.filter(x => !dept || x.dept === dept).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.at || "").localeCompare(String(b.at || "")));
 }
@@ -84531,6 +84542,118 @@ async function qcXlsxMonth(tab, dept, ym) {
   } catch (e) { console.error("[Kalite Kontrol Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
 }
 const _qcRepBtns = (tab, dept, ym) => _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcXlsxMonth('${tab}', '${dept || ""}', '${ym}')">📊 Excel</button><button type="button" class="ug-btn pri" onclick="qcPdfMonth('${tab}', '${dept || ""}', '${ym}')">📄 PDF</button>` : "";
+
+// ═══ TÜM AYLARDA ARAMA (28.11.2026) — geriye dönük erişim ═══
+// Son 36 ayın belgeleri bir kez okunur (get); metin, tarih aralığı, sonuç ve tür süzgeçleriyle aranır. Sonuçlar PDF/Excel olarak indirilebilir (yalnız yönetici).
+// Search across the last 36 months: text, date range, result and type filters. Results can be exported (admin only).
+const QC_SEARCH_MONTHS = 36;
+const _qcAllLoaded = { aql: false, fab: false }, _qcAllLoading = { aql: false, fab: false };
+const _qcLow = t => String(t || "").toLocaleLowerCase(currentLang === "tr" ? "tr-TR" : undefined);
+const _qcSearchBtn = () => `<button type="button" class="ug-btn" onclick="qcSearchToggle(true)">🔎 ${t3("Tüm aylarda ara", "Search all months", "ابحث في كل الشهور")}</button>`;
+async function _qcLoadAll(tab) {
+  if (_qcAllLoaded[tab] || _qcAllLoading[tab]) return;
+  _qcAllLoading[tab] = true;
+  const isFab = tab === "fab", store = isFab ? _qfByMonth : _qcByMonth, ready = isFab ? _qfReady : _qcReady, docOf = isFab ? _qfDocId : _qcDocId;
+  try {
+    if (FIREBASE_ENABLED && fbDb) {
+      const yms = []; let ym = _qcYm(_qcToday());
+      for (let i = 0; i < QC_SEARCH_MONTHS; i++) { yms.push(ym); ym = _qcShiftYm(ym, -1); }
+      await Promise.all(yms.map(async m => {
+        if (ready[m]) return;
+        try {
+          const snap = await fbDb.collection("ems_csr").doc(docOf(m)).get();
+          const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+          store[m] = arr; _snapshotBaseline(docOf(m), arr); ready[m] = true;
+        } catch (e) { console.warn("[Kalite Kontrol arama] " + docOf(m), e); }
+      }));
+    }
+    _qcAllLoaded[tab] = true;
+  } finally { _qcAllLoading[tab] = false; }
+  try { if (_qcIsOpen() && _qcUI.s.on && _qcUI.tab === tab) _qcRender(true); } catch (e) {}
+}
+function _qcSearchList(tab) {
+  const s = _qcUI.s, isFab = tab === "fab", store = isFab ? _qfByMonth : _qcByMonth, q = _qcLow(s.q.trim());
+  const hay = x => _qcLow([ x.style, x.fabric, x.po, x.customer, x.source, x.supplier, x.note, x.byName, _qcDeptName(x.dept), (x.defs || []).map(d => d.name).join(" "), (x.rolls || []).map(r => r.no).join(" ") ].join(" "));
+  return Object.keys(store).reduce((a, k) => a.concat(store[k] || []), []).filter(_qcInDept)
+    .filter(x => (!s.from || x.date >= s.from) && (!s.to || x.date <= s.to) && (!s.res || (s.res === "fail") === !!x.fail) && (isFab || !s.type || x.type === s.type) && (!q || hay(x).indexOf(q) >= 0))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
+}
+function _qfCardHtml(it) {
+  return `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQfForm('${it.id}')">
+    <div class="qc-main"><h4>${escHtml(it.fabric || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
+      <small>📅 ${_qcDateLbl(it.date)}${it.dept ? " · 🏷️ " + escHtml(_qcDeptName(it.dept)) : ""}${it.supplier ? " · 🏭 " + escHtml(it.supplier) : ""} · 🧶 ${(it.rolls || []).length} ${t3("top", "rolls", "رول")}</small>
+      <div style="margin-top:5px;"><span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span></div></div>
+    <div class="qc-nums">${t3("Toplam boy", "Total length", "إجمالي الطول")}<b>${_qfFmt(it.len || 0)} m</b></div>
+    <div class="qc-nums">${t3("Puan (100 yd²)", "Points (100 yd²)", "النقاط (100 يارد²)")}<b>${_qfFmt(it.pts100 || 0)}</b></div></div>`;
+}
+function _qcSearchResHtml(tab) {
+  const isFab = tab === "fab", list = _qcSearchList(tab);
+  _qcUI.s.last = list;
+  const pass = list.filter(x => !x.fail).length, fail = list.length - pass;
+  const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
+  let h = `<div class="qc-kpis">${kpi(list.length, t3("Bulunan kayıt", "Records found", "السجلات الموجودة"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + (list.length ? Math.round(pass * 100 / list.length) : 0), t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
+  if (_qcIsAdmin() && list.length) h += `<div class="qc-hero" style="margin-top:-4px;">${_qcRepBtns(tab, _qcUI.dept, "arama")}</div>`;
+  if (!list.length) return h + `<div class="qc-empty">${t3("Aramaya uyan kayıt yok.", "No records match your search.", "مفيش سجلات مطابقة للبحث.")}</div>`;
+  h += `<div class="qc-list">${list.slice(0, 200).map(it => isFab ? _qfCardHtml(it) : _qcCardHtml(it)).join("")}</div>`;
+  if (list.length > 200) h += `<div class="ug-muted" style="margin-top:8px;">${t3("İlk 200 kayıt gösteriliyor; PDF ve Excel tüm sonuçları içerir.", "Showing the first 200 records; PDF and Excel include all results.", "بيتعرض أول 200 سجل؛ الـ PDF والـ Excel فيهم كل النتائج.")}</div>`;
+  return h;
+}
+function _qcSearchHtml(tab) {
+  const s = _qcUI.s, isFab = tab === "fab";
+  let h = `<div class="qc-hero"><button type="button" class="ug-btn" onclick="qcSearchToggle(false)">← ${t3("Aylık görünüm", "Monthly view", "العرض الشهري")}</button><b style="font-size:16px;">🔎 ${t3("Tüm Aylarda Ara", "Search All Months", "بحث في كل الشهور")}</b></div>`;
+  if (!_qcAllLoaded[tab]) { _qcLoadAll(tab); return h + `<div class="qc-empty">⏳ ${t3("Geçmiş kayıtlar yükleniyor…", "Loading past records…", "بيتحمل السجلات القديمة…")}</div>`; }
+  h += `<div class="qc-sfilt">
+    <label class="full">${t3("Ara (model, sipariş, müşteri, tedarikçi, hata, not)", "Search (style, order, customer, supplier, defect, note)", "بحث (موديل، أوردر، عميل، مورد، عيب، ملاحظة)")}<input id="qs-q" class="ug-in" value="${escHtml(s.q)}" oninput="qcSearchSet()" autocomplete="off"></label>
+    <label>${t3("Başlangıç", "From", "من")}<input id="qs-from" type="date" class="ug-in" value="${s.from}" onchange="qcSearchSet()"></label>
+    <label>${t3("Bitiş", "To", "إلى")}<input id="qs-to" type="date" class="ug-in" value="${s.to}" onchange="qcSearchSet()"></label>
+    <label>${t3("Sonuç", "Result", "النتيجة")}<select id="qs-res" class="ug-in" onchange="qcSearchSet()"><option value="">${t3("Tümü", "All", "الكل")}</option><option value="pass" ${s.res === "pass" ? "selected" : ""}>${t3("Kabul", "Accept", "مقبول")}</option><option value="fail" ${s.res === "fail" ? "selected" : ""}>${t3("Ret", "Reject", "مرفوض")}</option></select></label>
+    ${isFab ? "" : `<label>${t3("Tür", "Type", "النوع")}<select id="qs-type" class="ug-in" onchange="qcSearchSet()"><option value="">${t3("Tümü", "All", "الكل")}</option>${QC_TYPES.map(x => `<option value="${x.k}" ${s.type === x.k ? "selected" : ""}>${escHtml(_qcL(x))}</option>`).join("")}</select></label>`}
+    </div><div class="ug-muted" style="margin-bottom:10px;">${t3("Son " + QC_SEARCH_MONTHS + " ay taranır.", "The last " + QC_SEARCH_MONTHS + " months are searched.", "بيتم البحث في آخر " + QC_SEARCH_MONTHS + " شهر.")}</div>
+    <div id="qc-sres">${_qcSearchResHtml(tab)}</div>`;
+  return h;
+}
+function qcSearchSet() {
+  const s = _qcUI.s, v = id => { const e = document.getElementById(id); return e ? e.value : ""; };
+  s.q = v("qs-q"); s.from = v("qs-from"); s.to = v("qs-to"); s.res = v("qs-res"); s.type = v("qs-type");
+  const box = document.getElementById("qc-sres"); if (box) box.innerHTML = _qcSearchResHtml(_qcUI.tab);
+}
+function qcSearchToggle(on) { _qcUI.s.on = !!on; _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
+
+// ═══ YEDEKLEME (28.11.2026) — Kalite Kontrol verisi tam yedeğe girer ═══
+// exportBackup: buluttaki tüm qc_aql_* ve qc_fab_* belgeleri `qualityControl` alanına yazılır. Geri yükleme (importBackup) mevcut kayıtları SİLMEZ; yalnız eksik kayıtları (id'ye göre) ekler.
+// exportBackup writes every qc_aql_* and qc_fab_* cloud doc into `qualityControl`. Restore never deletes: it only adds records missing by id.
+async function _qcBackupData() {
+  const out = { aql: {}, fab: {} };
+  if (FIREBASE_ENABLED && fbDb) {
+    for (const p of [ [ "qc_aql_", "aql" ], [ "qc_fab_", "fab" ] ]) {
+      try {
+        const snap = await fbDb.collection("ems_csr").where(firebase.firestore.FieldPath.documentId(), ">=", p[0]).where(firebase.firestore.FieldPath.documentId(), "<", p[0] + "").get();
+        snap.forEach(d => { const a = d.data().items; if (Array.isArray(a) && a.length) out[p[1]][d.id.slice(p[0].length)] = a; });
+      } catch (e) { console.error("[Yedekleme] Kalite Kontrol (" + p[1] + ") getirilemedi:", e); throw e; }
+    }
+  }
+  [ [ "aql", _qcByMonth ], [ "fab", _qfByMonth ] ].forEach(p => Object.keys(p[1]).forEach(ym => { if (!out[p[0]][ym] && (p[1][ym] || []).length) out[p[0]][ym] = p[1][ym]; }));
+  return out;
+}
+async function _qcRestoreBackup(src) {
+  const q = src && src.qualityControl;
+  if (!q || !(FIREBASE_ENABLED && fbDb)) return 0;
+  let n = 0;
+  for (const p of [ [ "aql", "qc_aql_" ], [ "fab", "qc_fab_" ] ]) {
+    const months = q[p[0]] || {};
+    for (const ym of Object.keys(months)) {
+      const items = (months[ym] || []).filter(x => x && x.id);
+      if (!items.length) continue;
+      const docId = p[1] + ym;
+      await _transactionalMergeSave(docId, cloud => {
+        const cur = Array.isArray(cloud.items) ? cloud.items : [], have = new Set(cur.map(x => x.id)), add = items.filter(x => !have.has(x.id));
+        return { items: cur.concat(add), ..._saveMeta() };
+      });
+      n += items.length;
+    }
+  }
+  return n;
+}
 </script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
@@ -86788,7 +86911,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 19:16";
+const EMS_BUILD = "2026-11-28 19:21";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
