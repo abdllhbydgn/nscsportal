@@ -4540,7 +4540,11 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span class="nav-emoji">👕</span>
         <span data-i18n="nav_prod_konf">Konfeksiyon Raporları</span>
       </button>
-      <div class="side-nav-section-label" data-i18n="nav_section_reports">Raporlar / Reports</div>
+      <button class="side-nav-item" onclick="try{ openQc(); }catch(e){ console.error('Kalite Kontrol açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">📏</span>
+        <span data-i18n="nav_qc">Kalite Kontrol</span>
+      </button>
+<div class="side-nav-section-label" data-i18n="nav_section_reports">Raporlar / Reports</div>
       <button class="side-nav-item" onclick="try{ downloadCriteriaReportDirectly('group','sustain,csr'); }catch(e){ console.error('CSR Raporu indirme hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">🌱</span>
         <span data-i18n="nav_dl_csr">CSR &amp; Compliance Raporu İndir</span>
@@ -8183,6 +8187,11 @@ const UI_TRANSLATIONS = {
     tr: "Ür-Ge - Ar-Ge Departmanı",
     en: "Ür-Ge - Ar-Ge Department",
     ar: "قسم Ür-Ge - Ar-Ge"
+  },
+  nav_qc: {
+    tr: "Kalite Kontrol",
+    en: "Quality Control",
+    ar: "مراقبة الجودة"
   },
   nav_visitor: {
     tr: "Ziyaretçi Kayıt",
@@ -45507,7 +45516,7 @@ function renderDeptCheckboxGroup(containerId, cssClass) {
 // NEW "Add user" design: 3 steps (person → access with one-click presets, details hidden → big Create button). Old ids/classes are kept.
 const _UA_AUDIT = [ "sustain", "csr", "hse", "env", "cd", "organic", "higg", "oekotex", "sedex", "fama", "hr" ];
 const _UA_CUST = [ "inditex", "ms", "cert", "customer_audits", "documents", "quality", "procedures" ];
-const _UA_MGMT = [ "daily_audit", "urge", "visitor", "top_mgmt" ];
+const _UA_MGMT = [ "daily_audit", "urge", "visitor", "qc", "top_mgmt" ];
 function _uaCbs(cls) { return Array.from(document.querySelectorAll("." + cls)); }
 function _uaPreset(kind, cls, noSum) {
   const gen = DEPARTMENT_SCOPES.map(d => d.key);
@@ -51319,6 +51328,11 @@ const DEPARTMENT_SCOPES = [ {
   labelEn: "Visitor Log (Security and Reception)",
   labelAr: "سجل الزوار (الأمن والاستقبال)"
 }, {
+  key: "qc",
+  labelTr: "Kalite Kontrol (AQL Muayene)",
+  labelEn: "Quality Control (AQL Inspection)",
+  labelAr: "مراقبة الجودة (فحص AQL)"
+}, {
   key: "top_mgmt",
   labelTr: "Haftalık Toplantı Raporları",
   labelEn: "Weekly Meeting Reports",
@@ -55560,6 +55574,9 @@ function _applySavedView(saved) {
       break;
      case "visitor":
       openVisitor(p.tab);
+      break;
+     case "qc":
+      openQc(p.tab);
       break;
      case "avans":
       openAvans(p.tab);
@@ -83851,6 +83868,334 @@ async function vzDownloadXlsx() {
   } catch (e) { console.error("[Ziyaretçi Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
 }
 </script>
+<style id="qc-css">
+/* ═══ KALİTE KONTROL (28.11.2026) — AQL Muayene ═══ */
+#qc-modal .qa-dept-overlay-inner { max-width: 1100px; padding-top: 28px; }
+#qc-modal { font-size: 14px; line-height: 1.5; }
+#side-nav .side-nav-item [data-i18n="nav_qc"] { white-space: normal !important; line-height: 1.2; }
+.qc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.qc-kpi { background: #fff; border: 1px solid var(--border, #DCE3EC); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(15,23,42,.05); }
+.qc-kpi b { display: block; font-size: 26px; font-weight: 900; color: var(--c, #1A3660); line-height: 1.15; }
+.qc-kpi span { font-size: 12px; font-weight: 800; color: #64748B; }
+.qc-hero { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.qc-new { border: 0; background: linear-gradient(135deg, #FF8000, #E26A00); color: #fff; font: inherit; font-weight: 900; font-size: 16px; padding: 14px 24px; border-radius: 14px; cursor: pointer; box-shadow: 0 8px 20px rgba(255,128,0,.32); }
+.qc-new:hover { filter: brightness(1.06); }
+.qc-mon { display: inline-flex; align-items: center; gap: 6px; }
+.qc-mon button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border-h, #CBD5E1); background: #fff; font-weight: 900; cursor: pointer; color: var(--navy, #1A3660); }
+.qc-mon b { min-width: 120px; text-align: center; font-size: 15px; color: #0F172A; }
+.qc-filt { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.qc-filt button { border: 1px solid var(--border-h, #CBD5E1); background: #fff; border-radius: 99px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; color: #334155; }
+.qc-filt button.on { background: var(--navy, #1A3660); color: #fff; border-color: var(--navy, #1A3660); }
+.qc-list { display: flex; flex-direction: column; gap: 10px; }
+.qc-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border: 1px solid var(--border, #DCE3EC); border-inline-start: 6px solid var(--c, #16A34A); border-radius: 14px; padding: 12px 16px; box-shadow: 0 2px 10px rgba(15,23,42,.05); cursor: pointer; }
+.qc-card:hover { box-shadow: 0 8px 20px rgba(15,23,42,.1); }
+.qc-card.fail { --c: #DC2626; }
+.qc-main { flex: 1 1 260px; min-width: 0; }
+.qc-main h4 { margin: 0 0 2px; font-size: 16px; font-weight: 900; color: #0F172A; overflow-wrap: anywhere; }
+.qc-main small { display: block; color: #475569; font-size: 12.5px; overflow-wrap: anywhere; }
+.qc-nums { text-align: center; min-width: 120px; font-size: 12px; color: #64748B; font-weight: 700; }
+.qc-nums b { display: block; font-size: 15px; color: #0F172A; }
+.qc-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 900; }
+.qc-badge.pass { background: #DCFCE7; color: #166534; }
+.qc-badge.fail { background: #FEE2E2; color: #991B1B; }
+.qc-plan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.qc-plan > div { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px; text-align: center; }
+.qc-plan > div.fail { background: #FEF2F2; border-color: #FCA5A5; }
+.qc-plan > div.pass { background: #F0FDF4; border-color: #86EFAC; }
+.qc-plan b { display: block; font-size: 20px; color: #0F172A; }
+.qc-plan small { display: block; color: #64748B; font-weight: 800; font-size: 11.5px; }
+.qc-verdict { border-radius: 12px; padding: 12px 14px; font-weight: 900; font-size: 15px; text-align: center; margin-bottom: 8px; }
+.qc-verdict.pass { background: #DCFCE7; color: #166534; }
+.qc-verdict.fail { background: #FEE2E2; color: #991B1B; }
+.qc-drow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 90px 38px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.qc-drow .ug-in { width: 100%; box-sizing: border-box; }
+.qc-aql2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.qc-empty { text-align: center; color: #64748B; font-weight: 800; padding: 36px 12px; background: #fff; border: 1px dashed #CBD5E1; border-radius: 14px; }
+@media (max-width: 1000px) { .qc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  #qc-modal .qa-dept-overlay-inner { padding: 18px 12px 80px; }
+  .qc-new { width: 100%; }
+  .qc-card { padding: 11px 12px; }
+  .qc-nums { text-align: start; min-width: 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .qc-nums b { display: inline; }
+  .qc-plan, .qc-aql2 { grid-template-columns: 1fr; }
+  .qc-drow { grid-template-columns: 1fr 1fr; }
+  .qc-drow .qc-dname { grid-column: 1 / -1; }
+}
+</style>
+<div id="qc-modal" class="qa-dept-overlay">
+  <div class="qa-dept-overlay-header">
+    <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS" class="qa-dept-overlay-logo" onclick="closeQc(); goHome();">
+    <div class="qa-dept-overlay-header-title" id="qc-title">KALİTE KONTROL</div>
+    <div style="display:flex; align-items:center; gap:10px; justify-self:end; position:relative; z-index:1;">
+      <button class="qa-dept-overlay-close" onclick="closeQc(); goHome();" data-i18n-attr="title:btn_home" title="Anasayfa / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="qa-dept-overlay-body" id="qc-body"><div class="qa-dept-overlay-inner" id="qc-inner"></div></div>
+</div>
+<script id="qc-module">
+// ═══ KALİTE KONTROL — kalite müdürünün günlük muayene ve takip araçları (28.11.2026) ═══
+// Sekme 1: AQL Muayene (girdi / hat / final). Yöntem: ISO 2859-1 (ANSI Z1.4) tek örnekleme, normal muayene, Genel Seviye II.
+// Veri: bulutta AYLIK belgeler "qc_aql_YYYY_MM" (alan: items) — 1 MB sınırı için aylık bölündü. Yetki: "qc" kapsamı (Kullanıcı Yönetimi) veya yönetici; SİLME yalnız yönetici.
+// Yeni sekme eklemek için QC_TABS dizisine bir satır ekleyin (k, ic, tr, en, ar, render).
+// Data: monthly cloud docs "qc_aql_YYYY_MM" (field: items). Method: ISO 2859-1 single sampling, normal inspection, General Level II. Permission: "qc" scope or admin; only admins delete.
+const _QC_LS = "ems_qc_v1";
+const _qcByMonth = {}, _qcReady = {}, _qcWatching = {};
+let _qcUI = { tab: "aql", ym: "", f: "" };
+
+const QC_TYPES = [
+  { k: "in", ic: "📥", c: "#0EA5E9", tr: "Girdi Kontrol", en: "Incoming", ar: "فحص الواردات" },
+  { k: "proc", ic: "🧵", c: "#F59E0B", tr: "Hat Kontrol", en: "In-process", ar: "فحص أثناء الإنتاج" },
+  { k: "final", ic: "✅", c: "#16A34A", tr: "Final Kontrol", en: "Final", ar: "الفحص النهائي" }
+];
+const QC_CLASSES = [
+  { k: "c", tr: "Kritik", en: "Critical", ar: "حرج", c: "#DC2626" },
+  { k: "ma", tr: "Majör", en: "Major", ar: "رئيسي", c: "#EA580C" },
+  { k: "mi", tr: "Minör", en: "Minor", ar: "ثانوي", c: "#CA8A04" }
+];
+const QC_DEFECTS = [
+  [ "Dikiş atlama", "Skipped stitch", "غرزة مفقودة" ], [ "Patlak dikiş", "Broken stitch", "غرزة مقطوعة" ], [ "Yanlış ölçü", "Wrong measurement", "مقاس غلط" ],
+  [ "Leke", "Stain", "بقعة" ], [ "Kumaş hatası (delik, ilmek kaçığı)", "Fabric defect (hole, drop stitch)", "عيب قماش (خرم، غرزة سايبة)" ], [ "Renk farkı (ton)", "Shade variation", "فرق لون" ],
+  [ "Yanlış etiket veya aksesuar", "Wrong label or trim", "ليبل أو إكسسوار غلط" ], [ "Düğme veya fermuar hatası", "Button or zipper defect", "عيب زرار أو سوستة" ], [ "Ütü veya paket hatası", "Pressing or packing defect", "عيب كي أو تعبئة" ],
+  [ "İp ucu", "Loose thread", "خيط زايد" ], [ "Çarpık dikiş veya duruş", "Twisting or poor shape", "التواء أو شكل مش مظبوط" ], [ "Kırık iğne veya metal", "Broken needle or metal", "إبرة مكسورة أو معدن" ]
+];
+// ISO 2859-1 Tablo I (Genel Seviye II): parti büyüklüğü → kod harfi → numune adedi. Kabul sayıları dizisi, her AQL sütununda n'ye göre kayar (oklar).
+const QC_CODES = "ABCDEFGHJKLMNPQ";
+const QC_LOT_MAX = [ 8, 15, 25, 50, 90, 150, 280, 500, 1200, 3200, 10000, 35000, 150000, 500000, Infinity ];
+const QC_SAMPLE_N = [ 2, 3, 5, 8, 13, 20, 32, 50, 80, 125, 200, 315, 500, 800, 1250 ];
+const QC_AC_SEQ = [ 0, 1, 2, 3, 5, 7, 10, 14, 21 ];
+const QC_AQLS = [ 0.65, 1.0, 1.5, 2.5, 4.0, 6.5 ];
+const QC_J = 8; // n = 80 (kod J) — Ac dizisinin hizalama noktası
+
+const _qcL = o => o ? (currentLang === "en" ? o.en : currentLang === "ar" ? o.ar : o.tr) : "";
+const _qcLang = a => currentLang === "en" ? a[1] : currentLang === "ar" ? a[2] : a[0];
+const _qcType = k => QC_TYPES.find(x => x.k === k) || QC_TYPES[2];
+const _qcLoc = () => currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR";
+const _qcToday = () => _localISODate();
+const _qcYm = d => String(d || "").slice(0, 7).replace("-", "_");
+const _qcDocId = ym => "qc_aql_" + ym;
+const _qcId = () => "qc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const _qcCan = () => { try { return currentUserRole === "admin" || canEditScope("qc"); } catch (e) { return false; } };
+const _qcAll = () => Object.keys(_qcByMonth).reduce((a, k) => a.concat(_qcByMonth[k] || []), []);
+const _qcFind = id => _qcAll().find(v => v.id === id);
+const _qcV = id => { const e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
+const _qcDateLbl = d => d ? new Date(d + "T00:00:00").toLocaleDateString(_qcLoc(), { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+const _qcMonLbl = ym => { const [ y, m ] = ym.split("_").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(_qcLoc(), { month: "long", year: "numeric" }); };
+const _qcShiftYm = (ym, d) => { const [ y, m ] = ym.split("_").map(Number); const x = new Date(y, m - 1 + d, 1); return x.getFullYear() + "_" + String(x.getMonth() + 1).padStart(2, "0"); };
+
+// ── AQL hesabı ──
+// Her hata sınıfı için (aql=0 → kabul 0) tablo planını bulur; numune adedi sınıfların en büyüğüdür (oklar: küçük n → daha büyük n).
+function _qcPlan(lot, aqls) {
+  lot = Math.max(1, Math.floor(Number(lot) || 0));
+  const ci0 = QC_LOT_MAX.findIndex(m => lot <= m);
+  // Majör ve minör için tablo satırı: ok yukarı (büyük parti) → daha küçük n; ok aşağı (küçük parti) → daha büyük n. Kritik, aynı numuneyle ve kabul 0 ile değerlendirilir.
+  let ciMax = 0;
+  [ "ma", "mi" ].forEach(k => {
+    const a = QC_AQLS.indexOf(Number(aqls[k]));
+    let ci = ci0;
+    if (a >= 0) { const idx = a + 1 + (ci0 - QC_J); if (idx < 0) ci = ci0 - idx; else if (idx > 8) ci = ci0 - (idx - 8); }
+    if (ci > ciMax) ciMax = ci;
+  });
+  const out = { code: QC_CODES[ciMax], nStd: QC_SAMPLE_N[ciMax], ac: { c: 0 }, aql: { c: 0 } };
+  [ "ma", "mi" ].forEach(k => {
+    const a = QC_AQLS.indexOf(Number(aqls[k]));
+    let ac = 0;
+    if (a >= 0) { const idx = Math.max(0, Math.min(8, a + 1 + (ciMax - QC_J))); ac = QC_AC_SEQ[idx]; }
+    out.ac[k] = ac; out.aql[k] = Number(aqls[k]);
+  });
+  out.n = Math.min(out.nStd, lot); out.full = out.nStd >= lot;
+  return out;
+}
+function _qcJudge(plan, found) {
+  const r = { fail: false, by: {} };
+  [ "c", "ma", "mi" ].forEach(k => { const f = Number(found[k]) || 0, bad = f > plan.ac[k]; r.by[k] = { f: f, ac: plan.ac[k], re: plan.ac[k] + 1, bad: bad }; if (bad) r.fail = true; });
+  return r;
+}
+
+// ── Yükleme / kaydetme (aylık belgeler) ──
+function _qcLoadLocal() {
+  try { const o = JSON.parse(localStorage.getItem(_QC_LS) || "null"); if (o) Object.keys(o).forEach(ym => { if (!_qcReady[ym]) _qcByMonth[ym] = o[ym] || []; }); } catch (e) {}
+}
+function _qcWatch(ym) {
+  if (_qcWatching[ym]) return;
+  if (!(FIREBASE_ENABLED && fbDb)) { _qcReady[ym] = true; return; }
+  _qcWatching[ym] = true;
+  const docId = _qcDocId(ym);
+  fbDb.collection("ems_csr").doc(docId).onSnapshot(snap => {
+    const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+    _qcByMonth[ym] = arr; _snapshotBaseline(docId, arr); _qcReady[ym] = true;
+    try { _qcRefreshIfOpen(); } catch (e) {}
+  }, err => { _qcWatching[ym] = false; console.error("Firestore okuma hatası (" + docId + "):", err); });
+}
+function _qcSave(ym) {
+  try { localStorage.setItem(_QC_LS, JSON.stringify(_qcByMonth)); } catch (e) {}
+  if (!(FIREBASE_ENABLED && fbDb)) return Promise.resolve(true);
+  if (!_qcReady[ym]) { showEmsToast(t3("⏳ Veriler buluttan yükleniyor; birkaç saniye sonra tekrar deneyin.", "⏳ Data is loading from the cloud; try again in a few seconds.", "⏳ البيانات بتتحمل من السحابة؛ جرب تاني بعد ثواني.")); return Promise.resolve(false); }
+  if (!_canSaveNow()) return Promise.resolve(false);
+  if (JSON.stringify(_qcByMonth[ym] || []).length > 900000) { alert(t3("Bu ayın muayene belgesi dolmak üzere. Lütfen yöneticiye bildirin.", "This month's inspection document is nearly full. Please tell the administrator.", "ملف فحوصات الشهر ده قرب يمتلي. بلّغ المدير.")); return Promise.resolve(false); }
+  const docId = _qcDocId(ym);
+  return _transactionalMergeSave(docId, cloud => ({ items: _mergeArrayById(cloud.items, _qcByMonth[ym] || [], _cloudBaselines[docId]), ..._saveMeta() }));
+}
+
+// ── Açma / kapama ──
+const QC_TABS = [
+  { k: "aql", ic: "📏", tr: "AQL Muayene", en: "AQL Inspection", ar: "فحص AQL", render: () => _qcAqlHtml() }
+];
+function openQc(tab) {
+  if (!currentUserIsNamedAccount) {
+    try { showEmsToast(t3("🔒 Kalite Kontrol için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Quality Control.", "🔒 لازم تسجل دخول عشان تفتح مراقبة الجودة.")); } catch (e) {}
+    return;
+  }
+  if (tab && QC_TABS.some(x => x.k === tab)) _qcUI.tab = tab;
+  if (!_qcUI.ym) _qcUI.ym = _qcYm(_qcToday());
+  _qcLoadLocal(); _qcWatch(_qcUI.ym);
+  saveLastView("qc", { tab: _qcUI.tab });
+  document.getElementById("qc-modal").classList.add("open");
+  _qcRender();
+}
+function closeQc() {
+  const m = document.getElementById("qc-modal");
+  if (m) m.classList.remove("open");
+  document.querySelectorAll("[data-qc-dlg]").forEach(o => o.remove());
+}
+const _qcIsOpen = () => { const m = document.getElementById("qc-modal"); return !!(m && m.classList.contains("open")); };
+function _qcRefreshIfOpen() { if (_qcIsOpen() && !document.querySelector("[data-qc-dlg]")) _qcRender(true); }
+function qcTab(t) { _qcUI.tab = t; saveLastView("qc", { tab: t }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
+function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qcRender(); }
+function qcFilter(f) { _qcUI.f = f; _qcRender(true); }
+function _qcDlg(id, html) {
+  document.querySelectorAll("#qc-dlg-" + id).forEach(o => o.remove());
+  const o = document.createElement("div"); o.className = "ug-dlg-ov"; o.id = "qc-dlg-" + id; o.setAttribute("data-qc-dlg", "1"); o.setAttribute("data-ug-dlg", "1");
+  o.innerHTML = `<div class="ug-dlg wide" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(o);
+  return o;
+}
+function _qcDlgClose() { document.querySelectorAll("[data-qc-dlg]").forEach(o => o.remove()); _qcRefreshIfOpen(); }
+
+// ── Ana ekran ──
+function _qcRender(keepScroll) {
+  const inner = document.getElementById("qc-inner"), body = document.getElementById("qc-body");
+  if (!inner) return;
+  const sc = keepScroll && body ? body.scrollTop : 0;
+  const ttl = document.getElementById("qc-title");
+  if (ttl) ttl.textContent = t3("KALİTE KONTROL", "QUALITY CONTROL", "مراقبة الجودة");
+  const tab = QC_TABS.find(x => x.k === _qcUI.tab) || QC_TABS[0];
+  let h = `<div class="ug-tabs" role="tablist">${QC_TABS.map(x => `<button type="button" role="tab" class="${tab.k === x.k ? "on" : ""}" onclick="qcTab('${x.k}')">${x.ic} ${escHtml(_qcL(x))}</button>`).join("")}</div>`;
+  h += tab.render();
+  inner.innerHTML = h;
+  if (body) body.scrollTop = sc;
+}
+function _qcAqlHtml() {
+  const ym = _qcUI.ym, all = (_qcByMonth[ym] || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
+  const list = _qcUI.f ? all.filter(x => x.type === _qcUI.f) : all;
+  const pass = all.filter(x => !x.fail).length, fail = all.length - pass;
+  const rate = all.length ? Math.round(pass * 100 / all.length) : 0;
+  const defTotal = all.reduce((s, x) => s + (x.found ? (x.found.c || 0) + (x.found.ma || 0) + (x.found.mi || 0) : 0), 0);
+  const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
+  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQcForm()">＋ ${t3("Yeni Muayene", "New Inspection", "فحص جديد")}</button>` : ""}
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div></div>`;
+  if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Muayene eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحوصات. تقدر تشوف السجلات.")}</div>`;
+  h += `<div class="qc-kpis">${kpi(all.length, t3("Muayene", "Inspections", "الفحوصات"), "#1A3660")}${kpi(pass, t3("Kabul", "Accepted", "مقبول"), "#16A34A")}${kpi(fail, t3("Ret", "Rejected", "مرفوض"), "#DC2626")}${kpi("%" + rate, t3("Kabul oranı", "Acceptance rate", "نسبة القبول"), "#FF8000")}</div>`;
+  h += `<div class="qc-filt"><button type="button" class="${_qcUI.f ? "" : "on"}" onclick="qcFilter('')">${t3("Tümü", "All", "الكل")} (${all.length})</button>${QC_TYPES.map(x => `<button type="button" class="${_qcUI.f === x.k ? "on" : ""}" onclick="qcFilter('${x.k}')">${x.ic} ${escHtml(_qcL(x))} (${all.filter(i => i.type === x.k).length})</button>`).join("")}<span class="ug-muted" style="align-self:center;">${t3("Toplam hata", "Total defects", "إجمالي العيوب")}: ${defTotal}</span></div>`;
+  if (!list.length) return h + `<div class="qc-empty">${t3("Bu ay için muayene kaydı yok.", "No inspection records for this month.", "مفيش سجلات فحص للشهر ده.")}</div>`;
+  h += `<div class="qc-list">${list.map(_qcCardHtml).join("")}</div>`;
+  return h;
+}
+function _qcCardHtml(it) {
+  const ty = _qcType(it.type), f = it.found || {};
+  return `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQcForm('${it.id}')">
+    <div class="qc-main"><h4>${escHtml(it.style || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
+      <small>📅 ${_qcDateLbl(it.date)}${it.customer ? " · 🏷️ " + escHtml(it.customer) : ""}${it.source ? " · 🏭 " + escHtml(it.source) : ""}</small>
+      <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">${_ugChip(_qcL(ty), ty.c, ty.ic)}<span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span></div></div>
+    <div class="qc-nums">${t3("Parti / Numune", "Lot / Sample", "الدفعة / العينة")}<b>${it.lot} / ${it.n}</b></div>
+    <div class="qc-nums">${t3("Kritik · Majör · Minör", "Crit · Maj · Min", "حرج · رئيسي · ثانوي")}<b>${f.c || 0} · ${f.ma || 0} · ${f.mi || 0}</b></div>
+  </div>`;
+}
+
+// ── Muayene formu ──
+function _qcAqlOpts(sel) { return QC_AQLS.map(a => `<option value="${a}" ${Number(sel) === a ? "selected" : ""}>${a}</option>`).join(""); }
+function _qcDefRow(d) {
+  d = d || { k: "mi", name: "", qty: 1 };
+  return `<div class="qc-drow"><select class="ug-in qc-dk">${QC_CLASSES.map(c => `<option value="${c.k}" ${d.k === c.k ? "selected" : ""}>${escHtml(_qcL(c))}</option>`).join("")}</select>
+    <input class="ug-in qc-dname" list="qc-def-list" value="${escHtml(d.name || "")}" placeholder="${escHtml(t3("Hata adı", "Defect name", "اسم العيب"))}" autocomplete="off">
+    <input class="ug-in qc-dq" type="number" min="1" step="1" value="${d.qty || 1}" inputmode="numeric" oninput="qcCalc()">
+    <button type="button" class="ug-btn" onclick="this.parentNode.remove(); qcCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div>`;
+}
+function qcAddDef() { const c = document.getElementById("qc-defs"); if (!c) return; c.insertAdjacentHTML("beforeend", _qcDefRow()); qcCalc(); }
+function _qcReadDefs() {
+  return Array.from(document.querySelectorAll("#qc-defs .qc-drow")).map(r => ({ k: r.querySelector(".qc-dk").value, name: r.querySelector(".qc-dname").value.trim(), qty: Math.max(0, Math.floor(Number(r.querySelector(".qc-dq").value) || 0)) })).filter(d => d.qty > 0);
+}
+function _qcFoundOf(defs) { const f = { c: 0, ma: 0, mi: 0 }; defs.forEach(d => { f[d.k] = (f[d.k] || 0) + d.qty; }); return f; }
+function qcCalc() {
+  const box = document.getElementById("qc-res"); if (!box) return null;
+  const lot = Math.floor(Number(_qcV("qc-lot")) || 0);
+  if (lot < 1) { box.innerHTML = `<div class="ug-muted">${t3("Parti adedini girin; numune planı otomatik hesaplanır.", "Enter the lot size; the sample plan is calculated automatically.", "اكتب حجم الدفعة؛ خطة العينة بتتحسب لوحدها.")}</div>`; return null; }
+  const aqls = { ma: _qcV("qc-aql-ma"), mi: _qcV("qc-aql-mi") };
+  const plan = _qcPlan(lot, aqls), defs = _qcReadDefs(), found = _qcFoundOf(defs), j = _qcJudge(plan, found);
+  const cell = k => { const c = QC_CLASSES.find(x => x.k === k), b = j.by[k]; return `<div class="${b.bad ? "fail" : "pass"}"><small>${escHtml(_qcL(c))} · AQL ${plan.aql[k]}</small><b>${b.f} / ${b.ac}</b><small>${t3("Bulunan / Kabul", "Found / Accept", "موجود / مقبول")} (${t3("Ret", "Reject", "رفض")} ${b.re})</small></div>`; };
+  box.innerHTML = `<div class="ug-muted" style="margin-bottom:8px;">${t3("Kod harfi", "Code letter", "حرف الكود")} <b>${plan.code}</b> · ${t3("Numune adedi", "Sample size", "حجم العينة")} <b>${plan.n}</b>${plan.full ? " · " + t3("(parti numuneden küçük: %100 muayene)", "(lot is not larger than the sample: 100% inspection)", "(الدفعة أصغر من العينة: فحص 100%)") : ""}</div>
+    <div class="qc-plan">${cell("c")}${cell("ma")}${cell("mi")}</div>
+    <div class="qc-verdict ${j.fail ? "fail" : "pass"}">${j.fail ? "❌ " + t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة") : "✅ " + t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة")}</div>`;
+  return { plan: plan, defs: defs, found: found, j: j };
+}
+function openQcForm(id) {
+  if (!_qcCan()) return;
+  const isNew = !id, v = isNew ? { date: _qcToday(), type: "final", aql: { ma: 2.5, mi: 4.0 }, defs: [] } : _qcFind(id);
+  if (!v) return;
+  const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
+  _qcDlg("form", `<div class="ug-dlg-h"><h3>📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><div class="ug-form">
+      <div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
+      <label>${t3("Tarih", "Date", "التاريخ")}<input id="qc-date" type="date" class="ug-in" value="${v.date}"></label>
+      ${fld(t3("Model / Ürün *", "Style / Product *", "الموديل / المنتج *"), "qc-style", v.style, 'autocomplete="off"')}
+      ${fld(t3("Sipariş / PO No", "Order / PO No", "رقم الأوردر"), "qc-po", v.po, 'autocomplete="off"')}
+      ${fld(t3("Müşteri", "Customer", "العميل"), "qc-customer", v.customer, 'autocomplete="off"')}
+      ${fld(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), "qc-source", v.source, 'autocomplete="off"')}
+      <label>${t3("Parti Adedi *", "Lot Size *", "حجم الدفعة *")}<input id="qc-lot" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.lot || ""}" oninput="qcCalc()"></label>
+      <div class="full qc-aql2"><label>${t3("Kritik AQL", "Critical AQL", "AQL حرج")}<input class="ug-in" value="0" disabled></label>
+        <label>${t3("Majör AQL", "Major AQL", "AQL رئيسي")}<select id="qc-aql-ma" class="ug-in" onchange="qcCalc()">${_qcAqlOpts(v.aql.ma)}</select></label>
+        <label>${t3("Minör AQL", "Minor AQL", "AQL ثانوي")}<select id="qc-aql-mi" class="ug-in" onchange="qcCalc()">${_qcAqlOpts(v.aql.mi)}</select></label></div>
+    </div>
+    <div class="ug-sec"><h4>🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</h4>
+      <datalist id="qc-def-list">${QC_DEFECTS.map(d => `<option value="${escHtml(_qcLang(d))}"></option>`).join("")}</datalist>
+      <div id="qc-defs">${(v.defs || []).map(_qcDefRow).join("")}</div>
+      <button type="button" class="ug-btn" onclick="qcAddDef()">＋ ${t3("Hata ekle", "Add defect", "إضافة عيب")}</button></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qc-res"></div></div>
+    <div class="ug-sec"><label class="full">${t3("Not", "Note", "ملاحظة")}<textarea id="qc-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
+      <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: ISO 2859-1 (ANSI Z1.4), tek örnekleme, normal muayene, Genel Seviye II. Kritik hata için kabul sayısı 0'dır.", "Method: ISO 2859-1 (ANSI Z1.4), single sampling, normal inspection, General Level II. Critical defects: accept number 0.", "الطريقة: ISO 2859-1 (ANSI Z1.4)، عينة واحدة، فحص عادي، المستوى العام II. العيوب الحرجة: رقم القبول 0.")}</div>
+      ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+  qcCalc();
+}
+function qcSaveForm(id) {
+  const style = _qcV("qc-style"), lot = Math.floor(Number(_qcV("qc-lot")) || 0), date = _qcV("qc-date") || _qcToday();
+  if (!style) { alert(t3("Model / Ürün adı zorunludur.", "Style / product name is required.", "اسم الموديل / المنتج مطلوب.")); return; }
+  if (lot < 1) { alert(t3("Parti adedi 1 veya daha büyük olmalı.", "Lot size must be 1 or more.", "حجم الدفعة لازم يكون 1 أو أكتر.")); return; }
+  const calc = qcCalc(); if (!calc) return;
+  const old = id ? _qcFind(id) : null;
+  const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
+  const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, {
+    date: date, type: (document.querySelector('input[name="qc-type"]:checked') || {}).value || "final", style: style, po: _qcV("qc-po"), customer: _qcV("qc-customer"), source: _qcV("qc-source"),
+    lot: lot, n: calc.plan.n, code: calc.plan.code, aql: { ma: Number(_qcV("qc-aql-ma")), mi: Number(_qcV("qc-aql-mi")) }, ac: calc.plan.ac, defs: calc.defs, found: calc.found, fail: calc.j.fail, note: _qcV("qc-note"), lang: currentLang
+  });
+  if (old) rec.editedBy = me;
+  const oldYm = old ? _qcYm(old.date) : null, ym = _qcYm(date);
+  if (old && oldYm !== ym) { _qcByMonth[oldYm] = (_qcByMonth[oldYm] || []).filter(x => x.id !== old.id); _qcSave(oldYm); }
+  _qcWatch(ym);
+  const arr = _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  _qcSave(ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Muayene kaydedildi.", "Inspection saved.", "تم حفظ الفحص.")); });
+  _qcUI.ym = ym; _qcDlgClose();
+}
+function qcDelete(id) {
+  if (currentUserRole !== "admin") return;
+  const v = _qcFind(id); if (!v) return;
+  if (!confirm(t3("Bu muayene kaydı silinsin mi?\n", "Delete this inspection record?\n", "تحذف سجل الفحص ده؟\n") + (v.style || ""))) return;
+  const ym = _qcYm(v.date); _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== id);
+  _qcSave(ym); _qcDlgClose();
+}
+</script>
 <style id="avans-css">
 /* ═══ AVANS TALEBİ (16.11.2026) ═══ */
 #avans-modal .qa-dept-overlay-inner { max-width: 1000px; padding-top: 28px; }
@@ -86107,7 +86452,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-22 14:24";
+const EMS_BUILD = "2026-11-28 18:51";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
