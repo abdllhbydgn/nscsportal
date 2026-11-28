@@ -83922,6 +83922,14 @@ async function vzDownloadXlsx() {
   .qc-drow { grid-template-columns: 1fr 1fr; }
   .qc-drow .qc-dname { grid-column: 1 / -1; }
 }
+.qf-roll { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.qf-roll.bad { background: #FEF2F2; border-color: #FCA5A5; }
+.qf-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 38px; gap: 8px; align-items: end; }
+.qf-cnts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.qf-c { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 800; color: #64748B; }
+.qf-roll .ug-in { width: 100%; box-sizing: border-box; }
+.qf-res { margin-top: 8px; font-size: 13px; color: #334155; }
+@media (max-width: 640px) { .qf-top { grid-template-columns: 1fr 1fr 38px; } .qf-top .qf-no { grid-column: 1 / -1; } }
 </style>
 <div id="qc-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -83937,7 +83945,7 @@ async function vzDownloadXlsx() {
 </div>
 <script id="qc-module">
 // ═══ KALİTE KONTROL — kalite müdürünün günlük muayene ve takip araçları (28.11.2026) ═══
-// Sekme 1: AQL Muayene (girdi / hat / final). Yöntem: ISO 2859-1 (ANSI Z1.4) tek örnekleme, normal muayene, Genel Seviye II.
+// Sekme 1: AQL Muayene (girdi / hat / final). Sekme 2: Kumaş Kontrol (4 puan). Yöntem: ISO 2859-1 (ANSI Z1.4) tek örnekleme, normal muayene, Genel Seviye II.
 // Veri: bulutta AYLIK belgeler "qc_aql_YYYY_MM" (alan: items) — 1 MB sınırı için aylık bölündü. Yetki: "qc" kapsamı (Kullanıcı Yönetimi) veya yönetici; SİLME yalnız yönetici.
 // Yeni sekme eklemek için QC_TABS dizisine bir satır ekleyin (k, ic, tr, en, ar, render).
 // Data: monthly cloud docs "qc_aql_YYYY_MM" (field: items). Method: ISO 2859-1 single sampling, normal inspection, General Level II. Permission: "qc" scope or admin; only admins delete.
@@ -84041,7 +84049,8 @@ function _qcSave(ym) {
 
 // ── Açma / kapama ──
 const QC_TABS = [
-  { k: "aql", ic: "📏", tr: "AQL Muayene", en: "AQL Inspection", ar: "فحص AQL", render: () => _qcAqlHtml() }
+  { k: "aql", ic: "📏", tr: "AQL Muayene", en: "AQL Inspection", ar: "فحص AQL", render: () => _qcAqlHtml() },
+  { k: "fab", ic: "🧶", tr: "Kumaş Kontrol (4 Puan)", en: "Fabric Inspection (4-Point)", ar: "فحص القماش (4 نقاط)", render: () => _qfFabHtml() }
 ];
 function openQc(tab) {
   if (!currentUserIsNamedAccount) {
@@ -84050,7 +84059,7 @@ function openQc(tab) {
   }
   if (tab && QC_TABS.some(x => x.k === tab)) _qcUI.tab = tab;
   if (!_qcUI.ym) _qcUI.ym = _qcYm(_qcToday());
-  _qcLoadLocal(); _qcWatch(_qcUI.ym);
+  _qcLoadLocal(); _qcWatch(_qcUI.ym); _qfLoadLocal(); _qfWatch(_qcUI.ym);
   saveLastView("qc", { tab: _qcUI.tab });
   document.getElementById("qc-modal").classList.add("open");
   _qcRender();
@@ -84063,7 +84072,7 @@ function closeQc() {
 const _qcIsOpen = () => { const m = document.getElementById("qc-modal"); return !!(m && m.classList.contains("open")); };
 function _qcRefreshIfOpen() { if (_qcIsOpen() && !document.querySelector("[data-qc-dlg]")) _qcRender(true); }
 function qcTab(t) { _qcUI.tab = t; saveLastView("qc", { tab: t }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
-function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qcRender(); }
+function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qfWatch(_qcUI.ym); _qcRender(); }
 function qcFilter(f) { _qcUI.f = f; _qcRender(true); }
 function _qcDlg(id, html) {
   document.querySelectorAll("#qc-dlg-" + id).forEach(o => o.remove());
@@ -84194,6 +84203,158 @@ function qcDelete(id) {
   if (!confirm(t3("Bu muayene kaydı silinsin mi?\n", "Delete this inspection record?\n", "تحذف سجل الفحص ده؟\n") + (v.style || ""))) return;
   const ym = _qcYm(v.date); _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== id);
   _qcSave(ym); _qcDlgClose();
+}
+
+// ═══ KUMAŞ KONTROL (4 PUAN SİSTEMİ) — top kumaş muayenesi (28.11.2026) ═══
+// Yöntem: ASTM D5430 / 4 puan. Hata boyuna göre puanlanır: 1 = 7,5 cm'ye kadar; 2 = 7,5–15 cm; 3 = 15–23 cm; 4 = 23 cm üstü (delik: 2,5 cm'ye kadar 2, üstü 4).
+// Hesap: 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç). Sınır (varsayılan 40) tek top ve parti ortalaması için uygulanır.
+// Veri: bulutta AYLIK belgeler "qc_fab_YYYY_MM" (alan: items). Yetki: "qc" kapsamı veya yönetici; SİLME yalnız yönetici.
+// Method: ASTM D5430 four-point system. Points per 100 sq yd = total points × 3600 / (length yd × width in). Data: monthly docs "qc_fab_YYYY_MM" (field: items).
+const _QF_LS = "ems_qcf_v1";
+const _qfByMonth = {}, _qfReady = {}, _qfWatching = {};
+const QF_LIMIT = 40;
+const _qfDocId = ym => "qc_fab_" + ym;
+const _qfAll = () => Object.keys(_qfByMonth).reduce((a, k) => a.concat(_qfByMonth[k] || []), []);
+const _qfFind = id => _qfAll().find(v => v.id === id);
+const _qfNum = v => { const n = Number(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+const _qfFmt = n => (Math.round(n * 10) / 10).toLocaleString(_qcLoc(), { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+function _qfLoadLocal() {
+  try { const o = JSON.parse(localStorage.getItem(_QF_LS) || "null"); if (o) Object.keys(o).forEach(ym => { if (!_qfReady[ym]) _qfByMonth[ym] = o[ym] || []; }); } catch (e) {}
+}
+function _qfWatch(ym) {
+  if (_qfWatching[ym]) return;
+  if (!(FIREBASE_ENABLED && fbDb)) { _qfReady[ym] = true; return; }
+  _qfWatching[ym] = true;
+  const docId = _qfDocId(ym);
+  fbDb.collection("ems_csr").doc(docId).onSnapshot(snap => {
+    const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+    _qfByMonth[ym] = arr; _snapshotBaseline(docId, arr); _qfReady[ym] = true;
+    try { _qcRefreshIfOpen(); } catch (e) {}
+  }, err => { _qfWatching[ym] = false; console.error("Firestore okuma hatası (" + docId + "):", err); });
+}
+function _qfSave(ym) {
+  try { localStorage.setItem(_QF_LS, JSON.stringify(_qfByMonth)); } catch (e) {}
+  if (!(FIREBASE_ENABLED && fbDb)) return Promise.resolve(true);
+  if (!_qfReady[ym]) { showEmsToast(t3("⏳ Veriler buluttan yükleniyor; birkaç saniye sonra tekrar deneyin.", "⏳ Data is loading from the cloud; try again in a few seconds.", "⏳ البيانات بتتحمل من السحابة؛ جرب تاني بعد ثواني.")); return Promise.resolve(false); }
+  if (!_canSaveNow()) return Promise.resolve(false);
+  if (JSON.stringify(_qfByMonth[ym] || []).length > 900000) { alert(t3("Bu ayın kumaş muayene belgesi dolmak üzere. Lütfen yöneticiye bildirin.", "This month's fabric inspection document is nearly full. Please tell the administrator.", "ملف فحص القماش للشهر ده قرب يمتلي. بلّغ المدير.")); return Promise.resolve(false); }
+  const docId = _qfDocId(ym);
+  return _transactionalMergeSave(docId, cloud => ({ items: _mergeArrayById(cloud.items, _qfByMonth[ym] || [], _cloudBaselines[docId]), ..._saveMeta() }));
+}
+// Bir top: boy (m), en (cm), 1-2-3-4 puanlık hata adetleri → puan ve 100 yd² başına puan
+function _qfRoll(r, limit) {
+  const p = r.p || [ 0, 0, 0, 0 ];
+  const pts = (p[0] || 0) * 1 + (p[1] || 0) * 2 + (p[2] || 0) * 3 + (p[3] || 0) * 4;
+  const area = (r.len / 0.9144) * (r.w / 2.54); // yd × inç
+  const pts100 = area > 0 ? pts * 3600 / area : 0;
+  return { pts: pts, area: area, pts100: pts100, fail: area > 0 && pts100 > limit };
+}
+function _qfLot(rolls, limit) {
+  let pts = 0, area = 0, len = 0, failN = 0;
+  rolls.forEach(r => { const c = _qfRoll(r, limit); pts += c.pts; area += c.area; len += r.len; if (c.fail) failN++; });
+  const pts100 = area > 0 ? pts * 3600 / area : 0;
+  return { pts: pts, len: len, pts100: pts100, failRolls: failN, fail: area > 0 && pts100 > limit };
+}
+function _qfFabHtml() {
+  const ym = _qcUI.ym, all = (_qfByMonth[ym] || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.at || "").localeCompare(String(a.at || "")));
+  const pass = all.filter(x => !x.fail).length, fail = all.length - pass;
+  const rolls = all.reduce((s, x) => s + (x.rolls ? x.rolls.length : 0), 0);
+  const avg = all.length ? all.reduce((s, x) => s + (x.pts100 || 0), 0) / all.length : 0;
+  const kpi = (n, lab, c) => `<div class="qc-kpi" style="--c:${c}"><b>${n}</b><span>${lab}</span></div>`;
+  let h = `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
+    <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div></div>`;
+  if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kumaş kontrolü eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add fabric inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحص قماش. تقدر تشوف السجلات.")}</div>`;
+  h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")}</div>`;
+  if (!all.length) return h + `<div class="qc-empty">${t3("Bu ay için kumaş kontrol kaydı yok.", "No fabric inspection records for this month.", "مفيش سجلات فحص قماش للشهر ده.")}</div>`;
+  h += `<div class="qc-list">${all.map(it => `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQfForm('${it.id}')">
+    <div class="qc-main"><h4>${escHtml(it.fabric || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
+      <small>📅 ${_qcDateLbl(it.date)}${it.supplier ? " · 🏭 " + escHtml(it.supplier) : ""} · 🧶 ${(it.rolls || []).length} ${t3("top", "rolls", "رول")}</small>
+      <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span>${it.failRolls ? `<span class="qc-badge fail">${it.failRolls} ${t3("top limit üstü", "rolls over limit", "رول فوق الحد")}</span>` : ""}</div></div>
+    <div class="qc-nums">${t3("Toplam boy", "Total length", "إجمالي الطول")}<b>${_qfFmt(it.len || 0)} m</b></div>
+    <div class="qc-nums">${t3("Puan / 100 yd²", "Points / 100 yd²", "النقاط / 100 يارد²")}<b>${_qfFmt(it.pts100 || 0)} (${t3("sınır", "limit", "الحد")} ${it.limit || QF_LIMIT})</b></div>
+  </div>`).join("")}</div>`;
+  return h;
+}
+function _qfRollRow(r, i) {
+  r = r || { no: "", len: "", w: "", p: [ 0, 0, 0, 0 ] };
+  const p = r.p || [ 0, 0, 0, 0 ];
+  const num = (cls, v, ph, st) => `<input class="ug-in ${cls}" type="number" min="0" step="${st || 1}" inputmode="decimal" value="${v === "" || v == null ? "" : v}" placeholder="${escHtml(ph)}" oninput="qfCalc()">`;
+  const cnt = (n, v) => `<label class="qf-c"><span>${n} ${t3("puan", "pt", "نقطة")}</span>${num("qf-p" + n, v || 0, "0")}</label>`;
+  return `<div class="qf-roll"><div class="qf-top"><input class="ug-in qf-no" value="${escHtml(r.no || "")}" placeholder="${escHtml(t3("Top no", "Roll no", "رقم الرول"))}" autocomplete="off">
+    <label class="qf-c"><span>${t3("Boy (m)", "Length (m)", "الطول (م)")}</span>${num("qf-len", r.len, "0", "0.1")}</label>
+    <label class="qf-c"><span>${t3("En (cm)", "Width (cm)", "العرض (سم)")}</span>${num("qf-w", r.w, "0", "0.1")}</label>
+    <button type="button" class="ug-btn" onclick="this.closest('.qf-roll').remove(); qfCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div>
+    <div class="qf-cnts">${cnt(1, p[0])}${cnt(2, p[1])}${cnt(3, p[2])}${cnt(4, p[3])}</div><div class="qf-res"></div></div>`;
+}
+function qfAddRoll() { const c = document.getElementById("qf-rolls"); if (!c) return; c.insertAdjacentHTML("beforeend", _qfRollRow()); qfCalc(); }
+function _qfReadRolls() {
+  return Array.from(document.querySelectorAll("#qf-rolls .qf-roll")).map(e => ({
+    no: e.querySelector(".qf-no").value.trim(), len: _qfNum(e.querySelector(".qf-len").value), w: _qfNum(e.querySelector(".qf-w").value),
+    p: [ 1, 2, 3, 4 ].map(n => Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-p" + n).value)))), el: e
+  }));
+}
+function qfCalc() {
+  const box = document.getElementById("qf-sum"); if (!box) return null;
+  const limit = _qfNum(document.getElementById("qf-limit").value) || QF_LIMIT;
+  const rolls = _qfReadRolls();
+  rolls.forEach(r => { const c = _qfRoll(r, limit), res = r.el.querySelector(".qf-res"); r.el.classList.toggle("bad", c.fail); res.innerHTML = r.len > 0 && r.w > 0 ? `${t3("Puan", "Points", "النقاط")}: <b>${c.pts}</b> · ${t3("100 yd² başına", "per 100 yd²", "لكل 100 يارد²")}: <b>${_qfFmt(c.pts100)}</b> · ${c.fail ? "❌ " + t3("limit üstü", "over limit", "فوق الحد") : "✅ " + t3("uygun", "OK", "مطابق")}` : `<span class="ug-muted">${t3("Boy ve eni girin.", "Enter length and width.", "اكتب الطول والعرض.")}</span>`; });
+  const valid = rolls.filter(r => r.len > 0 && r.w > 0);
+  if (!valid.length) { box.innerHTML = `<div class="ug-muted">${t3("En az bir top için boy ve en girin; sonuç otomatik hesaplanır.", "Enter length and width for at least one roll; the result is calculated automatically.", "اكتب الطول والعرض لرول واحد على الأقل؛ النتيجة بتتحسب لوحدها.")}</div>`; return null; }
+  const lot = _qfLot(valid, limit);
+  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Toplam boy", "Total length", "إجمالي الطول")}</small><b>${_qfFmt(lot.len)} m</b></div><div><small>${t3("Toplam puan", "Total points", "إجمالي النقاط")}</small><b>${lot.pts}</b></div><div class="${lot.fail ? "fail" : "pass"}"><small>${t3("Puan / 100 yd² (parti)", "Points / 100 yd² (lot)", "النقاط / 100 يارد² (الدفعة)")}</small><b>${_qfFmt(lot.pts100)}</b></div></div>
+    <div class="qc-verdict ${lot.fail ? "fail" : "pass"}">${lot.fail ? "❌ " + t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد") : "✅ " + t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد")}${lot.failRolls ? `<div style="font-weight:700; font-size:13px; margin-top:4px;">${lot.failRolls} ${t3("top tek başına limiti aşıyor", "roll(s) are over the limit on their own", "رول فوق الحد لوحده")}</div>` : ""}</div>`;
+  return { rolls: valid, lot: lot, limit: limit };
+}
+function openQfForm(id) {
+  if (!_qcCan()) return;
+  const isNew = !id, v = isNew ? { date: _qcToday(), limit: QF_LIMIT, rolls: [ null ] } : _qfFind(id);
+  if (!v) return;
+  const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
+  _qcDlg("qf", `<div class="ug-dlg-h"><h3>🧶 ${isNew ? t3("Yeni Kumaş Kontrolü (4 Puan)", "New Fabric Inspection (4-Point)", "فحص قماش جديد (4 نقاط)") : escHtml(v.fabric || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><div class="ug-form">
+      <label>${t3("Tarih", "Date", "التاريخ")}<input id="qf-date" type="date" class="ug-in" value="${v.date}"></label>
+      ${fld(t3("Kumaş / Ürün *", "Fabric / Article *", "القماش / الصنف *"), "qf-fabric", v.fabric, 'autocomplete="off"')}
+      ${fld(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), "qf-supplier", v.supplier, 'autocomplete="off"')}
+      ${fld(t3("Sipariş, Parti veya Renk", "Order, Batch or Colour", "الأوردر أو الدفعة أو اللون"), "qf-po", v.po, 'autocomplete="off"')}
+      <label>${t3("Limit (puan / 100 yd²)", "Limit (points / 100 yd²)", "الحد (نقاط / 100 يارد²)")}<input id="qf-limit" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.limit || QF_LIMIT}" oninput="qfCalc()"></label>
+    </div>
+    <div class="ug-sec"><h4>🧶 ${t3("Toplar", "Rolls", "الرولات")}</h4>
+      <div class="ug-muted" style="margin-bottom:8px;">${t3("Hata puanı: 1 = 7,5 cm'ye kadar · 2 = 7,5–15 cm · 3 = 15–23 cm · 4 = 23 cm üstü (delik: 2,5 cm'ye kadar 2, üstü 4). Her puanın hata adedini yazın.", "Defect points: 1 = up to 7.5 cm · 2 = 7.5–15 cm · 3 = 15–23 cm · 4 = over 23 cm (hole: up to 2.5 cm 2, larger 4). Enter how many defects of each point.", "نقاط العيب: 1 = لحد 7.5 سم · 2 = 7.5–15 سم · 3 = 15–23 سم · 4 = فوق 23 سم (الخرم: لحد 2.5 سم 2، أكبر 4). اكتب عدد العيوب لكل نقطة.")}</div>
+      <div id="qf-rolls">${(v.rolls || []).map(_qfRollRow).join("")}</div>
+      <button type="button" class="ug-btn" onclick="qfAddRoll()">＋ ${t3("Top ekle", "Add roll", "إضافة رول")}</button></div>
+    <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qf-sum"></div></div>
+    <div class="ug-sec"><label class="full">${t3("Not (hata türleri, renk farkı, vb.)", "Note (defect types, shade, etc.)", "ملاحظة (أنواع العيوب، فرق اللون، إلخ)")}<textarea id="qf-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
+      <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: 4 puan sistemi (ASTM D5430). 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç).", "Method: four-point system (ASTM D5430). Points per 100 sq yd = total points × 3600 / (length yd × width in).", "الطريقة: نظام الـ4 نقاط (ASTM D5430). النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة).")}</div>
+      ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qfSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qfDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+  qfCalc();
+}
+function qfSaveForm(id) {
+  const fabric = _qcV("qf-fabric"), date = _qcV("qf-date") || _qcToday();
+  if (!fabric) { alert(t3("Kumaş / Ürün adı zorunludur.", "Fabric / article name is required.", "اسم القماش / الصنف مطلوب.")); return; }
+  const calc = qfCalc();
+  if (!calc) { alert(t3("En az bir top için boy ve en girin.", "Enter length and width for at least one roll.", "اكتب الطول والعرض لرول واحد على الأقل.")); return; }
+  const old = id ? _qfFind(id) : null;
+  const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
+  const rolls = calc.rolls.map(r => { const c = _qfRoll(r, calc.limit); return { no: r.no, len: r.len, w: r.w, p: r.p, pts: c.pts, pts100: Math.round(c.pts100 * 10) / 10, fail: c.fail }; });
+  const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, {
+    date: date, fabric: fabric, supplier: _qcV("qf-supplier"), po: _qcV("qf-po"), limit: calc.limit, rolls: rolls, len: Math.round(calc.lot.len * 10) / 10, pts: calc.lot.pts,
+    pts100: Math.round(calc.lot.pts100 * 10) / 10, failRolls: calc.lot.failRolls, fail: calc.lot.fail, note: _qcV("qf-note"), lang: currentLang
+  });
+  if (old) rec.editedBy = me;
+  const oldYm = old ? _qcYm(old.date) : null, ym = _qcYm(date);
+  if (old && oldYm !== ym) { _qfByMonth[oldYm] = (_qfByMonth[oldYm] || []).filter(x => x.id !== old.id); _qfSave(oldYm); }
+  _qfWatch(ym);
+  const arr = _qfByMonth[ym] = (_qfByMonth[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  _qfSave(ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Kumaş kontrolü kaydedildi.", "Fabric inspection saved.", "تم حفظ فحص القماش.")); });
+  _qcUI.ym = ym; _qcDlgClose();
+}
+function qfDelete(id) {
+  if (currentUserRole !== "admin") return;
+  const v = _qfFind(id); if (!v) return;
+  if (!confirm(t3("Bu kumaş kontrol kaydı silinsin mi?\n", "Delete this fabric inspection record?\n", "تحذف سجل فحص القماش ده؟\n") + (v.fabric || ""))) return;
+  const ym = _qcYm(v.date); _qfByMonth[ym] = (_qfByMonth[ym] || []).filter(x => x.id !== id);
+  _qfSave(ym); _qcDlgClose();
 }
 </script>
 <style id="avans-css">
@@ -86452,7 +86613,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 18:51";
+const EMS_BUILD = "2026-11-28 18:59";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
