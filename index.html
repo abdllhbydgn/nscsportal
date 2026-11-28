@@ -84098,8 +84098,8 @@ const _qcByMonth = {}, _qcReady = {}, _qcWatching = {};
 let _qcUI = { tab: "aql", ym: "", f: "", dept: "", s: { on: false, q: "", from: "", to: "", res: "", type: "", last: [] } };
 
 const QC_TYPES = [
-  { k: "in", ic: "📥", c: "#0EA5E9", tr: "Girdi Kontrol", en: "Incoming", ar: "فحص الواردات" },
-  { k: "proc", ic: "🧵", c: "#F59E0B", tr: "Hat Kontrol", en: "In-process", ar: "فحص أثناء الإنتاج" },
+  { k: "in", ic: "🔎", c: "#0EA5E9", tr: "Ara Kontrol", en: "Intermediate Inspection", ar: "الفحص الوسيط" },
+  { k: "proc", ic: "🧵", c: "#F59E0B", tr: "Band İçi Proses Kontrol", en: "In-line Process Inspection", ar: "فحص العملية على الخط" },
   { k: "final", ic: "✅", c: "#16A34A", tr: "Final Kontrol", en: "Final", ar: "الفحص النهائي" }
 ];
 const QC_CLASSES = [
@@ -85518,7 +85518,7 @@ const QC_HELP = {
     tr: { short: "Bir partiden örnek alıp hata sayarak partinin kabul mü ret mi edileceğine karar verir.",
       what: "1000 gömleğin hepsini kontrol etmek yerine, standart tabloya göre belirli sayıda parça (örnek) kontrol edilir. Bulunan hata sayısı izin verilen sınırı aşarsa parti reddedilir, aşmazsa kabul edilir.",
       why: "Her parçayı kontrol etmek zaman alır ve yine de hata kaçar. AQL, partinin kalitesine adil ve uluslararası standartla (ISO 2859-1) karar verir; müşteri denetiminde gösterebileceğin kayıt bırakır.",
-      steps: [ "Yeni Muayene'ye bas ve türü seç: Girdi (gelen ürün), Hat (üretim sırasında) veya Final (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı listeden seçerek ekle (sökük dikiş, dikiş hatası, leke…); sınıfı (kritik, majör, minör) kendisi önerilir. Hatanın yanındaki 📷 ile fotoğraf ekle; PDF raporda görünür.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
+      steps: [ "Yeni Muayene'ye bas ve türü seç: Ara Kontrol (üretim aşamaları arasında), Band İçi Proses Kontrol (üretim bandında, işlem sürerken) veya Final Kontrol (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı listeden seçerek ekle (sökük dikiş, dikiş hatası, leke…); sınıfı (kritik, majör, minör) kendisi önerilir. Hatanın yanındaki 📷 ile fotoğraf ekle; PDF raporda görünür.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
       read: "Kritik hatada sınır her zaman 0'dır (tek kritik hata bile RET). Majör ve minör için sınır AQL değerine göre gelir. Üç sınıftan biri bile sınırı aşarsa parti RET olur.",
       ex: "3200 adetlik sipariş → kod harfi K → 125 parça kontrol edilir. Normal muayene, majör AQL 2,5 → en fazla 7 majör; minör AQL 4,0 → en fazla 10 minör; hiç kritik hata olmamalı. 8 majör bulunursa (örnek: sökük dikiş + dikiş hatası) parti RET olur. AQL 1,5 seçilseydi majör limiti 5, 4,0 seçilseydi 10 olurdu. Muayene sıkılığını (Normal / Gevşek / Sıkı) ve AQL'yi (1,5 / 2,5 / 4,0) muayeneye başlarken formdan seçersin; kabul / ret sınırları ekranda anında değişir, rapor da seçtiğin değerleri ve karar gerekçesini yazar. '📋 AQL planı tablosunu gör' düğmesi parti büyüklüğüne göre tüm planı (Normal, Gevşek, Sıkı) açar.",
       link: "RET çıkan parti için Şikâyet ve 8D kaydı açıp nedenini araştırabilirsin. Hat hata oranını DHU / RFT'den izleyebilirsin.",
@@ -85526,7 +85526,7 @@ const QC_HELP = {
     en: { short: "Takes a sample from a lot and counts defects to decide whether the lot is accepted or rejected.",
       what: "Instead of checking all 1000 shirts, a set number of pieces (the sample) is checked according to a standard table. If the defects found exceed the allowed limit, the lot is rejected; otherwise it is accepted.",
       why: "Checking every piece takes time and still misses defects. AQL decides fairly using an international standard (ISO 2859-1) and leaves a record you can show in customer audits.",
-      steps: [ "Press New Inspection and choose the type: Incoming (arriving goods), In-process (during production) or Final (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find by picking it from the list (open seam, stitching defect, stain…); its class (critical, major, minor) is suggested. Add a photo with 📷 next to the defect; it appears in the PDF report.", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
+      steps: [ "Press New Inspection and choose the type: Intermediate Inspection (between production stages), In-line Process Inspection (on the production line while work is running) or Final Inspection (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find by picking it from the list (open seam, stitching defect, stain…); its class (critical, major, minor) is suggested. Add a photo with 📷 next to the defect; it appears in the PDF report.", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
       read: "The limit for critical defects is always 0 (even one critical defect means REJECT). For major and minor the limit comes from the AQL value. If any one of the three classes exceeds its limit, the lot is REJECTED.",
       ex: "An order of 3200 pieces → code letter K → check 125 pieces. Normal inspection, major AQL 2.5 → at most 7 major; minor AQL 4.0 → at most 10 minor; no critical defects. If 8 major defects are found (e.g. open seam + stitching defect) the lot is REJECTED. With AQL 1.5 the major limit would be 5, with 4.0 it would be 10. You choose the severity (Normal / Relaxed / Tight) and the AQL (1.5 / 2.5 / 4.0) in the form when you start the inspection; the accept / reject limits change on screen immediately, and the report states your choices and the reason for the decision. The '📋 See the AQL plan table' button opens the whole plan (Normal, Relaxed, Tight) by lot size.",
       link: "For a rejected lot you can open a Complaints and 8D record to investigate the cause. Follow the line's defect rate in DHU / RFT.",
@@ -85534,7 +85534,7 @@ const QC_HELP = {
     ar: { short: "بياخد عينة من الدفعة ويعد العيوب عشان يقرر الدفعة تتقبل ولا تترفض.",
       what: "بدل ما تفحص 1000 قميص كلهم، بتفحص عدد معين من القطع (العينة) حسب جدول قياسي. لو العيوب اللي لقيتها عدّت الحد المسموح الدفعة بتترفض، ولو لأ بتتقبل.",
       why: "فحص كل قطعة بياخد وقت ومع كده بيفوتك عيوب. AQL بيقرر بشكل عادل وبمعيار دولي (ISO 2859-1) وبيسيب سجل تقدر تورّيه في تدقيق العميل.",
-      steps: [ "اضغط فحص جديد واختار النوع: واردات (بضاعة داخلة)، أثناء الإنتاج، أو نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه بإنك تختاره من القايمة (درز مفتوح، عيب خياطة، بقعة…)؛ وفئته (حرج، رئيسي، ثانوي) بتتقترح لوحدها. ضيف صورة بـ 📷 جنب العيب؛ وبتظهر في تقرير PDF.", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
+      steps: [ "اضغط فحص جديد واختار النوع: فحص وسيط (بين مراحل الإنتاج)، فحص العملية على الخط (أثناء التشغيل)، أو فحص نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه بإنك تختاره من القايمة (درز مفتوح، عيب خياطة، بقعة…)؛ وفئته (حرج، رئيسي، ثانوي) بتتقترح لوحدها. ضيف صورة بـ 📷 جنب العيب؛ وبتظهر في تقرير PDF.", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
       read: "حد العيب الحرج دايماً 0 (عيب حرج واحد كفاية للرفض). في الرئيسي والثانوي الحد بيتحدد حسب قيمة AQL. لو فئة واحدة من التلاتة عدّت حدها الدفعة بتترفض.",
       ex: "أوردر 3200 قطعة ← حرف الكود K ← افحص 125 قطعة. فحص عادي، AQL الرئيسي 2.5 ← 7 عيوب رئيسية على الأكتر؛ AQL الثانوي 4.0 ← 10 عيوب ثانوية على الأكتر؛ ومفيش عيب حرج. لو ظهر 8 عيوب رئيسية (مثلاً درز مفتوح + عيب خياطة) الدفعة بتترفض. ولو اخترنا AQL 1.5 كان الحد 5، ولو 4.0 كان 10. بتختار صرامة الفحص (عادي / مخفف / مشدد) وAQL (1.5 / 2.5 / 4.0) من الفورم وانت بادئ الفحص؛ وحدود القبول / الرفض بتتغير على الشاشة فوراً، والتقرير بيكتب اختياراتك وسبب القرار. زرار '📋 شوف جدول خطة AQL' بيفتح الخطة كلها (عادي، مخفف، مشدد) حسب حجم الدفعة.",
       link: "للدفعة المرفوضة افتح سجل شكوى و8D وابحث عن السبب. وتابع نسبة العيوب في الخط من DHU / RFT.",
@@ -88210,7 +88210,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 22:56";
+const EMS_BUILD = "2026-11-28 22:58";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
