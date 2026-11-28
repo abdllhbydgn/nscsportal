@@ -84070,6 +84070,19 @@ async function vzDownloadXlsx() {
 .qc-sum .qc-sum-n { border-top-color: #1A3660; background: #EFF6FF; }
 .qc-sum .qc-sum-n b { font-size: 36px; color: #1A3660; }
 @media (max-width: 640px) { .qc-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qc-sum .qc-sum-n { grid-column: 1 / -1; } .qc-sum b { font-size: 26px; } .qc-sum small { font-size: 10.5px; } }
+.qp-wrap { overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 10px; }
+.qp-tbl { border-collapse: collapse; width: 100%; min-width: 1060px; }
+.qp-tbl th, .qp-tbl td { border: 1px solid #E2E8F0; padding: 3px; text-align: center; font-size: 11px; vertical-align: middle; }
+.qp-tbl thead th { background: #1A3660; color: #fff; font-size: 10.5px; padding: 5px 3px; }
+.qp-tbl .qp-sub { font-size: 9.5px; font-weight: 600; opacity: .85; }
+.qp-tbl tfoot td { background: #F1F5F9; font-size: 11px; }
+.qp-tbl input { width: 100%; box-sizing: border-box; border: 1px solid #CBD5E1; border-radius: 6px; padding: 3px 4px; font-size: 12px; text-align: center; min-width: 0; background: #fff; }
+.qp-tbl .qp-c { min-width: 62px; }
+.qp-tbl .qp-c .qp-i { margin-bottom: 2px; }
+.qp-tbl .qp-c .qp-d { background: #FEF2F2; border-color: #FCA5A5; }
+.qp-tbl .qp-c.bad .qp-i, .qp-tbl .qp-c.bad .qp-d { border-color: #DC2626; background: #FEE2E2; }
+.qp-tbl .qp-no { color: #64748B; font-weight: 800; width: 26px; }
+.qp-tbl .qp-t { font-size: 12px; min-width: 54px; } .qp-tbl .qp-t.over { color: #DC2626; background: #FEF2F2; }
 .qc-stdbtn { display: flex; align-items: flex-end; }
 .qc-stdbtn .ug-btn { width: 100%; }
 .qc-lim > div { background: #EFF6FF; border-color: #BFDBFE; }
@@ -84166,20 +84179,19 @@ function _qcAc(ci, aql) {
   const idx = (s - 8) + (ci - 8) + 1, cap = Number(aql) > 10 ? 11 : 9;
   return idx < 0 ? 0 : QC_AC_SEQ[Math.min(idx, cap)];
 }
-// ── AQL PLANI (kullanıcının onayladığı tablo, 28.11.2026) ──
-// Üç plan: NORMAL = AQL 2,5 · GEVŞEK = AQL 4,0 · SIKI = AQL 1,5. Her satır: [kontrol edilecek numune, majör kabul, minör kabul]; ret = kabul + 1. 15 parti aralığı: 2–8, 9–15, 16–25, 26–50, 51–90, 91–150, 151–280, 281–500, 501–1200, 1201–3200, 3201–10000, 10001–35000, 35001–150000, 150001–500000, 500001+.
-// Tüm hesaplar bu tablodan gelir (formül yok); kritik hata her zaman 0 kabul / 1 ret. Tablo kullanıcının gönderdiği AQL PLANI ile birebir aynıdır.
+// ── AQL PLANI (kullanıcı kuralı 28.11.2026) ──
+// Kontrol edilecek adet her planda AYNIDIR: Normal'deki (parti büyüklüğüne göre, Genel Seviye II) numune. Planlar yalnız kabul / ret sayısını değiştirir:
+// NORMAL = majör AQL 2,5 · minör AQL 4,0 · GEVŞEK = majör AQL 4,0 · minör AQL 6,5 · SIKI = majör AQL 1,5 · minör AQL 2,5. Örnek (200 adet): Normal 10 / 14 · Gevşek 14 / 21 · Sıkı 7 / 10 (majör / minör kabul); ret = kabul + 1; kritik hata her zaman 0 kabul / 1 ret.
+// Kabul sayısı: Ac = DİZİ[(AQL sırası − 8) + (kod sırası − 8) + 1], DİZİ = 0, 1, 1, 2, 3, 5, 7, 10, 14, 21 (_qcAc). Normal sütunları kullanıcının AQL PLANI tablosunun NORMAL bölümüyle 15 parti aralığında birebir aynıdır.
 const QC_PLAN_AQL = { N: 2.5, G: 4.0, S: 1.5 };
-const QC_PLAN_TBL = {
-  N: [ [ 2, 0, 0 ], [ 3, 0, 0 ], [ 5, 0, 0 ], [ 8, 0, 1 ], [ 13, 1, 1 ], [ 20, 1, 2 ], [ 32, 2, 3 ], [ 50, 3, 5 ], [ 80, 5, 7 ], [ 125, 7, 10 ], [ 200, 10, 14 ], [ 315, 14, 21 ], [ 500, 21, 21 ], [ 800, 21, 21 ], [ 1250, 21, 21 ] ],
-  G: [ [ 2, 0, 0 ], [ 3, 0, 0 ], [ 5, 0, 0 ], [ 8, 0, 1 ], [ 8, 0, 1 ], [ 13, 1, 1 ], [ 20, 1, 2 ], [ 32, 2, 3 ], [ 50, 3, 4 ], [ 80, 5, 7 ], [ 125, 7, 10 ], [ 200, 10, 14 ], [ 315, 14, 21 ], [ 500, 21, 21 ], [ 800, 21, 21 ] ],
-  S: [ [ 5, 0, 0 ], [ 5, 0, 0 ], [ 5, 0, 0 ], [ 8, 0, 1 ], [ 20, 1, 2 ], [ 32, 2, 3 ], [ 50, 3, 4 ], [ 80, 5, 7 ], [ 125, 7, 10 ], [ 200, 10, 14 ], [ 315, 14, 21 ], [ 500, 21, 21 ], [ 800, 21, 21 ], [ 1250, 21, 21 ], [ 2000, 21, 21 ] ]
-};
+const QC_PLAN_AQLS = { N: [ 2.5, 4.0 ], G: [ 4.0, 6.5 ], S: [ 1.5, 2.5 ] };
+// Her satır: [kontrol edilecek adet, majör kabul, minör kabul]; 15 parti aralığı (2–8 … 500001+); numune üç planda da aynı
+const QC_PLAN_TBL = (() => { const t = { N: [], G: [], S: [] }; QC_LOT_CODES.split("").forEach(ch => { const ci = QC_CODES.indexOf(ch); [ "N", "G", "S" ].forEach(k => t[k].push([ QC_SAMPLE_N[ci], _qcAc(ci, QC_PLAN_AQLS[k][0]), _qcAc(ci, QC_PLAN_AQLS[k][1]) ])); }); return t; })();
 const _qcAqlTxt = it => { const a = (it && it.aql) || {}; return a.ma === a.mi ? _qcFmtAql(a.ma) : _qcFmtAql(a.ma) + " / " + _qcFmtAql(a.mi); };
 function _qcPlan(lot, aqls, level) {
-  lot = Math.max(1, Math.floor(Number(lot) || 0)); const sev = _qcSev(level), band = _qcBand(lot), row = QC_PLAN_TBL[sev][band], rn = QC_PLAN_TBL.N[band], A = QC_PLAN_AQL[sev];
+  lot = Math.max(1, Math.floor(Number(lot) || 0)); const sev = _qcSev(level), band = _qcBand(lot), row = QC_PLAN_TBL[sev][band], rn = QC_PLAN_TBL.N[band], A = QC_PLAN_AQL[sev], AQ = QC_PLAN_AQLS[sev];
   const ci = QC_SAMPLE_N.indexOf(row[0]), ci0 = QC_SAMPLE_N.indexOf(rn[0]);
-  const out = { level: sev, band: band, code: QC_CODES[ci], nStd: row[0], ci: ci, ci0: ci0, code0: QC_CODES[ci0], n0: rn[0], ac: { c: 0, ma: row[1], mi: row[2] }, re: { c: 1, ma: row[1] + 1, mi: row[2] + 1 }, aql: { c: 0, ma: A, mi: A } };
+  const out = { level: sev, band: band, code: QC_CODES[ci], nStd: row[0], ci: ci, ci0: ci0, code0: QC_CODES[ci0], n0: rn[0], ac: { c: 0, ma: row[1], mi: row[2] }, re: { c: 1, ma: row[1] + 1, mi: row[2] + 1 }, aql: { c: 0, ma: AQ[0], mi: AQ[1] } };
   out.n = Math.min(row[0], lot); out.full = row[0] >= lot;
   return out;
 }
@@ -84224,8 +84236,8 @@ function _qcPresetOpts() { return `<option value="">${escHtml(t3("Seç…", "Cho
 // AQL planı seçilince (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5) gizli AQL alanları buna ayarlanır; numune ve kabul / ret sayıları AQL planı tablosundan gelir
 function qcLvChange() {
   const a = document.getElementById("qc-aql-ma"), b = document.getElementById("qc-aql-mi");
-  const v = String(QC_PLAN_AQL[_qcSev(_qcV("qc-lvl"))]);
-  if (a) a.value = v; if (b) b.value = v;
+  const q = QC_PLAN_AQLS[_qcSev(_qcV("qc-lvl"))];
+  if (a) a.value = String(q[0]); if (b) b.value = String(q[1]);
   qcCalc();
 }
 function qcPreset(sel) {
@@ -84236,13 +84248,13 @@ function qcPreset(sel) {
 function _qcSevBanner(sev, pdf) {
   sev = _qcSev(sev); if (sev === "N") return "";
   const tight = sev === "S", bg = tight ? "#DC2626" : "#16A34A", nm = _qcLvName(sev).toUpperCase();
-  const msg = tight ? t3("Numune bir kod harfi büyük: daha çok parça kontrol edilir (sıkı kontrol).", "Sample is one code letter larger: more pieces are checked (tight inspection).", "العينة أكبر بحرف كود. فحص أشد.") : t3("Numune bir kod harfi küçük. Gevşek kontrol.", "Sample is one code letter smaller. Relaxed inspection.", "العينة أصغر بحرف كود. فحص مخفف.");
+  const msg = tight ? t3("Aynı numune, daha dar kabul sayıları (AQL 1,5): sıkı kontrol.", "Same sample, narrower accept numbers (AQL 1.5): tight inspection.", "نفس العينة، وأرقام قبول أضيق (AQL 1.5): فحص مشدد.") : t3("Aynı numune, daha geniş kabul sayıları (AQL 4,0): gevşek kontrol.", "Same sample, wider accept numbers (AQL 4.0): relaxed inspection.", "نفس العينة، وأرقام قبول أوسع (AQL 4.0): فحص مخفف.");
   return `<div style="margin:${pdf ? "8px 0 10px" : "0 0 8px"}; padding:${pdf ? "9px 14px" : "9px 12px"}; border-radius:10px; background:${bg}; color:#fff; font-weight:900; font-size:${pdf ? "14px" : "13.5px"}; text-align:center; line-height:1.4;">${tight ? "🔴" : "🟢"} ${nm} ${t3("MUAYENE", "INSPECTION", "فحص")} <span style="font-weight:700; font-size:${pdf ? "11.5px" : "12px"}; display:block;">${msg}</span></div>`;
 }
 // Seçilen sıkılık ve AQL'ye göre kabul / ret sınırlarını ekranda anında gösterir
 function _qcLimHtml(plan) {
   const lot = Math.floor(Number(_qcV("qc-lot")) || 0);
-  const lim = (k, lab, col) => `<div class="qc-sum-c" style="border-top-color:${col};"><small>${lab}</small><b>${plan.ac[k]}</b><span>${t3("adet hakkı", "allowed", "مسموح")}</span><em>${plan.ac[k] + 1} ${t3("ve üstü = RET", "or more = REJECT", "أو أكتر = رفض")}</em></div>`;
+  const lim = (k, lab, col) => `<div class="qc-sum-c" style="border-top-color:${col};"><small>${lab}${k === "c" ? "" : " · AQL " + _qcFmtAql(plan.aql[k])}</small><b>${plan.ac[k]}</b><span>${t3("adet hakkı", "allowed", "مسموح")}</span><em>${plan.ac[k] + 1} ${t3("ve üstü = RET", "or more = REJECT", "أو أكتر = رفض")}</em></div>`;
   return _qcSevBanner(plan.level, false) + `<div class="qc-sum"><div class="qc-sum-n"><small>${t3("Kontrol edilecek adet", "Pieces to inspect", "عدد القطع للفحص")}</small><b>${plan.n}</b><span>${t3("Parti", "Lot", "الدفعة")} ${lot} · ${_qcLvName(plan.level)} · AQL ${_qcFmtAql(QC_PLAN_AQL[plan.level])}${plan.full ? " · " + t3("%100 muayene", "100% inspection", "فحص 100%") : ""}</span></div>${lim("c", t3("Kritik", "Critical", "حرج"), "#DC2626")}${lim("ma", t3("Majör", "Major", "رئيسي"), "#EA580C")}${lim("mi", t3("Minör", "Minor", "ثانوي"), "#CA8A04")}</div>`;
 }
 // AQL PLANI tablosu (kullanıcı tablosu): parti büyüklüğüne göre Normal (AQL 2,5) / Gevşek (AQL 4,0) / Sıkı (AQL 1,5) numune ve majör / minör kabul-ret. Seçili parti satırı ve plan işaretlenir.
@@ -84256,7 +84268,7 @@ function qcStdTable() {
   const info = plan ? `<div class="ug-muted" style="margin-bottom:8px;">${t3("Bu parti", "This lot", "الدفعة دي")}: <b>${lot}</b> → ${t3("plan", "plan", "الخطة")} <b>${_qcLvName(sevSel)} (AQL ${f(QC_PLAN_AQL[sevSel])})</b> → ${t3("kontrol edilecek", "to inspect", "للفحص")} <b>${plan.n}</b> · ${t3("Majör", "Major", "رئيسي")}: ${t3("kabul", "accept", "قبول")} <b>${plan.ac.ma}</b> / ${t3("ret", "reject", "رفض")} <b>${plan.re.ma}</b> · ${t3("Minör", "Minor", "ثانوي")}: <b>${plan.ac.mi}</b> / <b>${plan.re.mi}</b></div>` : `<div class="ug-muted" style="margin-bottom:8px;">${t3("Formda parti adedini girince seçili satır işaretlenir.", "Enter the lot size in the form to highlight the selected row.", "اكتب حجم الدفعة في الفورم وهيتعلّم الصف المختار.")}</div>`;
   _qcDlg("std", `<div class="ug-dlg-h"><h3>📋 ${t3("AQL Planı", "AQL Plan", "خطة AQL")}</h3><button type="button" class="ug-x" onclick="document.getElementById('qc-dlg-std').remove()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b">${info}<div class="qc-std-w"><table class="qc-std qc-std-plan"><thead><tr><th rowspan="2">${t3("Parti / Yığın büyüklüğü", "Lot size", "حجم الدفعة")}</th>${hdr1}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody></table></div>
-      <div class="ug-muted" style="margin-top:8px;">${t3("Muayene planını AQL ile seçersiniz: AQL 2,5 = Normal, AQL 4,0 = Gevşek, AQL 1,5 = Sıkı. Tüm sayılar bu tablodan gelir. Kritik hata her zaman 0 kabul / 1 ret'tir.", "You choose the inspection plan by AQL: AQL 2.5 = Normal, AQL 4.0 = Relaxed, AQL 1.5 = Tight. All numbers come from this table. Critical defects are always 0 accept / 1 reject.", "بتختار خطة الفحص بالـ AQL: AQL 2.5 = عادي، AQL 4.0 = مخفف، AQL 1.5 = مشدد. كل الأرقام من الجدول ده. العيب الحرج دايماً 0 قبول / 1 رفض.")}</div></div>
+      <div class="ug-muted" style="margin-top:8px;">${t3("Muayene planını AQL ile seçersiniz: AQL 2,5 = Normal, AQL 4,0 = Gevşek, AQL 1,5 = Sıkı. Kontrol edilecek adet her planda aynıdır (parti büyüklüğüne göre); planlar kabul sayısını değiştirir: majör AQL planın AQL'sidir, minör bir basamak gevşektir (Normal 2,5 / 4,0 · Gevşek 4,0 / 6,5 · Sıkı 1,5 / 2,5). Kritik hata her zaman 0 kabul / 1 ret'tir.", "You choose the inspection plan by AQL: AQL 2.5 = Normal, AQL 4.0 = Relaxed, AQL 1.5 = Tight. The number of pieces to inspect is the same in every plan (by lot size); the plans change the accept numbers: the major AQL is the plan's AQL and the minor is one step looser (Normal 2.5 / 4.0 · Relaxed 4.0 / 6.5 · Tight 1.5 / 2.5). Critical defects are always 0 accept / 1 reject.", "بتختار خطة الفحص بالـ AQL: AQL 2.5 = عادي، AQL 4.0 = مخفف، AQL 1.5 = مشدد. عدد القطع للفحص نفسه في كل خطة (حسب حجم الدفعة)؛ والخطط بتغيّر أرقام القبول: AQL الرئيسي هو AQL الخطة والثانوي أوسع بدرجة (عادي 2.5 / 4.0 · مخفف 4.0 / 6.5 · مشدد 1.5 / 2.5). العيب الحرج دايماً 0 قبول / 1 رفض.")}</div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="document.getElementById('qc-dlg-std').remove()">${t3("Kapat", "Close", "إغلاق")}</button></div>`);
 }
 
@@ -84356,6 +84368,7 @@ function _qcAqlHtml() {
   return h;
 }
 function _qcCardHtml(it) {
+  if (it.type === "proc") return _qcProcCardHtml(it);
   const ty = _qcType(it.type), f = it.found || {};
   return `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQcForm('${it.id}')">
     <div class="qc-main"><h4>${escHtml(it.style || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
@@ -84363,6 +84376,127 @@ function _qcCardHtml(it) {
       <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">${_ugChip(_qcL(ty), ty.c, ty.ic)}<span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span></div></div>
     <div class="qc-nums">${t3("Parti / Numune", "Lot / Sample", "الدفعة / العينة")}<b>${it.lot} / ${it.n}</b></div>
     <div class="qc-nums">${t3("Kritik · Majör · Minör", "Crit · Maj · Min", "حرج · رئيسي · ثانوي")}<b>${f.c || 0} · ${f.ma || 0} · ${f.mi || 0}</b></div>
+  </div>`;
+}
+
+// ═══ BAND İÇİ PROSES KONTROL (28.11.2026) ═══
+// NSCS "Sewing Process Control Form" (NSCS.SW.FRM.03.01) dijital karşılığı: satır = operasyon + operatör (en çok 20), sütun = saat dilimi (10 dilim), her hücrede Kontrol edilen / Hatalı adet, sağda toplam hata.
+// Parti, numune tablosu ve AQL YOKTUR (AQL partiye kabul / ret kararı verir; band içi kontrol hattı yönetir). Hatalı parça oranı % = hatalı × 100 / kontrol edilen; RFT % = 100 − oranı.
+// Karar: kritik hata varsa veya oran hedefin 2 katını aşarsa HATTI DURDUR; oran hedefin üstündeyse UYARI; aksi halde HATTA DEVAM. Hedef oran kayıtta değiştirilebilir (varsayılan %3). Excel formu (FRM) ayrı belge olarak kalır; bu modül onun yerine veriyi portalda saklar.
+const QC_PROC_SLOTS = [ "07:30-08:30", "08:30-09:30", "09:30-10:30", "10:30-11:30", "11:30-12:30", "13:30-14:30", "14:30-15:30", "15:30-16:30", "16:30-17:30", "17:30-18:30" ];
+const QC_PROC_MAXROWS = 20, QC_PROC_TGT = 3;
+const _qcIsProc = () => ((document.querySelector('input[name="qc-type"]:checked') || {}).value === "proc");
+const _qcProcDec = (found, rate, tgt) => ((found.c || 0) > 0 || rate > tgt * 2) ? "stop" : (rate > tgt ? "warn" : "ok");
+const _qcProcDecTxt = d => d === "stop" ? t3("HATTI DURDUR", "STOP THE LINE", "أوقف الخط") : d === "warn" ? t3("UYARI — hedef üstü", "WARNING — over target", "تحذير — فوق الهدف") : t3("HATTA DEVAM", "CONTINUE", "كمّل الخط");
+const _qcProcDecIc = d => d === "stop" ? "🛑" : d === "warn" ? "⚠️" : "✅";
+const _qcProcDecAct = d => d === "stop" ? t3("Kritik hata var veya hatalı oranı hedefin 2 katını aştı: hattı durdurun, kök nedeni bulun, düzeltici faaliyet açın, düzeltilene kadar 100% kontrol yapın.", "There is a critical defect or the defective rate is over twice the target: stop the line, find the root cause, open a corrective action and check 100% until corrected.", "فيه عيب حرج أو نسبة المعيب عدّت ضعف الهدف: أوقف الخط، دور على السبب الجذري، افتح إجراء تصحيحي، وافحص 100% لحد ما يتصلح.")
+  : d === "warn" ? t3("Hatalı oranı hedefin üstünde: operatörü ve ustabaşını uyarın, hatayı hemen düzelttirin, kontrol sıklığını artırın.", "The defective rate is above the target: warn the operator and the supervisor, have the defect corrected at once and increase the check frequency.", "نسبة المعيب فوق الهدف: نبّه العامل والمشرف، خلّي العيب يتصلح فوراً، وزوّد تكرار الفحص.")
+  : t3("Hatalı oranı hedefte: aynı sıklıkta kontrole devam edin.", "The defective rate is on target: continue checking at the same frequency.", "نسبة المعيب على الهدف: كمّل الفحص بنفس التكرار.");
+const _qcPf = x => (Math.round((Number(x) || 0) * 10) / 10).toLocaleString(_qcLoc(), { maximumFractionDigits: 1 });
+const _qcPn = v => { if (v === "" || v == null) return null; const n = Math.max(0, Math.floor(Number(v))); return isNaN(n) ? null : n; };
+// Form satırı: operasyon, operatör ve 10 saat diliminin Kontrol / Hatalı hücreleri
+function _qcProcRow(r) {
+  r = r || {}; const c = r.c || [];
+  return `<tr class="qp-r"><td class="qp-no"></td><td><input class="ug-in qp-op" value="${escHtml(r.op || "")}" placeholder="${escHtml(t3("Operasyon", "Operation", "العملية"))}" autocomplete="off"></td><td><input class="ug-in qp-oper" value="${escHtml(r.oper || "")}" placeholder="${escHtml(t3("Operatör", "Operator", "العامل"))}" autocomplete="off"></td>`
+    + QC_PROC_SLOTS.map((s, i) => { const k = c[i] || [ null, null ]; return `<td class="qp-c"><input class="qp-i" type="number" min="0" step="1" inputmode="numeric" value="${k[0] == null ? "" : k[0]}" placeholder="K" oninput="qcCalc()" aria-label="${escHtml(s)} ${escHtml(t3("Kontrol", "Checked", "مفحوص"))}"><input class="qp-d" type="number" min="0" step="1" inputmode="numeric" value="${k[1] == null ? "" : k[1]}" placeholder="H" oninput="qcCalc()" aria-label="${escHtml(s)} ${escHtml(t3("Hatalı", "Defective", "معيب"))}"></td>`; }).join("")
+    + `<td class="qp-t"></td><td><button type="button" class="ug-btn" onclick="this.closest('tr').remove(); qcCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></td></tr>`;
+}
+function qcProcAddRow() { const b = document.getElementById("qp-rows"); if (!b) return; if (b.rows.length >= QC_PROC_MAXROWS) { alert(t3("En çok 20 satır eklenebilir.", "At most 20 rows can be added.", "أقصى عدد صفوف 20.")); return; } b.insertAdjacentHTML("beforeend", _qcProcRow()); qcCalc(); }
+function _qcProcTable(rows) {
+  const head = QC_PROC_SLOTS.map(s => `<th>${s}<div class="qp-sub">${t3("K / H", "C / D", "م / ع")}</div></th>`).join("");
+  return `<div class="qp-wrap"><table class="qp-tbl"><thead><tr><th class="qp-no">#</th><th style="min-width:150px;">${t3("Operasyon", "Process name", "اسم العملية")}</th><th style="min-width:120px;">${t3("Operatör", "Operator", "اسم العامل")}</th>${head}<th>${t3("Toplam hata", "Total faults", "إجمالي العيوب")}</th><th></th></tr></thead><tbody id="qp-rows">${(rows || []).map(_qcProcRow).join("")}</tbody><tfoot id="qp-foot"></tfoot></table></div>`;
+}
+function _qcProcReadRows() {
+  return Array.from(document.querySelectorAll("#qp-rows .qp-r")).map(tr => ({ op: tr.querySelector(".qp-op").value.trim(), oper: tr.querySelector(".qp-oper").value.trim(), c: Array.from(tr.querySelectorAll(".qp-c")).map(td => [ _qcPn(td.querySelector(".qp-i").value), _qcPn(td.querySelector(".qp-d").value) ]), el: tr }));
+}
+const _qcProcRowSum = c => { let i = 0, d = 0; (c || []).forEach(k => { i += k[0] || 0; d += k[1] || 0; }); return { i: i, d: d, rate: i > 0 ? d * 100 / i : 0 }; };
+function qcTypeChange() {
+  const p = _qcIsProc(), a = document.getElementById("qc-aqlbox"), b = document.getElementById("qc-procbox");
+  if (a) a.style.display = p ? "none" : "contents"; if (b) b.style.display = p ? "block" : "none";
+  const lim = document.getElementById("qc-lim"); if (lim && p) lim.innerHTML = "";
+  qcCalc();
+}
+function qcProcCalc() {
+  const box = document.getElementById("qc-res"); if (!box) return null;
+  const rows = _qcProcReadRows(), tgt = Number(_qcV("qp-tgt")) || QC_PROC_TGT, defs = _qcReadDefs(), found = _qcFoundOf(defs);
+  const slotI = QC_PROC_SLOTS.map(() => 0), slotD = QC_PROC_SLOTS.map(() => 0); let I = 0, D = 0, bad = 0, over = 0, n = 0;
+  rows.forEach((r, ri) => {
+    const sm = _qcProcRowSum(r.c); I += sm.i; D += sm.d; r.c.forEach((k, i) => { slotI[i] += k[0] || 0; slotD[i] += k[1] || 0; if ((k[1] || 0) > (k[0] || 0)) bad++; });
+    if (sm.i > 0 || r.op || r.oper) n++; if (sm.i > 0 && sm.rate > tgt) over++;
+    const no = r.el.querySelector(".qp-no"), t = r.el.querySelector(".qp-t"); if (no) no.textContent = ri + 1;
+    if (t) { t.innerHTML = sm.i > 0 ? `<b>${sm.d}</b><div class="qp-sub">%${_qcPf(sm.rate)}</div>` : ""; t.className = "qp-t" + (sm.i > 0 && sm.rate > tgt ? " over" : ""); }
+    r.c.forEach((k, i) => { const td = r.el.querySelectorAll(".qp-c")[i]; if (td) td.classList.toggle("bad", (k[1] || 0) > (k[0] || 0)); });
+  });
+  const foot = document.getElementById("qp-foot");
+  if (foot) foot.innerHTML = `<tr><td></td><td colspan="2" style="text-align:end; font-weight:800;">${t3("Saat toplamı (K / H)", "Hour total (C / D)", "إجمالي الساعة (م / ع)")}</td>${QC_PROC_SLOTS.map((s, i) => `<td><b>${slotI[i]}</b> / <b style="color:#DC2626;">${slotD[i]}</b></td>`).join("")}<td><b>${D}</b></td><td></td></tr>`;
+  if (I < 1) { box.innerHTML = `<div class="ug-muted">${t3("Satırlara operasyon ve operatör yazıp saat dilimlerine kontrol (K) ve hatalı (H) adetlerini girin; toplam ve oran otomatik hesaplanır.", "Enter the operation and operator in the rows and the checked (C) and defective (D) quantities in the time slots; totals and rates are calculated automatically.", "اكتب العملية والعامل في الصفوف وعدد المفحوص (م) والمعيب (ع) في كل ساعة؛ والإجماليات والنسب بتتحسب لوحدها.")}</div>`; return null; }
+  const rate = D * 100 / I, dec = _qcProcDec(found, rate, tgt), isBad = dec !== "ok";
+  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Kontrol edilen", "Checked", "المفحوص")}</small><b>${I}</b><small>${n} ${t3("operasyon satırı", "process rows", "صف عملية")}</small></div><div class="${isBad ? "fail" : "pass"}"><small>${t3("Hatalı oranı", "Defective rate", "نسبة المعيب")} (${t3("hedef", "target", "الهدف")} %${_qcPf(tgt)})</small><b>%${_qcPf(rate)}</b><small>${t3("Hatalı parça", "Defective units", "قطع معيبة")} ${D}</small></div><div><small>RFT %</small><b>${_qcPf(100 - rate)}</b><small>${over ? over + " " + t3("satır hedef üstü", "rows over target", "صف فوق الهدف") : t3("hedef üstü satır yok", "no row over target", "مفيش صف فوق الهدف")}</small></div></div>
+    ${bad ? `<div class="qc-why" style="color:#991B1B; font-weight:800;">⚠ ${t3("Bazı hücrelerde hatalı adet kontrol edilen adetten büyük; kontrol edin.", "In some cells the defective quantity is larger than the checked quantity; please check.", "في بعض الخانات المعيب أكبر من المفحوص؛ راجع.")}</div>` : ""}
+    <div class="ug-muted" style="margin-bottom:6px;">${t3("Hatalı oranı", "Defective rate", "نسبة المعيب")} = ${D} × 100 / ${I} = %${_qcPf(rate)} · RFT = 100 − ${_qcPf(rate)} = %${_qcPf(100 - rate)}</div>
+    <div class="qc-verdict ${isBad ? "fail" : "pass"}">${_qcProcDecIc(dec)} ${_qcProcDecTxt(dec)}</div><div class="qc-why">${escHtml(_qcProcDecAct(dec))}</div>`;
+  return { rows: rows, I: I, D: D, rate: rate, tgt: tgt, dec: dec, defs: defs, found: found, slotI: slotI, slotD: slotD, n: n };
+}
+function qcProcSave(id) {
+  const style = _qcV("qc-style"), line = _qcV("qp-line"), date = _qcV("qc-date") || _qcToday();
+  if (!style) { alert(t3("Model / Ürün adı zorunludur.", "Style / product name is required.", "اسم الموديل / المنتج مطلوب.")); return; }
+  if (!line) { alert(t3("Hat / Band adı zorunludur.", "Line / band name is required.", "اسم الخط / البند مطلوب.")); return; }
+  const c = qcProcCalc(); if (!c) { alert(t3("En az bir hücreye kontrol edilen adet girin.", "Enter a checked quantity in at least one cell.", "اكتب عدد مفحوص في خانة واحدة على الأقل.")); return; }
+  const old = id ? _qcFind(id) : null;
+  const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
+  const rows = c.rows.filter(r => r.op || r.oper || r.c.some(k => k[0] != null || k[1] != null)).map(r => ({ op: r.op, oper: r.oper, c: r.c }));
+  const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, {
+    date: date, dept: _qcV("qc-dept"), type: "proc", style: style, po: _qcV("qc-po"), customer: _qcV("qc-customer"), source: _qcV("qc-source"),
+    line: line, slots: QC_PROC_SLOTS, rows: rows, insp: c.I, du: c.D, rate: Math.round(c.rate * 100) / 100, tgt: c.tgt, dec: c.dec,
+    lot: c.I, n: c.I, code: "", lvl: "", aql: {}, ac: {}, re: {}, defs: c.defs, found: c.found, fail: c.dec !== "ok", note: _qcV("qc-note"), lang: currentLang
+  });
+  if (old) rec.editedBy = me;
+  const oldYm = old ? _qcYm(old.date) : null, ym = _qcYm(date);
+  if (old && oldYm !== ym) { _qcByMonth[oldYm] = (_qcByMonth[oldYm] || []).filter(x => x.id !== old.id); _qcSave(oldYm); }
+  _qcWatch(ym);
+  const arr = _qcByMonth[ym] = (_qcByMonth[ym] || []).filter(x => x.id !== rec.id); arr.push(rec);
+  const pw = document.getElementById("qc-prodwrap"), pids = pw ? _qcPhIds(pw) : []; rec.prodPh = pids[0] || "";
+  _qcPhCommit((old ? old.defs : []).concat(old && old.prodPh ? [ { ph: [ old.prodPh ] } ] : []), rec.defs.concat(rec.prodPh ? [ { ph: [ rec.prodPh ] } ] : []));
+  _qcSave(ym).then(ok => { if (ok) showEmsToast("✅ " + t3("Band içi kontrol kaydedildi.", "In-line inspection saved.", "تم حفظ فحص الخط.")); });
+  _qcUI.ym = ym; _qcDlgClose();
+}
+// PDF: NSCS "Sewing Process Control Form" düzeni (operasyon, operatör, saat dilimi hücreleri K / H, toplam hata); tablo 6'şar satırlık parçalara bölünür (sayfa kesimi için)
+function _qcProcReportHtml(it, phMap) {
+  const ty = _qcType(it.type), f = it.found || {}, esc = escHtml, rows = it.rows || [], slots = it.slots || QC_PROC_SLOTS, dec = it.dec || (it.fail ? "warn" : "ok");
+  const col = dec === "stop" ? "#DC2626" : dec === "warn" ? "#D97706" : "#16A34A";
+  const kpi = _pdfKpiBandHtml([
+    { label: t3("Kontrol Edilen", "Checked", "المفحوص"), val: it.insp, sub: rows.length + " " + t3("operasyon", "processes", "عملية") },
+    { label: t3("Hatalı Parça", "Defective Units", "قطع معيبة"), val: it.du || 0 },
+    { label: t3("Hatalı Oranı", "Defective Rate", "نسبة المعيب"), val: "%" + _qcPf(it.rate), sub: t3("Hedef", "Target", "الهدف") + " %" + _qcPf(it.tgt), color: col },
+    { label: "RFT %", val: _qcPf(100 - (it.rate || 0)) }
+  ], { narrow: true });
+  const W = [ 3, 15, 12 ].concat(slots.map(() => 6.4)).concat([ 6 ]), cg = `<colgroup>${W.map(w => `<col style="width:${w}%">`).join("")}</colgroup>`;
+  const th = `padding:5px 2px; font-size:8px; color:#fff; background:#1A3660; text-align:center; border:1px solid #fff; line-height:1.2;`, td = `padding:4px 2px; font-size:9.5px; border:1px solid #CBD5E1; text-align:center; vertical-align:middle;`;
+  const head = `<thead><tr><th style="${th}">#</th><th style="${th}">${t3("Operasyon", "Process Name", "اسم العملية")}</th><th style="${th}">${t3("Operatör", "Operator Name", "اسم العامل")}</th>${slots.map(s => `<th style="${th}">${s.replace("-", "–<br>")}<br><span style="font-weight:600;">${t3("K / H", "C / D", "م / ع")}</span></th>`).join("")}<th style="${th}">${t3("Toplam Hata", "Total Faults", "إجمالي العيوب")}</th></tr></thead>`;
+  const rowHtml = (r, i) => { const sm = _qcProcRowSum(r.c); return `<tr><td style="${td} color:#64748B;">${i + 1}</td><td style="${td} text-align:start; font-weight:700;">${esc(r.op || "")}</td><td style="${td} text-align:start;">${esc(r.oper || "")}</td>${slots.map((s, k) => { const c = (r.c || [])[k] || [ null, null ]; const has = c[0] != null || c[1] != null; return `<td style="${td}${(c[1] || 0) > 0 ? " background:#FEF2F2;" : ""}">${has ? `${c[0] == null ? "" : c[0]}<span style="color:#94A3B8;"> / </span><b style="color:${(c[1] || 0) > 0 ? "#DC2626" : "#0F172A"};">${c[1] == null ? "" : c[1]}</b>` : ""}</td>`; }).join("")}<td style="${td} font-weight:900;${sm.i > 0 && sm.rate > (it.tgt || QC_PROC_TGT) ? " color:#DC2626;" : ""}">${sm.i > 0 ? `${sm.d}<div style="font-size:7.5px; font-weight:700; color:#64748B;">%${_qcPf(sm.rate)}</div>` : ""}</td></tr>`; };
+  const tot = slots.map((s, k) => { let a = 0, b = 0; rows.forEach(r => { const c = (r.c || [])[k] || []; a += c[0] || 0; b += c[1] || 0; }); return [ a, b ]; });
+  const foot = `<tr style="background:#F1F5F9;"><td style="${td}" colspan="3"><b>${t3("Saat toplamı (K / H)", "Hour total (C / D)", "إجمالي الساعة (م / ع)")}</b></td>${tot.map(c => `<td style="${td}"><b>${c[0]}</b><span style="color:#94A3B8;"> / </span><b style="color:#DC2626;">${c[1]}</b></td>`).join("")}<td style="${td} font-weight:900;">${it.du || 0}</td></tr>`;
+  const chunks = []; for (let i = 0; i < rows.length; i += 6) chunks.push(rows.slice(i, i + 6));
+  const tables = chunks.map((ch, ci) => `<table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:6px;">${cg}${head}<tbody>${ch.map((r, k) => rowHtml(r, ci * 6 + k)).join("")}${ci === chunks.length - 1 ? foot : ""}</tbody></table>`).join("");
+  const defs = it.defs || [];
+  const defRows = defs.length ? `<div style="font-size:13px; font-weight:900; color:#1E293B; margin:12px 0 6px;">🔍 ${t3("Bulunan Hatalar", "Defects Found", "العيوب الموجودة")}</div>
+    <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="${_qcTH}">${t3("Sınıf", "Class", "الفئة")}</th><th style="${_qcTH}">${t3("Hata", "Defect", "العيب")}</th><th style="${_qcTH}">${t3("Adet", "Qty", "العدد")}</th></tr></thead><tbody>${defs.map(d => { const c = QC_CLASSES.find(x => x.k === d.k) || QC_CLASSES[2]; return `<tr><td style="${_qcTD} font-weight:800; color:${c.c};">${esc(_qcL(c))}</td><td style="${_qcTD}">${esc(d.name || "—")}</td><td style="${_qcTD} font-weight:800;">${d.qty}</td></tr>`; }).join("")}</tbody></table>` : "";
+  return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("Dikim Proses Kontrol Formu (Band İçi)", "Sewing Process Control Form (In-line)", "نموذج مراقبة عملية الخياطة (على الخط)", _qcDateLbl(it.date)), sub: esc([ _qcDeptName(it.dept), _qcL(ty) ].filter(Boolean).join(" · ")), icon: "🧵" })}${kpi}
+    <table style="width:100%; border-collapse:collapse; margin:10px 0;"><tr>${_qcCell(t3("Model / Ürün", "Style / Product", "الموديل / المنتج"), it.style)}${_qcCell(t3("Sipariş / PO", "Order / PO", "الأوردر"), it.po)}${_qcCell(t3("Müşteri", "Customer", "العميل"), it.customer)}${_qcCell(t3("Hat / Band", "Line / Band", "الخط / البند"), it.line)}</tr>
+      <tr>${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Hat Kalite Kontrolcüsü", "Line Inspector", "مفتش الخط"), it.byName || it.by)}${_qcCell(t3("İlgili Form", "Related Form", "النموذج المرتبط"), "NSCS.SW.FRM.03.01")}</tr></table>
+    <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">🕐 ${t3("Saat Dilimine Göre Kontrol (K = kontrol edilen, H = hatalı adet)", "Checks by Time Slot (C = checked, D = defective quantity)", "الفحص حسب الساعة (م = مفحوص، ع = كمية معيبة)")}</div>${tables}
+    ${defRows}${_qcVerdictHtml(dec === "ok", _qcProcDecIc(dec) + " " + _qcProcDecTxt(dec), _qcProcDecIc(dec) + " " + _qcProcDecTxt(dec))}
+    <div style="margin:8px 0; padding:9px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:11.5px; line-height:1.6; background:#F8FAFC;"><b>${t3("Önerilen işlem", "Recommended action", "الإجراء المقترح")}:</b> ${esc(_qcProcDecAct(dec))}</div>${_qcNoteHtml(it.note)}${_qcPhotosHtml(it, phMap)}
+    <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${t3("Yöntem: Band içi proses kontrol; üretim sürerken operasyon başına saat dilimlerinde seçilen parçalar kontrol edilir (parti numunesi ve AQL yoktur). Hatalı oranı % = hatalı × 100 / kontrol edilen; RFT % = 100 − hatalı oranı. Karar: kritik hata varsa veya oran hedefin 2 katını aşarsa hattı durdur; oran hedef üstündeyse uyarı; aksi halde hatta devam.", "Method: In-line process inspection; pieces are checked per operation in time slots while production is running (no lot sample and no AQL). Defective rate % = defective × 100 / checked; RFT % = 100 − defective rate. Decision: stop the line if there is a critical defect or the rate is over twice the target; warning if the rate is over the target; otherwise continue.", "الطريقة: فحص العملية على الخط؛ بتتفحص قطع مختارة لكل عملية في فترات الساعة أثناء الإنتاج (مفيش عينة دفعة ولا AQL). نسبة المعيب % = المعيب × 100 / المفحوص؛ RFT % = 100 − نسبة المعيب. القرار: أوقف الخط لو فيه عيب حرج أو النسبة عدّت ضعف الهدف؛ تحذير لو النسبة فوق الهدف؛ غير كده كمّل.")}</div>${_qcFoot()}`;
+}
+function _qcProcCardHtml(it) {
+  const ty = _qcType(it.type), f = it.found || {}, dec = it.dec || (it.fail ? "warn" : "ok");
+  return `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQcForm('${it.id}')">
+    <div class="qc-main"><h4>${escHtml(it.style || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
+      <small>📅 ${_qcDateLbl(it.date)}${it.line ? " · 🧵 " + escHtml(it.line) : ""}${(it.rows || []).length ? " · " + it.rows.length + " " + t3("operasyon", "processes", "عملية") : ""}</small>
+      <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">${_ugChip(_qcL(ty), ty.c, ty.ic)}<span class="qc-badge ${it.fail ? "fail" : "pass"}">${_qcProcDecIc(dec)} ${_qcProcDecTxt(dec)}</span></div></div>
+    <div class="qc-nums">${t3("Hatalı oranı · RFT", "Defective rate · RFT", "نسبة المعيب · RFT")}<b>%${_qcPf(it.rate)} · %${_qcPf(100 - (it.rate || 0))}</b></div>
+    <div class="qc-nums">${t3("Kontrol · Hatalı", "Checked · Defective", "مفحوص · معيب")}<b>${it.insp || 0} · ${it.du || 0}</b></div>
   </div>`;
 }
 
@@ -84382,6 +84516,7 @@ function _qcReadDefs() {
 function _qcFoundOf(defs) { const f = { c: 0, ma: 0, mi: 0 }; defs.forEach(d => { f[d.k] = (f[d.k] || 0) + d.qty; }); return f; }
 function qcCalc() {
   const box = document.getElementById("qc-res"), lim = document.getElementById("qc-lim"); if (!box) return null;
+  if (_qcIsProc()) { if (lim) lim.innerHTML = ""; return qcProcCalc(); }
   const lot = Math.floor(Number(_qcV("qc-lot")) || 0);
   if (lot < 1) { const m = `<div class="ug-muted">${t3("Parti adedini girin; numune planı ve kabul / ret sınırları otomatik hesaplanır.", "Enter the lot size; the sample plan and accept / reject limits are calculated automatically.", "اكتب حجم الدفعة؛ خطة العينة وحدود القبول / الرفض بتتحسب لوحدها.")}</div>`; box.innerHTML = m; if (lim) lim.innerHTML = m; return null; }
   const aqls = { ma: _qcV("qc-aql-ma"), mi: _qcV("qc-aql-mi") }, lvl = _qcV("qc-lvl") || "II";
@@ -84397,18 +84532,24 @@ function qcCalc() {
 }
 function openQcForm(id, dept) {
   if (!_qcCan()) return;
-  const isNew = !id, v = isNew ? { date: _qcToday(), dept: dept || _qcUI.dept || "", type: "final", lvl: "N", aql: { ma: 2.5, mi: 2.5 }, defs: [] } : _qcFind(id);
+  const isNew = !id, v = isNew ? { date: _qcToday(), dept: dept || _qcUI.dept || "", type: "final", lvl: "N", aql: { ma: 2.5, mi: 4.0 }, defs: [] } : _qcFind(id);
   if (!v) return;
   const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
   _qcDlg("form", `<div class="ug-dlg-h"><h3>📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-form">
-      ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""}><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
-      <div class="full qc-start"><div class="ug-lbl">⚙️ ${t3("Muayeneye başlarken seç: parti adedi ve AQL planı (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5); kontrol edilecek adet ve majör / minör hakkı otomatik çıkar", "Choose when starting: lot size and the AQL plan (Normal 2.5 · Relaxed 4.0 · Tight 1.5); the pieces to inspect and the major / minor allowance appear automatically", "اختار عند البداية: حجم الدفعة وخطة AQL (عادي 2.5 · مخفف 4.0 · مشدد 1.5)؛ وعدد القطع وحق الرئيسي / الثانوي بيظهروا أوتوماتيك")}</div></div>
+      ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""} onchange="qcTypeChange()"><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
+      <div class="full" id="qc-aqlbox" style="display:contents;"><div class="full qc-start"><div class="ug-lbl">⚙️ ${t3("Muayeneye başlarken seç: parti adedi ve AQL planı (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5); kontrol edilecek adet ve majör / minör hakkı otomatik çıkar", "Choose when starting: lot size and the AQL plan (Normal 2.5 · Relaxed 4.0 · Tight 1.5); the pieces to inspect and the major / minor allowance appear automatically", "اختار عند البداية: حجم الدفعة وخطة AQL (عادي 2.5 · مخفف 4.0 · مشدد 1.5)؛ وعدد القطع وحق الرئيسي / الثانوي بيظهروا أوتوماتيك")}</div></div>
       <label class="full">${t3("Parti Adedi *", "Lot Size *", "حجم الدفعة *")}<input id="qc-lot" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.lot || ""}" oninput="qcCalc()"></label>
       <div class="full" id="qc-lim"></div>
       <div class="full qc-aql2" style="grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);"><label>${t3("AQL / Muayene planı", "AQL / Inspection plan", "AQL / خطة الفحص")}<select id="qc-lvl" class="ug-in" onchange="qcLvChange()">${_qcLvOpts(v.lvl)}</select></label>
         <div class="qc-stdbtn"><button type="button" class="ug-btn" onclick="qcStdTable()">📋 ${t3("AQL planı tablosunu gör", "See the AQL plan table", "شوف جدول خطة AQL")}</button></div></div>
-      <input type="hidden" id="qc-aql-ma" value="${QC_PLAN_AQL[_qcSev(v.lvl)]}"><input type="hidden" id="qc-aql-mi" value="${QC_PLAN_AQL[_qcSev(v.lvl)]}">
+      <input type="hidden" id="qc-aql-ma" value="${QC_PLAN_AQLS[_qcSev(v.lvl)][0]}"><input type="hidden" id="qc-aql-mi" value="${QC_PLAN_AQLS[_qcSev(v.lvl)][1]}"></div>
+      <div class="full" id="qc-procbox" style="display:none;"><div class="ug-form" style="padding:0;">
+        <div class="full qc-start"><div class="ug-lbl">🧵 ${t3("Band içi proses kontrol (Dikim Proses Kontrol Formu, NSCS.SW.FRM.03.01): hatta üretim sürerken her operasyon için saat diliminde kontrol edilen ve hatalı çıkan adedi yazın. Parti ve AQL yoktur; oran ve karar otomatik hesaplanır.", "In-line process inspection (Sewing Process Control Form, NSCS.SW.FRM.03.01): while production runs, enter the checked and defective quantity for each operation in its time slot. There is no lot and no AQL; the rate and the decision are calculated automatically.", "فحص العملية على الخط (نموذج مراقبة عملية الخياطة NSCS.SW.FRM.03.01): أثناء الإنتاج اكتب عدد المفحوص والمعيب لكل عملية في فترة الساعة. مفيش دفعة ولا AQL؛ والنسبة والقرار بيتحسبوا لوحدهم.")}</div></div>
+        ${fld(t3("Hat / Band *", "Line / Band *", "الخط / البند *"), "qp-line", v.line, 'autocomplete="off"')}
+        <label>${t3("Hedef hatalı oranı %", "Target defective rate %", "نسبة المعيب المستهدفة %")}<input id="qp-tgt" type="number" min="0" step="0.1" inputmode="decimal" class="ug-in" value="${v.tgt || QC_PROC_TGT}" oninput="qcCalc()"></label>
+        <div class="full">${_qcProcTable(v.type === "proc" ? (v.rows || []) : [ null, null, null, null, null ])}<div style="margin-top:8px;"><button type="button" class="ug-btn" onclick="qcProcAddRow()">＋ ${t3("Satır ekle (en çok 20)", "Add row (max 20)", "إضافة صف (حد أقصى 20)")}</button> <span class="ug-muted">K = ${t3("kontrol edilen", "checked", "مفحوص")} · H = ${t3("hatalı adet", "defective quantity", "كمية معيبة")}</span></div></div>
+      </div></div>
       <div class="full"><div class="ug-lbl">📷 ${t3("Ürün fotoğrafı", "Product photo", "صورة المنتج")}</div><div class="qc-dwrap qc-prodwrap" id="qc-prodwrap" data-max="1" data-ph="${escHtml(JSON.stringify(v.prodPh ? [ v.prodPh ] : []))}"><div class="qc-dph"></div></div></div>${_qcDeptSelect("qc-dept", "aql", v.dept)}
       <label>${t3("Tarih", "Date", "التاريخ")}<input id="qc-date" type="date" class="ug-in" value="${v.date}"></label>
       ${fld(t3("Model / Ürün *", "Style / Product *", "الموديل / المنتج *"), "qc-style", v.style, 'autocomplete="off"')}
@@ -84428,9 +84569,11 @@ function openQcForm(id, dept) {
   qcCalc();
   document.querySelectorAll("#qc-defs .qc-dwrap, #qc-prodwrap").forEach(_qcPhRender);
   _qcArcFill();
+  qcTypeChange();
 }
 function qcSaveForm(id) {
   if (_qcExampleBlock()) return;
+  if (_qcIsProc()) { qcProcSave(id); return; }
   const style = _qcV("qc-style"), lot = Math.floor(Number(_qcV("qc-lot")) || 0), date = _qcV("qc-date") || _qcToday();
   if (!style) { alert(t3("Model / Ürün adı zorunludur.", "Style / product name is required.", "اسم الموديل / المنتج مطلوب.")); return; }
   if (lot < 1) { alert(t3("Parti adedi 1 veya daha büyük olmalı.", "Lot size must be 1 or more.", "حجم الدفعة لازم يكون 1 أو أكتر.")); return; }
@@ -84675,6 +84818,7 @@ const _qcNoteHtml = n => n ? `<div style="margin:10px 0; padding:10px 12px; bord
 const _qcMethodHtml = tab => `<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${_qcMethodTxt(tab)}</div>`;
 
 function _qcAqlReportHtml(it, phMap) {
+  if (it.type === "proc") return _qcProcReportHtml(it, phMap);
   const ty = _qcType(it.type), f = it.found || {}, ac = it.ac || {}, esc = escHtml;
   const kpi = _pdfKpiBandHtml([
     { label: t3("Parti Adedi", "Lot Size", "حجم الدفعة"), val: it.lot, sub: "AQL " + _qcAqlTxt(it) },
@@ -84755,9 +84899,10 @@ async function qcXlsxMonth(tab, dept, ym) {
     const list = _qcMonthList(tab, dept, ym), L = (a, b, c) => t3(a, b, c);
     const rows = tab === "fab"
       ? list.map(x => ({ [L("Tarih", "Date", "التاريخ")]: x.date, [L("Bölüm", "Section", "القسم")]: _qcDeptName(x.dept), [L("Kumaş", "Fabric", "القماش")]: x.fabric || "", [L("Tedarikçi", "Supplier", "المورد")]: x.supplier || "", [L("Sipariş / Parti", "Order / Batch", "الأوردر / الدفعة")]: x.po || "", [L("Top sayısı", "Rolls", "الرولات")]: (x.rolls || []).length, [L("Toplam boy (m)", "Total length (m)", "إجمالي الطول (م)")]: x.len || 0, [L("Toplam puan", "Total points", "إجمالي النقاط")]: x.pts || 0, [L("Puan / 100 yd²", "Points / 100 yd²", "النقاط / 100 يارد²")]: x.pts100 || 0, [L("Limit", "Limit", "الحد")]: x.limit || QF_LIMIT, [L("Aşan top", "Rolls over limit", "رولات فوق الحد")]: x.failRolls || 0, [L("Karar", "Decision", "القرار")]: x.fail ? L("RET", "REJECT", "مرفوض") : L("KABUL", "ACCEPT", "مقبول"), [L("Not", "Note", "ملاحظة")]: x.note || "" }))
-      : list.map(x => { const f = x.found || {}; return { [L("Tarih", "Date", "التاريخ")]: x.date, [L("Bölüm", "Section", "القسم")]: _qcDeptName(x.dept), [L("Tür", "Type", "النوع")]: _qcL(_qcType(x.type)), [L("Model", "Style", "الموديل")]: x.style || "", [L("Sipariş / PO", "Order / PO", "الأوردر")]: x.po || "", [L("Müşteri", "Customer", "العميل")]: x.customer || "", [L("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم")]: x.source || "", [L("Parti", "Lot", "الدفعة")]: x.lot, [L("Sıkılık", "Severity", "الصرامة")]: _qcLvName(x.lvl || "II"), [L("Majör AQL", "Major AQL", "AQL رئيسي")]: (x.aql || {}).ma, [L("Minör AQL", "Minor AQL", "AQL ثانوي")]: (x.aql || {}).mi, [L("Kod harfi", "Code letter", "حرف الكود")]: x.code || "", [L("Numune", "Sample", "العينة")]: x.n, [L("Kritik", "Critical", "حرج")]: f.c || 0, [L("Majör", "Major", "رئيسي")]: f.ma || 0, [L("Minör", "Minor", "ثانوي")]: f.mi || 0, [L("Kabul (Majör/Minör)", "Accept (Major/Minor)", "قبول (رئيسي/ثانوي)")]: ((x.ac || {}).ma || 0) + " / " + ((x.ac || {}).mi || 0), [L("Ret (Majör/Minör)", "Reject (Major/Minor)", "رفض (رئيسي/ثانوي)")]: (((x.ac || {}).ma || 0) + 1) + " / " + (((x.ac || {}).mi || 0) + 1), [L("Majör hata oranı %", "Major defect rate %", "نسبة العيوب الرئيسية %")]: _qcRate(f.ma, x.n), [L("Minör hata oranı %", "Minor defect rate %", "نسبة العيوب الثانوية %")]: _qcRate(f.mi, x.n), [L("Karar", "Decision", "القرار")]: x.fail ? L("RET", "REJECT", "مرفوض") : L("KABUL", "ACCEPT", "مقبول"), [L("Not", "Note", "ملاحظة")]: x.note || "" }; });
+      : list.map(x => { const f = x.found || {}; return { [L("Tarih", "Date", "التاريخ")]: x.date, [L("Bölüm", "Section", "القسم")]: _qcDeptName(x.dept), [L("Tür", "Type", "النوع")]: _qcL(_qcType(x.type)), [L("Hat / Band", "Line / Band", "الخط / البند")]: x.line || "", [L("Hatalı oranı %", "Defective rate %", "نسبة المعيب %")]: x.type === "proc" && x.rate != null ? x.rate : "", [L("Model", "Style", "الموديل")]: x.style || "", [L("Sipariş / PO", "Order / PO", "الأوردر")]: x.po || "", [L("Müşteri", "Customer", "العميل")]: x.customer || "", [L("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم")]: x.source || "", [L("Parti", "Lot", "الدفعة")]: x.lot, [L("Sıkılık", "Severity", "الصرامة")]: _qcLvName(x.lvl || "II"), [L("Majör AQL", "Major AQL", "AQL رئيسي")]: (x.aql || {}).ma, [L("Minör AQL", "Minor AQL", "AQL ثانوي")]: (x.aql || {}).mi, [L("Kod harfi", "Code letter", "حرف الكود")]: x.code || "", [L("Numune", "Sample", "العينة")]: x.n, [L("Kritik", "Critical", "حرج")]: f.c || 0, [L("Majör", "Major", "رئيسي")]: f.ma || 0, [L("Minör", "Minor", "ثانوي")]: f.mi || 0, [L("Kabul (Majör/Minör)", "Accept (Major/Minor)", "قبول (رئيسي/ثانوي)")]: ((x.ac || {}).ma || 0) + " / " + ((x.ac || {}).mi || 0), [L("Ret (Majör/Minör)", "Reject (Major/Minor)", "رفض (رئيسي/ثانوي)")]: (((x.ac || {}).ma || 0) + 1) + " / " + (((x.ac || {}).mi || 0) + 1), [L("Majör hata oranı %", "Major defect rate %", "نسبة العيوب الرئيسية %")]: _qcRate(f.ma, x.n), [L("Minör hata oranı %", "Minor defect rate %", "نسبة العيوب الثانوية %")]: _qcRate(f.mi, x.n), [L("Karar", "Decision", "القرار")]: x.fail ? L("RET", "REJECT", "مرفوض") : L("KABUL", "ACCEPT", "مقبول"), [L("Not", "Note", "ملاحظة")]: x.note || "" }; });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [ {} ]), tab === "fab" ? L("Kumaş Kontrol", "Fabric Inspection", "فحص القماش") : L("AQL Muayene", "AQL Inspection", "فحص AQL"));
+    if (tab !== "fab") { const pr = []; list.filter(x => x.type === "proc").forEach(x => (x.rows || []).forEach(r => { const o = { [L("Tarih", "Date", "التاريخ")]: x.date, [L("Hat / Band", "Line / Band", "الخط / البند")]: x.line || "", [L("Model", "Style", "الموديل")]: x.style || "", [L("Operasyon", "Process", "العملية")]: r.op || "", [L("Operatör", "Operator", "العامل")]: r.oper || "" }; (x.slots || QC_PROC_SLOTS).forEach((sl, i) => { const c = (r.c || [])[i] || []; o[sl + " " + L("Kontrol", "Checked", "مفحوص")] = c[0] == null ? "" : c[0]; o[sl + " " + L("Hatalı", "Defective", "معيب")] = c[1] == null ? "" : c[1]; }); const sm = _qcProcRowSum(r.c); o[L("Toplam kontrol", "Total checked", "إجمالي المفحوص")] = sm.i; o[L("Toplam hata", "Total faults", "إجمالي العيوب")] = sm.d; o[L("Hatalı oranı %", "Defective rate %", "نسبة المعيب %")] = Math.round(sm.rate * 10) / 10; pr.push(o); })); if (pr.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pr), L("Band İçi Detay", "In-line Detail", "تفاصيل الخط")); }
     XLSX.writeFile(wb, "NSCS_" + (tab === "fab" ? "Kumas_Kontrol_" : "AQL_Muayene_") + (dept ? _qcFile(dept) + "_" : "") + ym + ".xlsx");
   } catch (e) { console.error("[Kalite Kontrol Excel]", e); alert(t3("Excel oluşturulurken bir hata oluştu: ", "An error occurred while generating the Excel file: ", "حصل خطأ أثناء إنشاء Excel: ") + e.message); }
 }
@@ -85561,25 +85706,25 @@ const QC_HELP = {
     tr: { short: "Bir partiden örnek alıp hata sayarak partinin kabul mü ret mi edileceğine karar verir.",
       what: "1000 gömleğin hepsini kontrol etmek yerine, standart tabloya göre belirli sayıda parça (örnek) kontrol edilir. Bulunan hata sayısı izin verilen sınırı aşarsa parti reddedilir, aşmazsa kabul edilir.",
       why: "Her parçayı kontrol etmek zaman alır ve yine de hata kaçar. AQL, partinin kalitesine adil ve uluslararası standartla (ISO 2859-1) karar verir; müşteri denetiminde gösterebileceğin kayıt bırakır.",
-      steps: [ "Yeni Muayene'ye bas ve türü seç: Ara Kontrol (üretim aşamaları arasında), Band İçi Proses Kontrol (üretim bandında, işlem sürerken) veya Final Kontrol (bitmiş ürün).", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı listeden seçerek ekle (sökük dikiş, dikiş hatası, leke…); sınıfı (kritik, majör, minör) kendisi önerilir. Hatanın yanındaki 📷 ile fotoğraf ekle; PDF raporda görünür.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
+      steps: [ "Yeni Muayene'ye bas ve türü seç: Ara Kontrol (üretim aşamaları arasında), Band İçi Proses Kontrol (üretim bandında, işlem sürerken) veya Final Kontrol (bitmiş ürün). Band içi kontrolde parti ve AQL yoktur: Dikim Proses Kontrol Formu gibi her operasyon satırına saat dilimlerinde kontrol edilen ve hatalı adedi yazılır; oran, RFT ve karar otomatik hesaplanır; kritik hata veya hedefin 2 katı oranda hat durdurulur.", "Model, sipariş ve parti adedini yaz. Portal kaç parça kontrol edeceğini ve kabul/ret sınırlarını kendisi gösterir.", "O sayıda parçayı kontrol et. Bulduğun her hatayı listeden seçerek ekle (sökük dikiş, dikiş hatası, leke…); sınıfı (kritik, majör, minör) kendisi önerilir. Hatanın yanındaki 📷 ile fotoğraf ekle; PDF raporda görünür.", "Portal KABUL veya RET der. Kaydet'e bas. Yönetici PDF raporunu indirir." ],
       read: "Kritik hatada sınır her zaman 0'dır (tek kritik hata bile RET). Majör ve minör için sınır AQL değerine göre gelir. Üç sınıftan biri bile sınırı aşarsa parti RET olur.",
-      ex: "3200 adetlik sipariş → kod harfi K → 125 parça kontrol edilir. Normal plan (AQL 2,5) → en fazla 7 majör ve en fazla 10 minör; hiç kritik hata olmamalı. 8 majör bulunursa (örnek: sökük dikiş + dikiş hatası) parti RET olur. AQL 4,0 (Gevşek) seçilseydi 80 parça kontrol edilir, majör 5 ve minör 7 hak olurdu; AQL 1,5 (Sıkı) seçilseydi 200 parça, majör 10 ve minör 14. AQL planını (2,5 Normal · 4,0 Gevşek · 1,5 Sıkı) muayeneye başlarken formdan seçersin; kabul / ret sınırları ekranda anında değişir, rapor da seçtiğin değerleri ve karar gerekçesini yazar. '📋 AQL planı tablosunu gör' düğmesi parti büyüklüğüne göre tüm planı (Normal, Gevşek, Sıkı) açar.",
+      ex: "3200 adetlik sipariş → kod harfi K → 125 parça kontrol edilir. Normal plan (AQL 2,5) → en fazla 7 majör ve en fazla 10 minör; hiç kritik hata olmamalı. 8 majör bulunursa (örnek: sökük dikiş + dikiş hatası) parti RET olur. AQL 4,0 (Gevşek) seçilseydi aynı 125 parça kontrol edilir, majör 10 ve minör 14 hak olurdu; AQL 1,5 (Sıkı) seçilseydi majör 5 ve minör 7. AQL planını (2,5 Normal · 4,0 Gevşek · 1,5 Sıkı) muayeneye başlarken formdan seçersin; kabul / ret sınırları ekranda anında değişir, rapor da seçtiğin değerleri ve karar gerekçesini yazar. '📋 AQL planı tablosunu gör' düğmesi parti büyüklüğüne göre tüm planı (Normal, Gevşek, Sıkı) açar.",
       link: "RET çıkan parti için Şikâyet ve 8D kaydı açıp nedenini araştırabilirsin. Hat hata oranını DHU / RFT'den izleyebilirsin.",
       terms: [ [ "AQL", "Kabul edilebilir kalite düzeyi (%). Yaygın seçenekler 1,5 / 2,5 / 4,0; ayrıca 0,4 / 0,65 / 1,0 / 6,5. Küçük AQL daha sıkıdır: aynı numunede izin verilen hata sayısı azalır." ], [ "Kritik hata", "Güvenlik veya yasal risk taşıyan hata (kırık iğne, tehlikeli kimyasal). Hiç kabul edilmez." ], [ "Majör hata", "Müşterinin iade edebileceği, ürünü kullanılmaz veya satılmaz yapan hata (leke, yanlış ölçü, dikiş atlama)." ], [ "Minör hata", "Kullanımı etkilemeyen küçük görünüş hatası (ip ucu gibi)." ], [ "Numune (örnek)", "Partiden kontrol için çekilen parçalar." ], [ "Kabul (Ac) / Ret (Re) sayısı", "Bulunan hata sayısı Ac veya altındaysa kabul, Re ve üstündeyse ret." ], [ "Kod harfi", "Parti büyüklüğüne göre standart tablodaki satır; örnek sayısını belirler." ] ] },
     en: { short: "Takes a sample from a lot and counts defects to decide whether the lot is accepted or rejected.",
       what: "Instead of checking all 1000 shirts, a set number of pieces (the sample) is checked according to a standard table. If the defects found exceed the allowed limit, the lot is rejected; otherwise it is accepted.",
       why: "Checking every piece takes time and still misses defects. AQL decides fairly using an international standard (ISO 2859-1) and leaves a record you can show in customer audits.",
-      steps: [ "Press New Inspection and choose the type: Intermediate Inspection (between production stages), In-line Process Inspection (on the production line while work is running) or Final Inspection (finished goods).", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find by picking it from the list (open seam, stitching defect, stain…); its class (critical, major, minor) is suggested. Add a photo with 📷 next to the defect; it appears in the PDF report.", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
+      steps: [ "Press New Inspection and choose the type: Intermediate Inspection (between production stages), In-line Process Inspection (on the production line while work is running) or Final Inspection (finished goods). In-line inspection has no lot and no AQL: like the Sewing Process Control Form, enter the checked and defective quantity per time slot on each operation row; the rate, RFT and decision are calculated automatically, and the line is stopped for a critical defect or a rate over twice the target.", "Enter the style, order and lot size. The portal shows how many pieces to check and the accept/reject limits.", "Check that many pieces. Add every defect you find by picking it from the list (open seam, stitching defect, stain…); its class (critical, major, minor) is suggested. Add a photo with 📷 next to the defect; it appears in the PDF report.", "The portal says ACCEPT or REJECT. Press Save. An administrator can download the PDF report." ],
       read: "The limit for critical defects is always 0 (even one critical defect means REJECT). For major and minor the limit comes from the AQL value. If any one of the three classes exceeds its limit, the lot is REJECTED.",
-      ex: "An order of 3200 pieces → code letter K → check 125 pieces. Normal plan (AQL 2.5) → at most 7 major and at most 10 minor; no critical defects. If 8 major defects are found (e.g. open seam + stitching defect) the lot is REJECTED. With AQL 4.0 (Relaxed) 80 pieces would be checked with 5 major and 7 minor allowed; with AQL 1.5 (Tight) 200 pieces with 10 major and 14 minor. You choose the AQL plan (2.5 Normal · 4.0 Relaxed · 1.5 Tight) in the form when you start the inspection; the accept / reject limits change on screen immediately, and the report states your choices and the reason for the decision. The '📋 See the AQL plan table' button opens the whole plan (Normal, Relaxed, Tight) by lot size.",
+      ex: "An order of 3200 pieces → code letter K → check 125 pieces. Normal plan (AQL 2.5) → at most 7 major and at most 10 minor; no critical defects. If 8 major defects are found (e.g. open seam + stitching defect) the lot is REJECTED. With AQL 4.0 (Relaxed) the same 125 pieces would be checked with 10 major and 14 minor allowed; with AQL 1.5 (Tight) 5 major and 7 minor. You choose the AQL plan (2.5 Normal · 4.0 Relaxed · 1.5 Tight) in the form when you start the inspection; the accept / reject limits change on screen immediately, and the report states your choices and the reason for the decision. The '📋 See the AQL plan table' button opens the whole plan (Normal, Relaxed, Tight) by lot size.",
       link: "For a rejected lot you can open a Complaints and 8D record to investigate the cause. Follow the line's defect rate in DHU / RFT.",
       terms: [ [ "AQL", "Acceptable Quality Level (%). Common choices are 1.5 / 2.5 / 4.0, and also 0.4 / 0.65 / 1.0 / 6.5. A smaller AQL is stricter: fewer defects are allowed in the same sample." ], [ "Critical defect", "A defect with a safety or legal risk (broken needle, hazardous chemical). Never accepted." ], [ "Major defect", "A defect the customer could return, making the product unusable or unsellable (stain, wrong size, skipped stitch)." ], [ "Minor defect", "A small cosmetic defect that does not affect use (loose thread)." ], [ "Sample", "The pieces drawn from the lot to be checked." ], [ "Accept (Ac) / Reject (Re) number", "If defects found are Ac or fewer the lot is accepted; Re or more it is rejected." ], [ "Code letter", "The row in the standard table for the lot size; it sets the sample size." ] ] },
     ar: { short: "بياخد عينة من الدفعة ويعد العيوب عشان يقرر الدفعة تتقبل ولا تترفض.",
       what: "بدل ما تفحص 1000 قميص كلهم، بتفحص عدد معين من القطع (العينة) حسب جدول قياسي. لو العيوب اللي لقيتها عدّت الحد المسموح الدفعة بتترفض، ولو لأ بتتقبل.",
       why: "فحص كل قطعة بياخد وقت ومع كده بيفوتك عيوب. AQL بيقرر بشكل عادل وبمعيار دولي (ISO 2859-1) وبيسيب سجل تقدر تورّيه في تدقيق العميل.",
-      steps: [ "اضغط فحص جديد واختار النوع: فحص وسيط (بين مراحل الإنتاج)، فحص العملية على الخط (أثناء التشغيل)، أو فحص نهائي (منتج خلصان).", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه بإنك تختاره من القايمة (درز مفتوح، عيب خياطة، بقعة…)؛ وفئته (حرج، رئيسي، ثانوي) بتتقترح لوحدها. ضيف صورة بـ 📷 جنب العيب؛ وبتظهر في تقرير PDF.", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
+      steps: [ "اضغط فحص جديد واختار النوع: فحص وسيط (بين مراحل الإنتاج)، فحص العملية على الخط (أثناء التشغيل)، أو فحص نهائي (منتج خلصان). فحص الخط مفيهوش دفعة ولا AQL: زي نموذج مراقبة عملية الخياطة بتكتب المفحوص والمعيب لكل ساعة في صف كل عملية؛ والنسبة وRFT والقرار بيتحسبوا لوحدهم، والخط بيتوقف لو فيه عيب حرج أو النسبة ضعف الهدف.", "اكتب الموديل والأوردر وحجم الدفعة. البوابة هتورّيك تفحص كام قطعة وحدود القبول والرفض.", "افحص العدد ده من القطع. ضيف كل عيب تلاقيه بإنك تختاره من القايمة (درز مفتوح، عيب خياطة، بقعة…)؛ وفئته (حرج، رئيسي، ثانوي) بتتقترح لوحدها. ضيف صورة بـ 📷 جنب العيب؛ وبتظهر في تقرير PDF.", "البوابة هتقول مقبول أو مرفوض. اضغط حفظ. المدير بينزّل تقرير PDF." ],
       read: "حد العيب الحرج دايماً 0 (عيب حرج واحد كفاية للرفض). في الرئيسي والثانوي الحد بيتحدد حسب قيمة AQL. لو فئة واحدة من التلاتة عدّت حدها الدفعة بتترفض.",
-      ex: "أوردر 3200 قطعة ← حرف الكود K ← افحص 125 قطعة. الخطة العادية (AQL 2.5) ← 7 عيوب رئيسية على الأكتر و10 عيوب ثانوية؛ ومفيش عيب حرج. لو ظهر 8 عيوب رئيسية (مثلاً درز مفتوح + عيب خياطة) الدفعة بتترفض. ولو اخترنا AQL 4.0 (مخفف) كان بيتفحص 80 قطعة والمسموح 5 رئيسي و7 ثانوي؛ ولو AQL 1.5 (مشدد) 200 قطعة و10 رئيسي و14 ثانوي. بتختار خطة AQL (2.5 عادي · 4.0 مخفف · 1.5 مشدد) من الفورم وانت بادئ الفحص؛ وحدود القبول / الرفض بتتغير على الشاشة فوراً، والتقرير بيكتب اختياراتك وسبب القرار. زرار '📋 شوف جدول خطة AQL' بيفتح الخطة كلها (عادي، مخفف، مشدد) حسب حجم الدفعة.",
+      ex: "أوردر 3200 قطعة ← حرف الكود K ← افحص 125 قطعة. الخطة العادية (AQL 2.5) ← 7 عيوب رئيسية على الأكتر و10 عيوب ثانوية؛ ومفيش عيب حرج. لو ظهر 8 عيوب رئيسية (مثلاً درز مفتوح + عيب خياطة) الدفعة بتترفض. ولو اخترنا AQL 4.0 (مخفف) كان بيتفحص نفس الـ125 قطعة والمسموح 10 رئيسي و14 ثانوي؛ ولو AQL 1.5 (مشدد) 5 رئيسي و7 ثانوي. بتختار خطة AQL (2.5 عادي · 4.0 مخفف · 1.5 مشدد) من الفورم وانت بادئ الفحص؛ وحدود القبول / الرفض بتتغير على الشاشة فوراً، والتقرير بيكتب اختياراتك وسبب القرار. زرار '📋 شوف جدول خطة AQL' بيفتح الخطة كلها (عادي، مخفف، مشدد) حسب حجم الدفعة.",
       link: "للدفعة المرفوضة افتح سجل شكوى و8D وابحث عن السبب. وتابع نسبة العيوب في الخط من DHU / RFT.",
       terms: [ [ "AQL", "مستوى الجودة المقبول (%). الاختيارات الشائعة 1.5 / 2.5 / 4.0، وكمان 0.4 / 0.65 / 1.0 / 6.5. AQL أصغر = أشد: عدد العيوب المسموح بيقل في نفس العينة." ], [ "عيب حرج", "عيب فيه خطر على السلامة أو قانوني (إبرة مكسورة، كيماويات خطرة). مبيتقبلش أبداً." ], [ "عيب رئيسي", "عيب العميل ممكن يرجّع بسببه، بيخلي المنتج مش صالح أو مش قابل للبيع (بقعة، مقاس غلط، غرزة مفقودة)." ], [ "عيب ثانوي", "عيب شكلي صغير مش بيأثر على الاستخدام (خيط زايد)." ], [ "العينة", "القطع اللي بتتسحب من الدفعة للفحص." ], [ "رقم القبول (Ac) / الرفض (Re)", "لو العيوب Ac أو أقل الدفعة تتقبل، ولو Re أو أكتر تترفض." ], [ "حرف الكود", "الصف في الجدول القياسي حسب حجم الدفعة؛ هو اللي بيحدد حجم العينة." ] ] }
   },
@@ -85982,13 +86127,13 @@ const _qcProdPhotoHtml = (it, map) => (it.prodPh && map && map[it.prodPh]) ? `<d
 let _qcFmOpen = false;
 const _qcPa = (n, c, p) => { if (p <= 0) return 1; if (p >= 1) return 0; const lf = [ 0 ]; for (let i = 1; i <= n; i++) lf[i] = lf[i - 1] + Math.log(i); let s = 0; for (let d = 0; d <= c && d <= n; d++) s += Math.exp(lf[n] - lf[d] - lf[n - d] + d * Math.log(p) + (n - d) * Math.log(1 - p)); return Math.min(1, s); };
 function _qcFormulaHtml(plan, lot) {
-  const f = _qcFmtAql, A = QC_PLAN_AQL[plan.level], pa = k => Math.round(_qcPa(plan.n, plan.ac[k], A / 100) * 1000) / 10;
+  const f = _qcFmtAql, A = QC_PLAN_AQL[plan.level], pa = k => Math.round(_qcPa(plan.n, plan.ac[k], plan.aql[k] / 100) * 1000) / 10;
   const rows = QC_LEVEL_LIST.map(e => { const r = QC_PLAN_TBL[e[0]][plan.band], on = e[0] === plan.level;
     return `<tr class="${on ? "on" : ""}"><td>${escHtml(currentLang === "en" ? e[2] : currentLang === "ar" ? e[3] : e[1])} · AQL ${f(QC_PLAN_AQL[e[0]])}</td><td>${r[0]}</td><td>${r[1]} / ${r[1] + 1}</td><td>${r[2]} / ${r[2] + 1}</td><td>${on ? "✔" : ""}</td></tr>`; }).join("");
   return `<details class="qc-formula" ${_qcFmOpen ? "open" : ""} ontoggle="_qcFmOpen = this.open"><summary>🧮 ${t3("Hesap: AQL planı tablosu (bu parti için)", "Calculation: the AQL plan table (for this lot)", "الحساب: جدول خطة AQL (للدفعة دي)")}</summary><div class="qc-formula-b">
     <ol><li>${t3("Parti", "Lot", "الدفعة")} <b>${lot}</b> → ${t3("parti aralığı", "lot range", "نطاق الدفعة")} <b>${QC_LOT_LBL[plan.band]}</b></li>
       <li>${t3("Plan", "Plan", "الخطة")}: <b>${_qcLvName(plan.level)} · AQL ${f(A)}</b> → ${t3("kontrol edilecek adet", "pieces to inspect", "عدد القطع للفحص")} <b>${plan.nStd}</b>${plan.full ? " (" + t3("parti numuneden küçük: %100 muayene", "lot is not larger than the sample: 100% inspection", "الدفعة أصغر من العينة: فحص 100%") + ")" : ""}</li>
-      <li>${t3("Majör", "Major", "رئيسي")}: ${t3("kabul", "accept", "قبول")} <b>${plan.ac.ma}</b>, ${t3("ret", "reject", "رفض")} ${plan.re.ma} · ${t3("Minör", "Minor", "ثانوي")}: ${t3("kabul", "accept", "قبول")} <b>${plan.ac.mi}</b>, ${t3("ret", "reject", "رفض")} ${plan.re.mi} · ${t3("Kritik", "Critical", "حرج")}: ${t3("kabul", "accept", "قبول")} <b>0</b>, ${t3("ret", "reject", "رفض")} 1</li>
+      <li>${t3("Majör", "Major", "رئيسي")} (AQL ${f(plan.aql.ma)}): ${t3("kabul", "accept", "قبول")} <b>${plan.ac.ma}</b>, ${t3("ret", "reject", "رفض")} ${plan.re.ma} · ${t3("Minör", "Minor", "ثانوي")} (AQL ${f(plan.aql.mi)}): ${t3("kabul", "accept", "قبول")} <b>${plan.ac.mi}</b>, ${t3("ret", "reject", "رفض")} ${plan.re.mi} · ${t3("Kritik", "Critical", "حرج")}: ${t3("kabul", "accept", "قبول")} <b>0</b>, ${t3("ret", "reject", "رفض")} 1</li>
       <li>${t3("Kabul olasılığı (parti tam AQL kadar hatalıysa)", "Acceptance probability (if the lot is exactly at the AQL)", "احتمال القبول (لو الدفعة على الـ AQL بالظبط)")}: ${t3("majör", "major", "رئيسي")} <b>%${pa("ma")}</b> · ${t3("minör", "minor", "ثانوي")} <b>%${pa("mi")}</b> <span class="ug-muted">(${t3("binom dağılımı", "binomial", "توزيع ذو الحدين")})</span></li></ol>
     <div class="ug-muted" style="margin:6px 0;">${t3("Bu parti aralığı için üç planın sayıları:", "The numbers of the three plans for this lot range:", "أرقام الخطط التلاتة لنطاق الدفعة ده:")}</div>
     <table class="qc-ftbl"><thead><tr><th>${t3("Plan", "Plan", "الخطة")}</th><th>${t3("Kontrol edilecek", "To inspect", "للفحص")}</th><th>${t3("Majör kabul / ret", "Major acc / rej", "رئيسي قبول / رفض")}</th><th>${t3("Minör kabul / ret", "Minor acc / rej", "ثانوي قبول / رفض")}</th><th>${t3("Seçili", "Selected", "المختار")}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -88393,7 +88538,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 23:51";
+const EMS_BUILD = "2026-11-28 23:56";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
