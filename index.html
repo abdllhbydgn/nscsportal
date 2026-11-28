@@ -85901,6 +85901,8 @@ QC_DEFECTS.push(
 const QC_DEFECT_CLS = [ "ma", "ma", "ma", "ma", "ma", "ma", "ma", "ma", "mi", "mi", "mi", "c", "ma", "ma", "mi", "mi", "ma", "mi", "mi", "ma", "ma", "mi" ];
 function qcDefPick(inp) {
   const v = String(inp.value || "").trim().toLocaleLowerCase(); if (!v) return;
+  const arcHit = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null;
+  if (arcHit && arcHit.g !== "kumas") { _qcArcAuto(inp, arcHit); return; }
   const i = QC_DEFECTS.findIndex(d => d.some(x => x.toLocaleLowerCase() === v));
   if (i < 0) { const a = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null; if (a && a.cls) { const w0 = inp.closest(".qc-dwrap"), s0 = w0 && w0.querySelector(".qc-dk"); if (s0) { s0.value = a.cls; qcCalc(); } } return; }
   if (!QC_DEFECT_CLS[i]) return;
@@ -86014,6 +86016,18 @@ function _qcArcFill() {
     const fill = (id, test) => { const dl = document.getElementById(id); if (!dl) return; dl.querySelectorAll("[data-arc]").forEach(o => o.remove()); dl.insertAdjacentHTML("beforeend", arc.filter(test).map(x => `<option data-arc="1" value="${escHtml(_qcArcLabel(x))}"></option>`).join("")); };
     fill("qc-def-list", x => x.g !== "kumas"); fill("qf-def-list", x => x.g === "kumas");
   });
+}
+// Hata adı listeden (arşiv) seçilince sınıf ve örnek fotoğraf otomatik gelir; başka hata seçilirse önceki otomatik fotoğraf değişir, elle eklenen fotoğraflara dokunulmaz
+function _qcArcAuto(inp, a) {
+  const w = inp.closest(".qc-dwrap"); if (!w) return;
+  const sel = w.querySelector(".qc-dk"); if (sel && a.cls) sel.value = a.cls;
+  const prev = w.dataset.arcPh || "";
+  if (w.dataset.arcKey === a.f && (prev || !a.f)) { qcCalc(); return; }
+  let ids = _qcPhIds(w); if (prev) { ids = ids.filter(x => x !== prev); delete _qcPend[prev]; w.dataset.arcPh = ""; }
+  w.dataset.arcKey = a.f || "";
+  _qcPhSet(w, ids); qcCalc();
+  if (!a.f || ids.length >= QC_PH_MAX) return;
+  _qcArcPhoto(a, d => { if (!d || !w.isConnected || w.dataset.arcKey !== a.f) return; const id = _qcId(); _qcPend[id] = d; w.dataset.arcPh = id; _qcPhSet(w, _qcPhIds(w).concat(id)); });
 }
 async function qcDefectArchive(grp) {
   await _qcArcLoad(); _qcArcQ = ""; _qcArcC = ""; _qcArcN = 48;
@@ -88357,7 +88371,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 23:25";
+const EMS_BUILD = "2026-11-28 23:27";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
