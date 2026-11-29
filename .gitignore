@@ -1,0 +1,6 @@
+# Depo herkese açıktır: müşteri belgeleri, işe alım ve imza dosyaları buraya konmaz
+_tmp/
+basvuru_listesi.md
+imza-*.png
+imza-*.png.png
+*.msg
