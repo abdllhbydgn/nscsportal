@@ -4409,6 +4409,11 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span data-i18n="nav_avans">Avans Talebi</span><span class="av-nav-bd" id="av-nav-bd" style="display:none"></span>
         <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
       </button>
+      <button class="side-nav-item" onclick="try{ openVisitor(); }catch(e){ console.error('Ziyaretçi Kayıt açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">🛂</span>
+        <span data-i18n="nav_visitor">Ziyaretçi Kayıt</span>
+        <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      </button>
       <button class="side-nav-item" onclick="try{ openQmsPage(); }catch(e){ console.error('Kalite Yönetim Sistemi açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">✅</span>
         <span data-i18n="nav_qms">Kalite Yönetim Sistemi</span>
@@ -4508,10 +4513,6 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
       <button class="side-nav-item" onclick="try{ openDocumentLibrary('risk'); }catch(e){ console.error('Üretim Risk Analizleri açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">⚠️</span>
         <span data-i18n="nav_risk_analyses">Üretim Risk Analizleri</span>
-      </button>
-      <button class="side-nav-item" onclick="try{ openVisitor(); }catch(e){ console.error('Ziyaretçi Kayıt açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
-        <span class="nav-emoji">🛂</span>
-        <span data-i18n="nav_visitor">Ziyaretçi Kayıt</span>
       </button>
       <button class="side-nav-item" onclick="try{ openDefs(); }catch(e){ console.error('Tanımlamalar açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">📖</span>
@@ -83659,11 +83660,13 @@ function _vzSave(ym) {
 }
 
 // ── Açma / kapama ──
+let _vzPinOk = false; // Ziyaretçi Kayıt şifresi (Avans ile aynı kapı)
 function openVisitor(tab) {
   if (!currentUserIsNamedAccount) {
     try { showEmsToast(t3("🔒 Ziyaretçi Kayıt için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Visitor Log.", "🔒 لازم تسجل دخول عشان تفتح سجل الزوار.")); showAdminLogin(); } catch (e) {}
     return;
   }
+  if (!_vzPinOk) { _avGate(() => { _vzPinOk = true; openVisitor(tab); }, t3("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار")); return; }
   if (tab) _vzUI.tab = tab;
   if (!_vzUI.day) _vzUI.day = _vzToday();
   if (!_vzUI.ym) _vzUI.ym = _vzYm(_vzToday());
@@ -83674,6 +83677,7 @@ function openVisitor(tab) {
   _vzRender();
 }
 function closeVisitor() {
+  _vzPinOk = false; // her açılışta şifre
   const m = document.getElementById("visitor-modal");
   if (m) m.classList.remove("open");
   document.querySelectorAll("[data-vz-dlg]").forEach(o => o.remove());
@@ -86819,10 +86823,10 @@ const _avIsOpen = () => { const m = document.getElementById("avans-modal"); retu
 const _AV_PIN_HASH = "3564b9e6600dd5bd737f7059bb29c1c1def8fbf6ad413066bbdd4f265eab00a8";
 let _avPinOk = false, _avFails = 0, _avLockUntil = 0;
 async function _avSha(x) { if (!(window.crypto && crypto.subtle)) return ""; const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)); return Array.from(new Uint8Array(b)).map(c => c.toString(16).padStart(2, "0")).join(""); }
-function _avGate(onOk) {
+function _avGate(onOk, title) {
   document.querySelectorAll("#av-gate").forEach(o => o.remove());
   const o = document.createElement("div"); o.id = "av-gate"; o.style.cssText = "position:fixed; inset:0; z-index:100000; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; padding:16px;";
-  o.innerHTML = `<div style="background:#fff; border-radius:16px; padding:22px; width:100%; max-width:340px; box-shadow:0 20px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit;"><div style="font-size:34px;">🔒</div><h3 style="margin:6px 0 4px; color:#1E293B;">${t3("Avans Talebi", "Advance Request", "طلب سلفة")}</h3><p style="margin:0 0 12px; font-size:13px; color:#64748B;">${t3("Girmek için şifreyi yazın.", "Enter the password to open.", "اكتب كلمة المرور عشان تدخل.")}</p><input id="av-gate-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="width:100%; box-sizing:border-box; padding:10px 12px; font-size:16px; border:1px solid #CBD5E1; border-radius:10px; text-align:center;"><div id="av-gate-err" style="min-height:18px; margin:6px 0; font-size:12px; font-weight:700; color:#DC2626;"></div><div style="display:flex; gap:8px; justify-content:center;"><button type="button" id="av-gate-ok" style="background:#1A3660; color:#fff; border:0; border-radius:10px; padding:9px 18px; font-weight:800; cursor:pointer;">${t3("Giriş", "Enter", "دخول")}</button><button type="button" id="av-gate-x" style="background:#F1F5F9; color:#334155; border:0; border-radius:10px; padding:9px 18px; font-weight:700; cursor:pointer;">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div></div>`;
+  o.innerHTML = `<div style="background:#fff; border-radius:16px; padding:22px; width:100%; max-width:340px; box-shadow:0 20px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit;"><div style="font-size:34px;">🔒</div><h3 style="margin:6px 0 4px; color:#1E293B;">${title || t3("Avans Talebi", "Advance Request", "طلب سلفة")}</h3><p style="margin:0 0 12px; font-size:13px; color:#64748B;">${t3("Girmek için şifreyi yazın.", "Enter the password to open.", "اكتب كلمة المرور عشان تدخل.")}</p><input id="av-gate-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="width:100%; box-sizing:border-box; padding:10px 12px; font-size:16px; border:1px solid #CBD5E1; border-radius:10px; text-align:center;"><div id="av-gate-err" style="min-height:18px; margin:6px 0; font-size:12px; font-weight:700; color:#DC2626;"></div><div style="display:flex; gap:8px; justify-content:center;"><button type="button" id="av-gate-ok" style="background:#1A3660; color:#fff; border:0; border-radius:10px; padding:9px 18px; font-weight:800; cursor:pointer;">${t3("Giriş", "Enter", "دخول")}</button><button type="button" id="av-gate-x" style="background:#F1F5F9; color:#334155; border:0; border-radius:10px; padding:9px 18px; font-weight:700; cursor:pointer;">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div></div>`;
   document.body.appendChild(o);
   const inp = o.querySelector("#av-gate-in"), err = o.querySelector("#av-gate-err");
   const close = () => o.remove();
@@ -88927,7 +88931,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 14:39";
+const EMS_BUILD = "2026-11-29 14:43";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
