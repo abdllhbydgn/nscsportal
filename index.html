@@ -71513,6 +71513,7 @@ function _extraBackupFields() {
     o.prodManualOverrides = prodManualOverrides;
   } catch (e) {}
   try { o.qmsRecords = qmsRecords; o.qmsDops = qmsDops; o.qmsDocStates = qmsDocStates; } catch (e) {}
+  try { if (typeof _avReady !== "undefined" && _avReady && _avIsAdmin()) o.advanceRequests = _avItems; } catch (e) {}
   try { if (typeof _trecLoaded !== "undefined" && _trecLoaded) o.trainingRecords = trainingRecords; } catch (e) {}
   try { if (typeof _mtReady !== "undefined" && _mtReady) o.meetingRecords = meetingRecords; } catch (e) {}
   try { if (typeof _urgeLoaded !== "undefined" && _urgeLoaded) { o.urgeProjects = urgeProjects; o.urgeSamples = urgeSamples; o.urgeTests = urgeTests; } } catch (e) {}
@@ -86709,7 +86710,7 @@ html[dir="rtl"] #av-alert-card { right: auto; left: 18px; }
 </div>
 <script id="avans-module">
 // ═══ AVANS TALEBİ — personel avans ister, yönetici portalda uyarı alır, onaylar ve imzalar; imzalı kurumsal form alıcıya e-postayla gider (16.11.2026) ═══
-// Veri: bulutta tek "advances" belgesi (items: talepler, settings: alıcı adı/adresi). Alıcı adresi koda gömülmez; yönetici ilk gönderimde bir kez girer.
+// Veri (29.11.2026'dan beri): her talep ayrı belge ems_advances/{id}; alıcı ayarı ems_private/avansSettings; eski tek belge "advances" yalnız taşıma için okunur. Alıcı adresi koda gömülmez; yönetici ilk gönderimde bir kez girer.
 // Yetki: giriş yapmış personel yalnız KENDİ taleplerini görür/yazar; yönetici hepsini görür, onaylar/reddeder. E-posta siteden otomatik gitmez: PDF iner + Outlook taslağı açılır (ya da PDF ekli .eml taslağı).
 // Data: single cloud doc "advances" (items + settings). The recipient address is not hard-coded; the admin enters it once. Staff see only their own requests; the admin sees all, approves/rejects.
 let _avItems = [], _avSettings = { toName: "Wael Ezzeldien", toEmail: "", ccEmail: "" }, _avSetDirty = false;
@@ -86756,25 +86757,83 @@ function _avSeen() { try { return new Set(JSON.parse(localStorage.getItem(_AV_SE
 function _avMarkSeen() { try { localStorage.setItem(_AV_SEEN, JSON.stringify(Array.from(new Set(_avItems.map(x => x.id))).slice(-400))); } catch (e) {} }
 
 // ── Bulut ──
+// Her talep AYRI belgede (ems_advances/{id}): personel yalnız kendi belgelerini (byUid == kendi uid) okur/yazar, yönetici hepsini; Firestore kuralı bunu zorlar (29.11.2026).
+// Alıcı ayarı yalnız yönetici belgesinde (ems_private/avansSettings). Eski tek belge (ems_csr/advances) yönetici ilk girişinde bir kez bu yapıya taşınır; eski belge yedek olarak kalır.
+// Each request lives in its OWN document (ems_advances/{id}); staff read/write only their own (byUid == own uid), the admin everything; enforced by Firestore rules.
+const _AV_COL = "ems_advances";
+let _avSynced = {}, _avMigrating = false;
+const _avUid = () => { try { return fbAuth && fbAuth.currentUser ? fbAuth.currentUser.uid : ""; } catch (e) { return ""; } };
+const _avStable = o => Array.isArray(o) ? "[" + o.map(_avStable).join(",") + "]" : (o && typeof o === "object") ? "{" + Object.keys(o).sort().filter(k => o[k] !== undefined).map(k => JSON.stringify(k) + ":" + _avStable(o[k])).join(",") + "}" : JSON.stringify(o === undefined ? null : o);
 function _avWatch() {
   if (_avWatching) return;
   if (!(FIREBASE_ENABLED && fbDb)) { _avReady = true; return; }
+  const uid = _avUid(); if (!uid) return;
   _avWatching = true;
-  fbDb.collection("ems_csr").doc(_AV_DOC).onSnapshot(snap => {
-    const d = snap.exists ? snap.data() : {}, prev = _avItems, first = !_avReady;
-    _avItems = Array.isArray(d.items) ? d.items : [];
-    if (d.settings && typeof d.settings === "object" && !_avSetDirty) _avSettings = Object.assign({ toName: "Wael Ezzeldien", toEmail: "", ccEmail: "" }, d.settings);
-    _snapshotBaseline(_AV_DOC, _avItems);
+  const admin = _avIsAdmin();
+  const q = admin ? fbDb.collection(_AV_COL) : fbDb.collection(_AV_COL).where("byUid", "==", uid);
+  q.onSnapshot(snap => {
+    const prev = _avItems, first = !_avReady, list = [];
+    _avSynced = {};
+    snap.forEach(d => { const x = Object.assign({}, d.data()); x.id = x.id || d.id; list.push(x); _avSynced[x.id] = _avStable(x); });
+    list.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+    _avItems = list;
     _avReady = true;
     try { _avOnChange(prev, first); } catch (e) { console.error("[Avans]", e); }
-  }, err => { _avWatching = false; console.error("Firestore okuma hatası (advances):", err); });
+    if (admin && first) _avMigrateOld();
+  }, err => { _avWatching = false; console.error("Firestore okuma hatası (" + _AV_COL + "):", err); });
+  if (admin) {
+    fbDb.collection("ems_private").doc("avansSettings").onSnapshot(snap => {
+      const d = snap.exists ? snap.data() : null;
+      if (d && typeof d === "object" && !_avSetDirty) { _avSettings = Object.assign({ toName: "Wael Ezzeldien", toEmail: "", ccEmail: "" }, d); try { if (_avIsOpen() && !document.querySelector("[data-av-dlg]")) _avRender(true); } catch (e) {} }
+    }, err => console.warn("Firestore okuma hatası (avansSettings):", err));
+  }
 }
-function _avSave() {
-  if (!(FIREBASE_ENABLED && fbDb)) return Promise.resolve(true);
-  if (!_avReady) { showEmsToast(t3("⏳ Veriler buluttan yükleniyor; birkaç saniye sonra tekrar deneyin.", "⏳ Data is loading from the cloud; try again in a few seconds.", "⏳ البيانات بتتحمل من السحابة؛ جرّب كمان كام ثانية.")); return Promise.resolve(false); }
-  if (!_avOk()) return Promise.resolve(false);
-  const setMine = _avSetDirty, mine = _avItems, set = _avSettings;
-  return _transactionalMergeSave(_AV_DOC, cloud => ({ items: _mergeArrayById(cloud.items, mine, _cloudBaselines[_AV_DOC]), settings: setMine ? set : (cloud.settings || set), ..._saveMeta() }));
+// Yönetici: eski tek belgedeki talepleri bir kez yeni yapıya taşır (kullanıcıyı e-postayla uid'ye eşler; eşleşmeyen talepleri yalnız yönetici görür)
+async function _avMigrateOld() {
+  if (_avMigrating || !_avIsAdmin() || !(FIREBASE_ENABLED && fbDb)) return;
+  _avMigrating = true;
+  try {
+    const mk = await fbDb.collection("ems_private").doc("avansMigration").get();
+    if (mk.exists) return;
+    const old = await fbDb.collection("ems_csr").doc(_AV_DOC).get();
+    const od = old.exists ? (old.data() || {}) : {}, items = Array.isArray(od.items) ? od.items : [];
+    let moved = 0, unmatched = 0;
+    if (items.length) {
+      const map = {}; const us = await fbDb.collection("users").get(); us.forEach(d => { const m = String((d.data() || {}).email || "").toLowerCase(); if (m) map[m] = d.id; });
+      const have = new Set(_avItems.map(x => x.id));
+      for (const x of items) {
+        if (!x || !x.id || have.has(x.id)) continue;
+        const o = Object.assign({}, x, { byUid: map[String(x.by || "").toLowerCase()] || "" });
+        if (!o.byUid) unmatched++;
+        await fbDb.collection(_AV_COL).doc(o.id).set(o); moved++;
+      }
+    }
+    if (od.settings && typeof od.settings === "object") { const cur = await fbDb.collection("ems_private").doc("avansSettings").get(); if (!cur.exists) await fbDb.collection("ems_private").doc("avansSettings").set(od.settings); }
+    await fbDb.collection("ems_private").doc("avansMigration").set({ at: new Date().toISOString(), moved: moved, unmatched: unmatched, total: items.length });
+    if (moved) { try { showEmsToast("✅ " + t3("Avans talepleri yeni güvenli yapıya taşındı: ", "Advance requests moved to the new secure structure: ", "طلبات السلفة اتنقلت للهيكل الآمن الجديد: ") + moved + (unmatched ? " (" + unmatched + " " + t3("kullanıcıyla eşleşmedi; yalnız yönetici görür", "not matched to a user; only the admin sees them", "مش مطابقة لمستخدم؛ المدير بس يشوفها") + ")" : ""), 9000, "#15803D"); } catch (e) {} }
+  } catch (e) { console.warn("[Avans] taşıma ertelendi:", e); }
+  finally { _avMigrating = false; }
+}
+// Değişen talepleri kendi belgelerine yazar (her talep ayrı belge; birbirini ezmez)
+async function _avSave() {
+  if (!(FIREBASE_ENABLED && fbDb)) return true;
+  if (!_avReady) { showEmsToast(t3("⏳ Veriler buluttan yükleniyor; birkaç saniye sonra tekrar deneyin.", "⏳ Data is loading from the cloud; try again in a few seconds.", "⏳ البيانات بتتحمل من السحابة؛ جرّب كمان كام ثانية.")); return false; }
+  if (!_avOk()) return false;
+  const uid = _avUid(); if (!uid) return false;
+  const jobs = [], done = [];
+  _avItems.forEach(x => {
+    const o = Object.assign({}, x);
+    if (!o.byUid && (!_avIsAdmin() || String(o.by || "").toLowerCase() === _avMe())) o.byUid = uid;
+    if (_avSynced[o.id] === _avStable(o)) return;
+    jobs.push(fbDb.collection(_AV_COL).doc(o.id).set(o)); done.push([x, o]);
+  });
+  if (_avSetDirty && _avIsAdmin()) jobs.push(fbDb.collection("ems_private").doc("avansSettings").set(_avSettings));
+  if (!jobs.length) return true;
+  try {
+    await Promise.all(jobs);
+    done.forEach(p => { if (p[1].byUid !== p[0].byUid) p[0].byUid = p[1].byUid; _avSynced[p[1].id] = _avStable(p[1]); });
+    return true;
+  } catch (e) { console.error("[Avans] kaydetme hatası:", e); return false; }
 }
 function avInit() {
   if (!currentUserIsNamedAccount) return;
@@ -86847,7 +86906,7 @@ function openAvans(tab) {
     try { showEmsToast(t3("🔒 Avans Talebi için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Advance Requests.", "🔒 لازم تسجل دخول عشان تفتح طلبات السلفة.")); } catch (e) {}
     return;
   }
-  if (!_avPinOk) { _avGate(() => { _avPinOk = true; openAvans(tab); }); return; }
+  if (_avIsAdmin() && !_avPinOk) { _avGate(() => { _avPinOk = true; openAvans(tab); }); return; }
   _avWatch();
   _avUI.tab = tab || (_avIsAdmin() ? (_avUI.tab && _avUI.tab !== "mine" ? _avUI.tab : "pending") : "mine");
   saveLastView("avans", { tab: _avUI.tab });
