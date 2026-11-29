@@ -41,6 +41,7 @@ const KEYS = [
   [ [ "Koli ağırlığı", "Carton weight", "وزن الكرتونة" ], [ "Dolu koli en çok 20 kg", "A full carton at most 20 kg", "الكرتونة المليانة أقصى 20 كجم" ] ],
   [ [ "Kayıt saklama", "Record retention", "حفظ السجلات" ], [ "Kumaş kontrol raporları, düğme / çakım çekme formları ve bozuk kesim bıçakları 6 ay", "Fabric inspection reports, button / snap pull forms and broken cutting blades 6 months", "تقارير فحص القماش ونماذج شد الأزرار / الكبسولات وسكاكين القص التالفة 6 شهور" ] ]
 ];
+const FOTO = JSON.parse(fs.readFileSync(__dirname + "/foto.json", "utf8"));
 const T = {
   title: [ "Üretim Kalite El Kitabı", "Production Quality Handbook", "كتيب جودة الإنتاج" ],
   sub: [ "Hazır giyim üretiminde bölüm bölüm kalite standartları", "Quality standards for every section of garment production", "معايير الجودة لكل قسم في إنتاج الملابس الجاهزة" ],
@@ -104,7 +105,7 @@ ol.st { margin: 0; padding-${rtl ? "right" : "left"}: 20px; }
 ol.st li { margin-bottom: 7px; break-inside: avoid; }
 .ref td { font-size: 10px; } .ref td:first-child { width: 22%; font-weight: 700; color: #1A3660; white-space: nowrap; }
 .note { margin: 10px 0; padding: 8px 12px; border: 1px solid #E2E8F0; border-${rtl ? "right" : "left"}: 4px solid #FF8000; background: #FFF7ED; border-radius: 6px; }
-.sig td { height: 34px; }
+.sig td { height: 34px; } .gal { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; } .gal figure { margin: 0; width: calc(33.3% - 6px); break-inside: avoid; } .gal img { width: 100%; height: 34mm; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; display: block; } .gal figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; line-height: 1.35; }
 .conf { margin-top: 18px; font-size: 9.5px; color: #64748B; }
 `;
   let h = `<!doctype html><html lang="${[ "tr", "en", "ar" ][L]}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(t("title"))}</title><style>${css}</style></head><body>`;
@@ -116,7 +117,7 @@ ol.st li { margin-bottom: 7px; break-inside: avoid; }
     const refs = REF[c.k] || [];
     h += `<section class="chap" id="c${i}"><div class="hd"><span class="no">${i + 1}</span><h2>${esc(c.t[L])}</h2></div><div class="ln"></div>
       <h3>${esc(t("stdH"))}</h3><ol class="st">${c.it.map(x => `<li>${esc(x[L])}</li>`).join("")}</ol>
-      <h3>${esc(t("refH"))}</h3>${refs.length ? `<table class="ref"><tbody>${refs.map(r => { const m = /^(\S+)\s+(.*)$/.exec(r); return `<tr><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="note">${esc(t("none"))}</div>`}</section>`;
+      ${(FOTO[c.k] || []).length ? `<div class="gal">${FOTO[c.k].map(f => `<figure><img src="file:///${(__dirname + "/foto/" + f[0] + ".jpg").replace(/\\/g, "/").replace(/ /g, "%20")}" alt=""><figcaption>${esc(f[1 + L])}</figcaption></figure>`).join("")}</div>` : ""}<h3>${esc(t("refH"))}</h3>${refs.length ? `<table class="ref"><tbody>${refs.map(r => { const m = /^(\S+)\s+(.*)$/.exec(r); return `<tr><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="note">${esc(t("none"))}</div>`}</section>`;
   });
   h += `<section class="chap" id="annA"><h2>${esc(t("annexA"))}</h2><table><thead><tr><th style="width:28%">${esc(t("colSubj"))}</th><th>${esc(t("colVal"))}</th></tr></thead><tbody>${KEYS.map(k => `<tr><td><b>${esc(k[0][L])}</b></td><td>${esc(k[1][L])}</td></tr>`).join("")}</tbody></table></section>`;
   const idx = {};

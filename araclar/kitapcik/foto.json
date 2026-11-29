@@ -1,0 +1,242 @@
+{
+ "kumas": [
+  [
+   "img_p11_2",
+   "Kumaş deposu: toplar paletli ve poşetli",
+   "Fabric store: rolls on pallets and in bags",
+   "مخزن القماش: الرولات على باليتات وفي أكياس"
+  ],
+  [
+   "img_p12_1",
+   "Adresli kumaş rafları",
+   "Addressed fabric shelves",
+   "رفوف القماش بالعناوين"
+  ],
+  [
+   "img_p12_2",
+   "Kumaş kontrol makinesi",
+   "Fabric inspection machine",
+   "ماكينة فحص القماش"
+  ],
+  [
+   "img_p15_3",
+   "Gramaj numune kesici",
+   "GSM sample cutter",
+   "قاطع عينات الجرامات"
+  ],
+  [
+   "img_p17_1",
+   "Işık kabini",
+   "Light cabinet",
+   "كابينة الإضاءة"
+  ],
+  [
+   "img_p17_2",
+   "Hue testi kiti",
+   "Hue test kit",
+   "طقم اختبار Hue"
+  ]
+ ],
+ "aks": [
+  [
+   "img_p20_1",
+   "Fermuarlar",
+   "Zips",
+   "السوست"
+  ],
+  [
+   "img_p20_5",
+   "Dijital kumpas",
+   "Digital calliper",
+   "القدمة الرقمية"
+  ],
+  [
+   "img_p21_1",
+   "Dikiş iplikleri",
+   "Sewing threads",
+   "خيوط الخياطة"
+  ],
+  [
+   "img_p21_2",
+   "Ürün poşeti",
+   "Product bag",
+   "كيس المنتج"
+  ],
+  [
+   "img_p21_4",
+   "Şerit ve elastikler",
+   "Tapes and elastics",
+   "الأشرطة والأستيك"
+  ]
+ ],
+ "pastal": [
+  [
+   "img_p23_1",
+   "Pastal çizim makinesi (plotter)",
+   "Marker plotter",
+   "راسمة الماركر (بلوتر)"
+  ],
+  [
+   "img_p23_4",
+   "Fit numuneleri için cansız manken",
+   "Dummy for fit samples",
+   "مانيكان لعينات المقاس"
+  ]
+ ],
+ "kesim": [
+  [
+   "img_p24_1",
+   "Kumaş açma ve dinlendirme makinesi",
+   "Fabric spreading and relaxing machine",
+   "ماكينة فرد القماش وتريّحه"
+  ],
+  [
+   "img_p24_2",
+   "Kumaş dinlendirme rafları",
+   "Fabric relaxing racks",
+   "رفوف تريّح القماش"
+  ],
+  [
+   "img_p25_2",
+   "Çelik eldivenle kesim",
+   "Cutting with a steel glove",
+   "القص بجوانتي صلب"
+  ]
+ ],
+ "tela": [
+  [
+   "img_p26_3",
+   "Tela (yapıştırma) makinesi",
+   "Fusing machine",
+   "ماكينة الفيوزينج"
+  ],
+  [
+   "img_p26_1",
+   "Isı çubuğu: termal kâğıt okuması",
+   "Heat bar: thermal paper reading",
+   "شريط الحرارة: قراءة الورقة الحرارية"
+  ]
+ ],
+ "dikim": [
+  [
+   "img_p27_3",
+   "Dikim bandı: panolar ve onaylı numune",
+   "Sewing line: boards and approved sample",
+   "خط الخياطة: اللوحات والعينة المعتمدة"
+  ],
+  [
+   "img_p27_4",
+   "Hat çalışma masası",
+   "Line work table",
+   "ترابيزة شغل الخط"
+  ]
+ ],
+ "igne": [
+  [
+   "img_p32_1",
+   "Manyetik paspas",
+   "Magnetic sweeper",
+   "ممسحة مغناطيسية"
+  ],
+  [
+   "img_p32_2",
+   "İğne saklama kutusu",
+   "Needle storage box",
+   "صندوق حفظ الإبر"
+  ]
+ ],
+ "dugme": [
+  [
+   "img_p33_2",
+   "Düğme dikim makinesi",
+   "Button-sewing machine",
+   "ماكينة خياطة الأزرار"
+  ],
+  [
+   "img_p34_1",
+   "Düğme çekme testi",
+   "Button pull test",
+   "اختبار شد الزرار"
+  ]
+ ],
+ "kk": [
+  [
+   "img_p36_2",
+   "Hata türüne göre ayrılmış tamir sepetleri",
+   "Repair baskets separated by defect type",
+   "سلال التصليح مفصولة حسب نوع العيب"
+  ]
+ ],
+ "utu": [
+  [
+   "img_p37_2",
+   "Teflon tabanlı ütü",
+   "Iron with a Teflon sole",
+   "مكواة بقاعدة تيفلون"
+  ]
+ ],
+ "paket": [
+  [
+   "img_p38_1",
+   "Fiyat kartı ve etiket kontrolü",
+   "Price tag and label check",
+   "فحص كارت السعر والليبل"
+  ],
+  [
+   "img_p38_3",
+   "Etiket ve aksesuar rafları",
+   "Label and trim shelves",
+   "رفوف الليبلات والإكسسوارات"
+  ]
+ ],
+ "metal": [
+  [
+   "img_p39_3",
+   "Metal dedektör",
+   "Metal detector",
+   "كاشف المعادن"
+  ],
+  [
+   "img_p41_1",
+   "El dedektörüyle arama",
+   "Search with a hand detector",
+   "البحث بكاشف يدوي"
+  ],
+  [
+   "img_p41_3",
+   "Karantina kutusu",
+   "Quarantine box",
+   "صندوق الحجر"
+  ]
+ ],
+ "arind": [
+  [
+   "img_p42_1",
+   "Metalden arındırılmış bölge girişi",
+   "Entrance of the metal-free zone",
+   "مدخل المنطقة الخالية من المعادن"
+  ]
+ ],
+ "insp": [
+  [
+   "img_p44_1",
+   "Muayene odası ve ışıklı masalar",
+   "Inspection room and lit tables",
+   "غرفة الفحص والترابيزات المضيئة"
+  ],
+  [
+   "img_p45_2",
+   "Çelik cetvel (mezura kontrolü)",
+   "Steel ruler (tape measure check)",
+   "مسطرة صلب (فحص المتر)"
+  ]
+ ],
+ "leke": [
+  [
+   "img_p47_1",
+   "Göz yıkama solüsyonu",
+   "Eye-wash solution",
+   "محلول غسيل العين"
+  ]
+ ]
+}
