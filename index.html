@@ -3481,6 +3481,8 @@ body.ems-shell-on .modal-overlay:not(#site-announcement-popup):not(#viewer-welco
   #ems-topbar .etb-crumbs a, #ems-topbar .etb-crumbs .sep, #ems-topbar #header-date-badge { display: none !important; }
 }
 body.ems-shell-on .qa-dept-overlay-header { display: none !important; }
+body.ems-shell-on.ahub-on #avans-modal .qa-dept-overlay-header { display: grid !important; }
+@media (max-width: 760px) { #avans-modal .qa-dept-overlay-header { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 10px; gap: 6px; } #avans-modal .qa-dept-overlay-logo { display: none; } #avans-modal .qa-dept-overlay-header-title { font-size: 14px; letter-spacing: .05em; text-align: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #avans-modal .qa-dept-overlay-close { width: 36px; height: 36px; flex: none; } }
 body.ems-shell-on .qa-dept-overlay-body { padding-top: 6px; }
 body.ems-shell-on .sidebar-toggle-btn { top: 16px !important; right: 12px !important; width: 30px; height: 30px; background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.28) !important; box-shadow: none !important; }
 html[dir="rtl"] body.ems-shell-on .sidebar-toggle-btn { right: auto !important; left: 12px !important; }
@@ -86692,6 +86694,8 @@ html[dir="rtl"] #av-alert-card { right: auto; left: 18px; }
     <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS - Sürdürülebilirlik ve Kalite Yönetim Sistemleri" class="qa-dept-overlay-logo" onclick="closeAvans(); goHome();" role="button" tabindex="0">
     <div class="qa-dept-overlay-header-title" id="avans-title">AVANS TALEBİ</div>
     <div style="display:flex; align-items:center; gap:10px; justify-self:end; position:relative; z-index:1;">
+      <button class="qa-dept-overlay-close" type="button" onclick="avNavBack()" title="Geri / Back" aria-label="Geri / Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button class="qa-dept-overlay-close" type="button" onclick="history.forward()" title="İleri / Forward" aria-label="İleri / Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
       <button class="qa-dept-overlay-close" onclick="closeAvans(); goHome();" data-i18n-attr="title:btn_home" title="Anasayfa / Home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       </button>
@@ -86847,6 +86851,8 @@ function openAvans(tab) {
   if (_avIsAdmin()) { _avMarkSeen(); _avAlertCardOff(); }
   _avRender();
 }
+// Geri: Yönetim Merkezi'nden açıldıysa merkeze döner; değilse tarayıcı geçmişinde bir önceki ekrana (29.11.2026)
+function avNavBack() { const h = document.getElementById("admin-hub-modal"); if (h && h.classList.contains("open")) { closeAvans(); return; } if (history.length > 1) history.back(); else { closeAvans(); try { goHome(); } catch (e) {} } }
 function closeAvans() {
   _avPinOk = false; // her açılışta şifre
   const m = document.getElementById("avans-modal");
@@ -88921,7 +88927,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 14:34";
+const EMS_BUILD = "2026-11-29 14:39";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
