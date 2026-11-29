@@ -56,3 +56,4 @@
 - Band İçi Proses Kontrol (trafik ışığı): saatte 7 parça, hücre rengi yeşil/sarı/kırmızı, satır kartı, hat kararı, öneri (30 dk'da bir kontrol, makine durdurma), PDF ve Excel.
 - Band içi form: geniş pencere, 10 saat dilimi birden görünür.
 - AQL ve band içi form: Sorumlu alanı (kart, PDF, Excel); Tedarikçi veya Bölüm alanında örnek.
+- Band içi form: hücrede '7 kontrol' + 'Hatalı?' seçimi; 65 satıra kadar; eşit saat sütunları.
