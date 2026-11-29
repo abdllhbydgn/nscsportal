@@ -71,6 +71,18 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /ems_advances/{reqId} {
+      // Avans talepleri (29.11.2026): her talep ayrı belge. Personel yalnız KENDİ taleplerini görür, açar ve (bekleyenken) iptal eder;
+      // onay / ret ve diğer her şey yalnız yöneticide. Belgedeki byUid, talebi açan kişinin uid'sidir.
+      allow read: if isAdmin() || (isApprovedNonAdmin() && resource.data.byUid == request.auth.uid);
+      allow create: if isAdmin()
+        || (isApprovedNonAdmin() && request.resource.data.byUid == request.auth.uid && request.resource.data.status == 'pending');
+      allow update: if isAdmin()
+        || (isApprovedNonAdmin() && resource.data.byUid == request.auth.uid && resource.data.status == 'pending'
+            && request.resource.data.byUid == request.auth.uid && request.resource.data.status in ['pending', 'cancelled']);
+      allow delete: if isAdmin();
+    }
+
     match /ems_private/{document=**} {
       // Gelir & Gider: yalnızca yönetici okuyup yazabilir
       allow read, write: if isAdmin();
