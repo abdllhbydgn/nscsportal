@@ -83962,7 +83962,7 @@ async function vzDownloadXlsx() {
 .qf-roll { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
 .qf-roll.bad { background: #FEF2F2; border-color: #FCA5A5; }
 .qf-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 38px; gap: 8px; align-items: end; }
-.qf-cnts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.qf-cnts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
 .qf-c { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 800; color: #64748B; }
 .qf-roll .ug-in { width: 100%; box-sizing: border-box; }
 .qf-res { margin-top: 8px; font-size: 13px; color: #334155; }
@@ -84628,12 +84628,11 @@ function qcDelete(id) {
 
 // ═══ KUMAŞ KONTROL (4 PUAN SİSTEMİ) — top kumaş muayenesi (28.11.2026) ═══
 // Yöntem: ASTM D5430 / 4 puan. Hata boyuna göre puanlanır: 1 = 7,5 cm'ye kadar; 2 = 7,5–15 cm; 3 = 15–23 cm; 4 = 23 cm üstü (delik: 2,5 cm'ye kadar 2, üstü 4).
-// Hesap: 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç). Sınır (varsayılan 40) tek top ve parti ortalaması için uygulanır.
+// Hesap: 100 m² başına puan = toplam puan × 3600 / (boy yd × en inç). Sınır (varsayılan 40) tek top ve parti ortalaması için uygulanır.
 // Veri: bulutta AYLIK belgeler "qc_fab_YYYY_MM" (alan: items). Yetki: "qc" kapsamı veya yönetici; SİLME yalnız yönetici.
-// Method: ASTM D5430 four-point system. Points per 100 sq yd = total points × 3600 / (length yd × width in). Data: monthly docs "qc_fab_YYYY_MM" (field: items).
+// Method: ASTM D5430 four-point system. Points per 100 m² = total points × 3600 / (length yd × width in). Data: monthly docs "qc_fab_YYYY_MM" (field: items).
 const _QF_LS = "ems_qcf_v1";
 const _qfByMonth = {}, _qfReady = {}, _qfWatching = {};
-const QF_LIMIT = 40;
 const _qfDocId = ym => "qc_fab_" + ym;
 const _qfAll = () => Object.keys(_qfByMonth).reduce((a, k) => a.concat(_qfByMonth[k] || []), []);
 const _qfFind = id => _qfAll().find(v => v.id === id);
@@ -84662,19 +84661,29 @@ function _qfSave(ym) {
   const docId = _qfDocId(ym);
   return _transactionalMergeSave(docId, cloud => ({ items: _mergeArrayById(cloud.items, _qfByMonth[ym] || [], _cloudBaselines[docId]), ..._saveMeta() }));
 }
-// Bir top: boy (m), en (cm), 1-2-3-4 puanlık hata adetleri → puan ve 100 yd² başına puan
-function _qfRoll(r, limit) {
-  const p = r.p || [ 0, 0, 0, 0 ];
-  const pts = (p[0] || 0) * 1 + (p[1] || 0) * 2 + (p[2] || 0) * 3 + (p[3] || 0) * 4;
-  const area = (r.len / 0.9144) * (r.w / 2.54); // yd × inç
-  const pts100 = area > 0 ? pts * 3600 / area : 0;
-  return { pts: pts, area: area, pts100: pts100, fail: area > 0 && pts100 > limit };
+// ═══ KUMAŞ KONTROL — 4 PUAN SİSTEMİ (ASTM D5430), profesyonel sürüm (29.11.2026) ═══
+// Puanlama hatanın TÜRÜNE değil EN UZUN boyutuna göre: 1 = 0–7,5 cm (≤3 inç) · 2 = 7,5–15 cm · 3 = 15–23 cm · 4 = 23 cm üzeri (>9 inç).
+// Kurallar: delik ve yırtık boyutuna bakılmaksızın 4 puan (bazı alıcılar 2,5 cm altı deliğe 2 puan tanır; bu durumda 2 puanlık sayıma yazın); tek bir lineer metrede ne kadar hata olursa olsun en çok 4 puan (alan tavanı: toplam ≤ 4 × boy m; metre bazlı fazlalık 'tavan düşümü' alanına yazılır);
+// kesintisiz devam eden hatada (abraj, çizgi, kenar bozukluğu) her metre 4 puan. 100 m² puanı = toplam puan × 10.000 / (top boyu m × kesilebilir en cm). 1 m² = 1,196 yd²; puan / 100 m² = puan / 100 m² × 0,836.
+// Kabul / red: tek top limiti (aşan top 2. kaliteye ayrılır) ve parti ortalaması limiti (aşarsa parti reddedilir). Profiller: Standart = tek top ≤ 48 (≈ 40 puan / 100 m²), parti ort. ≤ 33 (≈ 28 puan / 100 m²); Lüks / ihracat = tek top ≤ 28, parti ort. ≤ 20; Özel = elle.
+// Muayene istasyonu: masa 45–60° eğimli, üstten ve alttan D65 gün ışığı; akış hızı 15–20 m/dk; tansiyonsuz sarım; hata haritası ve renkli ok etiketi. Numune oranı: partinin en az %10'u; red yüksekse %20'ye veya %100'e çıkarılır.
+const QF_PROF = { std: { rlim: 48, llim: 33 }, lux: { rlim: 28, llim: 20 } };
+const QF_LIMIT = 48;
+const QF_STN = [ [ "Masa 45–60° eğimli; üstten ve alttan D65 gün ışığı", "Table tilted 45–60°; D65 daylight from above and below", "الترابيزة مايلة 45–60°؛ ضوء نهار D65 من فوق وتحت" ], [ "Kumaş akış hızı 15–20 m/dk", "Fabric speed 15–20 m/min", "سرعة القماش 15–20 م/د" ], [ "Tansiyonsuz (serbest) sarım", "Tension-free (relaxed) winding", "لف من غير شد" ], [ "Hata haritası ve renkli ok etiketi", "Defect map and coloured arrow tags", "خريطة العيوب وأسهم ملونة" ] ];
+// Bir top: boy (m), kesilebilir en (cm); 1-2-3-4 puanlık hata adetleri + delik / yırtık (4 puan) + devamlı hata metresi (4 puan / m) − tavan düşümü; toplam ≤ 4 × boy
+function _qfRoll(r, rlim) {
+  const p = r.p || [ 0, 0, 0, 0 ], raw = (p[0] || 0) * 1 + (p[1] || 0) * 2 + (p[2] || 0) * 3 + (p[3] || 0) * 4 + (r.h || 0) * 4 + (r.cm || 0) * 4;
+  const pts = Math.max(0, Math.min(raw - (r.adj || 0), 4 * (r.len || 0)));
+  const area = (r.len || 0) * (r.w || 0) / 100; // m²
+  const pts100 = area > 0 ? pts * 100 / area : 0;
+  const over = area > 0 && pts100 > rlim;
+  return { raw: raw, pts: pts, area: area, pts100: pts100, fail: over, grade: over ? 2 : 1 };
 }
-function _qfLot(rolls, limit) {
-  let pts = 0, area = 0, len = 0, failN = 0;
-  rolls.forEach(r => { const c = _qfRoll(r, limit); pts += c.pts; area += c.area; len += r.len; if (c.fail) failN++; });
-  const pts100 = area > 0 ? pts * 3600 / area : 0;
-  return { pts: pts, len: len, pts100: pts100, failRolls: failN, fail: area > 0 && pts100 > limit };
+function _qfLot(rolls, rlim, llim) {
+  let pts = 0, area = 0, len = 0, failN = 0, len2 = 0;
+  rolls.forEach(r => { const c = _qfRoll(r, rlim); pts += c.pts; area += c.area; len += r.len; if (c.fail) { failN++; len2 += r.len; } });
+  const pts100 = area > 0 ? pts * 100 / area : 0;
+  return { pts: pts, len: len, pts100: pts100, failRolls: failN, len2: len2, len1: len - len2, fail: area > 0 && pts100 > llim };
 }
 function _qfFabHtml() {
   if (_qcUI.s.on) return _qcSearchHtml("fab");
@@ -84686,14 +84695,14 @@ function _qfFabHtml() {
   let h = _qcHelpHtml("fab", all.length) + `<div class="qc-hero">${_qcCan() ? `<button type="button" class="qc-new" onclick="openQfForm()">＋ ${t3("Yeni Kumaş Kontrolü", "New Fabric Inspection", "فحص قماش جديد")}</button>` : ""}
     <div class="qc-mon"><button type="button" onclick="qcMonth(-1)" aria-label="‹">‹</button><b>${escHtml(_qcMonLbl(ym))}</b><button type="button" onclick="qcMonth(1)" aria-label="›">›</button></div>${_qcSearchBtn()}${_qcRepBtns("fab", _qcUI.dept, ym)}</div>`;
   if (!_qcCan()) h += `<div class="ug-muted" style="margin-bottom:12px;">🔒 ${t3("Kumaş kontrolü eklemek için yöneticiden \"Kalite Kontrol\" yetkisi isteyin. Kayıtları görebilirsiniz.", "Ask the administrator for the \"Quality Control\" permission to add fabric inspections. You can view records.", "اطلب من المدير صلاحية \"مراقبة الجودة\" عشان تضيف فحص قماش. تقدر تشوف السجلات.")}</div>`;
-  h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 yd²)", "Avg points (100 yd²)", "متوسط النقاط (100 يارد²)"), "#FF8000")}</div>`;
+  h += `<div class="qc-kpis">${kpi(all.length, t3("Parti", "Lots", "الدفعات"), "#1A3660")}${kpi(rolls, t3("Top", "Rolls", "الرولات"), "#0EA5E9")}${kpi(pass + " / " + fail, t3("Kabul / Ret", "Accepted / Rejected", "مقبول / مرفوض"), "#16A34A")}${kpi(_qfFmt(avg), t3("Ort. puan (100 m²)", "Avg points (100 m²)", "متوسط النقاط (100 م²)"), "#FF8000")}</div>`;
   if (!all.length) return h + `<div class="qc-empty">${t3("Bu ay için kumaş kontrol kaydı yok.", "No fabric inspection records for this month.", "مفيش سجلات فحص قماش للشهر ده.")}</div>`;
   h += `<div class="qc-list">${all.map(it => `<div class="qc-card ${it.fail ? "fail" : ""}" onclick="openQfForm('${it.id}')">
     <div class="qc-main"><h4>${escHtml(it.fabric || "—")}${it.po ? ` <span style="font-weight:600; color:#64748B;">· ${escHtml(it.po)}</span>` : ""}</h4>
       <small>📅 ${_qcDateLbl(it.date)}${it.supplier ? " · 🏭 " + escHtml(it.supplier) : ""} · 🧶 ${(it.rolls || []).length} ${t3("top", "rolls", "رول")}</small>
       <div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span class="qc-badge ${it.fail ? "fail" : "pass"}">${it.fail ? "❌ " + t3("RET", "REJECT", "مرفوض") : "✅ " + t3("KABUL", "ACCEPT", "مقبول")}</span>${it.failRolls ? `<span class="qc-badge fail">${it.failRolls} ${t3("top limit üstü", "rolls over limit", "رول فوق الحد")}</span>` : ""}</div></div>
     <div class="qc-nums">${t3("Toplam boy", "Total length", "إجمالي الطول")}<b>${_qfFmt(it.len || 0)} m</b></div>
-    <div class="qc-nums">${t3("Puan / 100 yd²", "Points / 100 yd²", "النقاط / 100 يارد²")}<b>${_qfFmt(it.pts100 || 0)} (${t3("sınır", "limit", "الحد")} ${it.limit || QF_LIMIT})</b></div>
+    <div class="qc-nums">${t3("Puan / 100 m²", "Points / 100 m²", "النقاط / 100 م²")}<b>${_qfFmt(it.pts100 || 0)} (${t3("sınır", "limit", "الحد")} ${it.limit || QF_LIMIT})</b></div>
   </div>`).join("")}</div>`;
   return h;
 }
@@ -84704,32 +84713,41 @@ function _qfRollRow(r, i) {
   const cnt = (n, v) => `<label class="qf-c"><span>${n} ${t3("puan", "pt", "نقطة")}</span>${num("qf-p" + n, v || 0, "0")}</label>`;
   return `<div class="qf-roll"><div class="qf-top"><input class="ug-in qf-no" value="${escHtml(r.no || "")}" placeholder="${escHtml(t3("Top no", "Roll no", "رقم الرول"))}" autocomplete="off">
     <label class="qf-c"><span>${t3("Boy (m)", "Length (m)", "الطول (م)")}</span>${num("qf-len", r.len, "0", "0.1")}</label>
-    <label class="qf-c"><span>${t3("En (cm)", "Width (cm)", "العرض (سم)")}</span>${num("qf-w", r.w, "0", "0.1")}</label>
+    <label class="qf-c"><span>${t3("Kesilebilir en (cm)", "Usable width (cm)", "العرض القابل للقص (سم)")}</span>${num("qf-w", r.w, "0", "0.1")}</label>
     <button type="button" class="ug-btn" onclick="this.closest('.qf-roll').remove(); qfCalc();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div>
-    <div class="qf-cnts">${cnt(1, p[0])}${cnt(2, p[1])}${cnt(3, p[2])}${cnt(4, p[3])}</div><div class="qf-res"></div></div>`;
+    <div class="qf-cnts">${cnt(1, p[0])}${cnt(2, p[1])}${cnt(3, p[2])}${cnt(4, p[3])}
+      <label class="qf-c"><span>${t3("Delik / yırtık (4 p)", "Hole / tear (4 pt)", "خرم / قطع (4 ن)")}</span>${num("qf-h", r.h || 0, "0")}</label>
+      <label class="qf-c"><span>${t3("Devamlı hata (m)", "Continuous (m)", "عيب متواصل (م)")}</span>${num("qf-cm", r.cm || 0, "0")}</label>
+      <label class="qf-c"><span>${t3("Tavan düşümü (puan)", "Cap deduction (pts)", "خصم السقف (نقاط)")}</span>${num("qf-adj", r.adj || 0, "0")}</label></div><div class="qf-res"></div></div>`;
 }
 function qfAddRoll() { const c = document.getElementById("qf-rolls"); if (!c) return; c.insertAdjacentHTML("beforeend", _qfRollRow()); qfCalc(); }
 function _qfReadRolls() {
   return Array.from(document.querySelectorAll("#qf-rolls .qf-roll")).map(e => ({
     no: e.querySelector(".qf-no").value.trim(), len: _qfNum(e.querySelector(".qf-len").value), w: _qfNum(e.querySelector(".qf-w").value),
-    p: [ 1, 2, 3, 4 ].map(n => Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-p" + n).value)))), el: e
+    p: [ 1, 2, 3, 4 ].map(n => Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-p" + n).value)))),
+    h: Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-h").value))), cm: Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-cm").value))), adj: Math.max(0, Math.floor(_qfNum(e.querySelector(".qf-adj").value))), el: e
   }));
 }
+// Kabul profili seçilince tek top ve parti limitleri dolar (Özel: elle)
+function qfProf() { const sel = document.getElementById("qf-prof"), pr = QF_PROF[sel.value]; if (pr) { document.getElementById("qf-rlim").value = pr.rlim; document.getElementById("qf-llim").value = pr.llim; } qfCalc(); }
 function qfCalc() {
   const box = document.getElementById("qf-sum"); if (!box) return null;
-  const limit = _qfNum(document.getElementById("qf-limit").value) || QF_LIMIT;
+  const rlim = _qfNum(document.getElementById("qf-rlim").value) || QF_PROF.std.rlim, llim = _qfNum(document.getElementById("qf-llim").value) || QF_PROF.std.llim, lotLen = _qfNum((document.getElementById("qf-lotlen") || {}).value);
   const rolls = _qfReadRolls();
-  rolls.forEach(r => { const c = _qfRoll(r, limit), res = r.el.querySelector(".qf-res"); r.el.classList.toggle("bad", c.fail); res.innerHTML = r.len > 0 && r.w > 0 ? `${t3("Puan", "Points", "النقاط")}: <b>${c.pts}</b> · ${t3("100 yd² başına", "per 100 yd²", "لكل 100 يارد²")}: <b>${_qfFmt(c.pts100)}</b> · ${c.fail ? "❌ " + t3("limit üstü", "over limit", "فوق الحد") : "✅ " + t3("uygun", "OK", "مطابق")}` : `<span class="ug-muted">${t3("Boy ve eni girin.", "Enter length and width.", "اكتب الطول والعرض.")}</span>`; });
+  rolls.forEach(r => { const c = _qfRoll(r, rlim), res = r.el.querySelector(".qf-res"); r.el.classList.toggle("bad", c.fail); res.innerHTML = r.len > 0 && r.w > 0 ? `${t3("Puan", "Points", "النقاط")}: <b>${c.pts}</b>${c.raw > c.pts ? ` <span class="ug-muted">(${t3("tavan", "cap", "السقف")}: ${c.raw} → ${c.pts})</span>` : ""} · ${t3("100 m² başına", "per 100 m²", "لكل 100 م²")}: <b>${_qfFmt(c.pts100)}</b> · ${c.fail ? "🟠 " + t3("2. KALİTE (limit üstü)", "2nd QUALITY (over limit)", "الدرجة التانية (فوق الحد)") : "🟢 " + t3("1. kalite", "1st quality", "الدرجة الأولى")}` : ""; });
   const valid = rolls.filter(r => r.len > 0 && r.w > 0);
-  if (!valid.length) { box.innerHTML = `<div class="ug-muted">${t3("En az bir top için boy ve en girin; sonuç otomatik hesaplanır.", "Enter length and width for at least one roll; the result is calculated automatically.", "اكتب الطول والعرض لرول واحد على الأقل؛ النتيجة بتتحسب لوحدها.")}</div>`; return null; }
-  const lot = _qfLot(valid, limit);
-  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Toplam boy", "Total length", "إجمالي الطول")}</small><b>${_qfFmt(lot.len)} m</b></div><div><small>${t3("Toplam puan", "Total points", "إجمالي النقاط")}</small><b>${lot.pts}</b></div><div class="${lot.fail ? "fail" : "pass"}"><small>${t3("Puan / 100 yd² (parti)", "Points / 100 yd² (lot)", "النقاط / 100 يارد² (الدفعة)")}</small><b>${_qfFmt(lot.pts100)}</b></div></div>
-    <div class="qc-verdict ${lot.fail ? "fail" : "pass"}">${lot.fail ? "❌ " + t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد") : "✅ " + t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد")}${lot.failRolls ? `<div style="font-weight:700; font-size:13px; margin-top:4px;">${lot.failRolls} ${t3("top tek başına limiti aşıyor", "roll(s) are over the limit on their own", "رول فوق الحد لوحده")}</div>` : ""}</div>`;
-  return { rolls: valid, lot: lot, limit: limit };
+  if (!valid.length) { box.innerHTML = `<div class="ug-muted">${t3("En az bir top için boy ve kesilebilir en girin; sonuç otomatik hesaplanır.", "Enter length and usable width for at least one roll; the result is calculated automatically.", "اكتب الطول والعرض القابل للقص لرول واحد على الأقل؛ النتيجة بتتحسب لوحدها.")}</div>`; return null; }
+  const lot = _qfLot(valid, rlim, llim), pct = lotLen > 0 ? lot.len * 100 / lotLen : null;
+  const samp = pct == null ? "" : `<div>${t3("Kontrol oranı", "Inspection rate", "نسبة الفحص")}: <b>%${_qfFmt(pct)}</b> ${pct < 10 ? "⚠ " + t3("(en az %10 olmalı)", "(must be at least 10%)", "(لازم 10% على الأقل)") : "✔"}${lot.fail || lot.failRolls * 3 >= valid.length ? ` · <b>${t3("Red / yüksek ret oranı: kontrol oranını %20'ye veya %100'e çıkarın.", "Reject / high rejection rate: raise the inspection rate to 20% or 100%.", "رفض / نسبة رفض عالية: ارفع نسبة الفحص لـ20% أو 100%.")}</b>` : ""}</div>`;
+  box.innerHTML = `<div class="qc-plan"><div><small>${t3("Toplam boy", "Total length", "إجمالي الطول")}</small><b>${_qfFmt(lot.len)} m</b><small>${valid.length} ${t3("top", "rolls", "رول")}</small></div><div><small>${t3("Toplam puan", "Total points", "إجمالي النقاط")}</small><b>${lot.pts}</b></div><div class="${lot.fail ? "fail" : "pass"}"><small>${t3("Puan / 100 m² (parti)", "Points / 100 m² (lot)", "النقاط / 100 م² (الدفعة)")}</small><b>${_qfFmt(lot.pts100)}</b><small>${t3("limit", "limit", "الحد")} ≤ ${_qfFmt(llim)} · ≈ ${_qfFmt(lot.pts100 * 0.836127)} / 100 yd²</small></div></div>
+    <div class="ug-muted" style="margin-bottom:6px;">${t3("100 m² puanı", "100 m² score", "نقاط 100 م²")} = ${lot.pts} × 10.000 / (${_qfFmt(lot.len)} m × ${_qfFmt(valid.reduce((a, r) => a + r.len * r.w, 0) / lot.len)} cm) = ${_qfFmt(lot.pts100)}</div>
+    <div class="qc-verdict ${lot.fail ? "fail" : "pass"}">${lot.fail ? "❌ " + t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد") : "✅ " + t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد")}</div>
+    <div class="qc-why"><div>🟢 ${t3("1. kalite", "1st quality", "الدرجة الأولى")}: <b>${_qfFmt(lot.len1)} m</b> · 🟠 ${t3("2. kalite (tek top limiti ≤ " + _qfFmt(rlim) + " aşan)", "2nd quality (over the single-roll limit ≤ " + _qfFmt(rlim) + ")", "الدرجة التانية (فوق حد الرول ≤ " + _qfFmt(rlim) + ")")}: <b>${lot.failRolls} ${t3("top", "rolls", "رول")} · ${_qfFmt(lot.len2)} m</b></div>${samp}</div>`;
+  return { rolls: valid, lot: lot, rlim: rlim, llim: llim, limit: llim, lotLen: lotLen, pct: pct };
 }
 function openQfForm(id, dept) {
   if (!_qcCan()) return;
-  const isNew = !id, v = isNew ? { date: _qcToday(), dept: dept || _qcUI.dept || "", limit: QF_LIMIT, rolls: [ null ] } : _qfFind(id);
+  const isNew = !id, v = isNew ? { date: _qcToday(), dept: dept || _qcUI.dept || "", prof: "std", rlim: QF_PROF.std.rlim, llim: QF_PROF.std.llim, stn: [], rolls: [ null ] } : _qfFind(id);
   if (!v) return;
   const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
   _qcDlg("qf", `<div class="ug-dlg-h"><h3>🧶 ${isNew ? t3("Yeni Kumaş Kontrolü (4 Puan)", "New Fabric Inspection (4-Point)", "فحص قماش جديد (4 نقاط)") : escHtml(v.fabric || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
@@ -84739,10 +84757,14 @@ function openQfForm(id, dept) {
       ${fld(t3("Kumaş / Ürün *", "Fabric / Article *", "القماش / الصنف *"), "qf-fabric", v.fabric, 'autocomplete="off"')}
       ${fld(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), "qf-supplier", v.supplier, 'autocomplete="off"')}
       ${fld(t3("Sipariş, Parti veya Renk", "Order, Batch or Colour", "الأوردر أو الدفعة أو اللون"), "qf-po", v.po, 'autocomplete="off"')}
-      <label>${t3("Limit (puan / 100 yd²)", "Limit (points / 100 yd²)", "الحد (نقاط / 100 يارد²)")}<input id="qf-limit" type="number" min="1" step="1" inputmode="numeric" class="ug-in" value="${v.limit || QF_LIMIT}" oninput="qfCalc()"></label>
+      <label>${t3("Kabul profili", "Acceptance profile", "ملف القبول")}<select id="qf-prof" class="ug-in" onchange="qfProf()"><option value="std" ${(v.prof || "std") === "std" ? "selected" : ""}>${t3("Standart (tek top ≤ 48 · parti ≤ 33)", "Standard (roll ≤ 48 · lot ≤ 33)", "قياسي (رول ≤ 48 · دفعة ≤ 33)")}</option><option value="lux" ${v.prof === "lux" ? "selected" : ""}>${t3("Lüks / ihracat (tek top ≤ 28 · parti ≤ 20)", "Luxury / export (roll ≤ 28 · lot ≤ 20)", "فاخر / تصدير (رول ≤ 28 · دفعة ≤ 20)")}</option><option value="custom" ${v.prof === "custom" ? "selected" : ""}>${t3("Özel (limitleri elle yazın)", "Custom (type the limits)", "مخصص (اكتب الحدود)")}</option></select></label>
+      <label>${t3("Tek top limiti (puan / 100 m²)", "Single-roll limit (points / 100 m²)", "حد الرول (نقاط / 100 م²)")}<input id="qf-rlim" type="number" min="1" step="0.1" inputmode="decimal" class="ug-in" value="${v.rlim || v.limit || QF_PROF.std.rlim}" oninput="qfCalc()"></label>
+      <label>${t3("Parti ortalaması limiti (puan / 100 m²)", "Lot average limit (points / 100 m²)", "حد متوسط الدفعة (نقاط / 100 م²)")}<input id="qf-llim" type="number" min="1" step="0.1" inputmode="decimal" class="ug-in" value="${v.llim || v.limit || QF_PROF.std.llim}" oninput="qfCalc()"></label>
+      <label>${t3("Partinin toplam boyu (m, isteğe bağlı)", "Total lot length (m, optional)", "الطول الكلي للدفعة (م، اختياري)")}<input id="qf-lotlen" type="number" min="0" step="1" inputmode="decimal" class="ug-in" value="${v.lotLen || ""}" oninput="qfCalc()"></label>
+      <div class="full"><div class="ug-lbl">🛠️ ${t3("Muayene istasyonu şartları", "Inspection station conditions", "شروط محطة الفحص")}</div><div class="ug-chips">${QF_STN.map((st, i) => `<label class="ug-pick"><input type="checkbox" class="qf-stn-i" ${v.stn && v.stn[i] ? "checked" : ""}><span>${escHtml(t3(st[0], st[1], st[2]))}</span></label>`).join("")}</div></div>
     </div>
     <div class="ug-sec"><h4>🧶 ${t3("Toplar", "Rolls", "الرولات")}</h4>
-      <div class="ug-muted" style="margin-bottom:8px;">${t3("Hata puanı: 1 = 7,5 cm'ye kadar · 2 = 7,5–15 cm · 3 = 15–23 cm · 4 = 23 cm üstü (delik: 2,5 cm'ye kadar 2, üstü 4). Her puanın hata adedini yazın.", "Defect points: 1 = up to 7.5 cm · 2 = 7.5–15 cm · 3 = 15–23 cm · 4 = over 23 cm (hole: up to 2.5 cm 2, larger 4). Enter how many defects of each point.", "نقاط العيب: 1 = لحد 7.5 سم · 2 = 7.5–15 سم · 3 = 15–23 سم · 4 = فوق 23 سم (الخرم: لحد 2.5 سم 2، أكبر 4). اكتب عدد العيوب لكل نقطة.")}</div>
+      <div class="ug-muted" style="margin-bottom:8px;">${t3("Her topta bulduğunuz hataları en uzun boyutuna göre puan sınıfına sayın (1 = 0–7,5 cm · 2 = 7,5–15 cm · 3 = 15–23 cm · 4 = 23 cm üzeri). Delik ve yırtığı 'Delik' alanına, kesintisiz devam eden hatanın metresini 'Devamlı hata' alanına yazın (her biri 4 puan). Bir metrede 4 puanı aşan fazlalığı 'Tavan düşümü'ne yazın.", "Count the defects found on each roll by point class from their longest dimension (1 = 0–7.5 cm · 2 = 7.5–15 cm · 3 = 15–23 cm · 4 = over 23 cm). Enter holes and tears in 'Hole' and the metres of a continuous defect in 'Continuous' (4 points each). Enter points above 4 in one metre in 'Cap deduction'.", "عدّ العيوب اللي لقيتها في كل رول حسب فئة النقاط من أطول بُعد (1 = 0–7.5 سم · 2 = 7.5–15 سم · 3 = 15–23 سم · 4 = أكتر من 23 سم). واكتب الخروم والقطوع في 'خرم' ومتر العيب المتواصل في 'متواصل' (4 نقاط لكل واحد). واكتب الزيادة فوق 4 نقاط في المتر في 'خصم السقف'.")}</div>
       <div id="qf-rolls">${(v.rolls || []).map(_qfRollRow).join("")}</div>
       <button type="button" class="ug-btn" onclick="qfAddRoll()">＋ ${t3("Top ekle", "Add roll", "إضافة رول")}</button></div>
     <div class="ug-sec"><h4>🔍 ${t3("Bulunan Hata Türleri", "Defect Types Found", "أنواع العيوب الموجودة")} <span class="ug-muted" style="font-weight:600;">(${t3("isteğe bağlı", "optional", "اختياري")})</span></h4>
@@ -84751,7 +84773,7 @@ function openQfForm(id, dept) {
       <button type="button" class="ug-btn" onclick="qfAddDef()">＋ ${t3("Hata türü ekle", "Add defect type", "إضافة نوع عيب")}</button> <button type="button" class="ug-btn" onclick="qcDefectArchive('kumas')">📚 ${t3("Arşivden seç", "Pick from the archive", "اختار من الأرشيف")}</button></div>
     <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qf-sum"></div></div>
     <div class="ug-sec"><label class="full">${t3("Not (hata türleri, renk farkı, vb.)", "Note (defect types, shade, etc.)", "ملاحظة (أنواع العيوب، فرق اللون، إلخ)")}<textarea id="qf-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
-      <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: 4 puan sistemi (ASTM D5430). 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç).", "Method: four-point system (ASTM D5430). Points per 100 sq yd = total points × 3600 / (length yd × width in).", "الطريقة: نظام الـ4 نقاط (ASTM D5430). النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة).")}</div>
+      <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: 4 puan sistemi (ASTM D5430). 100 m² puanı = toplam puan × 10.000 / (boy m × kesilebilir en cm). Sınırı aşan top 2. kaliteye ayrılır; parti ortalaması limiti aşarsa parti reddedilir.", "Method: four-point system (ASTM D5430). 100 m² score = total points × 10,000 / (length m × usable width cm). A roll over the limit is separated as 2nd quality; if the lot average is over the limit the lot is rejected.", "الطريقة: نظام الـ4 نقاط (ASTM D5430). نقاط 100 م² = إجمالي النقاط × 10,000 / (الطول م × العرض القابل للقص سم). الرول فوق الحد بينفصل كدرجة تانية؛ ولو متوسط الدفعة فوق الحد الدفعة بتترفض.")}</div>
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qfSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qfPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qfDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qfCalc();
@@ -84765,9 +84787,9 @@ function qfSaveForm(id) {
   if (!calc) { alert(t3("En az bir top için boy ve en girin.", "Enter length and width for at least one roll.", "اكتب الطول والعرض لرول واحد على الأقل.")); return; }
   const old = id ? _qfFind(id) : null;
   const me = fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "";
-  const rolls = calc.rolls.map(r => { const c = _qfRoll(r, calc.limit); return { no: r.no, len: r.len, w: r.w, p: r.p, pts: c.pts, pts100: Math.round(c.pts100 * 10) / 10, fail: c.fail }; });
+  const rolls = calc.rolls.map(r => { const c = _qfRoll(r, calc.rlim); return { no: r.no, len: r.len, w: r.w, p: r.p, h: r.h || 0, cm: r.cm || 0, adj: r.adj || 0, pts: c.pts, pts100: Math.round(c.pts100 * 10) / 10, fail: c.fail, grade: c.grade }; });
   const rec = Object.assign({}, old || { id: _qcId(), by: me, byName: currentUserName || "", at: new Date().toISOString() }, {
-    date: date, dept: _qcV("qf-dept"), fabric: fabric, supplier: _qcV("qf-supplier"), po: _qcV("qf-po"), limit: calc.limit, rolls: rolls, len: Math.round(calc.lot.len * 10) / 10, pts: calc.lot.pts,
+    date: date, dept: _qcV("qf-dept"), fabric: fabric, supplier: _qcV("qf-supplier"), po: _qcV("qf-po"), limit: calc.llim, rlim: calc.rlim, llim: calc.llim, u: "m2", prof: _qcV("qf-prof") || "std", lotLen: calc.lotLen || 0, stn: Array.from(document.querySelectorAll(".qf-stn-i")).map(x => x.checked), rolls: rolls, len: Math.round(calc.lot.len * 10) / 10, pts: calc.lot.pts,
     pts100: Math.round(calc.lot.pts100 * 10) / 10, failRolls: calc.lot.failRolls, fail: calc.lot.fail, note: _qcV("qf-note"), lang: currentLang, defs: _qfReadDefs()
   });
   if (old) rec.editedBy = me;
@@ -84836,7 +84858,7 @@ const _qcCell = (l, x) => `<td style="padding:8px 10px; border:1px solid #CBD5E1
 const _qcVerdictHtml = (fail, ok, bad) => `<div style="margin:14px 0; padding:14px; border-radius:10px; text-align:center; font-size:20px; font-weight:900; color:#fff; background:${_qcHex(!fail)};">${fail ? "❌ " + bad : "✅ " + ok}</div>`;
 const _qcOkTxt = ok => ok ? "✅ " + t3("KABUL", "ACCEPT", "مقبول") : "❌ " + t3("RET", "REJECT", "مرفوض");
 const _qcMethodTxt = tab => tab === "fab"
-  ? t3("Yöntem: 4 puan sistemi (ASTM D5430). Hata puanı: 1 = 7,5 cm'ye kadar, 2 = 7,5–15 cm, 3 = 15–23 cm, 4 = 23 cm üstü. 100 yd² başına puan = toplam puan × 3600 / (boy yd × en inç). Parti ortalaması alan ağırlıklıdır.", "Method: four-point system (ASTM D5430). Defect points: 1 = up to 7.5 cm, 2 = 7.5–15 cm, 3 = 15–23 cm, 4 = over 23 cm. Points per 100 sq yd = total points × 3600 / (length yd × width in). The lot average is area-weighted.", "الطريقة: نظام الـ4 نقاط (ASTM D5430). نقاط العيب: 1 = لحد 7.5 سم، 2 = 7.5–15 سم، 3 = 15–23 سم، 4 = فوق 23 سم. النقاط لكل 100 يارد² = إجمالي النقاط × 3600 / (الطول يارد × العرض بوصة). متوسط الدفعة موزون بالمساحة.")
+  ? t3("Yöntem: 4 puan sistemi (ASTM D5430). Hata en uzun boyutuna göre puanlanır: 1 = 0–7,5 cm, 2 = 7,5–15 cm, 3 = 15–23 cm, 4 = 23 cm üzeri; delik ve yırtık boyutuna bakılmadan 4 puandır. Bir metrede en çok 4 puan yazılır; kesintisiz devam eden hatada her metre 4 puandır. 100 m² puanı = toplam puan × 10.000 / (boy m × kesilebilir en cm). Tek top limitini aşan top 2. kaliteye ayrılır; parti ortalaması limiti aşarsa parti reddedilir.", "Method: four-point system (ASTM D5430). Defects are scored by their longest dimension: 1 = 0–7.5 cm, 2 = 7.5–15 cm, 3 = 15–23 cm, 4 = over 23 cm; a hole or tear is 4 points regardless of size. At most 4 points are written per metre; for a continuous defect every metre is 4 points. 100 m² score = total points × 10,000 / (length m × usable width cm). A roll over the single-roll limit is separated as 2nd quality; if the lot average is over the limit the lot is rejected.", "الطريقة: نظام الـ4 نقاط (ASTM D5430). العيوب بتتحاسب حسب أطول بُعد: 1 = 0–7.5 سم، 2 = 7.5–15 سم، 3 = 15–23 سم، 4 = أكتر من 23 سم؛ والخرم والقطع 4 نقاط مهما كان حجمه. بتتكتب أقصى 4 نقاط في المتر؛ والعيب المتواصل كل متر فيه 4 نقاط. نقاط 100 م² = إجمالي النقاط × 10,000 / (الطول م × العرض القابل للقص سم). الرول فوق حد الرول الواحد بينفصل كدرجة تانية؛ ولو متوسط الدفعة فوق الحد الدفعة بتترفض.")
   : t3("Yöntem: ISO 2859-1 (ANSI/ASQ Z1.4), tek örnekleme, normal muayene. Her muayenede seçilen sıkılık (Normal / Gevşek / Sıkı) ve AQL kaydedilir; numune ve kabul / ret sayıları EMS AQL planı tablosundan hesaplanır. Kritik hata için kabul sayısı 0'dır. Kabul: her sınıfta bulunan hata sayısı kabul sayısını aşmaz.", "Method: ISO 2859-1 (ANSI/ASQ Z1.4), single sampling, normal inspection. The severity (Normal / Relaxed / Tight) and AQL chosen for each inspection are recorded; the sample and accept / reject numbers come from the EMS AQL plan table. Critical defects: accept number 0. Accept: in every class the defects found do not exceed the accept number.", "الطريقة: ISO 2859-1 (ANSI/ASQ Z1.4)، عينة واحدة، فحص عادي. بيتسجل صرامة الفحص (عادي / مخفف / مشدد) وAQL المختارين لكل فحص؛ والعينة وأرقام القبول / الرفض من جدول خطة AQL. العيوب الحرجة: رقم القبول 0. القبول: عدد العيوب في كل فئة مايتعداش رقم القبول.");
 const _qcNoteHtml = n => n ? `<div style="margin:10px 0; padding:10px 12px; border:1px solid #E2E8F0; border-radius:8px; font-size:12px; background:#F8FAFC;"><b>${t3("Not", "Note", "ملاحظة")}:</b> ${escHtml(n)}</div>` : "";
 const _qcMethodHtml = tab => `<div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${_qcMethodTxt(tab)}</div>`;
@@ -84866,19 +84888,26 @@ function _qcAqlReportHtml(it, phMap) {
     ${defRows}${whyHtml}${_qcVerdictHtml(it.fail, t3("KABUL — parti kabul edildi", "ACCEPT — lot accepted", "مقبول — الدفعة مقبولة"), t3("RET — parti kabul edilmedi", "REJECT — lot not accepted", "مرفوض — الدفعة مش مقبولة"))}${_qcNoteHtml(it.note)}${_qcPhotosHtml(it, phMap)}${_qcMethodHtml("aql")}${_qcFoot()}`;
 }
 function _qcFabReportHtml(it, phMap, arcImg) {
-  const esc = escHtml, lim = it.limit || QF_LIMIT, rolls = it.rolls || [];
+  const esc = escHtml, rolls = it.rolls || [], rlim = it.rlim || it.limit || QF_PROF.std.rlim, llim = it.llim || it.limit || QF_PROF.std.llim, f1 = _qfFmt;
+  const len2 = rolls.filter(r => r.fail).reduce((a, r) => a + (r.len || 0), 0), len1 = (it.len || 0) - len2, pct = it.lotLen > 0 ? (it.len || 0) * 100 / it.lotLen : null;
+  const profName = it.prof === "lux" ? t3("Lüks / ihracat", "Luxury / export", "فاخر / تصدير") : it.prof === "std" || !it.prof ? t3("Standart", "Standard", "قياسي") : t3("Özel", "Custom", "مخصص");
   const kpi = _pdfKpiBandHtml([
-    { label: t3("Toplam Boy", "Total Length", "إجمالي الطول"), val: _qfFmt(it.len || 0) + " m", sub: rolls.length + " " + t3("top", "rolls", "رول") },
+    { label: t3("Toplam Boy", "Total Length", "إجمالي الطول"), val: f1(it.len || 0) + " m", sub: rolls.length + " " + t3("top", "rolls", "رول") },
     { label: t3("Toplam Puan", "Total Points", "إجمالي النقاط"), val: it.pts || 0 },
-    { label: t3("Puan (100 yd²)", "Points (100 yd²)", "النقاط (100 يارد²)"), val: _qfFmt(it.pts100 || 0), sub: t3("Limit", "Limit", "الحد") + " " + lim, color: _qcHex(!it.fail) },
+    { label: t3("Puan / 100 m²", "Points / 100 m²", "النقاط / 100 م²"), val: f1(it.pts100 || 0), sub: t3("Parti limiti", "Lot limit", "حد الدفعة") + " ≤ " + f1(llim), color: _qcHex(!it.fail) },
     { label: t3("Karar", "Decision", "القرار"), val: it.fail ? t3("RET", "REJECT", "مرفوض") : t3("KABUL", "ACCEPT", "مقبول"), color: _qcHex(!it.fail) }
   ], { narrow: true });
-  const rows = rolls.map(r => `<tr><td style="${_qcTD} font-weight:800;">${esc(r.no || "—")}</td><td style="${_qcTD}">${_qfFmt(r.len)}</td><td style="${_qcTD}">${_qfFmt(r.w)}</td>${[ 0, 1, 2, 3 ].map(i => `<td style="${_qcTD}">${(r.p || [])[i] || 0}</td>`).join("")}<td style="${_qcTD} font-weight:800;">${r.pts}</td><td style="${_qcTD} font-weight:800;">${_qfFmt(r.pts100)}</td><td style="${_qcTD} font-weight:900; color:${_qcHex(!r.fail)};">${_qcOkTxt(!r.fail)}</td></tr>`).join("");
+  const W = [ 10, 7, 6, 5, 5, 5, 5, 5, 6, 5, 8, 12, 21 ], cg = `<colgroup>${W.map(w => `<col style="width:${w}%">`).join("")}</colgroup>`;
+  const hd = [ t3("Top No", "Roll No", "رقم الرول"), t3("Boy m", "Len m", "طول م"), t3("En cm", "Width cm", "عرض سم"), "1 p", "2 p", "3 p", "4 p", t3("Delik 4p", "Hole 4p", "خرم 4"), t3("Dev. m", "Cont. m", "متواصل م"), t3("Düşüm", "Cap −", "خصم"), t3("Puan", "Pts", "نقاط"), t3("Puan / 100 m²", "Pts / 100 m²", "ن / 100 م²"), t3("Kalite", "Grade", "الدرجة") ];
+  const rows = rolls.map(r => `<tr><td style="${_qcTD} font-weight:800;">${esc(r.no || "—")}</td><td style="${_qcTD}">${f1(r.len)}</td><td style="${_qcTD}">${f1(r.w)}</td>${[ 0, 1, 2, 3 ].map(i => `<td style="${_qcTD}">${(r.p || [])[i] || 0}</td>`).join("")}<td style="${_qcTD}">${r.h || 0}</td><td style="${_qcTD}">${r.cm || 0}</td><td style="${_qcTD}">${r.adj || 0}</td><td style="${_qcTD} font-weight:800;">${r.pts}</td><td style="${_qcTD} font-weight:800;">${f1(r.pts100)}</td><td style="${_qcTD} font-weight:900; color:${r.fail ? "#C2410C" : "#16A34A"};">${r.fail ? "🟠 " + t3("2. kalite", "2nd", "تانية") : "🟢 " + t3("1. kalite", "1st", "أولى")}</td></tr>`);
+  const tbls = []; for (let i = 0; i < rows.length; i += 8) tbls.push(`<table style="width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:6px;">${cg}<thead><tr>${hd.map(h => `<th style="${_qcTH} text-align:center; font-size:9px; padding:6px 2px;">${h}</th>`).join("")}</tr></thead><tbody>${rows.slice(i, i + 8).join("")}</tbody></table>`);
+  const stn = it.stn && it.stn.length ? `<div style="margin:8px 0; padding:8px 12px; border:1px solid #CBD5E1; border-radius:8px; font-size:11px; line-height:1.7; background:#F8FAFC;"><b>${t3("Muayene istasyonu şartları", "Inspection station conditions", "شروط محطة الفحص")}:</b> ${QF_STN.map((s, i) => `${it.stn[i] ? "✅" : "⬜"} ${esc(t3(s[0], s[1], s[2]))}`).join(" · ")}</div>` : "";
   return `${_pdfHeadHtml({ logo: EMS_REPORT_LOGO, size: "sm", title: _reportTitle("Kumaş Kontrol Raporu (4 Puan)", "Fabric Inspection Report (4-Point)", "تقرير فحص القماش (4 نقاط)", _qcDateLbl(it.date)), sub: esc(_qcDeptName(it.dept)), icon: "📏" })}${kpi}
-    <table style="width:100%; border-collapse:collapse; margin:12px 0;"><tr>${_qcCell(t3("Kumaş / Ürün", "Fabric / Article", "القماش / الصنف"), it.fabric)}${_qcCell(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), it.supplier)}${_qcCell(t3("Sipariş, Parti veya Renk", "Order, Batch or Colour", "الأوردر أو الدفعة أو اللون"), it.po)}${_qcCell(t3("Limit (puan / 100 yd²)", "Limit (points / 100 yd²)", "الحد (نقاط / 100 يارد²)"), lim)}</tr>
-      <tr>${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}${_qcCell(t3("Aşan Top", "Rolls Over Limit", "رولات فوق الحد"), it.failRolls || 0)}</tr></table>
-    <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">🧶 ${t3("Top Bazında Sonuç", "Result by Roll", "النتيجة لكل رول")}</div>
-    <table style="width:100%; border-collapse:collapse; table-layout:fixed;"><colgroup>${[ 11, 10, 10, 5, 5, 5, 5, 8, 19, 22 ].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th style="${_qcTH}">${t3("Top No", "Roll No", "رقم الرول")}</th><th style="${_qcTH}">${t3("Boy (m)", "Length (m)", "الطول (م)")}</th><th style="${_qcTH}">${t3("En (cm)", "Width (cm)", "العرض (سم)")}</th><th style="${_qcTH}">1 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">2 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">3 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">4 ${t3("p", "pt", "ن")}</th><th style="${_qcTH}">${t3("Puan", "Points", "النقاط")}</th><th style="${_qcTH}">${t3("Puan (100 yd²)", "Pts (100 yd²)", "نقاط (100 يارد²)")}</th><th style="${_qcTH}">${t3("Sonuç", "Result", "النتيجة")}</th></tr></thead><tbody>${rows}</tbody></table>
+    <table style="width:100%; border-collapse:collapse; margin:12px 0;"><tr>${_qcCell(t3("Kumaş / Ürün", "Fabric / Article", "القماش / الصنف"), it.fabric)}${_qcCell(t3("Tedarikçi veya Bölüm", "Supplier or Department", "المورد أو القسم"), it.supplier)}${_qcCell(t3("Sipariş, Parti veya Renk", "Order, Batch or Colour", "الأوردر أو الدفعة أو اللون"), it.po)}${_qcCell(t3("Kabul Profili", "Acceptance Profile", "ملف القبول"), profName)}</tr>
+      <tr>${_qcCell(t3("Tek Top Limiti", "Single-Roll Limit", "حد الرول"), "≤ " + f1(rlim) + " / 100 m²")}${_qcCell(t3("Parti Ortalaması Limiti", "Lot Average Limit", "حد متوسط الدفعة"), "≤ " + f1(llim) + " / 100 m²")}${_qcCell(t3("1. Kalite · 2. Kalite", "1st · 2nd Quality", "الأولى · التانية"), f1(len1) + " m · " + f1(len2) + " m (" + (it.failRolls || 0) + " " + t3("top", "rolls", "رول") + ")")}${_qcCell(t3("Kontrol Oranı", "Inspection Rate", "نسبة الفحص"), pct == null ? "—" : "%" + f1(pct) + (it.lotLen ? " (" + f1(it.len || 0) + " / " + f1(it.lotLen) + " m)" : ""))}</tr>
+      <tr>${_qcCell(t3("Tarih", "Date", "التاريخ"), _qcDateLbl(it.date))}${_qcCell(t3("Üretim Bölümü", "Production Section", "قسم الإنتاج"), _qcDeptName(it.dept))}${_qcCell(t3("Muayeneyi Yapan", "Inspector", "القائم بالفحص"), it.byName || it.by)}${_qcCell(t3("Aşan Top (2. Kalite)", "Rolls Over Limit (2nd)", "رولات فوق الحد"), it.failRolls || 0)}</tr></table>
+    <div style="font-size:13px; font-weight:900; color:#1E293B; margin:6px 0 6px;">🧶 ${t3("Top Bazında Sonuç (1–2–3–4 puanlık hata adetleri)", "Result by Roll (counts of 1–2–3–4 point defects)", "النتيجة لكل رول (عدد العيوب 1–2–3–4 نقاط)")}</div>${tbls.join("")}
+    <div style="margin:6px 0; font-size:10.5px; color:#475569; line-height:1.6;">${t3("Puan cetveli: 1 puan = 0–7,5 cm · 2 puan = 7,5–15 cm · 3 puan = 15–23 cm · 4 puan = 23 cm üzeri. Delik ve yırtık = 4 puan. Bir metrede en çok 4 puan; devamlı hatada her metre 4 puan. 100 m² puanı = toplam puan × 10.000 / (boy m × en cm).", "Point scale: 1 pt = 0–7.5 cm · 2 pt = 7.5–15 cm · 3 pt = 15–23 cm · 4 pt = over 23 cm. Hole and tear = 4 pt. At most 4 pt per metre; 4 pt per metre for a continuous defect. 100 m² score = total points × 10,000 / (length m × width cm).", "جدول النقاط: 1 = 0–7.5 سم · 2 = 7.5–15 سم · 3 = 15–23 سم · 4 = أكتر من 23 سم. الخرم والقطع = 4 نقاط. أقصى 4 نقاط في المتر؛ والعيب المتواصل 4 نقاط لكل متر. نقاط 100 م² = إجمالي النقاط × 10,000 / (الطول م × العرض سم).")}</div>${stn}
     ${_qfDefsHtml(it, phMap, arcImg)}${_qcVerdictHtml(it.fail, t3("KABUL — parti ortalaması limit içinde", "ACCEPT — lot average is within the limit", "مقبول — متوسط الدفعة ضمن الحد"), t3("RET — parti ortalaması limiti aşıyor", "REJECT — lot average is over the limit", "مرفوض — متوسط الدفعة فوق الحد"))}${_qcNoteHtml(it.note)}${_qcMethodHtml("fab")}${_qcFoot()}`;
 }
 function _qcMonthList(tab, dept, ym) {
@@ -85779,30 +85808,30 @@ const QC_HELP = {
       terms: [ [ "AQL", "مستوى الجودة المقبول (%). الاختيارات الشائعة 1.5 / 2.5 / 4.0، وكمان 0.4 / 0.65 / 1.0 / 6.5. AQL أصغر = أشد: عدد العيوب المسموح بيقل في نفس العينة." ], [ "عيب حرج", "عيب فيه خطر على السلامة أو قانوني (إبرة مكسورة، كيماويات خطرة). مبيتقبلش أبداً." ], [ "عيب رئيسي", "عيب العميل ممكن يرجّع بسببه، بيخلي المنتج مش صالح أو مش قابل للبيع (بقعة، مقاس غلط، غرزة مفقودة)." ], [ "عيب ثانوي", "عيب شكلي صغير مش بيأثر على الاستخدام (خيط زايد)." ], [ "العينة", "القطع اللي بتتسحب من الدفعة للفحص." ], [ "رقم القبول (Ac) / الرفض (Re)", "لو العيوب Ac أو أقل الدفعة تتقبل، ولو Re أو أكتر تترفض." ], [ "حرف الكود", "الصف في الجدول القياسي حسب حجم الدفعة؛ هو اللي بيحدد حجم العينة." ] ] }
   },
   fab: {
-    tr: { short: "Top kumaştaki hataları puanlayarak kumaş sevkiyatının kabul veya ret edileceğine karar verir.",
-      what: "Kumaş topu açılıp kontrol edilirken bulunan her hata boyuna göre 1 ile 4 arasında puan alır (küçük hata 1, büyük hata 4). Toplam puan, kumaşın alanına göre 100 yd² başına puana çevrilir.",
-      why: "Kumaş kalitesini toplar ve tedarikçiler arasında karşılaştırılabilir tek bir sayıya çevirir. Tedarikçiye 'bu top limit üstünde' demeni ve kayıtla kanıtlamanı sağlar.",
-      steps: [ "Yeni Kumaş Kontrolü'ne bas; kumaşı, tedarikçiyi ve limiti (varsayılan 40) yaz.", "Her top için top no, boy (m) ve en (cm) yaz.", "Kumaşı kontrol ederken hataları boyuna göre say: 1 puan (7,5 cm'ye kadar), 2 puan (7,5–15 cm), 3 puan (15–23 cm), 4 puan (23 cm üstü; delikte 2,5 cm üstü). Her puandan kaç hata bulduğunu yaz.", "Portal her top ve parti için puanı hesaplar ve KABUL veya RET der." ],
-      read: "100 yd² başına puan limitin altındaysa top uygundur. Parti kararı, tüm topların alana göre ağırlıklı ortalamasıyla verilir; tek başına limiti aşan toplar ayrıca işaretlenir.",
-      ex: "91,4 m × 152,4 cm bir topta toplam 44 hata puanı bulundu → 44 × 3600 / (100 yd × 60 inç) = 26,4 puan. Limit 40 olduğu için top uygundur.",
-      link: "Limit aşan toplar için Şikâyet ve 8D kaydı açabilirsin. Sonuçlar Tedarikçi Puan Kartı'ndaki kalite puanını besler.",
-      terms: [ [ "4 puan sistemi", "Kumaş hatalarını boyuna göre 1–4 puanlayan uluslararası yöntem (ASTM D5430)." ], [ "yd² (kare yarda)", "Kumaş alanı birimi. 1 yd² yaklaşık 0,836 m²." ], [ "Limit", "Kabul edilen en yüksek puan. Çoğu müşteri 40 ister; hassas kumaşta 28 olabilir." ], [ "Top", "Kumaşın rulo hâlindeki sarımı." ] ] },
-    en: { short: "Scores the defects in rolls of fabric to decide whether a fabric shipment is accepted or rejected.",
-      what: "While a roll is opened and inspected, each defect gets 1 to 4 points by its length (small defect 1, large defect 4). The total points are converted to points per 100 sq yd using the fabric area.",
-      why: "It turns fabric quality into one number that can be compared between rolls and suppliers. You can tell the supplier \"this roll is over the limit\" and prove it with the record.",
-      steps: [ "Press New Fabric Inspection; enter the fabric, supplier and limit (default 40).", "For each roll enter roll no, length (m) and width (cm).", "While inspecting, count defects by length: 1 point (up to 7.5 cm), 2 points (7.5–15 cm), 3 points (15–23 cm), 4 points (over 23 cm; for holes over 2.5 cm). Enter how many defects you found of each point value.", "The portal calculates the points for each roll and the lot and says ACCEPT or REJECT." ],
-      read: "A roll is acceptable if its points per 100 sq yd are under the limit. The lot decision uses the area-weighted average of all rolls; rolls that exceed the limit on their own are flagged separately.",
-      ex: "A 91.4 m × 152.4 cm roll has 44 defect points in total → 44 × 3600 / (100 yd × 60 in) = 26.4 points. The limit is 40, so the roll is acceptable.",
-      link: "For rolls over the limit you can open a Complaints and 8D record. Results feed the quality score in the Supplier Scorecard.",
-      terms: [ [ "Four-point system", "The international method (ASTM D5430) that scores fabric defects 1–4 by length." ], [ "sq yd", "Fabric area unit. 1 sq yd is about 0.836 m²." ], [ "Limit", "The highest accepted points. Most customers ask for 40; delicate fabrics may use 28." ], [ "Roll", "The fabric wound as a roll." ] ] },
-    ar: { short: "بيدّي نقط لعيوب رولات القماش عشان يقرر شحنة القماش تتقبل ولا تترفض.",
-      what: "وانت بتفتح الرول وتفحصه، كل عيب بياخد من 1 لـ4 نقاط حسب طوله (العيب الصغير 1 والكبير 4). مجموع النقاط بيتحوّل لنقاط لكل 100 يارد² حسب مساحة القماش.",
-      why: "بيحوّل جودة القماش لرقم واحد تقدر تقارنه بين الرولات والموردين. تقدر تقول للمورد \"الرول ده فوق الحد\" وتثبته بالسجل.",
-      steps: [ "اضغط فحص قماش جديد؛ اكتب القماش والمورد والحد (الافتراضي 40).", "لكل رول اكتب رقم الرول والطول (م) والعرض (سم).", "وانت بتفحص عدّ العيوب حسب الطول: نقطة (لحد 7.5 سم)، نقطتين (7.5–15 سم)، 3 نقاط (15–23 سم)، 4 نقاط (فوق 23 سم؛ الخرم فوق 2.5 سم). اكتب لقيت كام عيب من كل نقطة.", "البوابة بتحسب نقاط كل رول والدفعة وبتقول مقبول أو مرفوض." ],
-      read: "الرول مقبول لو نقاطه لكل 100 يارد² أقل من الحد. قرار الدفعة بيتاخد من المتوسط الموزون بالمساحة لكل الرولات؛ والرولات اللي بتعدّي الحد لوحدها بتتعلّم لوحدها.",
-      ex: "رول 91.4 م × 152.4 سم فيه 44 نقطة عيوب → 44 × 3600 / (100 يارد × 60 بوصة) = 26.4 نقطة. الحد 40 فالرول مقبول.",
-      link: "للرولات فوق الحد تقدر تفتح سجل شكوى و8D. والنتايج بتغذّي درجة الجودة في بطاقة تقييم الموردين.",
-      terms: [ [ "نظام الـ4 نقاط", "الطريقة الدولية (ASTM D5430) لتقييم عيوب القماش من 1 لـ4 حسب الطول." ], [ "يارد²", "وحدة مساحة القماش. اليارد² حوالي 0.836 م²." ], [ "الحد", "أعلى نقاط مقبولة. أغلب العملاء بيطلبوا 40؛ والأقمشة الحساسة ممكن 28." ], [ "الرول", "القماش ملفوف على شكل رول." ] ] }
+    tr: { short: "Kumaş toplarındaki hataları en uzun boyutuna göre 1–4 puanla cezalandırır; 100 m² puanıyla her topu 1. kalite / 2. kalite, partiyi kabul / ret olarak ayırır (ASTM D5430).",
+      what: "Kumaş kontrol masasında top top muayene yapılır. Her hata türüne göre değil, en uzun boyutuna göre puanlanır: 0–7,5 cm = 1 puan, 7,5–15 cm = 2 puan, 15–23 cm = 3 puan, 23 cm üzeri = 4 puan. Delik ve yırtık boyutuna bakılmadan 4 puandır. Bir metrede ne kadar hata olursa olsun en çok 4 puan yazılır; kesintisiz devam eden hatada (abraj, çizgi, kenar bozukluğu) her metre 4 puandır.",
+      why: "Farklı en ve boydaki toplar ancak aynı alana çevrilerek adil kıyaslanır: 100 m² puanı = toplam puan × 10.000 / (top boyu m × kesilebilir en cm). Böylece kumaş kesimhaneye gelmeden fire ve 2. kalite maliyeti önlenir, tedarikçi ile tartışmasız ölçü kullanılır.",
+      steps: [ "Yeni Kumaş Kontrolü'ne basın; kumaşı, tedarikçiyi, partiyi ve kabul profilini seçin (Standart, Lüks / ihracat veya Özel). Limitler otomatik dolar.", "Muayene istasyonunun şartlarını işaretleyin: masa 45–60° ve D65 ışık, akış hızı 15–20 m/dk, tansiyonsuz sarım, hata haritası ve renkli ok etiketi.", "Her top için numarayı, boyu (m) ve kesilebilir eni (cm) yazın.", "Bulduğunuz hataları puan sınıfına göre sayın: 1, 2, 3 ve 4 puanlık adetler; ayrıca delik / yırtık adedi ve devamlı hatanın kaç metre sürdüğü. Aynı metrede 4 puanı aşan fazlalığı 'Tavan düşümü' alanına yazın.", "İsterseniz Hata Türleri bölümünden hatayı arşivden seçin (tanım ve fotoğraf PDF'e girer). Partinin toplam boyunu yazarsanız kontrol oranı hesaplanır (en az %10).", "Sonucu okuyun ve kaydedin; yönetici PDF ve Excel alabilir." ],
+      read: "Her top için 100 m² puanı hesaplanır; tek top limitini aşan top 🟠 2. kaliteye ayrılır. Parti ortalaması limitin altındaysa KABUL, üstündeyse RET. Standart profilde tek top ≤ 48, parti ortalaması ≤ 33 puan / 100 m² (≈ 40 ve 28 puan / 100 yd²); lüks / ihracat markalarında tek top ≤ 28, parti ≤ 20. Parti reddedilirse veya ret oranı yüksekse kontrol oranını %20'ye, gerekirse %100'e çıkarın.",
+      ex: "Top: 100 m boy, 220 cm en, toplam 16 puan → 16 × 10.000 / (100 × 220) = 7,3 puan / 100 m². Standart limitin (48) çok altında: 1. kalite. 1 metrede 3 hata bulunup toplam 6 puan çıkarsa o metre için en çok 4 puan yazılır, 2 puan 'Tavan düşümü'ne girer.",
+      link: "Hata türü ve fotoğrafı için Hata Fotoğrafı Arşivi'ni kullanın. Tedarikçi sürekli aşıyorsa Şikâyet ve 8D açın ve Tedarikçi Puan Kartı'nda izleyin; boya ve renk sorunlarında Laboratuvar testine bakın.",
+      terms: [ [ "4 puan sistemi", "Hataları en uzun boyutlarına göre 1–4 puanla cezalandıran uluslararası kumaş muayene yöntemi (ASTM D5430)." ], [ "100 m² puanı", "Toplam puanın 100 m² kumaş alanına çevrilmiş hâli; farklı top boyu ve eni adil kıyaslanır." ], [ "Kesilebilir en", "Kenar bozuklukları çıktıktan sonra kesimde kullanılabilen kumaş eni (cm)." ], [ "2. kalite", "Tek top limitini aşan ve ayrıca değerlendirilen top." ], [ "Tavan düşümü", "Bir metrede 4 puanı aşan fazla puanın düşülmesi." ] ] },
+    en: { short: "Penalises defects on fabric rolls with 1–4 points by their longest dimension; the 100 m² score separates each roll into 1st / 2nd quality and the lot into accept / reject (ASTM D5430).",
+      what: "Rolls are inspected one by one at the fabric inspection table. Points depend on the longest dimension of the defect, not its type: 0–7.5 cm = 1 point, 7.5–15 cm = 2 points, 15–23 cm = 3 points, over 23 cm = 4 points. A hole or tear is 4 points regardless of size. At most 4 points are written per metre however many defects there are; for a continuous defect (shading, line, edge defect) every metre is 4 points.",
+      why: "Rolls of different width and length are only comparable when converted to the same area: 100 m² score = total points × 10,000 / (roll length m × usable width cm). This prevents waste and second-quality cost before the fabric reaches the cutting room and gives you an undisputed measure with the supplier.",
+      steps: [ "Press New Fabric Inspection; enter the fabric, supplier, batch and choose the acceptance profile (Standard, Luxury / export or Custom). The limits fill in automatically.", "Tick the inspection station conditions: table 45–60° and D65 light, speed 15–20 m/min, tension-free winding, defect map and coloured arrow tags.", "For each roll enter the number, length (m) and usable width (cm).", "Count the defects found by point class: the 1, 2, 3 and 4 point quantities; also the number of holes / tears and how many metres a continuous defect runs. Enter points above 4 in the same metre in 'Cap deduction'.", "If you wish choose the defect from the archive in Defect Types (the description and photo go into the PDF). If you enter the total lot length the inspection rate is calculated (at least 10%).", "Read the result and save; an administrator can download PDF and Excel." ],
+      read: "The 100 m² score is calculated for each roll; a roll over the single-roll limit is separated as 🟠 2nd quality. If the lot average is below the limit the result is ACCEPT, above it REJECT. In the Standard profile single roll ≤ 48 and lot average ≤ 33 points / 100 m² (≈ 40 and 28 points / 100 yd²); luxury / export brands use single roll ≤ 28 and lot ≤ 20. If the lot is rejected or the rejection rate is high raise the inspection rate to 20% or even 100%.",
+      ex: "Roll: 100 m long, 220 cm wide, 16 points in total → 16 × 10,000 / (100 × 220) = 7.3 points / 100 m². Far below the Standard limit (48): 1st quality. If 3 defects in one metre add up to 6 points, at most 4 points are written for that metre and 2 points go into 'Cap deduction'.",
+      link: "Use the Defect Photo Archive for the defect type and photo. If a supplier keeps exceeding the limit open a Complaint and 8D and follow it in the Supplier Scorecard; for dyeing and colour problems see the Laboratory tests.",
+      terms: [ [ "Four-point system", "The international fabric inspection method that penalises defects with 1–4 points by their longest dimension (ASTM D5430)." ], [ "100 m² score", "The total points converted to 100 m² of fabric; rolls of different length and width become comparable." ], [ "Usable width", "The fabric width (cm) that can be used in cutting after edge defects are removed." ], [ "2nd quality", "A roll over the single-roll limit, handled separately." ], [ "Cap deduction", "Deducting the points above 4 in one metre." ] ] },
+    ar: { short: "بيحاسب عيوب رولات القماش من 1 لـ4 نقاط حسب أطول بُعد؛ ونقاط 100 م² بتفصل كل رول لدرجة أولى / تانية والدفعة لمقبولة / مرفوضة (ASTM D5430).",
+      what: "الرولات بتتفحص رول رول على ترابيزة فحص القماش. النقاط حسب أطول بُعد للعيب مش نوعه: 0–7.5 سم = نقطة، 7.5–15 سم = نقطتين، 15–23 سم = 3 نقاط، أكتر من 23 سم = 4 نقاط. والخرم والقطع 4 نقاط مهما كان حجمه. وبتتكتب أقصى 4 نقاط في المتر مهما كانت العيوب كتير؛ والعيب المتواصل (فرق لون، خط، عيب حافة) كل متر فيه 4 نقاط.",
+      why: "الرولات المختلفة في الطول والعرض ما تتقارنش بعدل غير لما تتحول لنفس المساحة: نقاط 100 م² = إجمالي النقاط × 10,000 / (طول الرول م × العرض القابل للقص سم). كده بنمنع الفاقد وتكلفة الدرجة التانية قبل ما القماش يوصل القص وبيكون عندنا مقياس مفيهوش جدال مع المورد.",
+      steps: [ "اضغط فحص قماش جديد؛ واكتب القماش والمورد والدفعة واختار ملف القبول (قياسي، فاخر / تصدير أو مخصص). والحدود بتتملي لوحدها.", "علّم شروط محطة الفحص: الترابيزة 45–60° وضوء D65، السرعة 15–20 م/د، لف من غير شد، خريطة العيوب وأسهم ملونة.", "لكل رول اكتب الرقم والطول (م) والعرض القابل للقص (سم).", "عدّ العيوب اللي لقيتها حسب فئة النقاط: أعداد 1 و2 و3 و4 نقاط؛ وكمان عدد الخروم / القطوع وكام متر العيب المتواصل مشي. واكتب الزيادة فوق 4 نقاط في نفس المتر في 'خصم السقف'.", "لو حابب اختار العيب من الأرشيف في أنواع العيوب (الوصف والصورة بيدخلوا PDF). ولو كتبت الطول الكلي للدفعة بتتحسب نسبة الفحص (10% على الأقل).", "اقرأ النتيجة واحفظ؛ والمدير يقدر ينزّل PDF وExcel." ],
+      read: "نقاط 100 م² بتتحسب لكل رول؛ والرول اللي فوق حد الرول الواحد بينفصل كدرجة 🟠 تانية. لو متوسط الدفعة تحت الحد النتيجة مقبول وفوقه مرفوض. في الملف القياسي الرول ≤ 48 ومتوسط الدفعة ≤ 33 نقطة / 100 م² (≈ 40 و28 نقطة / 100 يارد²)؛ والماركات الفاخرة / التصدير الرول ≤ 28 والدفعة ≤ 20. ولو الدفعة اترفضت أو نسبة الرفض عالية ارفع نسبة الفحص لـ20% أو 100%.",
+      ex: "رول: طوله 100 م وعرضه 220 سم وإجمالي 16 نقطة → 16 × 10,000 / (100 × 220) = 7.3 نقطة / 100 م². أقل بكتير من الحد القياسي (48): درجة أولى. ولو 3 عيوب في متر واحد مجموعهم 6 نقاط بتتكتب 4 نقاط بس للمتر ده ونقطتين بيدخلوا 'خصم السقف'.",
+      link: "استخدم أرشيف صور العيوب لنوع العيب وصورته. ولو المورد بيعدي الحد باستمرار افتح شكوى و8D وتابعه في بطاقة تقييم الموردين؛ ولمشاكل الصباغة واللون شوف اختبارات المعمل.",
+      terms: [ [ "نظام الـ4 نقاط", "طريقة فحص القماش الدولية اللي بتحاسب العيوب من 1 لـ4 نقاط حسب أطول بُعد (ASTM D5430)." ], [ "نقاط 100 م²", "إجمالي النقاط متحول لـ100 م² قماش؛ فالرولات المختلفة في الطول والعرض تتقارن." ], [ "العرض القابل للقص", "عرض القماش (سم) اللي بيتستخدم في القص بعد استبعاد عيوب الحافة." ], [ "الدرجة التانية", "رول فوق حد الرول الواحد وبيتعامل معاه لوحده." ], [ "خصم السقف", "خصم النقاط الزيادة عن 4 في المتر الواحد." ] ] }
   },
   cmp: {
     tr: { short: "Müşteri şikâyetlerini ve uygunsuzlukları kayda alır; kök nedeni bulup kalıcı çözüm üretmeni sağlar.",
@@ -86037,7 +86066,7 @@ const QC_EX = {
     });
   },
   fab: () => {
-    _exSet("qf-fabric", "Penye 30/1 Beyaz"); _exSet("qf-supplier", t3("Tedarikçi A", "Supplier A", "المورد أ")); _exSet("qf-po", "IP-221 / Parti 7"); _exSet("qf-limit", 40);
+    _exSet("qf-fabric", "Penye 30/1 Beyaz"); _exSet("qf-supplier", t3("Tedarikçi A", "Supplier A", "المورد أ")); _exSet("qf-po", "IP-221 / Parti 7"); _exSet("qf-prof", "std"); try { qfProf(); } catch (e) {}
     const c = document.getElementById("qf-rolls"); if (c) c.innerHTML = "";
     [ [ "T-01", 91.4, 152.4, [ 10, 5, 4, 3 ] ], [ "T-02", 91.4, 152.4, [ 40, 30, 20, 10 ] ], [ "T-03", 88.2, 152.4, [ 6, 3, 1, 0 ] ] ].forEach(r => { qfAddRoll(); const rows = document.querySelectorAll("#qf-rolls .qf-roll"), e = rows[rows.length - 1]; e.querySelector(".qf-no").value = r[0]; e.querySelector(".qf-len").value = r[1]; e.querySelector(".qf-w").value = r[2]; r[3].forEach((n, i) => { e.querySelector(".qf-p" + (i + 1)).value = n; }); });
     _exSet("qf-note", _exTag() + t3("T-02 topunda yoğun delik ve leke; tedarikçiye bildirildi.", "Roll T-02 has many holes and stains; the supplier was informed.", "الرول T-02 فيه خروم وبقع كتير؛ اتبلّغ المورد.")); qfCalc();
@@ -88699,7 +88728,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 00:30";
+const EMS_BUILD = "2026-11-29 13:16";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
