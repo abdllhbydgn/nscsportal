@@ -36,14 +36,14 @@ service cloud.firestore {
       // Bu liste sitedeki VISITOR_PUBLIC_DOCS listesiyle AYNI olmalıdır.
       // Tek belge okuma (get): onaylı personel; ziyaretçi kayıtları (visitors_*) yalnız "visitor" yetkisi olana.
       allow get: if isAdmin()
-        || (isApprovedNonAdmin() && (!docId.matches('visitors_.*') || hasVisitorScope()))
+        || (isApprovedNonAdmin() && docId != 'advances' && (!docId.matches('visitors_.*') || hasVisitorScope()))
         || (isSignedIn() && docId in ['aboutCardPhotos', 'certificates', 'companyProfile', 'qualityHandbooks', 'siteContent']);
       // Koleksiyonu topluca listeleme yalnız yönetici (site belgeleri tek tek okur; liste ziyaretçi kayıtlarını sızdırırdı).
       allow list: if isAdmin();
       // Personel kayıt ekler/günceller; ama yalnız yöneticinin düzenlediği belgelere yazamaz ve hiçbir belgeyi silemez.
       allow create, update: if isAdmin()
         || (isApprovedNonAdmin()
-            && !(docId in ['siteAnnouncement', 'aboutCardPhotos', 'prodManualOverrides', 'siteContent', 'qms'])
+            && !(docId in ['siteAnnouncement', 'aboutCardPhotos', 'prodManualOverrides', 'siteContent', 'qms', 'advances'])
             && !docId.matches('(dailyAuditArchive|departmentAuditArchive)_.*')
             && (!docId.matches('visitors_.*') || hasVisitorScope()));
       allow delete: if isAdmin();
