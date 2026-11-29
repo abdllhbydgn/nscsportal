@@ -61,3 +61,4 @@
 - Band içi tablo: Kritik kutusu yazılı, başlıklar açıklayıcı.
 - Arşive hata / fotoğraf ekleme (Firestore qc_arc_custom + dosya deposu); band içi formun yöntem yazısı türe göre.
 - Kumaş Kontrol (4 Puan) profesyonel sürüm: 100 m² puanı, profiller, 2. kalite, delik / devamlı hata / tavan kuralı, kontrol oranı, istasyon şartları, PDF ve yardım yenilendi.
+- Saat Yönünde Kontrol (`ckw`, Konfeksiyon bölümü, 29.11.2026): ürün (T-shirt / pantolon) her parçada aynı sırada, saat yönünde adım adım kontrol edilir (T-shirt 18, pantolon 15 adım; adım başına talimat metni 3 dilde); hata bulunan adıma adet + kısa tanım yazılır; DHU = toplam hata × 100 / kontrol edilen parça; HATASIZ / HATALI. Aylık belge `qc_ckw_YYYY_MM` (ems_csr). PDF adım tablosu, Excel, tüm aylarda arama, yedeğe dahil.
