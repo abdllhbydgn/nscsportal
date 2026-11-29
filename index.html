@@ -499,7 +499,7 @@ body.qms-open { overflow: hidden; }
 .qms-herobox { display: flex; gap: 8px; max-width: 680px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 8px; box-shadow: 0 6px 18px rgba(20,25,40,.1); }
 .qms-herobox input { flex: 1; border: 0; outline: 0; font-size: 15px; padding: 10px 12px; font-family: inherit; background: transparent; min-width: 0; }
 .qms-herobox button { background: #FF8000; color: #fff; border: 0; border-radius: 11px; padding: 0 22px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }
-.qms-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 1050px; margin: 28px auto 0; }
+.qms-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; max-width: 1260px; margin: 28px auto 0; }
 @media (max-width: 1100px) { .qms-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 .qms-tile { background: #fff; border: 0; border-top: 4px solid #2E3135; border-radius: 16px; padding: 18px 18px; text-align: start; cursor: pointer; font-family: inherit; box-shadow: 0 3px 10px rgba(20,25,40,.07); color: #1f2430; }
 .qms-tile b { display: block; font-size: 17px; } .qms-tile small { display: block; margin-top: 6px; font-size: 12px; color: #778; font-weight: 600; }
@@ -57909,6 +57909,8 @@ function _qmsNodeLite(d) {
     (c.dops ? '<em class="qs-b">' + c.dops + "</em>" : '<span class="qs-go">→</span>') + "</button>";
 }
 function _qmsTraceSearch(v) { const q = String(v || "").trim(); _qmsGo(q ? { view: "trace", q: q } : { view: "trace", q: "" }); }
+// Üretim Kalite El Kitabı: geçerli dildeki PDF yeni sekmede açılır (kalite-kitapcigi/, araçlar: araclar/kitapcik) / opens the PDF in the current language
+function qmsOpenHandbook() { const l = (currentLang === "en" ? "EN" : currentLang === "ar" ? "AR" : "TR"); try { window.open("kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_" + l + ".pdf", "_blank", "noopener"); } catch (e) { location.href = "kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_" + l + ".pdf"; } }
 function _qmsHeroSearch(v) {
   const q = String(v || "").trim();
   if (!q) { _qmsGo({ view: "idx", q: "", tab: "all" }); return; }
@@ -57923,14 +57925,15 @@ function _qmsHubHtml() {
   const totalDocs = _qmsIdx ? _qmsIdx.items.length : "";
   let h = '<div class="qms-toprow qms-toprow-hub"><div class="qms-hubttl">' + _qmsSvg("qms") + escHtml(t3("Kalite Yönetim Sistemi", "Quality Management System", "نظام إدارة الجودة")) + "</div>" + _qmsRepBtn("hub") + "</div>";
   h += '<div class="qms-hero"><h1>' + escHtml(t3("Ne arıyorsunuz?", "What are you looking for?", "بتدوّر على ايه؟")) + '</h1><div class="qms-herobox"><input id="qms-hero-q" type="search" autocomplete="off" placeholder="' + escHtml(t3("Belge kodu, belge adı veya sipariş numarası…", "Document code, title or order number…", "رمز الوثيقة أو عنوانها أو رقم الطلب…")) + '" onkeydown="if(event.key===\'Enter\')_qmsHeroSearch(this.value)"><button type="button" onclick="_qmsHeroSearch(document.getElementById(\'qms-hero-q\').value)">' + escHtml(t3("Ara", "Search", "بحث")) + "</button></div></div>";
-  const TI = { "İndex": "docs", "Onay": "qms", "Kayıtlar": "trace", "DÖF": "dops", "Uygunsuzluk": "ncr" };
+  const TI = { "İndex": "docs", "Onay": "qms", "Kayıtlar": "trace", "DÖF": "dops", "Uygunsuzluk": "ncr", "El Kitabı": "docs" };
   const tile = (tr, en, ar, sub, act, cls) => '<button type="button" class="qms-tile' + (cls ? " " + cls : "") + '" onclick=\'' + act + "'><span class=\"ti\"><svg viewBox=\"0 0 24 24\">" + (QMS_ICONS[TI[tr]] || "") + "</svg></span><b>" + escHtml(t3(tr, en, ar)) + "</b><small>" + escHtml(sub) + "</small></button>";
   h += '<div class="qms-tiles">' +
     tile("İndex", "Index", "الفهرس", (totalDocs ? totalDocs + " " : "") + t3("belge", "documents", "وثيقة"), '_qmsGo({view:"idx",q:"",tab:"all"})', "") +
     tile("Onay", "Approval", "الاعتماد", review + " " + t3("belge bekliyor", "documents waiting", "وثيقة مستنية"), '_qmsGo({view:"docs"})', review ? "amb" : "") +
     tile("Kayıtlar", "Records", "السجلات", qmsRecords.length + " " + t3("kayıt", "records", "سجل"), '_qmsGo({view:"trace"})', "") +
     tile("DÖF", "CAPA", "الإجراءات التصحيحية", openDops + " " + t3("açık", "open", "مفتوح"), '_qmsGo({view:"dops"})', openDops ? "red" : "") +
-    tile("Uygunsuzluk", "Non-conformity", "عدم المطابقة", ncr + " " + t3("kayıt", "records", "سجل"), '_qmsGo({view:"ncr"})', ncr ? "red" : "") + "</div>";
+    tile("Uygunsuzluk", "Non-conformity", "عدم المطابقة", ncr + " " + t3("kayıt", "records", "سجل"), '_qmsGo({view:"ncr"})', ncr ? "red" : "") +
+    tile("El Kitabı", "Handbook", "الكتيب", t3("Üretim Kalite El Kitabı · PDF", "Production Quality Handbook · PDF", "كتيب جودة الإنتاج · PDF"), "qmsOpenHandbook()", "") + "</div>";
   h += '<div class="qms-lbl">' + escHtml(t3("SİPARİŞ SÜRECİ", "ORDER PROCESS", "عملية الطلب")) + '</div><div class="qms-jr-wrap">' + _qmsJrHomeHtml() + '</div><div class="qms-legend"><i class="r"></i>' + escHtml(t3("Kırmızı daire: bu bölümde kapanmamış DÖF var · Yanındaki sayı: kapanmamış DÖF adedi (açık + devam eden)", "Red circle: this department has unclosed CAPAs · Number: count of unclosed CAPAs (open + in progress)", "دايرة حمرا: فيه إجراءات مش مقفولة في القسم ده · الرقم: عدد الإجراءات المش مقفولة (مفتوحة + قيد التنفيذ)")) + "</div>";
   h += '<div class="qms-lbl qms-lbl2">' + escHtml(t3("DESTEK SÜREÇLERİ", "SUPPORT PROCESSES", "عمليات الدعم")) + '</div><div class="qms-pills">' + QMS_PARALLEL.concat(QMS_SUPPORT).map(_qmsNodeLite).join("") + "</div>";
   if (_qmsAdmin()) {
@@ -88990,7 +88993,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 15:11";
+const EMS_BUILD = "2026-11-29 15:34";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /

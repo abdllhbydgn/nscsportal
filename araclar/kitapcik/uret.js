@@ -1,0 +1,130 @@
+// NSCS Üretim Kalite El Kitabı üreticisi (araclar/kitapcik): veri1.js + veri2.js verisinden. Kullanım: node uret.js; sonra Chrome ile PDF: chrome --headless=new --no-pdf-header-footer --print-to-pdf=çıktı.pdf dosya.html. Veriden TR / EN / AR HTML üretir (Chrome ile PDF'e çevrilir)
+const fs = require("fs");
+const SP = __dirname + "/";
+const REPO = __dirname + "/../../";
+const src = fs.readFileSync(SP + "veri1.js", "utf8") + fs.readFileSync(SP + "veri2.js", "utf8") + "; return QMS_STD;";
+const STD = new Function(src)();
+const REF = {
+  kumas: [ "EMS.KS.PRO.22.06 Fabric Receiving and Inspection (4-Point) Procedure", "EMS.QA.TL.02.03 Fabric 4-Point Inspection Instruction", "EMS.DP.TL.08.01 Fabric Warehouse Instruction", "EMS.LB.PRO.09.01 Fabric and Product Testing Procedure", "EMS.ÜR.TL.05.09 Fabric Relaxation and Spreading Instruction", "EMS.LB.PRO.09.02 Calibration of Measuring Equipment Procedure" ],
+  aks: [ "EMS.KS.PRO.22.07 Trims and Accessories Control Procedure", "EMS.KS.TL.22.02 Trims and Accessories Inspection Instruction", "EMS.DP.TL.08.02 Accessory Warehouse Instruction", "EMS.SO.PRO.23.16 SOP – Accessory Warehouse Daily Operation" ],
+  plan: [ "EMS.SA.PRO.04.04 Subcontracted (Outsourced) Process Control Procedure", "EMS.LB.PRO.09.01 Fabric and Product Testing Procedure" ],
+  pastal: [ "EMS.ÜR.PRO.05.07 Cutting Procedure", "EMS.ÜR.TL.05.09 Fabric Relaxation and Spreading Instruction" ],
+  kesim: [ "EMS.ÜR.PRO.05.07 Cutting Procedure", "EMS.ÜR.TL.05.02 Cutting Room Instruction", "EMS.SO.PRO.23.09 SOP – Cutting Room Operation", "EMS.ÜR.TL.05.09 Fabric Relaxation and Spreading Instruction", "EMS.İS.TL.18.03 Sewing and Cutting Machine Safety Instruction" ],
+  tela: [ "EMS.ÜR.PRO.05.09 Sewing Production Procedure", "EMS.ÜR.TL.05.03 Sewing Line Instruction" ],
+  dikim: [ "EMS.ÜR.PRO.05.09 Sewing Production Procedure", "EMS.ÜR.TL.05.03 Sewing Line Instruction", "EMS.KS.PRO.22.05 In-Line Inspection (Traffic Light System) Procedure", "EMS.KS.TL.22.01 End-Of-Line Inspection Instruction", "EMS.QA.TL.02.04 Garment Measurement Check Instruction", "EMS.SO.PRO.23.02 SOP – Style Changeover and Sewing Line Set-Up", "EMS.SO.PRO.23.10 SOP – Sewing Line Daily Operation" ],
+  igne: [ "EMS.QA.PRO.02.07 Needle and Sharp Tools Control Procedure", "EMS.QA.TL.02.02 Broken Needle Replacement Instruction" ],
+  dugme: [ "EMS.QA.TL.02.01 Snap and Button Pull Test Instruction", "EMS.ÜR.PRO.05.09 Sewing Production Procedure" ],
+  el: [ "EMS.QA.PRO.02.07 Needle and Sharp Tools Control Procedure" ],
+  kk: [ "EMS.QA.PRO.02.09 Quality Inspection Procedure (Incoming, In-Line, Final AQL)", "EMS.QA.PRO.02.13 Optical and Measurement Inspection Procedure", "EMS.QA.TL.02.08 Optical and Measurement Inspection Instruction", "EMS.KS.TL.22.01 End-Of-Line Inspection Instruction" ],
+  utu: [ "EMS.ÜR.TL.05.06 Pressing and Steaming Instruction", "EMS.ÜR.PRO.05.10 Pressing, Final Control and Packing Procedure" ],
+  paket: [ "EMS.ÜR.PRO.05.11 Packing and Labelling Procedure", "EMS.ÜR.TL.05.13 Folding, Polybag and Packing Instruction", "EMS.SO.PRO.23.11 SOP – Garment Finishing, Folding and Packing", "EMS.SO.PRO.23.07 SOP – Carton Packing and Shipment Preparation", "EMS.DP.TL.08.04 Carton Marking, Labelling and Packing List Instruction" ],
+  metal: [ "EMS.QA.PRO.02.05 Metal Detector Control Procedure", "EMS.QA.TL.02.06 Metal Detector Test and Record Instruction", "EMS.QA.PRO.02.07 Needle and Sharp Tools Control Procedure" ],
+  arind: [ "EMS.QA.PRO.02.03 Finished Goods and Restricted Area Security Procedure", "EMS.QA.PRO.02.05 Metal Detector Control Procedure", "EMS.ÜR.PRO.05.11 Packing and Labelling Procedure" ],
+  insp: [ "EMS.QA.PRO.02.09 Quality Inspection Procedure (Incoming, In-Line, Final AQL)", "EMS.QA.TL.02.05 Final AQL Inspection Instruction", "EMS.QA.PRO.02.14 Final Inspection and Release Procedure", "EMS.LB.TL.09.06 Instrument Inventory, Labelling and Calibration Instruction" ],
+  org: [ "EMS.EG.POL.12.01 Training and Competence Policy", "EMS.EG.PRO.12.01 Training Planning and Effectiveness Procedure", "EMS.EG.PRO.12.02 New Employee Orientation Procedure", "EMS.EG.TL.12.02 On-the-Job Training and Instruction Read-and-Understood Record Instruction" ],
+  leke: []
+};
+const KEYS = [
+  [ [ "Kumaş kontrol oranı", "Fabric inspection rate", "نسبة فحص القماش" ], [ "≤ 1000 m %100 · 1001–5000 m %50 · 5001–25000 m %30 · > 25000 m %20", "≤ 1000 m 100% · 1001–5000 m 50% · 5001–25000 m 30% · > 25000 m 20%", "≤ 1000 م 100% · 1001–5000 م 50% · 5001–25000 م 30% · > 25000 م 20%" ] ],
+  [ [ "4 puan: hata puanı", "4-point: defect points", "4 نقاط: نقاط العيب" ], [ "0–7,5 cm = 1 · 7,5–15 cm = 2 · 15–23 cm = 3 · > 23 cm = 4; metrede en çok 4 puan", "0–7.5 cm = 1 · 7.5–15 cm = 2 · 15–23 cm = 3 · > 23 cm = 4; at most 4 points per metre", "0–7.5 سم = 1 · 7.5–15 سم = 2 · 15–23 سم = 3 · > 23 سم = 4؛ وأقصى 4 نقاط في المتر" ] ],
+  [ [ "4 puan: kabul sınırı", "4-point: acceptance limit", "4 نقاط: حد القبول" ], [ "Müşteri şartnamesine göre profil: Standart tek top ≤ 48, parti ≤ 33 puan / 100 m²; Lüks 28 / 20; Özel", "By customer specification through the profile: Standard single roll ≤ 48, lot ≤ 33 points / 100 m²; Luxury 28 / 20; Custom", "حسب مواصفات العميل بالملف: قياسي الرول ≤ 48 والدفعة ≤ 33 نقطة / 100 م²؛ فاخر 28 / 20؛ مخصص" ] ],
+  [ [ "Çekme ve gramaj testi", "Shrinkage and GSM test", "اختبار الانكماش والجرامات" ], [ "Topların %10'u ve her lot (elastanlıda %100); 50 × 50 cm şablon", "10% of rolls and every lot (100% for elastane); 50 × 50 cm template", "10% من الرولات وكل لوت (100% للإيلاستين)؛ شابلون 50 × 50 سم" ] ],
+  [ [ "Kumaş dinlendirme", "Fabric relaxing", "تريّح القماش" ], [ "Elastanlı ≥ 24 saat · elastansız ≥ 12 saat · sentetik ≥ 4 saat · serilmiş kumaş masada 2 saat", "Elastane ≥ 24 h · non-elastane ≥ 12 h · synthetic ≥ 4 h · spread fabric 2 h on the table", "إيلاستين ≥ 24 ساعة · من غير إيلاستين ≥ 12 ساعة · سنثتيك ≥ 4 ساعات · القماش المفرود ساعتين على الترابيزة" ] ],
+  [ [ "Aksesuar muayenesi", "Trims inspection", "فحص الإكسسوارات" ], [ "AQL 1,5 (rastgele numune)", "AQL 1.5 (random sample)", "AQL 1.5 (عينة عشوائية)" ] ],
+  [ [ "Saatlik proses kontrol", "Hourly process control", "فحص الإجراء بالساعة" ], [ "Her operasyondan saatte 7 ürün: 0 hata yeşil · 1 sarı · ≥ 2 kırmızı", "7 products per operation per hour: 0 defects green · 1 yellow · ≥ 2 red", "7 قطع لكل عملية في الساعة: 0 عيب أخضر · 1 أصفر · ≥ 2 أحمر" ] ],
+  [ [ "Bant sonu kontrolleri", "End-of-line checks", "فحوصات آخر الخط" ], [ "Kalite ve ölçü: günde 2 kez 7 adet", "Quality and measurement: 7 pieces twice a day", "الجودة والمقاسات: 7 قطع مرتين في اليوم" ] ],
+  [ [ "Düğme çekme testi", "Button pull test", "اختبار شد الأزرار" ], [ "Her 2 saatte 3 adet · dikme düğme 70 N · çakma düğme / çıtçıt 90 N", "3 pieces every 2 hours · sewn button 70 N · fixed button / snap 90 N", "3 قطع كل ساعتين · زرار مخيط 70 نيوتن · زرار مثبت / كبسولة 90 نيوتن" ] ],
+  [ [ "Metal dedektör kontrolü", "Metal detector check", "فحص كاشف المعادن" ], [ "1,2 mm test kartı, 9 nokta, her 3 saatte bir veya her açılış / kapanışta; kalibrasyon 6 ayda bir", "1.2 mm test card, 9 points, every 3 hours or at every switch-on / off; calibration every 6 months", "كارت 1.2 مم، 9 نقاط، كل 3 ساعات أو كل تشغيل / إيقاف؛ المعايرة كل 6 شهور" ] ],
+  [ [ "Ön final muayene", "Pre-final inspection", "الفحص قبل النهائي" ], [ "Siparişin %25'i kolilenince, AQL 2,5", "When 25% of the order is cartoned, AQL 2.5", "لما 25% من الأوردر يتكرتن، AQL 2.5" ] ],
+  [ [ "Muayene masası ve ışık", "Inspection table and light", "ترابيزة الفحص والضوء" ], [ "110–120 × 170–180 cm, yükseklik 85 cm; ortam ≥ 1.000 lüks; D65 veya müşteri mağaza ışığı", "110–120 × 170–180 cm, height 85 cm; room ≥ 1,000 lux; D65 or customer store light", "110–120 × 170–180 سم، ارتفاع 85 سم؛ الإضاءة ≥ 1,000 لوكس؛ D65 أو ضوء محل العميل" ] ],
+  [ [ "Mezura kalibrasyonu", "Tape measure calibration", "معايرة المتر" ], [ "3 ayda bir, 1 m çelik cetvelle; fark > 0,5 cm ise kullanılmaz", "Every 3 months against a 1 m steel ruler; not used if the difference is > 0.5 cm", "كل 3 شهور بمسطرة صلب 1 م؛ ما بيتستخدمش لو الفرق > 0.5 سم" ] ],
+  [ [ "Koli ağırlığı", "Carton weight", "وزن الكرتونة" ], [ "Dolu koli en çok 20 kg", "A full carton at most 20 kg", "الكرتونة المليانة أقصى 20 كجم" ] ],
+  [ [ "Kayıt saklama", "Record retention", "حفظ السجلات" ], [ "Kumaş kontrol raporları, düğme / çakım çekme formları ve bozuk kesim bıçakları 6 ay", "Fabric inspection reports, button / snap pull forms and broken cutting blades 6 months", "تقارير فحص القماش ونماذج شد الأزرار / الكبسولات وسكاكين القص التالفة 6 شهور" ] ]
+];
+const T = {
+  title: [ "Üretim Kalite El Kitabı", "Production Quality Handbook", "كتيب جودة الإنتاج" ],
+  sub: [ "Hazır giyim üretiminde bölüm bölüm kalite standartları", "Quality standards for every section of garment production", "معايير الجودة لكل قسم في إنتاج الملابس الجاهزة" ],
+  co: [ "Sürdürülebilirlik ve Kalite Yönetim Sistemleri", "Sustainability and Quality Management Systems", "نظم الاستدامة وإدارة الجودة" ],
+  rev: [ "Revizyon R00 · 29.11.2026", "Revision R00 · 29.11.2026", "المراجعة R00 · 29.11.2026" ],
+  docinfo: [ "Doküman Bilgileri", "Document Information", "بيانات الوثيقة" ],
+  rows: [ [ "Hazırlayan", "Prepared by", "إعداد" ], [ "Kontrol eden", "Checked by", "مراجعة" ], [ "Onaylayan", "Approved by", "اعتماد" ], [ "Belge no", "Document no", "رقم الوثيقة" ], [ "Yayın tarihi", "Issue date", "تاريخ الإصدار" ] ],
+  people: [ "Abdullah Baydoğan", "Kalite Güvence Müdürü", "Fabrika Müdürü", "Doküman Kontrol tarafından atanır", "29.11.2026" ],
+  people_en: [ "Abdullah Baydoğan", "Quality Assurance Manager", "Factory Manager", "Assigned by Document Control", "29.11.2026" ],
+  people_ar: [ "Abdullah Baydoğan", "مدير ضمان الجودة", "مدير المصنع", "بيتحدد من مراقبة الوثائق", "29.11.2026" ],
+  sign: [ "İmza", "Signature", "التوقيع" ],
+  purposeH: [ "Amaç ve kapsam", "Purpose and scope", "الغرض والنطاق" ],
+  purpose: [ "Bu el kitabı, NSCS üretiminin her bölümünde (kumaş deposundan sevkiyata) uyulacak kalite standartlarını tek yerde, sade bir dille toplar. Çalışanlara, bölüm sorumlularına ve kalite ekibine günlük işte başvuru kaynağı olmak için hazırlanmıştır.", "This handbook gathers, in one place and in plain language, the quality standards to follow in every section of NSCS production (from the fabric store to shipping). It is prepared as a day-to-day reference for employees, section supervisors and the quality team.", "الكتيب ده بيجمع في مكان واحد وبلغة بسيطة معايير الجودة اللي بتتبع في كل قسم من إنتاج NSCS (من مخزن القماش لحد الشحن). ومجهز مرجع يومي للعاملين ومسؤولي الأقسام وفريق الجودة." ],
+  useH: [ "Nasıl kullanılır?", "How to use it", "إزاي بيتستخدم؟" ],
+  use: [ "Her bölümde önce uyulacak standartlar, sonra o konudaki resmî NSCS belgeleri (prosedür, talimat, SOP) listelenir. Bu kitap özet kılavuzdur; ayrıntı, kayıt formları ve sorumluluklar için ilgili resmî belge geçerlidir. Çelişki olursa resmî belge esastır. Kayıtlar NSCS Form Arşivi'ndeki formlarla tutulur; muayene kayıtları portalda Kalite Kontrol bölümünden girilir.", "Each section lists first the standards to follow and then the official NSCS documents (procedures, instructions, SOPs) on the subject. This handbook is a summary guide; for detail, record forms and responsibilities the official document applies. If there is a conflict the official document prevails. Records are kept with the forms in the NSCS Form Archive; inspection records are entered in the portal under Quality Control.", "كل قسم بيعرض الأول المعايير اللي لازم تتبع وبعدين وثائق NSCS الرسمية (إجراءات وتعليمات وSOP) في الموضوع ده. الكتيب ده دليل ملخّص؛ وللتفاصيل ونماذج التسجيل والمسؤوليات الوثيقة الرسمية هي المعتمدة. ولو فيه تعارض الوثيقة الرسمية هي الأساس. والسجلات بتتحفظ بنماذج أرشيف نماذج NSCS؛ وسجلات الفحص بتتدخل في البوابة من مراقبة الجودة." ],
+  toc: [ "İçindekiler", "Contents", "المحتويات" ],
+  stdH: [ "Uyulacak standartlar", "Standards to follow", "المعايير الواجب اتباعها" ],
+  refH: [ "İlgili resmî belgeler", "Related official documents", "الوثائق الرسمية المرتبطة" ],
+  none: [ "Bu konuda ayrı bir resmî belge yoktur; ilgili bölümün prosedür ve talimatları geçerlidir.", "There is no separate official document on this subject; the procedures and instructions of the section concerned apply.", "مفيش وثيقة رسمية منفصلة في الموضوع ده؛ وإجراءات وتعليمات القسم المعني هي المطبقة." ],
+  annexA: [ "Ek A — Anahtar sayısal standartlar", "Annex A — Key numerical standards", "الملحق أ — المعايير الرقمية الرئيسية" ],
+  annexB: [ "Ek B — Atıf yapılan resmî belgeler dizini", "Annex B — Index of referenced official documents", "الملحق ب — فهرس الوثائق الرسمية المشار إليها" ],
+  colSubj: [ "Konu", "Subject", "الموضوع" ], colVal: [ "Standart", "Standard", "المعيار" ],
+  colCode: [ "Belge kodu ve adı", "Document code and title", "رمز الوثيقة وعنوانها" ], colCh: [ "Bölüm", "Section", "القسم" ],
+  foot: [ "NSCS · Üretim Kalite El Kitabı · R00", "NSCS · Production Quality Handbook · R00", "NSCS · كتيب جودة الإنتاج · R00" ],
+  page: [ "Sayfa", "Page", "صفحة" ],
+  ch: [ "Bölüm", "Section", "القسم" ],
+  conf: [ "Bu belge NSCS'e aittir; yetkisiz çoğaltılamaz.", "This document belongs to NSCS; it may not be copied without authorisation.", "الوثيقة دي ملك NSCS؛ ومينفعش تتنسخ من غير تصريح." ]
+};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const logo = "data:image/png;base64," + fs.readFileSync(REPO + "NSCS LOGO.png").toString("base64");
+function build(L) {
+  const rtl = L === 2, t = k => T[k][L], people = L === 0 ? T.people : L === 1 ? T.people_en : T.people_ar;
+  const css = `
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; @bottom-center { content: "${t("foot")}  ·  ${t("page")} " counter(page); font: 9px 'Segoe UI', Tahoma, Arial, sans-serif; color: #64748B; } }
+@page :first { margin: 0; @bottom-center { content: ""; } }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1E293B; font-size: 11.2px; line-height: 1.6; margin: 0; }
+.cover { height: 297mm; width: 210mm; position: relative; background: linear-gradient(160deg, #0F2140 0%, #1A3660 62%, #FF8000 62.4%, #FF8000 63.6%, #fff 63.8%); page-break-after: always; overflow: hidden; }
+.cover .lg { position: absolute; top: 26mm; ${rtl ? "right" : "left"}: 22mm; width: 62mm; background: #fff; padding: 8px 12px; border-radius: 10px; }
+.cover .lg img { width: 100%; display: block; }
+.cover h1 { position: absolute; top: 120mm; ${rtl ? "right" : "left"}: 22mm; ${rtl ? "left" : "right"}: 22mm; color: #fff; font-size: 34px; margin: 0; line-height: 1.25; }
+.cover .sb { position: absolute; top: 152mm; ${rtl ? "right" : "left"}: 22mm; ${rtl ? "left" : "right"}: 22mm; color: #E2E8F0; font-size: 15px; }
+.cover .co { position: absolute; bottom: 52mm; ${rtl ? "right" : "left"}: 22mm; color: #1A3660; font-size: 14px; font-weight: 700; }
+.cover .rv { position: absolute; bottom: 40mm; ${rtl ? "right" : "left"}: 22mm; color: #64748B; font-size: 12px; }
+h2 { color: #1A3660; font-size: 18px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 3px solid #FF8000; }
+h3 { color: #1A3660; font-size: 12.5px; margin: 14px 0 6px; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; table-layout: fixed; }
+th { background: #1A3660; color: #fff; font-size: 10.5px; text-align: ${rtl ? "right" : "left"}; padding: 6px 8px; }
+td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; font-size: 10.8px; overflow-wrap: anywhere; }
+.info td:first-child { width: 28%; background: #F1F5F9; font-weight: 700; }
+.toc { columns: 2; column-gap: 14mm; padding: 0; margin: 0; list-style: none; }
+.toc li { padding: 5px 0; border-bottom: 1px dotted #CBD5E1; font-size: 12px; }
+.toc a { color: #1E293B; text-decoration: none; }
+.toc b { color: #FF8000; display: inline-block; min-width: 26px; }
+.chap { page-break-before: always; }
+.chap .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.chap .no { background: #FF8000; color: #fff; font-weight: 800; width: 34px; height: 34px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+.chap .hd h2 { flex: 1; margin: 0; border: 0; padding: 0; font-size: 19px; }
+.chap .ln { height: 3px; background: #FF8000; margin-bottom: 10px; }
+ol.st { margin: 0; padding-${rtl ? "right" : "left"}: 20px; }
+ol.st li { margin-bottom: 7px; break-inside: avoid; }
+.ref td { font-size: 10px; } .ref td:first-child { width: 22%; font-weight: 700; color: #1A3660; white-space: nowrap; }
+.note { margin: 10px 0; padding: 8px 12px; border: 1px solid #E2E8F0; border-${rtl ? "right" : "left"}: 4px solid #FF8000; background: #FFF7ED; border-radius: 6px; }
+.sig td { height: 34px; }
+.conf { margin-top: 18px; font-size: 9.5px; color: #64748B; }
+`;
+  let h = `<!doctype html><html lang="${[ "tr", "en", "ar" ][L]}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(t("title"))}</title><style>${css}</style></head><body>`;
+  h += `<section class="cover"><div class="lg"><img src="${logo}" alt="NSCS"></div><h1>NSCS<br>${esc(t("title"))}</h1><div class="sb">${esc(t("sub"))}</div><div class="co">${esc(t("co"))}</div><div class="rv">${esc(t("rev"))}</div></section>`;
+  h += `<section><h2>${esc(t("docinfo"))}</h2><table class="info sig">${T.rows.map((r, i) => `<tr><td>${esc(r[L])}</td><td>${esc(people[i])}</td><td style="width:26%">${i < 3 ? esc(t("sign")) + ":" : ""}</td></tr>`).join("")}</table>
+    <h3>${esc(t("purposeH"))}</h3><p>${esc(t("purpose"))}</p><h3>${esc(t("useH"))}</h3><p>${esc(t("use"))}</p>
+    <h2 style="margin-top:20px">${esc(t("toc"))}</h2><ol class="toc">${STD.map((c, i) => `<li><a href="#c${i}"><b>${i + 1}</b> ${esc(c.t[L])}</a></li>`).join("")}<li><a href="#annA"><b>A</b> ${esc(t("annexA"))}</a></li><li><a href="#annB"><b>B</b> ${esc(t("annexB"))}</a></li></ol></section>`;
+  STD.forEach((c, i) => {
+    const refs = REF[c.k] || [];
+    h += `<section class="chap" id="c${i}"><div class="hd"><span class="no">${i + 1}</span><h2>${esc(c.t[L])}</h2></div><div class="ln"></div>
+      <h3>${esc(t("stdH"))}</h3><ol class="st">${c.it.map(x => `<li>${esc(x[L])}</li>`).join("")}</ol>
+      <h3>${esc(t("refH"))}</h3>${refs.length ? `<table class="ref"><tbody>${refs.map(r => { const m = /^(\S+)\s+(.*)$/.exec(r); return `<tr><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="note">${esc(t("none"))}</div>`}</section>`;
+  });
+  h += `<section class="chap" id="annA"><h2>${esc(t("annexA"))}</h2><table><thead><tr><th style="width:28%">${esc(t("colSubj"))}</th><th>${esc(t("colVal"))}</th></tr></thead><tbody>${KEYS.map(k => `<tr><td><b>${esc(k[0][L])}</b></td><td>${esc(k[1][L])}</td></tr>`).join("")}</tbody></table></section>`;
+  const idx = {};
+  STD.forEach((c, i) => (REF[c.k] || []).forEach(r => { const m = /^(\S+)\s+(.*)$/.exec(r); (idx[m[1]] = idx[m[1]] || { name: m[2], ch: [] }).ch.push(i + 1); }));
+  h += `<section class="chap" id="annB"><h2>${esc(t("annexB"))}</h2><table><thead><tr><th style="width:24%">${esc(T.colCode[L].split(" ")[0] + " " + (L === 0 ? "kodu" : L === 1 ? "code" : "الرمز"))}</th><th>${esc(L === 0 ? "Belge adı" : L === 1 ? "Document title" : "عنوان الوثيقة")}</th><th style="width:16%">${esc(t("colCh"))}</th></tr></thead><tbody>${Object.keys(idx).sort().map(k => `<tr><td><b>${esc(k)}</b></td><td>${esc(idx[k].name)}</td><td>${idx[k].ch.join(", ")}</td></tr>`).join("")}</tbody></table><div class="conf">${esc(t("conf"))}</div></section>`;
+  return h + "</body></html>";
+}
+const out = process.argv[2] || (SP + "cikti/");
+fs.mkdirSync(out, { recursive: true });
+[ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(out + "kitap_" + n + ".html", build(L)));
+console.log("chapters", STD.length, "items", STD.reduce((a, c) => a + c.it.length, 0));
