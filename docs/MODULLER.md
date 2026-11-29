@@ -60,3 +60,4 @@
 - Band içi trafik ışığı: 0 hata yeşil, 1 küçük hata sarı, 2+ hata veya kritik hata kırmızı; metinler, PDF açıklaması ve yardım güncellendi.
 - Band içi tablo: Kritik kutusu yazılı, başlıklar açıklayıcı.
 - Arşive hata / fotoğraf ekleme (Firestore qc_arc_custom + dosya deposu); band içi formun yöntem yazısı türe göre.
+- Kumaş Kontrol (4 Puan) profesyonel sürüm: 100 m² puanı, profiller, 2. kalite, delik / devamlı hata / tavan kuralı, kontrol oranı, istasyon şartları, PDF ve yardım yenilendi.
