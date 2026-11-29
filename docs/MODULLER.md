@@ -54,3 +54,4 @@
 - AQL planı: aynı numune, plana göre kabul sayıları (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5); - Band İçi Proses Kontrol: operasyon x saat dilimi tablosu (K / H), toplam hata, hatalı oranı, RFT, karar; PDF ve Excel detay sayfası.
 - Band İçi Proses Kontrol: AQL formunda türü seçince başlık, açıklama (QC_HELP.proc) ve form operasyon tablosuna döner.
 - Band İçi Proses Kontrol (trafik ışığı): saatte 7 parça, hücre rengi yeşil/sarı/kırmızı, satır kartı, hat kararı, öneri (30 dk'da bir kontrol, makine durdurma), PDF ve Excel.
+- Band içi form: geniş pencere, 10 saat dilimi birden görünür.

@@ -84070,6 +84070,8 @@ async function vzDownloadXlsx() {
 .qc-sum .qc-sum-n { border-top-color: #1A3660; background: #EFF6FF; }
 .qc-sum .qc-sum-n b { font-size: 36px; color: #1A3660; }
 @media (max-width: 640px) { .qc-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qc-sum .qc-sum-n { grid-column: 1 / -1; } .qc-sum b { font-size: 26px; } .qc-sum small { font-size: 10.5px; } }
+.ug-dlg.qp-wide { width: min(1500px, 98vw); max-width: 98vw; }
+.ug-dlg.qp-wide .qp-tbl { min-width: 0; }
 .qp-wrap { overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 10px; }
 .qp-tbl { border-collapse: collapse; width: 100%; min-width: 1060px; }
 .qp-tbl th, .qp-tbl td { border: 1px solid #E2E8F0; padding: 3px; text-align: center; font-size: 11px; vertical-align: middle; }
@@ -84077,7 +84079,7 @@ async function vzDownloadXlsx() {
 .qp-tbl .qp-sub { font-size: 9.5px; font-weight: 600; opacity: .85; }
 .qp-tbl tfoot td { background: #F1F5F9; font-size: 11px; }
 .qp-tbl input { width: 100%; box-sizing: border-box; border: 1px solid #CBD5E1; border-radius: 6px; padding: 3px 4px; font-size: 12px; text-align: center; min-width: 0; background: #fff; }
-.qp-tbl .qp-c { min-width: 62px; }
+.qp-tbl .qp-c { min-width: 52px; } .qp-tbl .qp-op, .qp-tbl .qp-oper { min-width: 0; width: 100%; padding: 6px 7px; font-size: 12.5px; } .qp-tbl .qp-c select { padding: 5px 0; }
 .qp-tbl .qp-c .qp-i { margin-bottom: 2px; }
 .qp-tbl .qp-c select { width: 100%; box-sizing: border-box; border: 1px solid #CBD5E1; border-radius: 6px; padding: 5px 2px; font-size: 13px; font-weight: 800; text-align: center; background: #fff; }
 .qp-tbl .qp-c.g { background: #DCFCE7; } .qp-tbl .qp-c.y { background: #FEF08A; } .qp-tbl .qp-c.r { background: #FCA5A5; }
@@ -84416,8 +84418,8 @@ function _qcProcRow(r) {
 }
 function qcProcAddRow() { const b = document.getElementById("qp-rows"); if (!b) return; if (b.rows.length >= QC_PROC_MAXROWS) { alert(t3("En çok 20 satır eklenebilir.", "At most 20 rows can be added.", "أقصى عدد صفوف 20.")); return; } b.insertAdjacentHTML("beforeend", _qcProcRow()); qcCalc(); }
 function _qcProcTable(rows) {
-  const head = QC_PROC_SLOTS.map(s => `<th>${s}<div class="qp-sub">${t3("7 parçadan hatalı", "defective of 7", "المعيب من 7")}</div></th>`).join("");
-  return `<div class="qp-wrap"><table class="qp-tbl"><thead><tr><th class="qp-no">#</th><th style="min-width:150px;">${t3("Operasyon", "Process name", "اسم العملية")}</th><th style="min-width:120px;">${t3("Operatör", "Operator name", "اسم العامل")}</th>${head}<th>${t3("Kritik", "Critical", "حرج")}</th><th>${t3("Toplam hata", "Total faults", "إجمالي العيوب")}</th><th></th></tr></thead><tbody id="qp-rows">${(rows || []).map(_qcProcRow).join("")}</tbody><tfoot id="qp-foot"></tfoot></table></div>`;
+  const head = QC_PROC_SLOTS.map(s => `<th>${s.replace("-", "–<br>")}</th>`).join("");
+  return `<div class="ug-muted" style="margin:0 0 6px;">${t3("Saat dilimi sütunları: o saatte bu operasyondan alınan 7 parçadan kaçının HATALI çıktığını seçin (—: kontrol yapılmadı).", "Time-slot columns: choose how many of the 7 pieces taken from this operation in that hour were DEFECTIVE (—: not checked).", "أعمدة الساعات: اختار كام قطعة من الـ7 المأخوذة من العملية دي في الساعة دي طلعت معيبة (—: مفيش فحص).")}</div><div class="qp-wrap"><table class="qp-tbl"><thead><tr><th class="qp-no">#</th><th style="min-width:120px;">${t3("Operasyon", "Process name", "اسم العملية")}</th><th style="min-width:96px;">${t3("Operatör", "Operator name", "اسم العامل")}</th>${head}<th>${t3("Kritik", "Critical", "حرج")}</th><th>${t3("Toplam hata", "Total faults", "إجمالي العيوب")}</th><th></th></tr></thead><tbody id="qp-rows">${(rows || []).map(_qcProcRow).join("")}</tbody><tfoot id="qp-foot"></tfoot></table></div>`;
 }
 function _qcProcReadRows() {
   return Array.from(document.querySelectorAll("#qp-rows .qp-r")).map(tr => ({ op: tr.querySelector(".qp-op").value.trim(), oper: tr.querySelector(".qp-oper").value.trim(), crit: tr.querySelector(".qp-ci").checked,
@@ -84427,6 +84429,7 @@ const _qcProcRowSum = c => { let i = 0, d = 0; (c || []).forEach(k => { i += (k 
 function qcTypeChange() {
   const p = _qcIsProc(), a = document.getElementById("qc-aqlbox"), b = document.getElementById("qc-procbox");
   if (a) a.style.display = p ? "none" : "contents"; if (b) b.style.display = p ? "block" : "none";
+  const dg = document.querySelector("#qc-dlg-form .ug-dlg"); if (dg) { dg.classList.toggle("qp-wide", p); }
   const lim = document.getElementById("qc-lim"); if (lim && p) lim.innerHTML = "";
   const ti = document.getElementById("qc-form-title"); if (ti && ti.dataset.new === "1") ti.textContent = p ? "🧵 " + t3("Yeni Band İçi Proses Kontrol", "New In-line Process Inspection", "فحص عملية على الخط جديد") : "📏 " + t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد");
   const hn = document.querySelector("#qc-dlg-form .qc-hint"); if (hn) hn.outerHTML = _qcFormHint(p ? "proc" : "aql");
@@ -88581,7 +88584,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 00:09";
+const EMS_BUILD = "2026-11-29 00:11";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
