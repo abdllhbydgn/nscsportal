@@ -84414,6 +84414,9 @@ function qcTypeChange() {
   const p = _qcIsProc(), a = document.getElementById("qc-aqlbox"), b = document.getElementById("qc-procbox");
   if (a) a.style.display = p ? "none" : "contents"; if (b) b.style.display = p ? "block" : "none";
   const lim = document.getElementById("qc-lim"); if (lim && p) lim.innerHTML = "";
+  const ti = document.getElementById("qc-form-title"); if (ti && ti.dataset.new === "1") ti.textContent = p ? "🧵 " + t3("Yeni Band İçi Proses Kontrol", "New In-line Process Inspection", "فحص عملية على الخط جديد") : "📏 " + t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد");
+  const hn = document.querySelector("#qc-dlg-form .qc-hint"); if (hn) hn.outerHTML = _qcFormHint(p ? "proc" : "aql");
+  if (p && b) { try { b.scrollIntoView({ block: "start" }); } catch (e) {} }
   qcCalc();
 }
 function qcProcCalc() {
@@ -84535,7 +84538,7 @@ function openQcForm(id, dept) {
   const isNew = !id, v = isNew ? { date: _qcToday(), dept: dept || _qcUI.dept || "", type: "final", lvl: "N", aql: { ma: 2.5, mi: 4.0 }, defs: [] } : _qcFind(id);
   if (!v) return;
   const fld = (lab, idv, val, extra) => `<label>${lab}<input id="${idv}" class="ug-in" value="${escHtml(val == null ? "" : val)}" ${extra || ""}></label>`;
-  _qcDlg("form", `<div class="ug-dlg-h"><h3>📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
+  _qcDlg("form", `<div class="ug-dlg-h"><h3 id="qc-form-title" data-new="${isNew ? 1 : 0}">📏 ${isNew ? t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد") : escHtml(v.style || "")}</h3><button type="button" class="ug-x" onclick="_qcDlgClose()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-form">
       ${_qcFormHint("aql")}<div class="full"><div class="ug-lbl">${t3("Muayene Türü", "Inspection Type", "نوع الفحص")}</div><div class="ug-chips">${QC_TYPES.map(p => `<label class="ug-pick"><input type="radio" name="qc-type" value="${p.k}" ${v.type === p.k ? "checked" : ""} onchange="qcTypeChange()"><span>${p.ic} ${escHtml(_qcL(p))}</span></label>`).join("")}</div></div>
       <div class="full" id="qc-aqlbox" style="display:contents;"><div class="full qc-start"><div class="ug-lbl">⚙️ ${t3("Muayeneye başlarken seç: parti adedi ve AQL planı (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5); kontrol edilecek adet ve majör / minör hakkı otomatik çıkar", "Choose when starting: lot size and the AQL plan (Normal 2.5 · Relaxed 4.0 · Tight 1.5); the pieces to inspect and the major / minor allowance appear automatically", "اختار عند البداية: حجم الدفعة وخطة AQL (عادي 2.5 · مخفف 4.0 · مشدد 1.5)؛ وعدد القطع وحق الرئيسي / الثانوي بيظهروا أوتوماتيك")}</div></div>
@@ -85702,6 +85705,32 @@ _qgRegister("sup", {
 // ═══ YARDIM VE REHBER İÇERİĞİ (28.11.2026) ═══ her modül için: kısa açıklama, ne işe yarar, neden, adımlar, sonucu okuma, örnek, bağlantı, terimler (TR/EN/AR).
 // Help content per module: short line, what, why, steps, how to read, example, links and glossary terms (TR/EN/AR). Yeni modül eklerken buraya da QC_HELP[anahtar] eklenir.
 const QC_HELP = {
+  proc: {
+    tr: { short: "Hatta üretim sürerken her operasyonu saat saat kontrol eder; hatalı oranına göre hattı yönetir (parti ve AQL yok).",
+      what: "Dikim Proses Kontrol Formu'nun (NSCS.SW.FRM.03.01) portaldaki karşılığıdır. Her satır bir operasyon ve operatördür; her saat diliminde kaç parça kontrol edildiğini (K) ve kaçının hatalı çıktığını (H) yazarsınız. Portal toplam hatayı, hatalı oranını ve RFT'yi hesaplar, hatta ne yapılacağını söyler.",
+      why: "Hata bitmiş üründe değil, oluştuğu operasyonda yakalanırsa düzeltmesi ucuzdur. AQL partiye kabul / ret kararı verir; band içi kontrol ise hattı ve operatörü anında yönetir. Kayıtlar saklanır, aylık raporda operasyon bazında izlenir.",
+      steps: [ "AQL Muayene sayfasında Yeni Muayene'ye basın ve Muayene Türü olarak 'Band İçi Proses Kontrol'ü seçin; form operasyon tablosuna dönüşür.", "Hat / Band adını, modeli ve hedef hatalı oranını (varsayılan %3) yazın.", "Her satıra operasyonu ve operatörü yazın; saat diliminde kontrol edilen (K) ve hatalı (H) adedi girin. Satır ekle ile en çok 20 operasyon.", "Hatayı bulunca altta 'Bulunan Hatalar' bölümüne hata adını (listeden seçince sınıf ve fotoğraf otomatik gelir) ve gerekirse fotoğraf ekleyin.", "Sonucu okuyun ve kaydedin; yönetici PDF ve Excel alabilir." ],
+      read: "Hatalı oranı = hatalı × 100 / kontrol edilen. Oran hedefin altındaysa HATTA DEVAM, hedefin üstündeyse UYARI (operatörü uyar, kontrol sıklığını artır), hedefin 2 katını aşarsa veya kritik hata varsa HATTI DURDUR. RFT = 100 − hatalı oranı.",
+      ex: "Omuz birleştirme operasyonunda 07:30–08:30 arası 20 parça kontrol edildi, 1 hatalı; 09:30–10:30 arası 20 parçada 2 hatalı. Tüm satırlarda 160 parça kontrol edilip 9 hatalı çıkarsa oran %5,6 olur; hedef %3 olduğu için UYARI verilir.",
+      link: "Hat sorunsa DHU / RFT sayfasından günlük izleyebilir, tekrarlayan hata için Şikâyet ve 8D açabilirsiniz. Bitmiş partiyi AQL Muayene ile kontrol edersiniz.",
+      terms: [ [ "K ve H", "K = o saat diliminde kontrol edilen parça adedi, H = hatalı çıkan parça adedi." ], [ "Hatalı oranı", "Hatalı parçanın kontrol edilen parçaya yüzdesi." ], [ "RFT", "İlk seferde doğru (Right First Time): hatasız çıkan parçaların yüzdesi." ], [ "Hedef oran", "Hattın aşmamasını istediğiniz hatalı oranı (varsayılan %3)." ] ] },
+    en: { short: "Checks each operation hour by hour while production runs and manages the line by the defective rate (no lot and no AQL).",
+      what: "The portal version of the Sewing Process Control Form (NSCS.SW.FRM.03.01). Each row is an operation and an operator; in each time slot you enter how many pieces were checked (C) and how many were defective (D). The portal calculates total faults, the defective rate and RFT, and tells you what to do on the line.",
+      why: "A defect caught at the operation where it happens is cheap to fix; on the finished product it is not. AQL decides whether a lot is accepted; in-line inspection manages the line and the operator immediately. Records are kept and followed per operation in the monthly report.",
+      steps: [ "On the AQL Inspection page press New Inspection and choose 'In-line Process Inspection' as the Inspection Type; the form turns into the operation table.", "Enter the line / band name, the style and the target defective rate (default 3%).", "On each row enter the operation and the operator; enter the checked (C) and defective (D) quantity in the time slot. Add row gives up to 20 operations.", "When you find a defect, add its name under 'Defects Found' (choosing it from the list adds its class and photo automatically) and a photo if needed.", "Read the result and save; an administrator can download PDF and Excel." ],
+      read: "Defective rate = defective × 100 / checked. Below the target: CONTINUE; above the target: WARNING (warn the operator, increase the check frequency); over twice the target or any critical defect: STOP THE LINE. RFT = 100 − defective rate.",
+      ex: "On the shoulder-join operation 20 pieces were checked between 07:30 and 08:30, 1 defective; between 09:30 and 10:30, 2 defective in 20. If 160 pieces are checked in all rows and 9 are defective the rate is 5.6%; with a 3% target the result is a WARNING.",
+      link: "For a line problem you can follow DHU / RFT daily and open a Complaint and 8D for repeating defects. You check the finished lot with AQL Inspection.",
+      terms: [ [ "C and D", "C = pieces checked in that time slot, D = defective pieces." ], [ "Defective rate", "Defective pieces as a percentage of the pieces checked." ], [ "RFT", "Right First Time: the percentage of pieces that came out defect-free." ], [ "Target rate", "The defective rate you do not want the line to exceed (default 3%)." ] ] },
+    ar: { short: "بيفحص كل عملية ساعة بساعة أثناء الإنتاج ويدير الخط بنسبة المعيب (مفيش دفعة ولا AQL).",
+      what: "ده النسخة الرقمية من نموذج مراقبة عملية الخياطة (NSCS.SW.FRM.03.01). كل صف عملية وعامل؛ وفي كل ساعة بتكتب كام قطعة اتفحصت (م) وكام معيبة (ع). البورتال بيحسب إجمالي العيوب ونسبة المعيب وRFT وبيقولك تعمل إيه في الخط.",
+      why: "العيب لو اتمسك في العملية اللي حصل فيها تصليحه رخيص؛ لكن في المنتج الجاهز لأ. AQL بيقرر قبول الدفعة؛ أما فحص الخط فبيدير الخط والعامل فوراً. السجلات بتتحفظ وبتتتابع لكل عملية في التقرير الشهري.",
+      steps: [ "في صفحة فحص AQL اضغط فحص جديد واختار 'فحص العملية على الخط' كنوع الفحص؛ والفورم بيتحول لجدول العمليات.", "اكتب اسم الخط / البند والموديل ونسبة المعيب المستهدفة (الافتراضي 3%).", "في كل صف اكتب العملية والعامل؛ واكتب عدد المفحوص (م) والمعيب (ع) في الساعة. إضافة صف لحد 20 عملية.", "لما تلاقي عيب ضيف اسمه تحت 'العيوب الموجودة' (لو اخترته من القائمة الفئة والصورة بتتضاف لوحدها) وصورة لو محتاج.", "اقرأ النتيجة واحفظ؛ والمدير يقدر ينزّل PDF وExcel." ],
+      read: "نسبة المعيب = المعيب × 100 / المفحوص. تحت الهدف: كمّل الخط؛ فوق الهدف: تحذير (نبّه العامل وزوّد الفحص)؛ فوق ضعف الهدف أو لو فيه عيب حرج: أوقف الخط. RFT = 100 − نسبة المعيب.",
+      ex: "في عملية تجميع الكتف اتفحصت 20 قطعة من 07:30 لـ 08:30 فيهم 1 معيبة؛ ومن 09:30 لـ 10:30 معيبتين في 20. لو اتفحصت 160 قطعة في كل الصفوف ومعيب 9 تبقى النسبة 5.6%؛ والهدف 3% فالنتيجة تحذير.",
+      link: "لو فيه مشكلة في الخط تقدر تتابع DHU / RFT يومياً وتفتح شكوى و8D للعيوب المتكررة. والدفعة الجاهزة بتفحصها بفحص AQL.",
+      terms: [ [ "م وع", "م = عدد القطع المفحوصة في الساعة دي، ع = عدد القطع المعيبة." ], [ "نسبة المعيب", "القطع المعيبة كنسبة مئوية من المفحوص." ], [ "RFT", "صح من أول مرة: نسبة القطع اللي خرجت من غير عيب." ], [ "النسبة المستهدفة", "نسبة المعيب اللي مش عايز الخط يعديها (الافتراضي 3%)." ] ] }
+  },
   aql: {
     tr: { short: "Bir partiden örnek alıp hata sayarak partinin kabul mü ret mi edileceğine karar verir.",
       what: "1000 gömleğin hepsini kontrol etmek yerine, standart tabloya göre belirli sayıda parça (örnek) kontrol edilir. Bulunan hata sayısı izin verilen sınırı aşarsa parti reddedilir, aşmazsa kabul edilir.",
@@ -88538,7 +88567,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-28 23:56";
+const EMS_BUILD = "2026-11-29 00:03";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
