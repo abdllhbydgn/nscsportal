@@ -83260,7 +83260,7 @@ body.hp-anim .hpx-c { animation: hpUp .7s both; }
 (function () {
   "use strict";
   var KEY = "ems_hp_pro";
-  function on() { try { return localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } }
+  function on() { return true; }
   var T = function (a, b, c) { try { return t3(a, b, c); } catch (e) { return a; } };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -83446,9 +83446,7 @@ body.hp-anim .hpx-c { animation: hpUp .7s both; }
   }
   function modeBtn() {
     var h = document.getElementById("home-pro-hero"); if (!h) return;
-    var b = h.querySelector(".hp-modebtn");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "hp-modebtn"; h.appendChild(b); b.addEventListener("click", function () { try { localStorage.setItem(KEY, on() ? "0" : "1"); } catch (e) {} apply(); }); }
-    b.textContent = on() ? T("Klasik görünüm", "Classic view", "العرض الكلاسيكي") : T("Yeni görünüm", "New view", "العرض الجديد");
+    var b = h.querySelector(".hp-modebtn"); if (b) b.remove();
   }
   function build() {
     if (!document.getElementById("view-dashboard")) return;
@@ -88897,7 +88895,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 13:29";
+const EMS_BUILD = "2026-11-29 14:31";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
