@@ -4402,6 +4402,11 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span data-i18n="nav_team">Ekibimiz / Our Team</span>
         <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
       </button>
+      <button class="side-nav-item" onclick="try{ openAvans(); }catch(e){ console.error('Avans Talebi açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">💵</span>
+        <span data-i18n="nav_avans">Avans Talebi</span><span class="av-nav-bd" id="av-nav-bd" style="display:none"></span>
+        <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      </button>
       <button class="side-nav-item" onclick="try{ openQmsPage(); }catch(e){ console.error('Kalite Yönetim Sistemi açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">✅</span>
         <span data-i18n="nav_qms">Kalite Yönetim Sistemi</span>
@@ -4505,10 +4510,6 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
       <button class="side-nav-item" onclick="try{ openVisitor(); }catch(e){ console.error('Ziyaretçi Kayıt açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">🛂</span>
         <span data-i18n="nav_visitor">Ziyaretçi Kayıt</span>
-      </button>
-      <button class="side-nav-item" onclick="try{ openAvans(); }catch(e){ console.error('Avans Talebi açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
-        <span class="nav-emoji">💵</span>
-        <span data-i18n="nav_avans">Avans Talebi</span><span class="av-nav-bd" id="av-nav-bd" style="display:none"></span>
       </button>
       <button class="side-nav-item" onclick="try{ openDefs(); }catch(e){ console.error('Tanımlamalar açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">📖</span>
@@ -86810,11 +86811,35 @@ function _avAlertCard(list) {
 
 // ── Aç / kapat ──
 const _avIsOpen = () => { const m = document.getElementById("avans-modal"); return !!(m && m.classList.contains("open")); };
+// Avans Talebi şifre kapısı (29.11.2026): her açılışta şifre sorulur; şifre düz yazı değil SHA-256 özeti olarak tutulur.
+const _AV_PIN_HASH = "3564b9e6600dd5bd737f7059bb29c1c1def8fbf6ad413066bbdd4f265eab00a8";
+let _avPinOk = false, _avFails = 0, _avLockUntil = 0;
+async function _avSha(x) { if (!(window.crypto && crypto.subtle)) return ""; const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)); return Array.from(new Uint8Array(b)).map(c => c.toString(16).padStart(2, "0")).join(""); }
+function _avGate(onOk) {
+  document.querySelectorAll("#av-gate").forEach(o => o.remove());
+  const o = document.createElement("div"); o.id = "av-gate"; o.style.cssText = "position:fixed; inset:0; z-index:100000; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; padding:16px;";
+  o.innerHTML = `<div style="background:#fff; border-radius:16px; padding:22px; width:100%; max-width:340px; box-shadow:0 20px 50px rgba(0,0,0,.35); text-align:center; font-family:inherit;"><div style="font-size:34px;">🔒</div><h3 style="margin:6px 0 4px; color:#1E293B;">${t3("Avans Talebi", "Advance Request", "طلب سلفة")}</h3><p style="margin:0 0 12px; font-size:13px; color:#64748B;">${t3("Girmek için şifreyi yazın.", "Enter the password to open.", "اكتب كلمة المرور عشان تدخل.")}</p><input id="av-gate-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="width:100%; box-sizing:border-box; padding:10px 12px; font-size:16px; border:1px solid #CBD5E1; border-radius:10px; text-align:center;"><div id="av-gate-err" style="min-height:18px; margin:6px 0; font-size:12px; font-weight:700; color:#DC2626;"></div><div style="display:flex; gap:8px; justify-content:center;"><button type="button" id="av-gate-ok" style="background:#1A3660; color:#fff; border:0; border-radius:10px; padding:9px 18px; font-weight:800; cursor:pointer;">${t3("Giriş", "Enter", "دخول")}</button><button type="button" id="av-gate-x" style="background:#F1F5F9; color:#334155; border:0; border-radius:10px; padding:9px 18px; font-weight:700; cursor:pointer;">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div></div>`;
+  document.body.appendChild(o);
+  const inp = o.querySelector("#av-gate-in"), err = o.querySelector("#av-gate-err");
+  const close = () => o.remove();
+  const go = async () => {
+    if (Date.now() < _avLockUntil) { err.textContent = t3("Çok fazla hatalı deneme. Biraz bekleyin.", "Too many wrong attempts. Please wait.", "محاولات غلط كتير. استنى شوية."); return; }
+    const h = await _avSha("ems-avans-v1:" + inp.value.trim());
+    if (h && h === _AV_PIN_HASH) { _avFails = 0; close(); onOk(); return; }
+    _avFails++; if (_avFails >= 5) { _avFails = 0; _avLockUntil = Date.now() + 60000; }
+    err.textContent = t3("Şifre hatalı.", "Wrong password.", "كلمة المرور غلط."); inp.value = ""; inp.focus();
+  };
+  o.querySelector("#av-gate-ok").onclick = go; o.querySelector("#av-gate-x").onclick = close;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); else if (e.key === "Escape") close(); });
+  setTimeout(() => inp.focus(), 50);
+}
+
 function openAvans(tab) {
   if (!currentUserIsNamedAccount) {
     try { showEmsToast(t3("🔒 Avans Talebi için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Advance Requests.", "🔒 لازم تسجل دخول عشان تفتح طلبات السلفة.")); } catch (e) {}
     return;
   }
+  if (!_avPinOk) { _avGate(() => { _avPinOk = true; openAvans(tab); }); return; }
   _avWatch();
   _avUI.tab = tab || (_avIsAdmin() ? (_avUI.tab && _avUI.tab !== "mine" ? _avUI.tab : "pending") : "mine");
   saveLastView("avans", { tab: _avUI.tab });
@@ -86823,6 +86848,7 @@ function openAvans(tab) {
   _avRender();
 }
 function closeAvans() {
+  _avPinOk = false; // her açılışta şifre
   const m = document.getElementById("avans-modal");
   if (m) m.classList.remove("open");
   document.querySelectorAll("[data-av-dlg]").forEach(o => o.remove());
@@ -88895,7 +88921,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 14:31";
+const EMS_BUILD = "2026-11-29 14:34";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
