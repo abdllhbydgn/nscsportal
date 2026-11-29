@@ -84055,6 +84055,7 @@ async function vzDownloadXlsx() {
 .qc-arc-m code { background: #EEF2FF; color: #1A3660; border-radius: 6px; padding: 1px 6px; font-weight: 800; }
 .qc-arc-d { color: #334155; font-size: 12px; line-height: 1.45; }
 .qc-arc-n { color: #92400E; font-size: 11.5px; font-weight: 700; }
+.qc-arcadd { margin: 0 0 8px; }
 .qc-arc-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .qc-arc-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .qc-arc-card { border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
@@ -84434,6 +84435,7 @@ function qcTypeChange() {
   const lim = document.getElementById("qc-lim"); if (lim && p) lim.innerHTML = "";
   const ti = document.getElementById("qc-form-title"); if (ti && ti.dataset.new === "1") ti.textContent = p ? "🧵 " + t3("Yeni Band İçi Proses Kontrol", "New In-line Process Inspection", "فحص عملية على الخط جديد") : "📏 " + t3("Yeni AQL Muayene", "New AQL Inspection", "فحص AQL جديد");
   const hn = document.querySelector("#qc-dlg-form .qc-hint"); if (hn) hn.outerHTML = _qcFormHint(p ? "proc" : "aql");
+  const mn = document.getElementById("qc-method-note"); if (mn) { if (!mn.dataset.aql) mn.dataset.aql = mn.innerHTML; mn.innerHTML = p ? escHtml(t3("Yöntem: Band içi (inline) proses kontrol; hat sonu beklenmeden hata kaynağında yakalanır. Her operasyondan saatte 7 parça kontrol edilir. Trafik ışığı: 0 hata yeşil (devam), 1 küçük hata sarı (uyarı, sonraki kontrol 30 dk'da bir), 2 veya daha fazla hata ya da kritik hata kırmızı (üretim durdurulur). Parti numunesi ve AQL yoktur.", "Method: In-line process inspection; defects are caught at the source without waiting for the end of the line. 7 pieces per hour are checked from each operation. Traffic light: 0 defects green (continue), 1 small defect yellow (warning, next check every 30 min), 2 or more defects or a critical defect red (production stopped). There is no lot sample and no AQL.", "الطريقة: فحص العملية على الخط؛ العيب بيتمسك من مصدره من غير استنى نهاية الخط. بيتفحص 7 قطع كل ساعة من كل عملية. إشارة المرور: 0 عيب أخضر (كمّل)، عيب صغير واحد أصفر (تحذير والفحص الجاي كل 30 دقيقة)، عيبين أو أكتر أو عيب حرج أحمر (الإنتاج بيتوقف). مفيش عينة دفعة ولا AQL.")) : mn.dataset.aql; }
   if (p && b) { try { b.scrollIntoView({ block: "start" }); } catch (e) {} }
   qcCalc();
 }
@@ -84585,7 +84587,7 @@ function openQcForm(id, dept) {
       <button type="button" class="ug-btn" onclick="qcAddDef()">＋ ${t3("Hata ekle", "Add defect", "إضافة عيب")}</button> <button type="button" class="ug-btn" onclick="qcDefectArchive()">📚 ${t3("Arşivden hata seç", "Pick a defect from the archive", "اختار عيب من الأرشيف")}</button></div>
     <div class="ug-sec"><h4>📊 ${t3("Sonuç", "Result", "النتيجة")}</h4><div id="qc-res"></div></div>
     <div class="ug-sec"><label class="full">${t3("Not", "Note", "ملاحظة")}<textarea id="qc-note" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;">${escHtml(v.note || "")}</textarea></label>
-      <div class="ug-muted" style="margin-top:8px;">${t3("Yöntem: ISO 2859-1 (ANSI/ASQ Z1.4), tek örnekleme, normal muayene. AQL planı (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5) yukarıdan seçilir; sınırlar AQL planı tablosundan otomatik gelir. Kritik hata için kabul sayısı 0'dır.", "Method: ISO 2859-1 (ANSI/ASQ Z1.4), single sampling, normal inspection. Pick the AQL plan (Normal 2.5 · Relaxed 4.0 · Tight 1.5) above; the limits come automatically from the AQL plan table. Critical defects: accept number 0.", "الطريقة: ISO 2859-1 (ANSI/ASQ Z1.4)، عينة واحدة، فحص عادي. اختار خطة AQL (عادي 2.5 · مخفف 4.0 · مشدد 1.5) فوق؛ والحدود بتيجي لوحدها. العيوب الحرجة: رقم القبول 0.")}</div>
+      <div id="qc-method-note" class="ug-muted" style="margin-top:8px;">${t3("Yöntem: ISO 2859-1 (ANSI/ASQ Z1.4), tek örnekleme, normal muayene. AQL planı (Normal 2,5 · Gevşek 4,0 · Sıkı 1,5) yukarıdan seçilir; sınırlar AQL planı tablosundan otomatik gelir. Kritik hata için kabul sayısı 0'dır.", "Method: ISO 2859-1 (ANSI/ASQ Z1.4), single sampling, normal inspection. Pick the AQL plan (Normal 2.5 · Relaxed 4.0 · Tight 1.5) above; the limits come automatically from the AQL plan table. Critical defects: accept number 0.", "الطريقة: ISO 2859-1 (ANSI/ASQ Z1.4)، عينة واحدة، فحص عادي. اختار خطة AQL (عادي 2.5 · مخفف 4.0 · مشدد 1.5) فوق؛ والحدود بتيجي لوحدها. العيوب الحرجة: رقم القبول 0.")}</div>
       ${v.by ? `<div class="ug-muted" style="margin-top:8px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(v.byName || v.by)}</div>` : ""}</div></div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcSaveForm('${id || ""}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button>${!isNew && _qcIsAdmin() ? `<button type="button" class="ug-btn" onclick="qcPdfOne('${id}')">📄 PDF</button>` : ""}${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="qcDelete('${id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_qcDlgClose()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
   qcCalc();
@@ -86108,6 +86110,7 @@ QC_DEFECTS.push(
 );
 const QC_DEFECT_CLS = [ "ma", "ma", "ma", "ma", "ma", "ma", "ma", "ma", "mi", "mi", "mi", "c", "ma", "ma", "mi", "mi", "ma", "mi", "mi", "ma", "ma", "mi" ];
 function qcDefPick(inp) {
+  try { _qcArcRowHint(inp); } catch (e) {}
   const v = String(inp.value || "").trim().toLocaleLowerCase(); if (!v) return;
   const arcHit = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null;
   if (arcHit) { _qcArcAuto(inp, arcHit); return; }
@@ -86207,7 +86210,7 @@ let _qcArc = null, _qcArcQ = "", _qcArcC = "", _qcArcG = "", _qcArcN = 48, _qcAr
 function _qcArcLoad() {
   if (_qcArc) return Promise.resolve(_qcArc);
   if (_qcArcLoading) return _qcArcLoading;
-  _qcArcLoading = fetch("hata-arsivi/manifest.json?v=" + (typeof EMS_BUILD !== "undefined" ? encodeURIComponent(EMS_BUILD) : Date.now())).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { _qcArc = Array.isArray(a) ? a : []; _qcArcLoading = null; return _qcArc; });
+  _qcArcLoading = fetch("hata-arsivi/manifest.json?v=" + (typeof EMS_BUILD !== "undefined" ? encodeURIComponent(EMS_BUILD) : Date.now())).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { _qcArcBase = Array.isArray(a) ? a : []; _qcArc = _qcArcBase.slice(); _qcArcRebuild(); _qcArcCustomWatch(); _qcArcLoading = null; return _qcArc; });
   return _qcArcLoading;
 }
 const _qcArcName = x => currentLang === "en" ? (x.en || x.tr || "") : currentLang === "ar" ? (x.ar || x.tr || "") : (x.tr || "");
@@ -86235,13 +86238,120 @@ function _qcArcFill() {
 function _qcArcAuto(inp, a) {
   const w = inp.closest(".qc-dwrap"); if (!w) return;
   const sel = w.querySelector(".qc-dk"); if (sel && a.cls) sel.value = a.cls;
-  const prev = w.dataset.arcPh || "";
-  if (w.dataset.arcKey === a.f && (prev || !a.f)) { qcCalc(); return; }
+  const key = a.f || a.ph || "", prev = w.dataset.arcPh || "";
+  if (w.dataset.arcKey === key && (prev || !key)) { qcCalc(); return; }
   let ids = _qcPhIds(w); if (prev) { ids = ids.filter(x => x !== prev); delete _qcPend[prev]; w.dataset.arcPh = ""; }
-  w.dataset.arcKey = a.f || "";
+  w.dataset.arcKey = key;
   _qcPhSet(w, ids); qcCalc();
-  if (!a.f || ids.length >= QC_PH_MAX) return;
-  _qcArcPhoto(a, d => { if (!d || !w.isConnected || w.dataset.arcKey !== a.f) return; const id = _qcId(); _qcPend[id] = d; w.dataset.arcPh = id; _qcPhSet(w, _qcPhIds(w).concat(id)); });
+  if (!key || ids.length >= QC_PH_MAX) return;
+  _qcArcPhoto(a, d => { if (!d || !w.isConnected || w.dataset.arcKey !== key) return; const id = _qcId(); _qcPend[id] = d; w.dataset.arcPh = id; _qcPhSet(w, _qcPhIds(w).concat(id)); });
+}
+// ── Arşive hata ve fotoğraf ekleme (29.11.2026) ──
+// Arşivde olmayan hata için "Arşive hata ekle" (grup, ad, sınıf, açıklama, fotoğraf); fotoğrafı olmayan kayıtta kartta "Fotoğraf ekle". Kayıtlar `ems_csr/qc_arc_custom` belgesinde (items), fotoğraflar dosya deposunda ("qc", kimlik, "photo").
+// Eklenen kayıtlar arşiv listesine, hata adı listelerine ve otomatik fotoğraf eklemeye hemen katılır; silmek yönetici yetkisindedir. Fotoğrafı olmayan hazır kayda eklenen fotoğraf `ov` (üzerine yazma) kaydı olarak tutulur.
+const _QC_ARC_LS = "ems_qc_arc_custom_v1";
+let _qcArcBase = null, _qcArcCustom = [], _qcArcCustomWatching = false, _qcArcNewPh = "";
+function _qcArcCustomWatch() {
+  if (_qcArcCustomWatching) return; _qcArcCustomWatching = true;
+  try { const a = JSON.parse(localStorage.getItem(_QC_ARC_LS) || "[]"); if (Array.isArray(a) && !_qcArcCustom.length) _qcArcCustom = a; } catch (e) {}
+  if (!(FIREBASE_ENABLED && fbDb)) return;
+  fbDb.collection("ems_csr").doc("qc_arc_custom").onSnapshot(snap => {
+    const arr = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+    _qcArcCustom = arr; _snapshotBaseline("qc_arc_custom", arr); _qcArcRebuild();
+    try { if (document.getElementById("qc-dlg-arc")) _qcArcRender(); _qcArcFill(); } catch (e) {}
+  }, err => { _qcArcCustomWatching = false; console.error("Firestore okuma hatası (qc_arc_custom):", err); });
+}
+function _qcArcCustomSave() {
+  try { localStorage.setItem(_QC_ARC_LS, JSON.stringify(_qcArcCustom)); } catch (e) {}
+  if (!(FIREBASE_ENABLED && fbDb)) return Promise.resolve(true);
+  if (!_canSaveNow()) return Promise.resolve(false);
+  return _transactionalMergeSave("qc_arc_custom", cloud => ({ items: _mergeArrayById(cloud.items, _qcArcCustom, _cloudBaselines["qc_arc_custom"]), ..._saveMeta() }));
+}
+const _qcArcKey = x => x.g + "|" + (x.main || "") + "|" + (x.code || x.tr);
+function _qcArcRebuild() {
+  if (!_qcArcBase) return;
+  const ov = {}; _qcArcCustom.forEach(c => { if (c.ov && c.ph) ov[c.ov] = c; });
+  _qcArc = _qcArcBase.map(b => { const o = ov[_qcArcKey(b)]; return o && !b.f ? Object.assign({}, b, { ph: o.ph, cid: o.id }) : b; })
+    .concat(_qcArcCustom.filter(c => !c.ov).map(c => ({ g: c.g, main: "", code: "", tr: c.name, en: c.name, ar: c.name, cls: c.cls || "", d: c.d ? { tr: c.d, en: c.d, ar: c.d } : null, f: "", ph: c.ph || "", cid: c.id, custom: true, src: c.byName || "" })));
+}
+// Kartlarda eklenen fotoğrafları (dosya deposundan) yükle
+function _qcArcLoadCustomImgs(root) {
+  (root || document).querySelectorAll("img[data-cph]").forEach(im => _loadDocFileData("qc", im.dataset.cph, "photo", d => { if (d && im.isConnected) { im.src = d; im.style.visibility = "visible"; im.onclick = () => { try { _ugLightbox(d); } catch (e) {} }; } }));
+}
+// Yeni hata penceresi (ad, grup, sınıf, açıklama, fotoğraf); ön doldurma: { name, cls, ph (veri URL'si) }
+function qcArcNew(pre) {
+  if (!_qcCan()) return; pre = pre || {}; _qcArcNewPh = pre.ph || "";
+  const allow = _qcArcAllowed(), gs = QC_ARC_GROUPS.filter(g => !allow || allow.indexOf(g.k) >= 0);
+  _qcDlg("arcnew", `<div class="ug-dlg-h"><h3>➕ ${t3("Arşive Hata Ekle", "Add a Defect to the Archive", "إضافة عيب للأرشيف")}</h3><button type="button" class="ug-x" onclick="document.getElementById('qc-dlg-arcnew').remove()" aria-label="Kapat / Close">✕</button></div>
+    <div class="ug-dlg-b"><div class="ug-muted" style="margin-bottom:8px;">${t3("Arşivde olmayan bir hatayı ve fotoğrafını ekleyin; sonra hata adını seçince fotoğrafı otomatik gelir. Eklenen hatayı yönetici silebilir.", "Add a defect that is not in the archive with its photo; afterwards choosing the defect name adds the photo automatically. An administrator can delete an added defect.", "ضيف عيب مش موجود في الأرشيف مع صورته؛ وبعدها لما تختار اسم العيب الصورة بتيجي لوحدها. المدير يقدر يمسح العيب المضاف.")}</div>
+      <div class="ug-form"><label class="full">${t3("Hata adı *", "Defect name *", "اسم العيب *")}<input id="qa-name" class="ug-in" value="${escHtml(pre.name || "")}" autocomplete="off"></label>
+        <label>${t3("Grup (bölüm)", "Group (section)", "المجموعة (القسم)")}<select id="qa-g" class="ug-in">${gs.map(g => `<option value="${g.k}">${escHtml(g.ic + " " + _qcL(g))}</option>`).join("")}</select></label>
+        <label>${t3("Sınıf", "Class", "الفئة")}<select id="qa-cls" class="ug-in">${QC_CLASSES.map(c => `<option value="${c.k}" ${(pre.cls || "mi") === c.k ? "selected" : ""}>${escHtml(_qcL(c))}</option>`).join("")}</select></label>
+        <label class="full">${t3("Açıklama (isteğe bağlı)", "Description (optional)", "الوصف (اختياري)")}<textarea id="qa-d" class="ug-in" rows="2" style="width:100%; box-sizing:border-box;"></textarea></label>
+        <div class="full"><div class="ug-lbl">📷 ${t3("Fotoğraf", "Photo", "صورة")}</div><div id="qa-ph" class="qc-dph"></div><button type="button" class="ug-btn" onclick="qcArcNewPick()">📷 ${t3("Fotoğraf seç", "Choose a photo", "اختار صورة")}</button></div></div></div>
+    <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="qcArcNewSave()">💾 ${t3("Arşive ekle", "Add to the archive", "ضيف للأرشيف")}</button><button type="button" class="ug-btn" onclick="document.getElementById('qc-dlg-arcnew').remove()">${t3("Vazgeç", "Cancel", "إلغاء")}</button></div>`);
+  _qcArcNewPrev();
+}
+function _qcArcNewPrev() { const b = document.getElementById("qa-ph"); if (b) b.innerHTML = _qcArcNewPh ? `<span class="qc-ph"><img src="${_qcArcNewPh}" alt=""></span>` : `<span class="ug-muted">${t3("Fotoğraf seçilmedi.", "No photo chosen.", "مفيش صورة مختارة.")}</span>`; }
+function qcArcNewPick() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+  inp.addEventListener("change", ev => { const f = ev.target.files && ev.target.files[0]; inp.remove(); if (!f) return; _processUploadedFileToImage(f, 1100, d => { _qcArcNewPh = d; _qcArcNewPrev(); }, () => alert(t3("Dosya okunamadı.", "Could not read the file.", "معرفناش نقرا الملف."))); }, { once: true });
+  document.body.appendChild(inp); inp.click();
+}
+function _qcArcMe() { return { by: fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : currentUserEmail || "", byName: currentUserName || "" }; }
+function qcArcNewSave() {
+  if (!_qcCan()) return;
+  const name = (document.getElementById("qa-name").value || "").trim(), g = document.getElementById("qa-g").value, cls = document.getElementById("qa-cls").value, d = (document.getElementById("qa-d").value || "").trim();
+  if (!name) { alert(t3("Hata adı zorunludur.", "The defect name is required.", "اسم العيب مطلوب.")); return; }
+  if (_qcArcFind(name)) { alert(t3("Bu hata arşivde zaten var. Fotoğrafı yoksa kartındaki 'Fotoğraf ekle' düğmesini kullanın.", "This defect is already in the archive. If it has no photo, use the 'Add photo' button on its card.", "العيب ده موجود في الأرشيف. لو مفيش له صورة استخدم زرار 'ضيف صورة' على الكارت.")); return; }
+  const id = _qcId(), pid = _qcArcNewPh ? _qcId() : "", me = _qcArcMe();
+  const item = Object.assign({ id: id, g: g, name: name, cls: cls, d: d, ph: pid, at: new Date().toISOString() }, me);
+  const done = () => { _qcArcCustom.push(item); _qcArcRebuild(); _qcArcCustomSave().then(ok => { if (ok) showEmsToast("✅ " + t3("Hata arşive eklendi.", "Defect added to the archive.", "اتضاف العيب للأرشيف.")); }); const dl = document.getElementById("qc-dlg-arcnew"); if (dl) dl.remove(); try { if (document.getElementById("qc-dlg-arc")) _qcArcRender(); _qcArcFill(); } catch (e) {} };
+  if (pid) _saveDocFileData("qc", pid, "photo", _qcArcNewPh, ok => { if (ok === false) { alert(t3("Fotoğraf kaydedilemedi.", "The photo could not be saved.", "الصورة ماتحفظتش.")); return; } done(); }); else done();
+}
+// Fotoğrafı olmayan kayda (hazır veya eklenmiş) fotoğraf ekle
+function qcArcAddPhoto(i) {
+  if (!_qcCan()) return; const x = (_qcArc || [])[i]; if (!x || x.f || x.ph) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+  inp.addEventListener("change", ev => {
+    const f = ev.target.files && ev.target.files[0]; inp.remove(); if (!f) return;
+    _processUploadedFileToImage(f, 1100, d => {
+      const pid = _qcId();
+      _saveDocFileData("qc", pid, "photo", d, ok => {
+        if (ok === false) { alert(t3("Fotoğraf kaydedilemedi.", "The photo could not be saved.", "الصورة ماتحفظتش.")); return; }
+        if (x.custom) { const it = _qcArcCustom.find(c => c.id === x.cid); if (it) it.ph = pid; }
+        else _qcArcCustom.push(Object.assign({ id: _qcId(), ov: _qcArcKey(x), ph: pid, at: new Date().toISOString() }, _qcArcMe()));
+        _qcArcRebuild(); _qcArcCustomSave().then(ok2 => { if (ok2) showEmsToast("✅ " + t3("Fotoğraf eklendi.", "Photo added.", "اتضافت الصورة.")); });
+        try { _qcArcRender(); } catch (e) {}
+      });
+    }, () => alert(t3("Dosya okunamadı.", "Could not read the file.", "معرفناش نقرا الملف.")));
+  }, { once: true });
+  document.body.appendChild(inp); inp.click();
+}
+// Eklenen hatayı veya fotoğrafı sil (yalnız yönetici)
+function qcArcDel(i) {
+  if (currentUserRole !== "admin") return; const x = (_qcArc || [])[i]; if (!x || !x.cid) return;
+  if (!confirm(t3("Bu eklenen hata / fotoğraf arşivden silinsin mi?\n", "Delete this added defect / photo from the archive?\n", "تمسح العيب / الصورة المضافة دي من الأرشيف؟\n") + _qcArcName(x))) return;
+  const it = _qcArcCustom.find(c => c.id === x.cid); if (!it) return;
+  if (it.ph) { try { _deleteDocFileData("qc", it.ph, "photo"); } catch (e) {} }
+  _qcArcCustom = _qcArcCustom.filter(c => c.id !== x.cid); _qcArcRebuild(); _qcArcCustomSave(); try { _qcArcRender(); _qcArcFill(); } catch (e) {}
+}
+// Formdaki hata satırında yazılan ad arşivde yoksa "Arşive ekle" düğmesi çıkar
+function _qcArcRowHint(inp) {
+  const w = inp.closest(".qc-dwrap"); if (!w) return;
+  const v = String(inp.value || "").trim(), old = w.querySelector(".qc-arcadd");
+  const need = v.length >= 3 && _qcCan() && _qcArc && !_qcArcFind(v);
+  if (!need) { if (old) old.remove(); return; }
+  if (old) return;
+  w.insertAdjacentHTML("beforeend", `<div class="qc-arcadd"><button type="button" class="ug-btn" onclick="qcArcNewFromRow(this)">📚 ${t3("Bu hata arşivde yok: arşive ekle (fotoğrafıyla)", "Not in the archive: add it (with its photo)", "العيب ده مش في الأرشيف: ضيفه (مع صورته)")}</button></div>`);
+}
+function qcArcNewFromRow(btn) {
+  const w = btn.closest(".qc-dwrap"); if (!w) return;
+  const inp = w.querySelector(".qc-dname, .qf-dname"), cls = w.querySelector(".qc-dk"), ids = _qcPhIds(w), first = ids[0];
+  const open = ph => qcArcNew({ name: inp ? inp.value.trim() : "", cls: cls ? cls.value : "mi", ph: ph || "" });
+  if (!first) { open(""); return; }
+  if (_qcPend[first]) { open(_qcPend[first]); return; }
+  _loadDocFileData("qc", first, "photo", d => open(d || ""));
 }
 async function qcDefectArchive(grp) {
   await _qcArcLoad(); _qcArcQ = ""; _qcArcC = ""; _qcArcN = 48;
@@ -86249,6 +86359,7 @@ async function qcDefectArchive(grp) {
   const allow0 = _qcArcAllowed(); _qcArcG = typeof grp === "string" && (!allow0 || allow0.indexOf(grp) >= 0) ? grp : "";
   _qcDlg("arc", `<div class="ug-dlg-h"><h3>📚 ${t3("Hata Fotoğrafı Arşivi", "Defect Photo Archive", "أرشيف صور العيوب")}</h3><button type="button" class="ug-x" onclick="document.getElementById('qc-dlg-arc').remove()" aria-label="Kapat / Close">✕</button></div>
     <div class="ug-dlg-b"><div class="ug-muted" style="margin-bottom:8px;">${t3("Müşteri denetimlerinde kullanılan hata sınıflandırma listeleri (LC Waikiki): her hata için kod, sınıf (kritik, majör, minör), açıklama ve örnek fotoğraf. Hatanın nasıl göründüğünü karşılaştırmak için kullanın.", "Defect classification lists used in customer audits (LC Waikiki): for each defect the code, class (critical, major, minor), description and a sample photo. Use them to compare how a defect looks.", "قوائم تصنيف العيوب المستخدمة في تدقيقات العملاء (LC Waikiki): لكل عيب الكود والفئة (حرج، رئيسي، ثانوي) والوصف وصورة مثال. استخدمها تقارن شكل العيب.")}${inA || inF ? " " + t3("Forma eklemek için kartın altındaki düğmeyi kullanın.", "To add to the form, use the button under the card.", "للإضافة للفورم استخدم الزرار تحت الكارت.") : ""}</div>
+      ${_qcCan() ? `<div style="margin-bottom:8px;"><button type="button" class="ug-btn pri" onclick="qcArcNew()">➕ ${t3("Arşive hata ekle", "Add a defect to the archive", "ضيف عيب للأرشيف")}</button></div>` : ""}
       <div class="qc-arc-bar"><input id="qc-arc-q" class="ug-in" type="search" placeholder="${escHtml(t3("Hata veya kod ara (1096, sökük dikiş, leke…)", "Search a defect or code (1096, open seam, stain…)", "دور على عيب أو كود (1096، درز مفتوح، بقعة…)"))}" oninput="_qcArcQ = this.value; _qcArcN = 48; _qcArcRender()">
         <div class="qc-filt" id="qc-arc-g2"></div><div class="qc-filt" id="qc-arc-c"></div></div>
       <div id="qc-arc-cnt" class="ug-muted" style="margin:4px 0 8px;"></div><div id="qc-arc-g" class="qc-arc-g"></div><div id="qc-arc-more" style="text-align:center; margin-top:10px;"></div></div>
@@ -86269,13 +86380,15 @@ function _qcArcRender() {
   if (cnt) cnt.textContent = rows.length + " " + t3("kayıt", "records", "سجل");
   if (!rows.length) { g.innerHTML = `<div class="qc-empty">${arc.length ? t3("Aramaya uyan kayıt yok.", "No record matches the search.", "مفيش سجل بيطابق البحث.") : t3("Arşiv yüklenemedi veya henüz boş.", "The archive could not be loaded or is empty.", "الأرشيف ماتحملش أو فاضي.")}</div>`; if (more) more.innerHTML = ""; return; }
   g.innerHTML = rows.slice(0, _qcArcN).map(r => { const x = r.x, c = x.cls ? QC_CLASSES.find(k => k.k === x.cls) : null, can = _qcCan() && (inA || inF);
-    return `<div class="qc-arc-card">${x.f ? `<img loading="lazy" src="${escHtml(_qcArcUrl(x))}" alt="${escHtml(_qcArcName(x))}" onclick="try{ _ugLightbox(this.src); }catch(e){}">` : `<div class="qc-arc-noimg">${escHtml(_qcArcGName(x.g).split(" ")[0])}<small>${t3("Fotoğraf yok", "No photo", "مفيش صورة")}</small></div>`}
+    return `<div class="qc-arc-card">${x.f ? `<img loading="lazy" src="${escHtml(_qcArcUrl(x))}" alt="${escHtml(_qcArcName(x))}" onclick="try{ _ugLightbox(this.src); }catch(e){}">` : x.ph ? `<img data-cph="${escHtml(x.ph)}" alt="${escHtml(_qcArcName(x))}" style="visibility:hidden">` : `<div class="qc-arc-noimg">${escHtml(_qcArcGName(x.g).split(" ")[0])}<small>${t3("Fotoğraf yok", "No photo", "مفيش صورة")}</small></div>`}
       <div class="qc-arc-t"><b>${escHtml(_qcArcName(x))}</b><span class="qc-arc-m">${x.code ? "<code>" + escHtml((x.main ? x.main + "-" : "") + x.code) + "</code> · " : ""}${escHtml(_qcArcGName(x.g))}${c ? ` · <span style="color:${c.c}; font-weight:800;">${escHtml(_qcL(c))}</span>` : ""}</span>
-      ${x.d ? `<span class="qc-arc-d">${escHtml(_qcArcLoc(x.d))}</span>` : ""}${x.n ? `<span class="qc-arc-n">ℹ️ ${escHtml(_qcArcLoc(x.n))}</span>` : ""}</div>${can ? `<button type="button" class="ug-btn" onclick="qcArcUse(${r.i})">➕ ${t3("Forma ekle", "Add to form", "ضيف للفورم")}</button>` : ""}</div>`; }).join("");
+      ${x.d ? `<span class="qc-arc-d">${escHtml(_qcArcLoc(x.d))}</span>` : ""}${x.n ? `<span class="qc-arc-n">ℹ️ ${escHtml(_qcArcLoc(x.n))}</span>` : ""}</div>${can ? `<button type="button" class="ug-btn" onclick="qcArcUse(${r.i})">➕ ${t3("Forma ekle", "Add to form", "ضيف للفورم")}</button>` : ""}${_qcCan() && !x.f && !x.ph ? `<button type="button" class="ug-btn" onclick="qcArcAddPhoto(${r.i})">📷 ${t3("Fotoğraf ekle", "Add photo", "ضيف صورة")}</button>` : ""}${currentUserRole === "admin" && x.cid ? `<button type="button" class="ug-btn danger" onclick="qcArcDel(${r.i})">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}</div>`; }).join("");
+  _qcArcLoadCustomImgs(g);
   if (more) more.innerHTML = rows.length > _qcArcN ? `<button type="button" class="ug-btn" onclick="_qcArcMore()">${t3("Daha fazla göster", "Show more", "اعرض أكتر")} (${rows.length - _qcArcN})</button>` : "";
 }
 // Arşiv fotoğrafını form fotoğrafı olarak al (kaydedilince dosya deposuna yazılır)
 function _qcArcPhoto(x, done) {
+  if (x.ph && !x.f) { _loadDocFileData("qc", x.ph, "photo", d => done(d || "")); return; }
   if (!x.f) { done(""); return; }
   fetch(_qcArcUrl(x)).then(r => { if (!r.ok) throw new Error("x"); return r.blob(); }).then(b => {
     _processUploadedFileToImage(new File([ b ], "arsiv.jpg", { type: b.type || "image/jpeg" }), 1100, d => done(d), () => done(""));
@@ -86297,7 +86410,7 @@ function _qfDefRow(d) {
     <input class="ug-in qf-dq" type="number" min="1" step="1" value="${d.qty || 1}" inputmode="numeric" aria-label="${escHtml(t3("Adet", "Qty", "العدد"))}">
     <button type="button" class="ug-btn" onclick="this.closest('.qc-dwrap').remove();" aria-label="${escHtml(t3("Sil", "Remove", "حذف"))}">✕</button></div><div class="qc-dph"></div></div>`;
 }
-function qfDefPick(inp) { const a = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null; if (a) _qcArcAuto(inp, a); }
+function qfDefPick(inp) { try { _qcArcRowHint(inp); } catch (e) {} const a = typeof _qcArcFind === "function" ? _qcArcFind(inp.value) : null; if (a) _qcArcAuto(inp, a); }
 function qfAddDef(name) { const c = document.getElementById("qf-defs"); if (!c) return; c.insertAdjacentHTML("beforeend", _qfDefRow(name ? { name: name, qty: 1, ph: [] } : null)); _qcPhRender(c.lastElementChild); }
 function _qfReadDefs() { return Array.from(document.querySelectorAll("#qf-defs .qc-dwrap")).map(r => ({ name: r.querySelector(".qf-dname").value.trim(), qty: Math.max(0, Math.floor(Number(r.querySelector(".qf-dq").value) || 0)), ph: _qcPhIds(r) })).filter(d => d.name && d.qty > 0); }
 const _qfPhotosHtml = (it, map) => {
@@ -88586,7 +88699,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-29 00:25";
+const EMS_BUILD = "2026-11-29 00:30";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /

@@ -59,3 +59,4 @@
 - Band içi form: hücrede '7 kontrol' + 'Hatalı?' seçimi; 65 satıra kadar; eşit saat sütunları.
 - Band içi trafik ışığı: 0 hata yeşil, 1 küçük hata sarı, 2+ hata veya kritik hata kırmızı; metinler, PDF açıklaması ve yardım güncellendi.
 - Band içi tablo: Kritik kutusu yazılı, başlıklar açıklayıcı.
+- Arşive hata / fotoğraf ekleme (Firestore qc_arc_custom + dosya deposu); band içi formun yöntem yazısı türe göre.
