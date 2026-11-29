@@ -57,3 +57,4 @@
 - Band içi form: geniş pencere, 10 saat dilimi birden görünür.
 - AQL ve band içi form: Sorumlu alanı (kart, PDF, Excel); Tedarikçi veya Bölüm alanında örnek.
 - Band içi form: hücrede '7 kontrol' + 'Hatalı?' seçimi; 65 satıra kadar; eşit saat sütunları.
+- Band içi trafik ışığı: 0 hata yeşil, 1 küçük hata sarı, 2+ hata veya kritik hata kırmızı; metinler, PDF açıklaması ve yardım güncellendi.
