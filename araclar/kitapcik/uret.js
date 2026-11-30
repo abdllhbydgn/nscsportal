@@ -109,7 +109,7 @@ ol.st li { margin-bottom: 7px; break-inside: avoid; }
 .conf { margin-top: 18px; font-size: 9.5px; color: #64748B; }
 `;
   let h = `<!doctype html><html lang="${[ "tr", "en", "ar" ][L]}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(t("title"))}</title><style>${css}</style></head><body>`;
-  h += `<section class="cover"><div class="lg"><img src="${logo}" alt="NSCS"></div><h1>NSCS<br>${esc(t("title"))}</h1><div class="sb">${esc(t("sub"))}</div><div class="co">${esc(t("co"))}</div><div class="rv">${esc(t("rev"))}</div></section>`;
+  h += `<section class="cover"><div class="lg"><img src="${logo}" alt="NSCS"></div><h1>NQMS<br>${esc(t("title"))}</h1><div class="sb">${esc(t("sub"))}</div><div class="co">${esc(t("co"))}</div><div class="rv">${esc(t("rev"))}</div></section>`;
   h += `<section><h2>${esc(t("docinfo"))}</h2><table class="info sig">${T.rows.map((r, i) => `<tr><td>${esc(r[L])}</td><td>${esc(people[i])}</td><td style="width:26%">${i < 3 ? esc(t("sign")) + ":" : ""}</td></tr>`).join("")}</table>
     <h3>${esc(t("purposeH"))}</h3><p>${esc(t("purpose"))}</p><h3>${esc(t("useH"))}</h3><p>${esc(t("use"))}</p>
     <h2 style="margin-top:20px">${esc(t("toc"))}</h2><ol class="toc">${STD.map((c, i) => `<li><a href="#c${i}"><b>${i + 1}</b> ${esc(c.t[L])}</a></li>`).join("")}<li><a href="#annA"><b>A</b> ${esc(t("annexA"))}</a></li><li><a href="#annB"><b>B</b> ${esc(t("annexB"))}</a></li></ol></section>`;
