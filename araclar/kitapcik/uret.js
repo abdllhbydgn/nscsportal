@@ -105,7 +105,7 @@ ol.st { margin: 0; padding-${rtl ? "right" : "left"}: 20px; }
 ol.st li { margin-bottom: 7px; break-inside: avoid; }
 .ref td { font-size: 10px; } .ref td:first-child { width: 22%; font-weight: 700; color: #1A3660; white-space: nowrap; }
 .note { margin: 10px 0; padding: 8px 12px; border: 1px solid #E2E8F0; border-${rtl ? "right" : "left"}: 4px solid #FF8000; background: #FFF7ED; border-radius: 6px; }
-.sig td { height: 34px; } .gal { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; } .gal figure { margin: 0; width: calc(33.3% - 6px); break-inside: avoid; } .gal img { width: 100%; height: 34mm; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; display: block; } .gal figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; line-height: 1.35; }
+.sig td { height: 34px; } .gal { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; } .gal figure { margin: 0; width: calc(33.3% - 6px); break-inside: avoid; } .gal img { width: 100%; height: 34mm; object-fit: contain; background: #F1F5F9; border-radius: 6px; border: 1px solid #CBD5E1; display: block; } .gal figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; line-height: 1.35; }
 .conf { margin-top: 18px; font-size: 9.5px; color: #64748B; }
 `;
   let h = `<!doctype html><html lang="${[ "tr", "en", "ar" ][L]}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(t("title"))}</title><style>${css}</style></head><body>`;
