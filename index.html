@@ -87255,9 +87255,16 @@ async function avSend(id, mode) {
       </button>
     </div>
   </div>
-  <div class="qa-dept-overlay-body" id="hb-body"><div class="qa-dept-overlay-inner" id="hb-inner"></div></div>
+  <div class="qa-dept-overlay-body" id="hb-body"><div class="qa-dept-overlay-inner" id="hb-inner"></div></div>
+  <button id="hb-top" type="button" onclick="hbTop()" data-i18n-attr="title:btn_scroll_top" title="Yukarı Çık / Scroll to Top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
 </div>
 <style id="hb-css">
+#hb-body { scrollbar-width: auto !important; scrollbar-color: #8a94a6 #e6e9ef; -ms-overflow-style: auto !important; }
+#hb-body::-webkit-scrollbar { display: block !important; width: 12px; }
+#hb-body::-webkit-scrollbar-track { background: #e6e9ef; }
+#hb-body::-webkit-scrollbar-thumb { background: #8a94a6; border-radius: 8px; border: 2px solid #e6e9ef; }
+#hb-top { position: fixed; bottom: 22px; inset-inline-end: 34px; width: 46px; height: 46px; border-radius: 50%; background: var(--primary); color: #fff; border: none; box-shadow: 0 6px 18px rgba(79,70,229,0.4); cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 20001; }
+#hb-top:hover { background: var(--primary-d); transform: translateY(-2px); }
 .hb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; margin: 0 0 14px; }
 .hb-bar .hb-sub { color: #64748B; font-size: 13px; font-weight: 600; }
 .hb-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -87282,7 +87289,9 @@ function openHandbook() {
   document.getElementById("hb-modal").classList.add("open");
   _hbRender();
 }
+function hbTop() { const b = document.getElementById("hb-body"); if (!b) return; try { b.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { b.scrollTop = 0; } setTimeout(() => { if (b.scrollTop > 0) b.scrollTop = 0; }, 900); }
 function closeHandbook() {
+  const t = document.getElementById("hb-top"); if (t) t.style.display = "none";
   const m = document.getElementById("hb-modal");
   if (m) m.classList.remove("open");
   _hbToken++;
@@ -87346,7 +87355,7 @@ async function _hbRender() {
     }
     _hbDoc = pdf;
     const sc = document.getElementById("hb-body");
-    if (sc && !sc._hbBound) { sc._hbBound = 1; sc.addEventListener("scroll", () => _hbCheck(), { passive: true }); }
+    if (sc && !sc._hbBound) { sc._hbBound = 1; sc.addEventListener("scroll", () => { _hbCheck(); const t = document.getElementById("hb-top"); if (t) t.style.display = sc.scrollTop > 300 ? "flex" : "none"; }, { passive: true }); }
     if (!window._hbResizeBound) { window._hbResizeBound = 1; window.addEventListener("resize", () => _hbCheck()); }
     _hbCheck();
   } catch (err) {
@@ -89144,7 +89153,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-01 00:55";
+const EMS_BUILD = "2026-12-01 02:13";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
