@@ -10,7 +10,7 @@ const SIGN_DEFAULT = [ T("Hazırlayan", "Prepared By", "إعداد"), T("Kontrol
 const PH_DATE = "…../…../……..", PH_TIME = "……:……";
 
 const FORMS = [
-  { code: "EMS.QA.FRM.03.13", file: "EMS.QA.FRM.03.13. Çakım Proses Kontrol Formu", folder: "4. Dikimhane Bölümü", land: true,
+  { code: "NSCS.QA.FRM.03.13", file: "NSCS.QA.FRM.03.13. Çakım Proses Kontrol Formu", folder: "4. Dikimhane Bölümü", land: true,
     title: T("ÇAKIM PROSES KONTROL FORMU", "SNAP / BUTTON FIXING PROCESS CONTROL FORM", "نموذج مراقبة عملية تثبيت الكبسولات والأزرار"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -24,10 +24,10 @@ const FORMS = [
         { g: T("Sonuç", "Result", "النتيجة"), t: T("Geçti", "Pass", "نجح"), w: 3 }, { g: T("Sonuç", "Result", "النتيجة"), t: T("Kaldı", "Fail", "فشل"), w: 3 },
         { t: T("Alınan aksiyon (hat durduruldu / karantina)", "Action taken (line stopped / quarantine)", "الإجراء المتخذ (إيقاف الخط / حجر)"), w: 9 }, { t: T("Kontrol eden - imza", "Checked by - signature", "الفاحص - التوقيع"), w: 5 }
       ] } },
-      { note: T("Standartlar: dikme düğme 70 N (7 kg), çakma düğme ve çıtçıt 90 N (9 kg) kuvvete dayanmalıdır. Çekme testi başarısızsa operasyon HEMEN durdurulur, hatalı ürünler karantinaya alınır. Çakım yüksekliği dijital kumpasla Data Sheet değerine göre kontrol edilir. Form 6 ay saklanır. İlgili talimat: EMS.QA.TL.02.01.", "Standards: a sewn button must withstand 70 N (7 kg), a fixed button and snap 90 N (9 kg). If the pull test fails the operation is stopped IMMEDIATELY and faulty products are quarantined. Fixing height is checked with a digital calliper against the Data Sheet value. The form is kept for 6 months. Related instruction: EMS.QA.TL.02.01.", "المعايير: الزرار المخيط يتحمل 70 نيوتن (7 كجم) والزرار المثبت والكبسولة 90 نيوتن (9 كجم). لو اختبار الشد فشل العملية بتوقف فوراً والمنتجات المعيبة بتتحجر. وارتفاع التثبيت بيتقاس بالقدمة الرقمية على قيمة ورقة البيانات. النموذج بيتحفظ 6 شهور. التعليمات المرتبطة: EMS.QA.TL.02.01."), h: 40 },
+      { note: T("Standartlar: dikme düğme 70 N (7 kg), çakma düğme ve çıtçıt 90 N (9 kg) kuvvete dayanmalıdır. Çekme testi başarısızsa operasyon HEMEN durdurulur, hatalı ürünler karantinaya alınır. Çakım yüksekliği dijital kumpasla Data Sheet değerine göre kontrol edilir. Form 6 ay saklanır. İlgili talimat: NSCS.QA.TL.02.01.", "Standards: a sewn button must withstand 70 N (7 kg), a fixed button and snap 90 N (9 kg). If the pull test fails the operation is stopped IMMEDIATELY and faulty products are quarantined. Fixing height is checked with a digital calliper against the Data Sheet value. The form is kept for 6 months. Related instruction: NSCS.QA.TL.02.01.", "المعايير: الزرار المخيط يتحمل 70 نيوتن (7 كجم) والزرار المثبت والكبسولة 90 نيوتن (9 كجم). لو اختبار الشد فشل العملية بتوقف فوراً والمنتجات المعيبة بتتحجر. وارتفاع التثبيت بيتقاس بالقدمة الرقمية على قيمة ورقة البيانات. النموذج بيتحفظ 6 شهور. التعليمات المرتبطة: NSCS.QA.TL.02.01."), h: 40 },
       { sign: [ T("Kontrol Eden (Kalite Kontrol)", "Checked By (Quality Control)", "الفاحص (مراقبة الجودة)"), T("Üretim Sorumlusu", "Production Supervisor", "مسؤول الإنتاج"), T("Kalite Müdürü", "Quality Manager", "مدير الجودة") ] }
     ] },
-  { code: "EMS.QA.FRM.02.03", file: "EMS.QA.FRM.02.03. Kesim Motor Bıçağı Değişim Takip Formu", folder: "3. Kesimhane Bölümü", land: true,
+  { code: "NSCS.QA.FRM.02.03", file: "NSCS.QA.FRM.02.03. Kesim Motor Bıçağı Değişim Takip Formu", folder: "3. Kesimhane Bölümü", land: true,
     title: T("KESİM MOTOR BIÇAĞI DEĞİŞİM TAKİP FORMU", "CUTTING MACHINE BLADE REPLACEMENT RECORD", "نموذج متابعة تغيير سكاكين ماكينة القص"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -43,7 +43,7 @@ const FORMS = [
       { note: T("Kesim bıçağı, makas ve ip sökücü gibi tehlikeli malzemeler kilitli kutuda saklanır. Kullanılmış veya kırılmış motor bıçakları yaralanmayı önlemek için forma yapıştırılıp kontrol altında tutulur. Stok kayıtları yetkili bir kişi tarafından tutulur. Bulunamayan parça varsa alan taranır ve amirine bildirilir.", "Dangerous items such as cutting blades, scissors and seam rippers are kept in a locked box. Used or broken blades are taped on the form and kept under control to prevent injuries. Stock records are kept by an authorised person. If a piece cannot be found the area is searched and the supervisor is informed.", "المواد الخطرة زي سكاكين القص والمقصات وفتاحة الخيط بتتحفظ في صندوق مقفول. والسكاكين المستعملة أو المكسورة بتتلصق في النموذج وتتحفظ تحت الرقابة لمنع الإصابات. وسجلات المخزون بيحتفظ بيها شخص مصرح له. ولو فيه قطعة مفقودة المكان بيتفتش ويتبلغ المشرف."), h: 40 },
       { sign: [ T("Bıçak / Stok Sorumlusu", "Blade / Stock Officer", "مسؤول السكاكين / المخزون"), T("Kesim Sorumlusu (Bölüm Yöneticisi)", "Cutting Supervisor (Section Manager)", "مسؤول القص (مدير القسم)"), T("Kalite Müdürü", "Quality Manager", "مدير الجودة") ] }
     ] },
-  { code: "EMS.QA.FRM.03.14", file: "EMS.QA.FRM.03.14. Keskin Ekipman Zimmet ve Kontrol Formu", folder: "4. Dikimhane Bölümü", land: true,
+  { code: "NSCS.QA.FRM.03.14", file: "NSCS.QA.FRM.03.14. Keskin Ekipman Zimmet ve Kontrol Formu", folder: "4. Dikimhane Bölümü", land: true,
     title: T("KESKİN EKİPMAN ZİMMET VE KONTROL FORMU", "SHARP EQUIPMENT ISSUE AND CHECK FORM", "نموذج عهدة وفحص المعدات الحادة"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -55,10 +55,10 @@ const FORMS = [
         { g: T("İade durumu", "Return status", "حالة الإرجاع"), t: T("Eksiksiz", "Complete", "كامل"), w: 3 }, { g: T("İade durumu", "Return status", "حالة الإرجاع"), t: T("Hasarlı", "Damaged", "تالف"), w: 3 }, { g: T("İade durumu", "Return status", "حالة الإرجاع"), t: T("Kayıp", "Missing", "مفقود"), w: 3 },
         { t: T("İade alan imza", "Receiver signature", "توقيع المستلم"), w: 4 }
       ] } },
-      { note: T("Keskin ekipmanlar kilitli dolapta saklanır; dolabın üzerinde içerik listesi ve operatör adı yazılıdır. Üretim başlangıcında yetkili kişi tarafından verilir, mesai bitiminde toplanır ve stok kaydı tutulur. Bağlı kullanılması gereken makaslar makineye bağlı olmalıdır. Eksik veya hasarlı ekipman (özellikle iğne) varsa Kırık İğne Prosedürü (EMS.QA.PRO.02.07) uygulanır ve kırık iğne takip formu (EMS.QA.FRM.03.02) doldurulur.", "Sharp equipment is kept in a locked cabinet; the contents list and the operator name are written on the cabinet. It is issued by an authorised person at the start of production, collected at the end of the shift and a stock record is kept. Scissors that must be tied are tied to the machine. If equipment (especially a needle) is missing or damaged the Broken Needle Procedure (EMS.QA.PRO.02.07) applies and the broken needle record (EMS.QA.FRM.03.02) is filled in.", "المعدات الحادة بتتحفظ في دولاب مقفول؛ وقائمة المحتويات واسم المشغل مكتوبين على الدولاب. وبتتسلم عن طريق شخص مصرح له في بداية الإنتاج وبتتجمع في نهاية الوردية وبيتعمل سجل مخزون. والمقصات اللي لازم تكون مربوطة بتتربط بالماكينة. ولو معدة (خصوصاً إبرة) ناقصة أو تالفة بيتطبق إجراء الإبرة المكسورة (EMS.QA.PRO.02.07) ويتملى نموذج متابعة الإبر المكسورة (EMS.QA.FRM.03.02)."), h: 52 },
+      { note: T("Keskin ekipmanlar kilitli dolapta saklanır; dolabın üzerinde içerik listesi ve operatör adı yazılıdır. Üretim başlangıcında yetkili kişi tarafından verilir, mesai bitiminde toplanır ve stok kaydı tutulur. Bağlı kullanılması gereken makaslar makineye bağlı olmalıdır. Eksik veya hasarlı ekipman (özellikle iğne) varsa Kırık İğne Prosedürü (NSCS.QA.PRO.02.07) uygulanır ve kırık iğne takip formu (NSCS.QA.FRM.03.02) doldurulur.", "Sharp equipment is kept in a locked cabinet; the contents list and the operator name are written on the cabinet. It is issued by an authorised person at the start of production, collected at the end of the shift and a stock record is kept. Scissors that must be tied are tied to the machine. If equipment (especially a needle) is missing or damaged the Broken Needle Procedure (NSCS.QA.PRO.02.07) applies and the broken needle record (NSCS.QA.FRM.03.02) is filled in.", "المعدات الحادة بتتحفظ في دولاب مقفول؛ وقائمة المحتويات واسم المشغل مكتوبين على الدولاب. وبتتسلم عن طريق شخص مصرح له في بداية الإنتاج وبتتجمع في نهاية الوردية وبيتعمل سجل مخزون. والمقصات اللي لازم تكون مربوطة بتتربط بالماكينة. ولو معدة (خصوصاً إبرة) ناقصة أو تالفة بيتطبق إجراء الإبرة المكسورة (NSCS.QA.PRO.02.07) ويتملى نموذج متابعة الإبر المكسورة (NSCS.QA.FRM.03.02)."), h: 52 },
       { sign: [ T("Dolap Sorumlusu", "Cabinet Officer", "مسؤول الدولاب"), T("Kalite Müdürü", "Quality Manager", "مدير الجودة"), T("Kalite Güvence Müdürü", "Quality Assurance Manager", "مدير ضمان الجودة") ] }
     ] },
-  { code: "EMS.YS.FRM.11.07", file: "EMS.YS.FRM.11.07. İş Akış Şeması Formu", folder: "15. İç Denetim ve Yönetim Gözden Geçirme", land: false,
+  { code: "NSCS.YS.FRM.11.07", file: "NSCS.YS.FRM.11.07. İş Akış Şeması Formu", folder: "15. İç Denetim ve Yönetim Gözden Geçirme", land: false,
     title: T("İŞ AKIŞ ŞEMASI FORMU", "WORKFLOW CHART FORM", "نموذج مخطط سير العمل"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -73,7 +73,7 @@ const FORMS = [
       { note: T("Semboller: Başlangıç / Bitiş = oval · İşlem = dikdörtgen · Bilgi girişi = paralelkenar · Karar = baklava (evet / hayır dallanır) · Sayfa dışı bağlantı = beşgen. Akış tek yönlü okunur; her karar iki çıkışlıdır. İş akış şeması, ilgili prosedür veya talimatın ekidir.", "Symbols: Start / End = oval · Process = rectangle · Data = parallelogram · Decision = diamond (branches yes / no) · Off-page connector = pentagon. The flow reads in one direction; every decision has two exits. The workflow chart is an annex of the related procedure or instruction.", "الرموز: بداية / نهاية = بيضاوي · عملية = مستطيل · بيانات = متوازي أضلاع · قرار = معين (يتفرع نعم / لا) · وصلة خارج الصفحة = خماسي. المخطط بيتقرا في اتجاه واحد؛ وكل قرار له مخرجين. ومخطط سير العمل ملحق بالإجراء أو التعليمات المرتبطة."), h: 40 },
       { sign: SIGN_DEFAULT }
     ] },
-  { code: "EMS.İK.FRM.01.02", file: "EMS.İK.FRM.01.02. Görev Tanım Formu", folder: "17. İnsan Kaynakları", land: false,
+  { code: "NSCS.İK.FRM.01.02", file: "NSCS.İK.FRM.01.02. Görev Tanım Formu", folder: "17. İnsan Kaynakları", land: false,
     title: T("GÖREV TANIM FORMU", "JOB DESCRIPTION FORM", "نموذج وصف الوظيفة"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -87,7 +87,7 @@ const FORMS = [
       { note: T("Görev tanımı, kaliteyi uygulayan, etkileyen ve doğrulayan herkesin kime bağlı çalıştığını, görevini, sorumluluğunu ve yetkisini açıkça belirtir. Hazırlanan görev tanımı kontrol edildikten sonra çalışana imzalatılır; çalışan bir nüsha alır.", "The job description states clearly to whom everyone who applies, influences or verifies quality reports, and their duties, responsibility and authority. After it has been checked, the employee signs it and receives a copy.", "وصف الوظيفة بيوضح بشكل واضح لكل من يطبق الجودة أو يؤثر فيها أو يتحقق منها بيتبع مين ومهامه ومسؤوليته وصلاحياته. وبعد مراجعته الموظف بيوقّع عليه ويستلم نسخة."), h: 40 },
       { sign: [ T("Hazırlayan", "Prepared By", "إعداد"), T("Kontrol Eden", "Checked By", "مراجعة"), T("Onaylayan", "Approved By", "اعتماد"), T("Çalışan (okudum, anladım)", "Employee (read and understood)", "الموظف (قرأت وفهمت)") ] }
     ] },
-  { code: "EMS.DP.FRM.08.07", file: "EMS.DP.FRM.08.07. Aylık Yükleme Performans Raporu", folder: "10. Depo ve Sevkiyat", land: true,
+  { code: "NSCS.DP.FRM.08.07", file: "NSCS.DP.FRM.08.07. Aylık Yükleme Performans Raporu", folder: "10. Depo ve Sevkiyat", land: true,
     title: T("AYLIK YÜKLEME PERFORMANS RAPORU", "MONTHLY SHIPMENT PERFORMANCE REPORT", "تقرير أداء الشحن الشهري"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -101,7 +101,7 @@ const FORMS = [
       { note: T("Firmanın aylık yükleme performansını görmek için planlanan yükleme tarihi ile gerçekleşen yükleme tarihi karşılaştırılır. Gecikme (gün) = gerçekleşen − planlanan tarih. Zamanında yükleme oranı (%) = zamanında yüklenen sipariş sayısı × 100 / toplam sipariş sayısı. Form aylık bazda tutulur.", "To see the company's monthly shipment performance the planned shipment date is compared with the actual shipment date. Delay (days) = actual − planned date. On-time shipment rate (%) = orders shipped on time × 100 / total orders. The form is kept monthly.", "لمعرفة أداء الشحن الشهري للشركة بيتقارن تاريخ الشحن المخطط بتاريخ الشحن الفعلي. التأخير (أيام) = الفعلي − المخطط. نسبة الشحن في الميعاد (%) = الأوردرات المشحونة في الميعاد × 100 / إجمالي الأوردرات. والنموذج بيتحفظ شهرياً."), h: 40 },
       { sign: [ T("Hazırlayan (Sevkiyat Sorumlusu)", "Prepared By (Shipping Officer)", "إعداد (مسؤول الشحن)"), T("Kontrol Eden (Planlama)", "Checked By (Planning)", "مراجعة (التخطيط)"), T("Onaylayan (Fabrika Müdürü)", "Approved By (Factory Manager)", "اعتماد (مدير المصنع)") ] }
     ] },
-  { code: "EMS.ÜR.FRM.05.12", file: "EMS.ÜR.FRM.05.12. Dosya Kapama Listesi", folder: "5. Ütü Final Kontrol Bölümü", land: false,
+  { code: "NSCS.ÜR.FRM.05.12", file: "NSCS.ÜR.FRM.05.12. Dosya Kapama Listesi", folder: "5. Ütü Final Kontrol Bölümü", land: false,
     title: T("DOSYA KAPAMA LİSTESİ", "ORDER FILE CLOSURE CHECKLIST", "قائمة إقفال ملف الأوردر"),
     body: [
       { bar: T("GENEL BİLGİLER", "General Information", "معلومات عامة") },
@@ -115,27 +115,27 @@ const FORMS = [
       ],
       data: [
         [ T("Teknik föy", "Tech pack", "التك باك"), "—" ],
-        [ T("Trim card (malzeme kartelası)", "Trim card", "كارت الإكسسوارات"), "EMS.QA.FRM.01.04" ],
-        [ T("Ön üretim (risk analizi) toplantı tutanağı", "Pre-production (risk analysis) meeting record", "محضر اجتماع ما قبل الإنتاج (تحليل المخاطر)"), "EMS.QA.FRM.00.01 / 00.02" ],
-        [ T("Renk devamlılık kartı (lot kartelası)", "Colour continuity (lot) card", "كارت استمرارية اللون (اللوت)"), "EMS.QA.KRT.07.01" ],
-        [ T("Kumaş kontrol (4 puan) raporu", "Fabric inspection (4-point) report", "تقرير فحص القماش (4 نقاط)"), "EMS.QA.FRM.01.03" ],
-        [ T("Kumaş çekme ve gramaj test sonucu", "Fabric shrinkage and GSM test result", "نتيجة اختبار الانكماش والجرامات"), "EMS.QA.FRM.01.02" ],
-        [ T("Kumaş dinlendirme formu", "Fabric relaxing form", "نموذج تريّح القماش"), "EMS.QA.FRM.01.01" ],
-        [ T("Kesim raporları (kesimhane kontrol, tasnif)", "Cutting reports (cutting room control, sorting)", "تقارير القص (فحص غرفة القص، الفرز)"), "EMS.QA.FRM.02.01 / 02.02" ],
-        [ T("Kesim motor bıçağı değişim takibi", "Cutting blade replacement record", "متابعة تغيير سكاكين القص"), "EMS.QA.FRM.02.03" ],
-        [ T("Tela data sheet ve tela proses kontrol formu", "Fusing data sheet and fusing process control form", "ورقة بيانات الفيوزينج ونموذج مراقبة عملية الفيوزينج"), "EMS.QA.FRM.03.11 / EMS.SW.FRM.03.03" ],
-        [ T("Baskı / nakış kalite kontrol ve onay", "Print / embroidery quality control and approval", "فحص جودة الطباعة / التطريز والاعتماد"), "EMS.QA.FRM.03.04 / 03.05" ],
-        [ T("İlk numune onayı ve mock-up", "First sample approval and mock-up", "اعتماد العينة الأولى والموك أب"), "EMS.ÜR.FRM.05.04 / EMS.QA.FRM.03.10" ],
-        [ T("Hat içi (saatlik) proses kontrol", "In-line (hourly) process control", "مراقبة الإجراء داخل الخط (بالساعة)"), "EMS.QA.FRM.03.01 / EMS.SW.FRM.03.01" ],
-        [ T("Çakım proses kontrolü (düğme / çıtçıt)", "Fixing process control (button / snap)", "مراقبة عملية التثبيت (أزرار / كبسولات)"), "EMS.QA.FRM.03.13" ],
-        [ T("Bant sonu kalite ve ölçü kontrolü", "End-of-line quality and measurement checks", "فحص الجودة والمقاسات آخر الخط"), "EMS.QA.FRM.05.03 / 05.02" ],
-        [ T("Kırık iğne takibi ve keskin ekipman zimmeti", "Broken needle record and sharp equipment issue", "متابعة الإبر المكسورة وعهدة المعدات الحادة"), "EMS.QA.FRM.03.02 / 03.14" ],
-        [ T("Metal dedektör kalibrasyonu ve karantina kutusu kaydı", "Metal detector calibration and quarantine box record", "معايرة كاشف المعادن وسجل صندوق الحجر"), "EMS.QA.FRM.03.07 / 03.06" ],
-        [ T("Paketleme kontrol ve doğruluk", "Packing control and accuracy", "فحص التغليف والدقة"), "EMS.ÜR.FRM.05.07 / 05.11" ],
-        [ T("Ön final ve final muayene raporu", "Pre-final and final inspection report", "تقرير الفحص قبل النهائي والنهائي"), "EMS.QA.FRM.05.05" ],
-        [ T("Yükleme kontrol ve sevk çıkış", "Loading check and shipment release", "فحص التحميل وخروج الشحنة"), "EMS.DP.FRM.08.04 / 08.05" ],
-        [ T("Aylık yükleme performans raporuna işlendi", "Entered in the monthly shipment performance report", "اتسجل في تقرير أداء الشحن الشهري"), "EMS.DP.FRM.08.07" ],
-        [ T("Müşteri şikâyeti / uygunsuzluk (varsa)", "Customer complaint / non-conformity (if any)", "شكوى العميل / عدم المطابقة (إن وجدت)"), "EMS.QA.FRM.10.01" ]
+        [ T("Trim card (malzeme kartelası)", "Trim card", "كارت الإكسسوارات"), "NSCS.QA.FRM.01.04" ],
+        [ T("Ön üretim (risk analizi) toplantı tutanağı", "Pre-production (risk analysis) meeting record", "محضر اجتماع ما قبل الإنتاج (تحليل المخاطر)"), "NSCS.QA.FRM.00.01 / 00.02" ],
+        [ T("Renk devamlılık kartı (lot kartelası)", "Colour continuity (lot) card", "كارت استمرارية اللون (اللوت)"), "NSCS.QA.KRT.07.01" ],
+        [ T("Kumaş kontrol (4 puan) raporu", "Fabric inspection (4-point) report", "تقرير فحص القماش (4 نقاط)"), "NSCS.QA.FRM.01.03" ],
+        [ T("Kumaş çekme ve gramaj test sonucu", "Fabric shrinkage and GSM test result", "نتيجة اختبار الانكماش والجرامات"), "NSCS.QA.FRM.01.02" ],
+        [ T("Kumaş dinlendirme formu", "Fabric relaxing form", "نموذج تريّح القماش"), "NSCS.QA.FRM.01.01" ],
+        [ T("Kesim raporları (kesimhane kontrol, tasnif)", "Cutting reports (cutting room control, sorting)", "تقارير القص (فحص غرفة القص، الفرز)"), "NSCS.QA.FRM.02.01 / 02.02" ],
+        [ T("Kesim motor bıçağı değişim takibi", "Cutting blade replacement record", "متابعة تغيير سكاكين القص"), "NSCS.QA.FRM.02.03" ],
+        [ T("Tela data sheet ve tela proses kontrol formu", "Fusing data sheet and fusing process control form", "ورقة بيانات الفيوزينج ونموذج مراقبة عملية الفيوزينج"), "NSCS.QA.FRM.03.11 / NSCS.SW.FRM.03.03" ],
+        [ T("Baskı / nakış kalite kontrol ve onay", "Print / embroidery quality control and approval", "فحص جودة الطباعة / التطريز والاعتماد"), "NSCS.QA.FRM.03.04 / 03.05" ],
+        [ T("İlk numune onayı ve mock-up", "First sample approval and mock-up", "اعتماد العينة الأولى والموك أب"), "NSCS.ÜR.FRM.05.04 / NSCS.QA.FRM.03.10" ],
+        [ T("Hat içi (saatlik) proses kontrol", "In-line (hourly) process control", "مراقبة الإجراء داخل الخط (بالساعة)"), "NSCS.QA.FRM.03.01 / NSCS.SW.FRM.03.01" ],
+        [ T("Çakım proses kontrolü (düğme / çıtçıt)", "Fixing process control (button / snap)", "مراقبة عملية التثبيت (أزرار / كبسولات)"), "NSCS.QA.FRM.03.13" ],
+        [ T("Bant sonu kalite ve ölçü kontrolü", "End-of-line quality and measurement checks", "فحص الجودة والمقاسات آخر الخط"), "NSCS.QA.FRM.05.03 / 05.02" ],
+        [ T("Kırık iğne takibi ve keskin ekipman zimmeti", "Broken needle record and sharp equipment issue", "متابعة الإبر المكسورة وعهدة المعدات الحادة"), "NSCS.QA.FRM.03.02 / 03.14" ],
+        [ T("Metal dedektör kalibrasyonu ve karantina kutusu kaydı", "Metal detector calibration and quarantine box record", "معايرة كاشف المعادن وسجل صندوق الحجر"), "NSCS.QA.FRM.03.07 / 03.06" ],
+        [ T("Paketleme kontrol ve doğruluk", "Packing control and accuracy", "فحص التغليف والدقة"), "NSCS.ÜR.FRM.05.07 / 05.11" ],
+        [ T("Ön final ve final muayene raporu", "Pre-final and final inspection report", "تقرير الفحص قبل النهائي والنهائي"), "NSCS.QA.FRM.05.05" ],
+        [ T("Yükleme kontrol ve sevk çıkış", "Loading check and shipment release", "فحص التحميل وخروج الشحنة"), "NSCS.DP.FRM.08.04 / 08.05" ],
+        [ T("Aylık yükleme performans raporuna işlendi", "Entered in the monthly shipment performance report", "اتسجل في تقرير أداء الشحن الشهري"), "NSCS.DP.FRM.08.07" ],
+        [ T("Müşteri şikâyeti / uygunsuzluk (varsa)", "Customer complaint / non-conformity (if any)", "شكوى العميل / عدم المطابقة (إن وجدت)"), "NSCS.QA.FRM.10.01" ]
       ] } },
       { note: T("Sipariş sevk edildikten sonra listedeki tüm kayıtların dosyada bulunduğu kontrol edilir. Eksik kayıt varsa «Hayır» işaretlenir, yorum alanına tamamlanma tarihi ve sorumlu yazılır. Dosya, tüm kayıtlar tamamlanınca kapatılır.", "After the order has been shipped every record in the list is checked for presence in the file. If a record is missing «No» is ticked and the completion date and responsible person are written in the comments. The file is closed when all records are complete.", "بعد شحن الأوردر بيتفحص وجود كل سجل في القائمة داخل الملف. ولو فيه سجل ناقص بتتعلم «لا» ويتكتب تاريخ الاستكمال والمسؤول في الملاحظات. والملف بيتقفل لما كل السجلات تكتمل."), h: 40 },
       { sign: [ T("Hazırlayan (Planlama)", "Prepared By (Planning)", "إعداد (التخطيط)"), T("Kontrol Eden (Kalite)", "Checked By (Quality)", "مراجعة (الجودة)"), T("Onaylayan (Fabrika Müdürü)", "Approved By (Factory Manager)", "اعتماد (مدير المصنع)") ] }
@@ -170,7 +170,7 @@ function build(wb, form, L, logoId) {
   rect(ws, 1, 1, 4, 5, { v: "" });
   ws.addImage(logoId, { tl: { col: 0.8122, row: 0.0977 }, br: { col: 4.99996, row: 3.99999 }, editAs: "oneCell" });
   const tl = txt(form.title, L); rect(ws, 1, 6, 4, 38, { v: tl, sz: ea ? 14 : (form.title[0].length > 34 ? 16 : 20), b: true });
-  const meta = [ [ T("TARİH:", "DATE:", "التاريخ:"), PH_DATE ], [ T("FORM NO:", "FORM NUMBER:", "رقم النموذج:"), "NSCS." + form.code.replace(/^EMS\./, "") ], [ T("YÜRÜRLÜK TARİHİ:", "PUBLIC. DATE:", "تاريخ النشر:"), DATE ], [ T("REV. TARİHİ:", "LAST MOD. DATE:", "تاريخ آخر تعديل:"), DATE ] ];
+  const meta = [ [ T("TARİH:", "DATE:", "التاريخ:"), PH_DATE ], [ T("FORM NO:", "FORM NUMBER:", "رقم النموذج:"), form.code ], [ T("YÜRÜRLÜK TARİHİ:", "PUBLIC. DATE:", "تاريخ النشر:"), DATE ], [ T("REV. TARİHİ:", "LAST MOD. DATE:", "تاريخ آخر تعديل:"), DATE ] ];
   meta.forEach((m, i) => { rect(ws, i + 1, 39, i + 1, 42, { v: txt(m[0], L), sz: 7, b: true, h: "right" }); rect(ws, i + 1, 43, i + 1, 46, { v: m[1], sz: 8, wrap: false }); });
   ws.getRow(5).height = 8; let r = 6;
   const bar = t => { ws.getRow(r).height = ea ? 24 : 16.5; rect(ws, r, 1, r, NC, { v: txt(t, L), sz: ea ? 10 : 11, b: true }); r++; };
