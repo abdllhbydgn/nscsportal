@@ -4514,6 +4514,10 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span class="nav-emoji">⚠️</span>
         <span data-i18n="nav_risk_analyses">Üretim Risk Analizleri</span>
       </button>
+      <button class="side-nav-item" onclick="try{ openQc('ckw', '', 'ckw'); }catch(e){ console.error('Saat Yönünde Kontrol açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">🔍</span>
+        <span data-i18n="nav_ckw">Saat Yönünde Kontrol</span>
+      </button>
       <button class="side-nav-item" onclick="try{ openDefs(); }catch(e){ console.error('Tanımlamalar açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">📖</span>
         <span data-i18n="nav_defs">Tanımlamalar</span>
@@ -8213,6 +8217,11 @@ const UI_TRANSLATIONS = {
     tr: "Tanımlamalar",
     en: "Definitions",
     ar: "التعريفات"
+  },
+  nav_ckw: {
+    tr: "Saat Yönünde Kontrol",
+    en: "Clockwise Inspection",
+    ar: "الفحص في اتجاه عقارب الساعة"
   },
   nav_advisor_meetings: {
     tr: "Danışman Toplantı Tutanakları",
@@ -55583,7 +55592,7 @@ function _applySavedView(saved) {
       openVisitor(p.tab);
       break;
      case "qc":
-      openQc(p.tab, p.dept || "");
+      openQc(p.tab, p.dept || "", p.only || "");
       break;
      case "avans":
       openAvans(p.tab);
@@ -84050,6 +84059,7 @@ async function vzDownloadXlsx() {
 .qc-gl { margin-bottom: 6px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px 12px; }
 .qc-gl summary { cursor: pointer; font-weight: 800; font-size: 13.5px; padding: 4px 0; }
 .qc-guidebar { display: flex; justify-content: flex-end; margin: -2px 0 10px; }
+@media (max-width: 600px) { #qc-modal .qa-dept-overlay-header { grid-template-columns: 60px minmax(0, 1fr) 44px !important; } #qc-title { white-space: normal !important; text-align: center; font-size: 17px !important; letter-spacing: .1em !important; line-height: 1.25; } }
 .qc-exbar { background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.5; color: #78350F; font-weight: 700; margin-bottom: 10px; }
 .qc-exbtn { margin-inline-start: 6px; padding: 4px 10px; font-size: 12px; }
 .qc-dwrap { border-bottom: 1px dashed #E2E8F0; margin-bottom: 8px; }
@@ -84324,17 +84334,18 @@ const QC_TABS = [
   { k: "aql", ic: "📏", tr: "AQL Muayene", en: "AQL Inspection", ar: "فحص AQL", render: () => _qcAqlHtml() },
   { k: "fab", ic: "🧶", tr: "Kumaş Kontrol (4 Puan)", en: "Fabric Inspection (4-Point)", ar: "فحص القماش (4 نقاط)", render: () => _qfFabHtml() }
 ];
-function openQc(tab, dept) {
+function openQc(tab, dept, only) {
   if (!currentUserIsNamedAccount) {
     try { showEmsToast(t3("🔒 Kalite Kontrol için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Quality Control.", "🔒 لازم تسجل دخول عشان تفتح مراقبة الجودة.")); } catch (e) {}
     return;
   }
-  if (arguments.length) _qcUI.dept = dept && QC_DEPT_TABS[dept] ? dept : "";
+  if (arguments.length) { _qcUI.dept = dept && QC_DEPT_TABS[dept] ? dept : ""; _qcUI.only = only && QC_TABS.some(x => x.k === only) ? only : ""; }
   if (tab && QC_TABS.some(x => x.k === tab)) _qcUI.tab = tab;
+  if (_qcUI.only) _qcUI.tab = _qcUI.only;
   if (_qcUI.dept && QC_DEPT_TABS[_qcUI.dept].indexOf(_qcUI.tab) < 0) _qcUI.tab = QC_DEPT_TABS[_qcUI.dept][0];
   if (!_qcUI.ym) _qcUI.ym = _qcYm(_qcToday());
   _qcLoadLocal(); _qcWatch(_qcUI.ym); _qfLoadLocal(); _qfWatch(_qcUI.ym); _qgWatchAll(_qcUI.ym);
-  saveLastView("qc", { tab: _qcUI.tab, dept: _qcUI.dept });
+  saveLastView("qc", { tab: _qcUI.tab, dept: _qcUI.dept, only: _qcUI.only || "" });
   document.getElementById("qc-modal").classList.add("open");
   _qcRender();
 }
@@ -84345,7 +84356,7 @@ function closeQc() {
 }
 const _qcIsOpen = () => { const m = document.getElementById("qc-modal"); return !!(m && m.classList.contains("open")); };
 function _qcRefreshIfOpen() { if (_qcIsOpen() && !document.querySelector("[data-qc-dlg]")) _qcRender(true); try { _qcSectionRefresh(); } catch (e) {} }
-function qcTab(t) { _qcUI.tab = t; _qcUI.s.res = ""; _qcUI.s.type = ""; saveLastView("qc", { tab: t, dept: _qcUI.dept }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
+function qcTab(t) { _qcUI.tab = t; _qcUI.s.res = ""; _qcUI.s.type = ""; saveLastView("qc", { tab: t, dept: _qcUI.dept, only: _qcUI.only || "" }); _qcRender(); const b = document.getElementById("qc-body"); if (b) b.scrollTop = 0; }
 function qcMonth(d) { _qcUI.ym = _qcShiftYm(_qcUI.ym, d); _qcWatch(_qcUI.ym); _qfWatch(_qcUI.ym); _qgWatchAll(_qcUI.ym); _qcRender(); }
 function qcFilter(f) { _qcUI.f = f; _qcRender(true); }
 function _qcDlg(id, html) {
@@ -84363,8 +84374,8 @@ function _qcRender(keepScroll) {
   if (!inner) return;
   const sc = keepScroll && body ? body.scrollTop : 0;
   const ttl = document.getElementById("qc-title");
-  if (ttl) ttl.textContent = t3("KALİTE KONTROL", "QUALITY CONTROL", "مراقبة الجودة") + (_qcUI.dept ? " — " + _qcDeptName(_qcUI.dept).toLocaleUpperCase(currentLang === "tr" ? "tr-TR" : undefined) : "");
-  const vis = _qcUI.dept ? QC_TABS.filter(x => QC_DEPT_TABS[_qcUI.dept].indexOf(x.k) >= 0) : QC_TABS;
+  if (ttl) ttl.textContent = _qcUI.only ? _qcL(QC_TABS.find(x => x.k === _qcUI.only)).toLocaleUpperCase(currentLang === "tr" ? "tr-TR" : undefined) : t3("KALİTE KONTROL", "QUALITY CONTROL", "مراقبة الجودة") + (_qcUI.dept ? " — " + _qcDeptName(_qcUI.dept).toLocaleUpperCase(currentLang === "tr" ? "tr-TR" : undefined) : "");
+  const vis = _qcUI.only ? QC_TABS.filter(x => x.k === _qcUI.only) : _qcUI.dept ? QC_TABS.filter(x => QC_DEPT_TABS[_qcUI.dept].indexOf(x.k) >= 0) : QC_TABS;
   const tab = vis.find(x => x.k === _qcUI.tab) || vis[0];
   let h = `<div class="ug-tabs" role="tablist">${vis.map(x => `<button type="button" role="tab" class="${tab.k === x.k ? "on" : ""}" onclick="qcTab('${x.k}')">${x.ic} ${escHtml(_qcL(x))}</button>`).join("")}</div>`;
   h += `<div class="qc-guidebar"><button type="button" class="ug-btn" onclick="qcGuide(_qcUI.dept)">📖 ${t3("Rehber: bu sayfalar ne işe yarar?", "Guide: what are these pages for?", "الدليل: الصفحات دي لإيه؟")}</button></div>` + tab.render();
@@ -88993,7 +89004,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-01 01:25";
+const EMS_BUILD = "2026-11-30 22:11";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
