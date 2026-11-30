@@ -2366,5 +2366,17 @@
   "EMS.İD.PRO.03.08",
   "EMS.İD.TL.03.02",
   "EMS.İD.TL.03.03"
+ ],
+ "NSCS.ÜR.TL.05.15": [
+  "EMS.BK.PRO.07.01",
+  "EMS.İS.PRO.18.05",
+  "EMS.İS.TL.18.03",
+  "EMS.KS.PRO.22.03",
+  "EMS.LB.PRO.09.02",
+  "EMS.QA.PRO.02.09",
+  "EMS.ÜR.PRO.05.07",
+  "EMS.ÜR.PRO.05.09",
+  "EMS.ÜR.TL.05.02",
+  "EMS.ÜR.TL.05.03"
  ]
 }

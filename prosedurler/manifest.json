@@ -2323,5 +2323,12 @@
   "name": "EMS.SO.PRO.23.17. SOP – Pre-Production Sorting of Cut Parts",
   "file": "EMS.SO.PRO.23.17. SOP – Pre-Production Sorting of Cut Parts.docx",
   "rev": "imza-2026-11-14-nscs2"
+ },
+ {
+  "folder": "Üretim & Üretim Planlama",
+  "code": "NSCS.ÜR.TL.05.15.",
+  "name": "NSCS.ÜR.TL.05.15. Fusing (Interlining) Operation Instruction",
+  "file": "NSCS.ÜR.TL.05.15. Fusing (Interlining) Operation Instruction.docx",
+  "rev": "r1-2026-11-30-nscs2"
  }
 ]
