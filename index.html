@@ -60009,7 +60009,7 @@ function _qmsIdxLoad() {
     const items = new Map();
     const add = o => { const x = items.get(o.code); if (!x) { o.qms = o.qms || []; o.cited = []; items.set(o.code, o); return o; } if (o.url && !x.url) x.url = o.url; if (o.cat && !x.cat) x.cat = o.cat; return x; };
     (pm || []).forEach(x => { const c = String(x.code || "").replace(/\.$/, ""); add({ code: c, name: String(x.name || "").replace(c, "").replace(/^[.\s]+/, ""), type: _qmsIdxType(c), cat: x.folder, url: "prosedurler/" + x.file, official: true, rev: x.rev }); });
-    (fm || []).forEach(x => { const m = String(x.name || "").match(/^(EMS\.[^\s]+?\.\d{2}\.\d{2})/); const c = m ? m[1] : String(x.name || ""); add({ code: c, name: String(x.name || "").replace(c, "").replace(/^[.\s]+/, "") || c, type: "FRM", cat: x.folder, url: "formlar/" + x.file, official: true }); });
+    (fm || []).forEach(x => { const m = String(x.name || "").match(/^((?:EMS|NSCS)\.[^\s]+?\.\d{2}\.\d{2})/); const c = m ? m[1] : String(x.name || ""); add({ code: c, name: String(x.name || "").replace(c, "").replace(/^[.\s]+/, "") || c, type: "FRM", cat: x.folder, url: "formlar/" + x.file, official: true }); });
     QMS_ALL.forEach(d => {
       const dn = (typeof d.no === "number" ? d.no + ". " : "") + _qmsName(d);
       const k = _qmsDocs(d);
@@ -61736,7 +61736,7 @@ function filterDocGallery(gridId, q) {
 // Document No: small badge above the title on the card; asked when adding or editing
 // Ad "EMS.İK.PRO.01.23. Gizlilik..." gibi bir belge koduyla başlıyorsa kod otomatik "Belge No" olur, başlıkta tekrar edilmez (kayıtlı ad değişmez) /
 // If the name starts with a document code, the code becomes the Document No automatically and is not repeated in the title (the stored name is unchanged)
-const _DOC_CODE_RE = /^\s*(EMS\.[^\s.]{2,4}\.[A-Za-z]{2,4}\.\d{1,2}\.\d{1,2})\.?\s*[-–:]?\s*(\S.*)$/;
+const _DOC_CODE_RE = /^\s*((?:EMS|NSCS)\.[^\s.]{2,4}\.[A-Za-z]{2,4}\.\d{1,2}\.\d{1,2})\.?\s*[-–:]?\s*(\S.*)$/;
 // Elle yüklenmiş eski taramaların resmî belge numaraları (içerikleri resmî belgelerle birebir aynı) / official numbers of old scanned uploads (their content matches the official documents)
 const _DOC_NO_BY_NAME = { "idari isler proseduru": "EMS.İD.PRO.02.01.", "insan kaynaklari proseduru": "EMS.İK.PRO.01.21." };
 const _docNameKey = s => String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
@@ -88993,7 +88993,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-30 21:45";
+const EMS_BUILD = "2026-11-30 21:59";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
