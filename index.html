@@ -55660,6 +55660,9 @@ function goHome() {
   clearLastView(true);
   try { const _ah = document.getElementById("admin-hub-modal"); if (_ah && _ah.classList.contains("open")) closeAdminHub(); } catch (e) {}
   closeGlobalModalDirect();
+  try { closeQc(); } catch (e) {}
+  try { closeMeetings(); } catch (e) {}
+  try { if (typeof _qmsIsOpen === "function" && _qmsIsOpen()) _qmsClose(true); } catch (e) {}
   closeCustomerPicker();
   closeCustomerDashboard();
   closeAuditFindings();
@@ -55794,6 +55797,7 @@ function goHome() {
   try {
     closeViewerWelcomeModal();
   } catch (e) {}
+  try { document.querySelectorAll(".qa-dept-overlay.open").forEach(el => el.classList.remove("open")); } catch (e) {}
   const searchBar = document.getElementById("global-search");
   if (searchBar) searchBar.value = "";
   document.querySelectorAll(".mobile-nav-item").forEach(el => el.classList.remove("active"));
@@ -57728,6 +57732,7 @@ function _qmsEnsurePage() {
     '<button type="button" class="qms-lock" id="qms-lockbtn" onclick="_qmsLockNow()" title="Kilitle / Lock">' + _qmsSvg("lock") + "</button>" +
     '<button type="button" class="qms-x" id="qms-x" onclick="_qmsClose()"></button></div><div class="qms-body" id="qms-body"></div>';
   document.body.appendChild(pg);
+  try { const _lg = pg.querySelector("#qms-logo"); if (_lg) { _lg.style.cursor = "pointer"; _lg.title = "Ana Sayfa / Home"; _lg.onclick = () => { try { goHome(); } catch (e) {} }; } } catch (e) {}
   document.addEventListener("keydown", e => { if (e.key === "Escape" && pg.classList.contains("open")) _qmsClose(); });
   window.addEventListener("popstate", () => { if (pg.classList.contains("open")) _qmsClose(true); });
   return pg;
@@ -57748,6 +57753,7 @@ function _qmsSetBar() {
   q("qms-bc").textContent = bc;
   try { const bar = document.querySelector(".qms-bar"); if (bar) bar.classList.toggle("hubmode", st.view === "hub" && !_qmsLocked()); } catch (e) {}
   q("qms-nb-back").disabled = _qmsHistIdx <= 0;
+  try { if (window._emsNavRefresh) window._emsNavRefresh(); } catch (e) {}
   q("qms-nb-fwd").disabled = _qmsHistIdx >= _qmsHist.length - 1;
   q("qms-lockbtn").style.display = "none"; // şifre yok, kilitle düğmesi gereksiz / no PIN, the lock button is pointless
   const gw = q("qms-gsw"); if (gw) { gw.style.display = _qmsLocked() ? "none" : ""; const gi = q("qms-gs"); const gl = q("qms-gsl-t"); if (gl) gl.textContent = t3("İzlenebilirlik", "Traceability", "التتبع"); gi.placeholder = window.matchMedia && window.matchMedia("(max-width: 700px)").matches ? t3("İzlenebilirlik…", "Traceability…", "التتبع…") : t3("Sipariş veya lot no…", "Order or lot no…", "رقم الطلب أو الدفعة…"); q("qms-gsb").title = t3("İzlenebilirlik", "Traceability", "التتبع"); if (document.activeElement !== gi) gi.value = st.view === "trace" ? (st.q || "") : ""; }
@@ -80266,6 +80272,7 @@ function _fxInit() {
       if (/open[A-Z]|goHome|Modal\(|renderPending/.test(oc)) closeAllOverlays();
     }, true);
     $("#etb-back").onclick = () => {
+      if (typeof _qmsIsOpen === "function" && _qmsIsOpen() && _qmsHistIdx > 0) { _qmsNav(-1); return; }
       const t0 = topOverlay(), simple = !!(t0 && document.body.classList.contains("visitor-mode") && /^(about-fullpage-overlay|company-profile-overlay|qa-dept-info-overlay)$/.test(t0.id));
       if (HS.i > 0) history.back();
       // Geçmişte yinelenen kayıt kalmışsa sayfa açık kalır; basit ziyaretçi sayfalarında tek basışta kapat /
@@ -80286,6 +80293,7 @@ function _fxInit() {
     const BODY_BACK = /^(backFromDepartmentChecklist|closeMainDepartmentDetail|closeLegalFolder)\(/;
     const isHomeBtn = b => /title:btn_home/.test(b.getAttribute("data-i18n-attr") || "") || /^Anasayfa\b/.test(b.getAttribute("title") || "");
     const isBackBtn = b => /title:btn_back/.test(b.getAttribute("data-i18n-attr") || "") || /^Geri\b/.test(b.getAttribute("title") || "") || BODY_BACK.test(b.getAttribute("onclick") || "");
+    window._emsNavRefresh = () => { try { refresh(); } catch (e) {} };
     window._emsNavCanBack = () => HS.i > 0;
     window._emsNavBack = () => { if (HS.i > 0) { history.back(); return true; } return false; };
     document.addEventListener("click", e => {
@@ -80308,12 +80316,13 @@ function _fxInit() {
       }
     }, true);
     $("#etb-fwd").onclick = () => {
+      if (typeof _qmsIsOpen === "function" && _qmsIsOpen() && _qmsHistIdx < _qmsHist.length - 1) { _qmsNav(1); return; }
       if (HS.i < HS.max) history.forward();
     };
     $("#etb-home").onclick = () => {
       // Ana sayfa simgesi: pencere açıksa ana sayfaya götürür; zaten ana sayfadaysa en üste çıkarıp sayfayı yeniler (kullanıcı kuralı 19.11.2026) / home icon: from a window it goes home; if already home it scrolls to the very top and refreshes the page
       let wasHome = true;
-      try { wasHome = !document.querySelector('.modal-overlay.open, .qa-dept-overlay.open, [id$="-overlay"].open, [id$="-fullpage"].open'); } catch (e) {}
+      try { wasHome = !document.querySelector('.modal-overlay.open, .qa-dept-overlay.open, [id$="-overlay"].open, [id$="-fullpage"].open'); if (wasHome && typeof _qmsIsOpen === "function" && _qmsIsOpen()) wasHome = false; } catch (e) {}
       try {
         goHome();
       } catch (e) {}
@@ -80865,8 +80874,9 @@ function _fxInit() {
           btnFull.title = tt;
           btnFull.setAttribute("aria-label", tt);
         }
-        $("#etb-back").disabled = HS.i <= 0;
-        $("#etb-fwd").disabled = HS.i >= HS.max;
+        const _q = typeof _qmsIsOpen === "function" && _qmsIsOpen();
+        $("#etb-back").disabled = HS.i <= 0 && !(_q && _qmsHistIdx > 0);
+        $("#etb-fwd").disabled = HS.i >= HS.max && !(_q && _qmsHistIdx < _qmsHist.length - 1);
         $("#etb-back").title = T("Geri (Alt+←)", "Back (Alt+←)", "رجوع (Alt+←)");
         $("#etb-fwd").title = T("İleri (Alt+→)", "Forward (Alt+→)", "قدّام (Alt+→)");
         $("#etb-home").title = T("Anasayfa", "Home", "الرئيسية");
@@ -89013,7 +89023,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-30 22:32";
+const EMS_BUILD = "2026-11-30 22:51";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
