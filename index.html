@@ -499,7 +499,7 @@ body.qms-open { overflow: hidden; }
 .qms-herobox { display: flex; gap: 8px; max-width: 680px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 8px; box-shadow: 0 6px 18px rgba(20,25,40,.1); }
 .qms-herobox input { flex: 1; border: 0; outline: 0; font-size: 15px; padding: 10px 12px; font-family: inherit; background: transparent; min-width: 0; }
 .qms-herobox button { background: #FF8000; color: #fff; border: 0; border-radius: 11px; padding: 0 22px; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }
-.qms-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; max-width: 1260px; margin: 28px auto 0; }
+.qms-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 1260px; margin: 28px auto 0; }
 @media (max-width: 1100px) { .qms-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
 .qms-tile { background: #fff; border: 0; border-top: 4px solid #2E3135; border-radius: 16px; padding: 18px 18px; text-align: start; cursor: pointer; font-family: inherit; box-shadow: 0 3px 10px rgba(20,25,40,.07); color: #1f2430; }
 .qms-tile b { display: block; font-size: 17px; } .qms-tile small { display: block; margin-top: 6px; font-size: 12px; color: #778; font-weight: 600; }
@@ -4498,6 +4498,10 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span class="nav-emoji">📘</span>
         <span data-i18n="nav_quality_handbooks">Kalite El Kitapları / Quality Handbooks</span>
       </button>
+      <button class="side-nav-item" onclick="try{ qmsOpenHandbook(); }catch(e){ console.error('QMS açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">📘</span>
+        <span data-i18n="nav_qms_handbook">QMS</span>
+      </button>
       <button class="side-nav-item" onclick="try{ openDocumentLibrary('legal'); }catch(e){ console.error('Yasal Dökümanlar açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">⚖️</span>
         <span data-i18n="nav_legal_docs">Prosedürler</span>
@@ -8217,6 +8221,11 @@ const UI_TRANSLATIONS = {
     tr: "Tanımlamalar",
     en: "Definitions",
     ar: "التعريفات"
+  },
+  nav_qms_handbook: {
+    tr: "QMS",
+    en: "QMS",
+    ar: "QMS"
   },
   nav_ckw: {
     tr: "Saat Yönünde Kontrol",
@@ -57942,7 +57951,7 @@ function _qmsHubHtml() {
     tile("Kayıtlar", "Records", "السجلات", qmsRecords.length + " " + t3("kayıt", "records", "سجل"), '_qmsGo({view:"trace"})', "") +
     tile("DÖF", "CAPA", "الإجراءات التصحيحية", openDops + " " + t3("açık", "open", "مفتوح"), '_qmsGo({view:"dops"})', openDops ? "red" : "") +
     tile("Uygunsuzluk", "Non-conformity", "عدم المطابقة", ncr + " " + t3("kayıt", "records", "سجل"), '_qmsGo({view:"ncr"})', ncr ? "red" : "") +
-    tile("El Kitabı", "Handbook", "الكتيب", t3("Üretim Kalite El Kitabı · PDF", "Production Quality Handbook · PDF", "كتيب جودة الإنتاج · PDF"), "qmsOpenHandbook()", "") + "</div>";
+    "</div>";
   h += '<div class="qms-lbl">' + escHtml(t3("SİPARİŞ SÜRECİ", "ORDER PROCESS", "عملية الطلب")) + '</div><div class="qms-jr-wrap">' + _qmsJrHomeHtml() + '</div><div class="qms-legend"><i class="r"></i>' + escHtml(t3("Kırmızı daire: bu bölümde kapanmamış DÖF var · Yanındaki sayı: kapanmamış DÖF adedi (açık + devam eden)", "Red circle: this department has unclosed CAPAs · Number: count of unclosed CAPAs (open + in progress)", "دايرة حمرا: فيه إجراءات مش مقفولة في القسم ده · الرقم: عدد الإجراءات المش مقفولة (مفتوحة + قيد التنفيذ)")) + "</div>";
   h += '<div class="qms-lbl qms-lbl2">' + escHtml(t3("DESTEK SÜREÇLERİ", "SUPPORT PROCESSES", "عمليات الدعم")) + '</div><div class="qms-pills">' + QMS_PARALLEL.concat(QMS_SUPPORT).map(_qmsNodeLite).join("") + "</div>";
   if (_qmsAdmin()) {
@@ -84840,7 +84849,7 @@ function qfDelete(id) {
 // Each record is linked to a production section (field: dept = PROD_GROUPS key) and opens from that section's Production Dashboard.
 const QC_DEPT_TABS = { konfeksiyon: [ "aql" ], baski: [ "aql" ], nakis: [ "aql" ], orgu: [ "fab" ], boya: [ "fab" ] };
 const _qcDeptName = d => { const g = typeof PROD_GROUPS !== "undefined" ? PROD_GROUPS[d] : null; return g ? t3(g.tr, g.en, g.ar) : ""; };
-const _qcDeptsFor = tab => Object.keys(QC_DEPT_TABS).filter(d => QC_DEPT_TABS[d].indexOf(tab) >= 0);
+const _qcDeptsFor = tab => tab === "ckw" ? [ "konfeksiyon" ] : Object.keys(QC_DEPT_TABS).filter(d => QC_DEPT_TABS[d].indexOf(tab) >= 0);
 const _qcInDept = x => !_qcUI.dept || x.dept === _qcUI.dept;
 function _qcDeptSelect(id, tab, cur) {
   const ds = _qcDeptsFor(tab), pre = cur && ds.indexOf(cur) < 0 ? [ cur ] : [];
@@ -85915,7 +85924,7 @@ _qgRegister("ckw", {
       ${_qgBanner(_qcHex(!it.fail), it.fail ? "⚠️ " + t3("HATALI — hatalar giderilmeden sevk edilmez", "DEFECTIVE — not shipped until the defects are fixed", "فيه عيوب — مبيتشحنش قبل ما تتصلح") : "✅ " + t3("HATASIZ", "NO DEFECTS", "بدون عيوب"))}${_qcNoteHtml(it.note)}
       <div style="margin-top:10px; font-size:10.5px; color:#64748B; line-height:1.5;">${QG.ckw.method()}</div>${_qcFoot()}`;
   }
-}, [ "konfeksiyon" ]);
+}, []);
 
 const QC_HELP = {
   proc: {
@@ -89004,7 +89013,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-30 22:11";
+const EMS_BUILD = "2026-11-30 22:16";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
