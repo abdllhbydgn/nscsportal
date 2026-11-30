@@ -4498,7 +4498,7 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span class="nav-emoji">📘</span>
         <span data-i18n="nav_quality_handbooks">Kalite El Kitapları / Quality Handbooks</span>
       </button>
-      <button class="side-nav-item" onclick="try{ qmsOpenHandbook(); }catch(e){ console.error('QMS açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+      <button class="side-nav-item" onclick="try{ openHandbook(); }catch(e){ console.error('QMS açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">📘</span>
         <span data-i18n="nav_qms_handbook">NQMS</span>
       </button>
@@ -10894,7 +10894,7 @@ function _teamRerenderForLanguage() {
   const ss = document.getElementById("team-self-service-modal");
   if (ss && ss.classList.contains("open") && typeof renderTeamSelfServiceView === "function") renderTeamSelfServiceView();
 }
-const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
+const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "hb-modal", "openHandbook" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
 const _langLastOpenArgs = {};
 function _langInstallOpenTrackers() {
   _LANG_RERENDER_SCREENS.forEach(([, fn]) => {
@@ -55609,6 +55609,9 @@ function _applySavedView(saved) {
      case "defs":
       openDefs();
       break;
+     case "handbook":
+      openHandbook();
+      break;
      case "meetings":
       openMeetings(p.tab);
       break;
@@ -55661,6 +55664,7 @@ function goHome() {
   try { const _ah = document.getElementById("admin-hub-modal"); if (_ah && _ah.classList.contains("open")) closeAdminHub(); } catch (e) {}
   closeGlobalModalDirect();
   try { closeQc(); } catch (e) {}
+  try { closeHandbook(); } catch (e) {}
   try { closeMeetings(); } catch (e) {}
   try { if (typeof _qmsIsOpen === "function" && _qmsIsOpen()) _qmsClose(true); } catch (e) {}
   closeCustomerPicker();
@@ -57934,7 +57938,7 @@ function _qmsNodeLite(d) {
 }
 function _qmsTraceSearch(v) { const q = String(v || "").trim(); _qmsGo(q ? { view: "trace", q: q } : { view: "trace", q: "" }); }
 // Üretim Kalite El Kitabı: geçerli dildeki PDF yeni sekmede açılır (kalite-kitapcigi/, araçlar: araclar/kitapcik) / opens the PDF in the current language
-function qmsOpenHandbook() { const l = (currentLang === "en" ? "EN" : currentLang === "ar" ? "AR" : "TR"); try { window.open("kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_" + l + ".pdf?v=" + encodeURIComponent(typeof EMS_BUILD !== "undefined" ? EMS_BUILD : Date.now()), "_blank", "noopener"); } catch (e) { location.href = "kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_" + l + ".pdf"; } }
+function qmsOpenHandbook() { try { openHandbook(); } catch (e) {} }
 function _qmsHeroSearch(v) {
   const q = String(v || "").trim();
   if (!q) { _qmsGo({ view: "idx", q: "", tab: "all" }); return; }
@@ -80891,6 +80895,7 @@ function _fxInit() {
           "visitor-modal": T("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار"),
           "avans-modal": T("Avans Talebi", "Advance Request", "طلب سلفة"),
           "defs-modal": T("Tanımlamalar", "Definitions", "التعريفات"),
+           "hb-modal": T("NQMS El Kitabı", "NQMS Handbook", "كتيب NQMS"),
           "meeting-modal": T("Haftalık Toplantı Raporları", "Weekly Meeting Reports", "تقارير الاجتماعات الأسبوعية"),
           "team-self-service-modal": T("Performans Kartım", "My Performance", "بطاقة أدائي")
         };
@@ -87235,6 +87240,117 @@ async function avSend(id, mode) {
 }
 </style>
 
+<div id="hb-modal" class="qa-dept-overlay">
+  <div class="qa-dept-overlay-header">
+    <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS - Sürdürülebilirlik ve Kalite Yönetim Sistemleri" class="qa-dept-overlay-logo" onclick="closeHandbook(); goHome();" role="button" tabindex="0">
+    <div class="qa-dept-overlay-header-title" id="hb-title">NQMS</div>
+    <div style="display:flex; align-items:center; gap:10px; justify-self:end; position:relative; z-index:1;">
+      <button class="qa-dept-overlay-close" onclick="closeHandbook(); goHome();" data-i18n-attr="title:btn_home" title="Anasayfa / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="qa-dept-overlay-body" id="hb-body"><div class="qa-dept-overlay-inner" id="hb-inner"></div></div>
+</div>
+<style id="hb-css">
+.hb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; margin: 0 0 14px; }
+.hb-bar .hb-sub { color: #64748B; font-size: 13px; font-weight: 600; }
+.hb-pages { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.hb-page { width: 100%; max-width: 900px; background: #fff; border: 1px solid #CBD5E1; border-radius: 6px; box-shadow: 0 2px 8px rgba(20,25,40,.08); overflow: hidden; }
+.hb-page canvas { display: block; width: 100%; height: auto; }
+.hb-load, .hb-err { text-align: center; padding: 40px 12px; color: #64748B; font-weight: 600; }
+.hb-err { color: #B91C1C; }
+</style>
+<script id="hb-module">
+// ═══ NQMS EL KİTABI — PDF portalın içinde açılır; istenirse "NQMS PDF" olarak indirilir (01.12.2026) ═══
+// Dosya: kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_<TR|EN|AR>.pdf (araçlar: araclar/kitapcik). Sayfalar pdf.js ile çizilir (mobilde de çalışır); ekrana yaklaşan sayfalar sırayla çizilir.
+let _hbToken = 0, _hbDoc = null, _hbBusy = false, _hbDone = {};
+const _hbLang = () => (currentLang === "en" ? "EN" : currentLang === "ar" ? "AR" : "TR");
+const _hbUrl = () => "kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_" + _hbLang() + ".pdf?v=" + encodeURIComponent(typeof EMS_BUILD !== "undefined" ? EMS_BUILD : Date.now());
+const _hbDlName = () => "NQMS_" + (currentLang === "en" ? "Production_Quality_Handbook_EN" : currentLang === "ar" ? "Production_Quality_Handbook_AR" : "Uretim_Kalite_El_Kitabi_TR") + ".pdf";
+function openHandbook() {
+  if (!currentUserIsNamedAccount) {
+    try { showEmsToast(t3("🔒 NQMS El Kitabı için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open the NQMS Handbook.", "🔒 لازم تسجل دخول عشان تفتح كتيب NQMS.")); } catch (e) {}
+    return;
+  }
+  saveLastView("handbook", {});
+  document.getElementById("hb-modal").classList.add("open");
+  _hbRender();
+}
+function closeHandbook() {
+  const m = document.getElementById("hb-modal");
+  if (m) m.classList.remove("open");
+  _hbToken++;
+  _hbDoc = null;
+}
+// Ekrana (üst ve altta 700 px pay ile) yaklaşan, henüz çizilmemiş sayfaları sırayla çizer
+async function _hbCheck() {
+  if (_hbBusy || !_hbDoc) return;
+  const tok = _hbToken, doc = _hbDoc, vh = window.innerHeight || 800;
+  _hbBusy = true;
+  try {
+    for (;;) {
+      if (tok !== _hbToken) return;
+      const w = Array.from(document.querySelectorAll("#hb-pages .hb-page")).find(el => {
+        const n = el.getAttribute("data-p");
+        if (_hbDone[n]) return false;
+        const r = el.getBoundingClientRect();
+        return r.bottom > -700 && r.top < vh + 700;
+      });
+      if (!w) break;
+      const n = parseInt(w.getAttribute("data-p"), 10);
+      _hbDone[n] = 1;
+      try {
+        const pg = await doc.getPage(n);
+        const cssW = Math.max(280, w.clientWidth || 600), b = pg.getViewport({ scale: 1 }), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = pg.getViewport({ scale: (cssW / b.width) * dpr });
+        const cv = document.createElement("canvas");
+        cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        if (tok !== _hbToken) return;
+        w.style.aspectRatio = "";
+        w.innerHTML = "";
+        w.appendChild(cv);
+      } catch (e) { _hbDone[n] = 0; console.error("[NQMS El Kitabı sayfa " + n + "]", e); break; }
+    }
+  } finally { _hbBusy = false; }
+  // çizim sürerken kaydırıldıysa yeniden bak
+  if (tok === _hbToken) setTimeout(_hbCheck, 150);
+}
+async function _hbRender() {
+  const inner = document.getElementById("hb-inner");
+  if (!inner) return;
+  const tok = ++_hbToken, url = _hbUrl();
+  _hbDone = {}; _hbDoc = null;
+  const ttl = document.getElementById("hb-title");
+  if (ttl) ttl.textContent = "NQMS · " + t3("ÜRETİM KALİTE EL KİTABI", "PRODUCTION QUALITY HANDBOOK", "كتيب جودة الإنتاج");
+  inner.innerHTML = `<div class="hb-bar"><span class="hb-sub">${escHtml(t3("Hazır giyim üretiminde bölüm bölüm kalite standartları", "Section-by-section quality standards for garment production", "معايير الجودة قسم بقسم في إنتاج الملابس"))}</span><a class="ug-btn pri" href="${url}" download="${_hbDlName()}" style="text-decoration:none;">⬇ ${escHtml(t3("NQMS PDF olarak indir", "Download as NQMS PDF", "تنزيل NQMS بصيغة PDF"))}</a></div><div class="hb-pages" id="hb-pages"><div class="hb-load">${escHtml(t3("El kitabı yükleniyor…", "Loading the handbook…", "جاري تحميل الكتيب…"))}</div></div>`;
+  try {
+    if (typeof pdfjsLib === "undefined") await _ensureLibs();
+    if (typeof pdfjsLib === "undefined") throw new Error("pdf.js");
+    const pdf = await pdfjsLib.getDocument({ url: url, isEvalSupported: false }).promise;
+    if (tok !== _hbToken) return;
+    const host = document.getElementById("hb-pages");
+    if (!host) return;
+    const first = await pdf.getPage(1), base = first.getViewport({ scale: 1 }), ratio = base.height / base.width;
+    host.innerHTML = "";
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const w = document.createElement("div");
+      w.className = "hb-page"; w.setAttribute("data-p", n); w.style.aspectRatio = "1 / " + ratio;
+      host.appendChild(w);
+    }
+    _hbDoc = pdf;
+    const sc = document.getElementById("hb-body");
+    if (sc && !sc._hbBound) { sc._hbBound = 1; sc.addEventListener("scroll", () => _hbCheck(), { passive: true }); }
+    if (!window._hbResizeBound) { window._hbResizeBound = 1; window.addEventListener("resize", () => _hbCheck()); }
+    _hbCheck();
+  } catch (err) {
+    console.error("[NQMS El Kitabı / NQMS Handbook]", err);
+    const host = document.getElementById("hb-pages");
+    if (host && tok === _hbToken) host.innerHTML = `<div class="hb-err">${escHtml(t3("El kitabı gösterilemedi. Yukarıdaki düğmeyle PDF olarak indirebilirsiniz.", "The handbook could not be displayed. Use the button above to download the PDF.", "الكتيب ماتعرضش. استخدم الزر فوق لتنزيل الملف."))}</div>`;
+  }
+}
+</script>
 <div id="defs-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
     <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS - Sürdürülebilirlik ve Kalite Yönetim Sistemleri" class="qa-dept-overlay-logo" onclick="closeDefs(); goHome();" role="button" tabindex="0">
@@ -89023,7 +89139,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-11-30 23:09";
+const EMS_BUILD = "2026-11-30 23:18";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
