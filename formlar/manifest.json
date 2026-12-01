@@ -1295,5 +1295,122 @@
   "order": 5,
   "ext": "xlsx",
   "rev": "yeni-2026-11-30-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.01.06. Aksesuar Bilgi Kartı Formu.xlsx",
+  "file": "1. Aksesuar Kontrol Bölümü/NSCS.QA.FRM.01.06. Aksesuar Bilgi Kartı Formu.xlsx",
+  "name": "NSCS.QA.FRM.01.06. Aksesuar Bilgi Kartı Formu",
+  "folder": "Aksesuar Kontrol Bölümü",
+  "order": 1,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.01.07. Aksesuar Türüne Özel Muayene Raporu.xlsx",
+  "file": "1. Aksesuar Kontrol Bölümü/NSCS.QA.FRM.01.07. Aksesuar Türüne Özel Muayene Raporu.xlsx",
+  "name": "NSCS.QA.FRM.01.07. Aksesuar Türüne Özel Muayene Raporu",
+  "folder": "Aksesuar Kontrol Bölümü",
+  "order": 1,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.01.08. Kumaş Renk Devamlılık Kartı (Lot Kartelası).xlsx",
+  "file": "2-Kumaş Kontrol Bölümü/NSCS.QA.FRM.01.08. Kumaş Renk Devamlılık Kartı (Lot Kartelası).xlsx",
+  "name": "NSCS.QA.FRM.01.08. Kumaş Renk Devamlılık Kartı (Lot Kartelası)",
+  "folder": "Kumaş Kontrol Bölümü",
+  "order": 2,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.WH.FRM.01.02. Kumaş Stok Bilgi Kartı.xlsx",
+  "file": "2-Kumaş Kontrol Bölümü/NSCS.WH.FRM.01.02. Kumaş Stok Bilgi Kartı.xlsx",
+  "name": "NSCS.WH.FRM.01.02. Kumaş Stok Bilgi Kartı",
+  "folder": "Kumaş Kontrol Bölümü",
+  "order": 2,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.02.04. Serim Kat Raporu.xlsx",
+  "file": "3. Kesimhane Bölümü/NSCS.QA.FRM.02.04. Serim Kat Raporu.xlsx",
+  "name": "NSCS.QA.FRM.02.04. Serim Kat Raporu",
+  "folder": "Kesimhane Bölümü",
+  "order": 3,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.02.05. Günlük Kesim Raporu.xlsx",
+  "file": "3. Kesimhane Bölümü/NSCS.QA.FRM.02.05. Günlük Kesim Raporu.xlsx",
+  "name": "NSCS.QA.FRM.02.05. Günlük Kesim Raporu",
+  "folder": "Kesimhane Bölümü",
+  "order": 3,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.LB.FRM.09.06. Işık Kabini Renk Kontrol Raporu.xlsx",
+  "file": "11. Laboratuvar ve Kalibrasyon/NSCS.LB.FRM.09.06. Işık Kabini Renk Kontrol Raporu.xlsx",
+  "name": "NSCS.LB.FRM.09.06. Işık Kabini Renk Kontrol Raporu",
+  "folder": "Laboratuvar ve Kalibrasyon",
+  "order": 11,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.03.15. Saatlik Dikim Üretim Raporu.xlsx",
+  "file": "4. Dikimhane Bölümü/NSCS.QA.FRM.03.15. Saatlik Dikim Üretim Raporu.xlsx",
+  "name": "NSCS.QA.FRM.03.15. Saatlik Dikim Üretim Raporu",
+  "folder": "Dikimhane Bölümü",
+  "order": 4,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.05.06. Üst Grup Kalite Kontrol Formu.xlsx",
+  "file": "5. Ütü Final Kontrol Bölümü/NSCS.QA.FRM.05.06. Üst Grup Kalite Kontrol Formu.xlsx",
+  "name": "NSCS.QA.FRM.05.06. Üst Grup Kalite Kontrol Formu",
+  "folder": "Ütü Final Kontrol Bölümü",
+  "order": 5,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.05.07. Alt Grup Kalite Kontrol Formu.xlsx",
+  "file": "5. Ütü Final Kontrol Bölümü/NSCS.QA.FRM.05.07. Alt Grup Kalite Kontrol Formu.xlsx",
+  "name": "NSCS.QA.FRM.05.07. Alt Grup Kalite Kontrol Formu",
+  "folder": "Ütü Final Kontrol Bölümü",
+  "order": 5,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.04.07. Yıkama Sonrası Kalite Kontrol Formu (N10).xlsx",
+  "file": "4. Yıkama Bölümü (ERTELENDİ)/NSCS.QA.FRM.04.07. Yıkama Sonrası Kalite Kontrol Formu (N10).xlsx",
+  "name": "NSCS.QA.FRM.04.07. Yıkama Sonrası Kalite Kontrol Formu (N10)",
+  "folder": "Yıkama Bölümü (ERTELENDİ)",
+  "order": 9,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.04.08. Yıkama Öncesi ve Sonrası Ölçü Kontrol Formu.xlsx",
+  "file": "4. Yıkama Bölümü (ERTELENDİ)/NSCS.QA.FRM.04.08. Yıkama Öncesi ve Sonrası Ölçü Kontrol Formu.xlsx",
+  "name": "NSCS.QA.FRM.04.08. Yıkama Öncesi ve Sonrası Ölçü Kontrol Formu",
+  "folder": "Yıkama Bölümü (ERTELENDİ)",
+  "order": 9,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
+ },
+ {
+  "code": "NSCS.QA.FRM.03.16. Metal Dedektör Ürün Kontrol Formu.xlsx",
+  "file": "4. Dikimhane Bölümü/NSCS.QA.FRM.03.16. Metal Dedektör Ürün Kontrol Formu.xlsx",
+  "name": "NSCS.QA.FRM.03.16. Metal Dedektör Ürün Kontrol Formu",
+  "folder": "Dikimhane Bölümü",
+  "order": 4,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-01-nscs2"
  }
 ]
