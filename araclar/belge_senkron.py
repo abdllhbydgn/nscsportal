@@ -42,10 +42,10 @@ def main(write=False):
         inv[c] = ("prosedurler/" + x["file"], x)
         p = os.path.join(ROOT, "prosedurler", x["file"])
         if not os.path.exists(p): problems.append(["dosya yok (prosedür)", x["file"]])
-        elif not x["file"].startswith(c): problems.append(["dosya adı kodla başlamıyor", x["file"]])
+        elif not CANON(x["file"]).startswith(c): problems.append(["dosya adı kodla başlamıyor", x["file"]])
     for x in fm:
-        m = re.search(r"EMS\.[A-ZÜİÖÇŞĞ]{2,3}\.(?:FRM|RPR|KRT)\.\d{2}\.\d{2}", x.get("name", ""))
-        c = m.group(0) if m else None
+        m = re.search(r"(?:EMS|NSCS)\.[A-ZÜİÖÇŞĞ]{2,3}\.(?:FRM|RPR|KRT)\.\d{2}\.\d{2}", x.get("name", ""))
+        c = CANON(m.group(0)) if m else None
         p = os.path.join(ROOT, "formlar", x["file"])
         if not os.path.exists(p): problems.append(["dosya yok (form)", x["file"]]); continue
         if c:
