@@ -87272,9 +87272,36 @@ async function avSend(id, mode) {
 .hb-page canvas { display: block; width: 100%; height: auto; }
 .hb-load, .hb-err { text-align: center; padding: 40px 12px; color: #64748B; font-weight: 600; }
 .hb-err { color: #B91C1C; }
+#hb-web { max-width: 1040px; margin: 0 auto; }
+.hbw { color: #1E293B; font-size: 14.5px; line-height: 1.65; text-align: start; }
+.hbw p, .hbw li, .hbw td, .hbw figcaption, .hbw-io div { text-align: start !important; } .hbw figcaption { text-align: center !important; }
+.hbw h1, .hbw h2, .hbw h3, .hbw h4 { color: #1A3660; margin: 0; line-height: 1.35; }
+.hbw-hero { background: linear-gradient(135deg, #0F2140, #1A3660); color: #fff; border-radius: 14px; padding: 22px 24px; border-bottom: 4px solid #FF8000; }
+.hbw-hero h1 { color: #fff; font-size: 23px; } .hbw-hero p { margin: 8px 0 0; color: #DCE4F5; } .hbw-hero .hbw-sub { color: #fff; font-weight: 700; } .hbw-hero .hbw-rev { font-size: 12px; color: #A9B8D8; }
+.hbw-toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.hbw-toc button { display: flex; align-items: center; gap: 8px; text-align: start; background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; padding: 8px 10px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: #1A3660; min-height: 44px; }
+.hbw-toc button:hover { border-color: #FF8000; background: #FFF7ED; }
+.hbw-toc b, .hbw-no { flex: none; width: 26px; height: 26px; border-radius: 13px; background: #FF8000; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+.hbw-stage { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 20px; margin-top: 16px; scroll-margin-top: 10px; }
+.hbw-hd { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid #FF8000; padding-bottom: 8px; } .hbw-hd h2 { font-size: 20px; }
+.hbw-goal { margin: 10px 0; } .hbw-io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .hbw-io div { background: #F1F5F9; border-radius: 10px; padding: 8px 12px; } .hbw-io b { display: block; color: #1A3660; font-size: 12px; }
+.hbw-ccp { margin-top: 10px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 10px; padding: 10px 14px; } .hbw-ccp h4 { color: #C2410C; } .hbw-ccp ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.hbw-ch { margin-top: 18px; } .hbw-ch h3 { font-size: 16.5px; } .hbw-ch h3 b { color: #FF8000; } .hbw-ch h4 { font-size: 13px; margin: 12px 0 6px; } .hbw-ch ol { margin: 0; padding-inline-start: 22px; } .hbw-ch li { margin-bottom: 6px; }
+.hbw-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.hbw figure { margin: 0; cursor: zoom-in; } .hbw figcaption { font-size: 11.5px; color: #475569; margin-top: 4px; text-align: center; overflow-wrap: anywhere; }
+.hbw-foto img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; display: block; background: #F1F5F9; }
+.hbw-ref, .hbw-tbl { width: 100%; border-collapse: collapse; font-size: 13px; } .hbw-ref td, .hbw-tbl td { border: 1px solid #E2E8F0; padding: 6px 10px; vertical-align: top; overflow-wrap: anywhere; } .hbw-ref td:first-child { width: 28%; font-weight: 700; color: #1A3660; }
+.hbw-tbl { margin-top: 10px; }
+.hbw table { table-layout: fixed; width: 100% !important; min-width: 0 !important; } .hbw th, .hbw td { white-space: normal !important; overflow-wrap: anywhere; word-break: break-word; min-width: 0 !important; } .hbw-stage { min-width: 0; overflow: hidden; }
+.hbw-pv { margin-top: 10px; } .hbw-pv summary, .hbw-sum { cursor: pointer; font-weight: 700; color: #1A3660; padding: 8px 0; min-height: 28px; }
+.hbw-pvg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: start; margin-top: 6px; } .hbw-on img { width: 100%; height: auto; border: 1px solid #CBD5E1; border-radius: 6px; display: block; background: #fff; min-height: 80px; }
+.hbw-note { background: #F8FAFC; border-inline-start: 4px solid #FF8000; padding: 8px 12px; margin: 6px 0; } .hbw-conf { font-size: 12px; color: #64748B; margin: 16px 2px; }
+#hb-lb { position: fixed; inset: 0; z-index: 20005; background: rgba(8,14,30,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; cursor: zoom-out; }
+#hb-lb img { max-width: 100%; max-height: 90%; border-radius: 8px; background: #fff; } #hb-lb span { color: #fff; font-size: 13px; font-weight: 700; }
+@media (max-width: 600px) { .hbw-stage { padding: 14px 12px; } .hbw-io { grid-template-columns: 1fr; } .hbw-toc { grid-template-columns: 1fr 1fr; } .hbw-pvg { grid-template-columns: 1fr 1fr; } .hbw-ref td:first-child { width: 38%; } }
 </style>
 <script id="hb-module">
-// ═══ NQMS EL KİTABI — PDF portalın içinde açılır; istenirse "NQMS PDF" olarak indirilir (01.12.2026) ═══
+// ═══ NQMS EL KİTABI — portalın içinde SİTE SAYFASI olarak açılır (kalite-kitapcigi/web_<DİL>.html); PDF yalnız indirme düğmesinde (02.12.2026) ═══
 // Dosya: kalite-kitapcigi/NSCS_Uretim_Kalite_El_Kitabi_<TR|EN|AR>.pdf (araçlar: araclar/kitapcik). Sayfalar pdf.js ile çizilir (mobilde de çalışır); ekrana yaklaşan sayfalar sırayla çizilir.
 let _hbToken = 0, _hbDoc = null, _hbBusy = false, _hbDone = {};
 const _hbLang = () => (currentLang === "en" ? "EN" : currentLang === "ar" ? "AR" : "TR");
@@ -87338,31 +87365,36 @@ async function _hbRender() {
   _hbDone = {}; _hbDoc = null;
   const ttl = document.getElementById("hb-title");
   if (ttl) ttl.textContent = "NQMS · " + t3("ÜRETİM KALİTE EL KİTABI", "PRODUCTION QUALITY HANDBOOK", "كتيب جودة الإنتاج");
-  inner.innerHTML = `<div class="hb-bar"><span class="hb-sub">${escHtml(t3("Hazır giyim üretiminde bölüm bölüm kalite standartları", "Section-by-section quality standards for garment production", "معايير الجودة قسم بقسم في إنتاج الملابس"))}</span><a class="ug-btn pri" href="${url}" download="${_hbDlName()}" style="text-decoration:none;">⬇ ${escHtml(t3("NQMS PDF olarak indir", "Download as NQMS PDF", "تنزيل NQMS بصيغة PDF"))}</a></div><div class="hb-pages" id="hb-pages"><div class="hb-load">${escHtml(t3("El kitabı yükleniyor…", "Loading the handbook…", "جاري تحميل الكتيب…"))}</div></div>`;
+  inner.innerHTML = `<div class="hb-bar"><span class="hb-sub">${escHtml(t3("Hazır giyim üretiminde bölüm bölüm kalite standartları", "Section-by-section quality standards for garment production", "معايير الجودة قسم بقسم في إنتاج الملابس"))}</span><a class="ug-btn pri" href="${url}" download="${_hbDlName()}" style="text-decoration:none;">⬇ ${escHtml(t3("NQMS PDF olarak indir", "Download as NQMS PDF", "تنزيل NQMS بصيغة PDF"))}</a></div><div id="hb-web"><div class="hb-load">${escHtml(t3("El kitabı yükleniyor…", "Loading the handbook…", "جاري تحميل الكتيب…"))}</div></div>`;
+  const sc = document.getElementById("hb-body");
+  if (sc && !sc._hbBound) { sc._hbBound = 1; sc.addEventListener("scroll", () => { const t = document.getElementById("hb-top"); if (t) t.style.display = sc.scrollTop > 300 ? "flex" : "none"; }, { passive: true }); }
   try {
-    if (typeof pdfjsLib === "undefined") await _ensureLibs();
-    if (typeof pdfjsLib === "undefined") throw new Error("pdf.js");
-    const pdf = await pdfjsLib.getDocument({ url: url, isEvalSupported: false }).promise;
+    const r = await fetch("kalite-kitapcigi/web_" + _hbLang() + ".html?v=" + encodeURIComponent(typeof EMS_BUILD !== "undefined" ? EMS_BUILD : Date.now()));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const html = await r.text();
     if (tok !== _hbToken) return;
-    const host = document.getElementById("hb-pages");
+    const host = document.getElementById("hb-web");
     if (!host) return;
-    const first = await pdf.getPage(1), base = first.getViewport({ scale: 1 }), ratio = base.height / base.width;
-    host.innerHTML = "";
-    for (let n = 1; n <= pdf.numPages; n++) {
-      const w = document.createElement("div");
-      w.className = "hb-page"; w.setAttribute("data-p", n); w.style.aspectRatio = "1 / " + ratio;
-      host.appendChild(w);
-    }
-    _hbDoc = pdf;
-    const sc = document.getElementById("hb-body");
-    if (sc && !sc._hbBound) { sc._hbBound = 1; sc.addEventListener("scroll", () => { _hbCheck(); const t = document.getElementById("hb-top"); if (t) t.style.display = sc.scrollTop > 300 ? "flex" : "none"; }, { passive: true }); }
-    if (!window._hbResizeBound) { window._hbResizeBound = 1; window.addEventListener("resize", () => _hbCheck()); }
-    _hbCheck();
+    host.innerHTML = html;
+    host.onclick = e => {
+      const go = e.target.closest("[data-go]");
+      if (go) { const el = document.getElementById(go.getAttribute("data-go")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      const im = e.target.closest(".hbw figure img");
+      if (im) _hbBuyut(im.src, im.alt);
+    };
   } catch (err) {
     console.error("[NQMS El Kitabı / NQMS Handbook]", err);
-    const host = document.getElementById("hb-pages");
+    const host = document.getElementById("hb-web");
     if (host && tok === _hbToken) host.innerHTML = `<div class="hb-err">${escHtml(t3("El kitabı gösterilemedi. Yukarıdaki düğmeyle PDF olarak indirebilirsiniz.", "The handbook could not be displayed. Use the button above to download the PDF.", "الكتيب ماتعرضش. استخدم الزر فوق لتنزيل الملف."))}</div>`;
   }
+}
+// görsele tıklayınca büyük gösterim; tekrar tıklayınca kapanır
+function _hbBuyut(src, alt) {
+  const o = document.createElement("div");
+  o.id = "hb-lb";
+  o.innerHTML = `<img src="${src}" alt="${escHtml(alt || "")}"><span>${escHtml(alt || "")}</span>`;
+  o.onclick = () => o.remove();
+  document.getElementById("hb-modal").appendChild(o);
 }
 </script>
 <div id="defs-modal" class="qa-dept-overlay">
@@ -89153,7 +89185,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-02 21:14";
+const EMS_BUILD = "2026-12-02 21:57";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /

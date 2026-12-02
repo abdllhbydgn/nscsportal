@@ -174,4 +174,7 @@ h3.sub { font-size: 14px; margin: 4px 0 8px; color: #1A3660; } h3.sub b { color:
 const out = process.argv[2] || (SP + "cikti/");
 fs.mkdirSync(out, { recursive: true });
 [ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(out + "kitap_" + n + ".html", build(L)));
+// portal içi "site sayfası" görünümü
+const webUret = require("./web_uret.js");
+[ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(REPO + "kalite-kitapcigi/web_" + n + ".html", webUret({ T, STAGES, CH, REF, FOTO, KEYS, FM, esc, dir: __dirname + "/" }, L)));
 console.log("chapters", STD.length, "items", STD.reduce((a, c) => a + c.it.length, 0));
