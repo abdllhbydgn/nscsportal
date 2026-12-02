@@ -2369,14 +2369,119 @@
  ],
  "NSCS.ÜR.TL.05.15": [
   "EMS.BK.PRO.07.01",
-  "EMS.İS.PRO.18.05",
-  "EMS.İS.TL.18.03",
   "EMS.KS.PRO.22.03",
   "EMS.LB.PRO.09.02",
   "EMS.QA.PRO.02.09",
   "EMS.ÜR.PRO.05.07",
   "EMS.ÜR.PRO.05.09",
   "EMS.ÜR.TL.05.02",
-  "EMS.ÜR.TL.05.03"
+  "EMS.ÜR.TL.05.03",
+  "EMS.İS.PRO.18.05",
+  "EMS.İS.TL.18.03"
+ ],
+ "EMS.LB.FRM.09.06": [
+  "EMS.QA.FRM.07.16"
+ ],
+ "EMS.QA.FRM.01.06": [
+  "EMS.DP.FRM.08.01",
+  "EMS.DP.FRM.08.02"
+ ],
+ "EMS.QA.FRM.01.07": [
+  "EMS.QA.FRM.01.05",
+  "EMS.QA.FRM.01.06"
+ ],
+ "EMS.QA.FRM.01.08": [
+  "EMS.DP.FRM.08.02",
+  "EMS.QA.KRT.07.01"
+ ],
+ "EMS.QA.FRM.02.04": [
+  "EMS.QA.FRM.01.01",
+  "EMS.QA.FRM.02.01"
+ ],
+ "EMS.QA.FRM.02.05": [
+  "EMS.QA.FRM.02.02"
+ ],
+ "EMS.QA.FRM.03.13": [
+  "EMS.QA.TL.02.01"
+ ],
+ "EMS.QA.FRM.03.14": [
+  "EMS.QA.FRM.03.02",
+  "EMS.QA.PRO.02.07"
+ ],
+ "EMS.QA.FRM.03.15": [
+  "EMS.QA.FRM.03.01"
+ ],
+ "EMS.QA.FRM.03.16": [
+  "EMS.QA.FRM.03.02",
+  "EMS.QA.FRM.03.06",
+  "EMS.QA.FRM.03.07"
+ ],
+ "EMS.QA.FRM.04.07": [
+  "EMS.QA.FRM.04.08"
+ ],
+ "EMS.QA.FRM.04.08": [
+  "EMS.QA.FRM.04.01",
+  "EMS.QA.FRM.05.02"
+ ],
+ "EMS.QA.FRM.05.06": [
+  "EMS.QA.FRM.05.02",
+  "EMS.QA.FRM.05.03"
+ ],
+ "EMS.QA.FRM.05.07": [
+  "EMS.QA.FRM.05.02",
+  "EMS.QA.FRM.05.03"
+ ],
+ "EMS.WH.FRM.01.02": [
+  "EMS.DP.FRM.08.03",
+  "EMS.QA.FRM.01.03",
+  "EMS.WH.FRM.01.01"
+ ],
+ "EMS.ÜR.FRM.05.12": [
+  "EMS.DP.FRM.08.04",
+  "EMS.DP.FRM.08.07",
+  "EMS.QA.FRM.00.01",
+  "EMS.QA.FRM.01.01",
+  "EMS.QA.FRM.01.02",
+  "EMS.QA.FRM.01.03",
+  "EMS.QA.FRM.01.04",
+  "EMS.QA.FRM.02.01",
+  "EMS.QA.FRM.02.03",
+  "EMS.QA.FRM.03.01",
+  "EMS.QA.FRM.03.02",
+  "EMS.QA.FRM.03.04",
+  "EMS.QA.FRM.03.07",
+  "EMS.QA.FRM.03.10",
+  "EMS.QA.FRM.03.11",
+  "EMS.QA.FRM.03.13",
+  "EMS.QA.FRM.05.03",
+  "EMS.QA.FRM.05.05",
+  "EMS.QA.FRM.10.01",
+  "EMS.QA.KRT.07.01",
+  "EMS.SW.FRM.03.01",
+  "EMS.SW.FRM.03.03",
+  "EMS.ÜR.FRM.05.04",
+  "EMS.ÜR.FRM.05.07"
+ ],
+ "EMS.ÜR.TL.05.15": [
+  "EMS.BK.PRO.07.01",
+  "EMS.KS.PRO.22.03",
+  "EMS.LB.PRO.09.02",
+  "EMS.QA.FRM.03.11",
+  "EMS.QA.PRO.02.09",
+  "EMS.SW.FRM.03.03",
+  "EMS.ÜR.PRO.05.07",
+  "EMS.ÜR.PRO.05.09",
+  "EMS.ÜR.TL.05.02",
+  "EMS.ÜR.TL.05.03",
+  "EMS.İS.PRO.18.05",
+  "EMS.İS.TL.18.03"
+ ],
+ "EMS.YS.FRM.11.08": [
+  "EMS.YS.POL.11.01"
+ ],
+ "EMS.İK.FRM.01.02": [
+  "EMS.İK.POL.01.01",
+  "EMS.İK.POL.01.02",
+  "EMS.İK.POL.01.03"
  ]
 }
