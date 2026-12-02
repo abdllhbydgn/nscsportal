@@ -56,6 +56,9 @@ const KEYS = [
   [ [ "Kayıt saklama", "Record retention", "حفظ السجلات" ], [ "Kumaş kontrol raporları, düğme / çakım çekme formları ve bozuk kesim bıçakları 6 ay", "Fabric inspection reports, button / snap pull forms and broken cutting blades 6 months", "تقارير فحص القماش ونماذج شد الأزرار / الكبسولات وسكاكين القص التالفة 6 شهور" ] ]
 ];
 V3.NEW_KEYS.forEach(k => KEYS.push(k));
+// Belge adları seçili dilde yazılır (TR / EN / AR): prosedurler/belge_adlari.json; eksik ad varsa üretim durur
+const ADLAR = require("../../prosedurler/belge_adlari.json");
+const adi = (code, L) => { if (!ADLAR[code]) throw new Error("belge adı yok: " + code); return ADLAR[code][L]; };
 const FOTO = JSON.parse(fs.readFileSync(__dirname + "/foto.json", "utf8"));
 const T = {
   title: [ "Üretim Kalite El Kitabı", "Production Quality Handbook", "كتيب جودة الإنتاج" ],
@@ -150,7 +153,7 @@ h3.sub { font-size: 14px; margin: 4px 0 8px; color: #1A3660; } h3.sub b { color:
   h += `<section class="cover"><div class="lg"><img src="${process.env.NEW_COVER ? logoDark : logo}" alt="NSCS"></div><h1>NQMS<br>${esc(t("title"))}</h1><div class="sb">${esc(t("sub"))}</div><div class="co">${esc(t("co"))}</div><div class="rv">${esc(t("rev"))}</div></section>`;
   h += `<section><h2>${esc(t("docinfo"))}</h2><table class="info sig">${T.rows.map((r, i) => `<tr><td>${esc(r[L])}</td><td>${esc(people[i])}</td><td style="width:26%">${i < 3 ? esc(t("sign")) + ":" : ""}</td></tr>`).join("")}</table>
     <h3>${esc(t("purposeH"))}</h3><p>${esc(t("purpose"))}</p><h3>${esc(t("useH"))}</h3><p>${esc(t("use"))}</p>
-    <h2 style="margin-top:20px">${esc(t("toc"))}</h2><ol class="toc">${STAGES.map((st, i) => `<li><a href="#s${i}"><b>${st.support ? "D" : i + 1}</b> ${esc(st.t[L])}</a><div style="font-size:9.5px;color:#64748B;margin-${rtl ? "right" : "left"}:26px">${st.keys.map(k => esc(CH[k].t[L])).join(" · ")}</div></li>`).join("")}<li><a href="#annA"><b>A</b> ${esc(t("annexA"))}</a></li><li><a href="#annB"><b>B</b> ${esc(t("annexB"))}</a></li><li><a href="#annC"><b>C</b> ${esc(t("annexC"))}</a></li></ol></section>`;
+    <h2 style="margin-top:20px">${esc(t("toc"))}</h2><ol class="toc">${STAGES.map((st, i) => `<li><a href="#s${i}"><b>${st.support ? "D" : i + 1}</b> ${esc(st.t[L])}</a><div style="font-size:9.5px;color:#64748B;margin-${rtl ? "right" : "left"}:26px">${st.keys.map(k => esc(CH[k].t[L])).join(" · ")}</div></li>`).join("")}<li><a href="#annA"><b>A</b> ${esc(t("annexA"))}</a></li><li><a href="#annB"><b>B</b> ${esc(t("annexB"))}</a></li></ol></section>`;
   const flowHtml = on => `<div class="flow">${STAGES.map((st, j) => `<span class="${j === on ? "on" : ""}${st.support ? " sup" : ""}"><b>${st.support ? "+" : j + 1}</b>${esc(st.t[L])}</span>`).join("")}</div>`;
   STAGES.forEach((st, i) => {
     const no = st.support ? "D" : String(i + 1);
@@ -160,15 +163,13 @@ h3.sub { font-size: 14px; margin: 4px 0 8px; color: #1A3660; } h3.sub b { color:
       if (first) h += `<div class="goal"><b>${esc(t("goalH"))}:</b> ${esc(st.goal[L])}</div><table class="io"><tbody><tr><td class="k">${esc(t("inH"))}</td><td>${esc(st.inn[L])}</td><td class="k">${esc(t("outH"))}</td><td>${esc(st.out[L])}</td></tr></tbody></table><div class="ccp"><h3>${esc(t("ccpH"))}</h3><ul>${st.ccp.map(x => `<li>${esc(x[L])}</li>`).join("")}</ul></div>`;
       if (multi || first) h += `<h3 class="sub"><b>${no}.${j + 1}</b> ${esc(c.t[L])}</h3>`;
       h += `<h3>${esc(t("stdH"))}</h3><ol class="st">${c.it.map(x => `<li>${esc(x[L])}</li>`).join("")}</ol>
-      ${(FOTO[k] || []).length ? `<div class="gal">${FOTO[k].map(f => `<figure><img src="file:///${(__dirname + "/foto/" + f[0] + ".jpg").replace(/\\/g, "/").replace(/ /g, "%20")}" alt=""><figcaption>${esc(f[1 + L])}</figcaption></figure>`).join("")}</div>` : ""}<h3>${esc(t("refH"))}</h3>${refs.length ? `<table class="ref"><tbody>${refs.map(r => { const m = /^(\S+)\s+(.*)$/.exec(r); return `<tr><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="note">${esc(t("none"))}</div>`}${prevHtml(refs, L, k)}</section>`;
+      ${(FOTO[k] || []).length ? `<div class="gal">${FOTO[k].map(f => `<figure><img src="file:///${(__dirname + "/foto/" + f[0] + ".jpg").replace(/\\/g, "/").replace(/ /g, "%20")}" alt=""><figcaption>${esc(f[1 + L])}</figcaption></figure>`).join("")}</div>` : ""}<h3>${esc(t("refH"))}</h3>${refs.length ? `<table class="ref"><tbody>${refs.map(r => { const m = /^(\S+)\s+(.*)$/.exec(r); return `<tr><td>${esc(m[1])}</td><td>${esc(adi(m[1], L))}</td></tr>`; }).join("")}</tbody></table>` : `<div class="note">${esc(t("none"))}</div>`}${prevHtml(refs, L, k)}</section>`;
     });
   });
   h += `<section class="chap" id="annA"><h2>${esc(t("annexA"))}</h2><table><thead><tr><th style="width:28%">${esc(t("colSubj"))}</th><th>${esc(t("colVal"))}</th></tr></thead><tbody>${KEYS.map(k => `<tr><td><b>${esc(k[0][L])}</b></td><td>${esc(k[1][L])}</td></tr>`).join("")}</tbody></table></section>`;
   const idx = {};
   STAGES.forEach((st, i) => st.keys.forEach((k, j) => (REF[k] || []).forEach(r => { const m = /^(\S+)\s+(.*)$/.exec(r); (idx[m[1]] = idx[m[1]] || { name: m[2], ch: [] }).ch.push((st.support ? "D" : i + 1) + "." + (j + 1)); })));
-  h += `<section class="chap" id="annB"><h2>${esc(t("annexB"))}</h2><table><thead><tr><th style="width:24%">${esc(T.colCode[L].split(" ")[0] + " " + (L === 0 ? "kodu" : L === 1 ? "code" : "الرمز"))}</th><th>${esc(L === 0 ? "Belge adı" : L === 1 ? "Document title" : "عنوان الوثيقة")}</th><th style="width:16%">${esc(t("colCh"))}</th></tr></thead><tbody>${Object.keys(idx).sort().map(k => `<tr><td><b>${esc(k)}</b></td><td>${esc(idx[k].name)}</td><td>${idx[k].ch.join(", ")}</td></tr>`).join("")}</tbody></table><div class="conf">${esc(t("conf"))}</div></section>`;
-  const FK = JSON.parse(fs.readFileSync(__dirname + "/foto_kaynak.json", "utf8"));
-  h += `<section class="chap" id="annC"><h2>${esc(t("annexC"))}</h2><p>${esc(t("annexCnote"))}</p><table class="cr"><thead><tr><th style="width:18%">${esc(t("colCh"))}</th><th style="width:30%">${esc(L === 0 ? "Fotoğraf" : L === 1 ? "Photo" : "الصورة")}</th><th style="width:18%">${esc(L === 0 ? "Yazar" : L === 1 ? "Author" : "المصور")}</th><th style="width:14%">${esc(L === 0 ? "Lisans" : L === 1 ? "Licence" : "الترخيص")}</th><th>${esc(L === 0 ? "Kaynak" : L === 1 ? "Source" : "المصدر")}</th></tr></thead><tbody>${FK.map(r => { const c = CH[r[0]]; const ph = (FOTO[r[0]] || []).find(f => f[0] === r[1]); return `<tr><td>${esc(c.t[L])}</td><td>${esc(ph ? ph[1 + L] : r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td style="font-size:8.5px;word-break:break-all">${esc(r[5])}</td></tr>`; }).join("")}</tbody></table></section>`;
+  h += `<section class="chap" id="annB"><h2>${esc(t("annexB"))}</h2><table><thead><tr><th style="width:24%">${esc(T.colCode[L].split(" ")[0] + " " + (L === 0 ? "kodu" : L === 1 ? "code" : "الرمز"))}</th><th>${esc(L === 0 ? "Belge adı" : L === 1 ? "Document title" : "عنوان الوثيقة")}</th><th style="width:16%">${esc(t("colCh"))}</th></tr></thead><tbody>${Object.keys(idx).sort().map(k => `<tr><td><b>${esc(k)}</b></td><td>${esc(adi(k, L))}</td><td>${idx[k].ch.join(", ")}</td></tr>`).join("")}</tbody></table><div class="conf">${esc(t("conf"))}</div></section>`;
   return h + "<script>" + fs.readFileSync(__dirname + "/yerlesim.js", "utf8") + "</script></body></html>";
 }
 const out = process.argv[2] || (SP + "cikti/");
@@ -176,5 +177,5 @@ fs.mkdirSync(out, { recursive: true });
 [ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(out + "kitap_" + n + ".html", build(L)));
 // portal içi "site sayfası" görünümü
 const webUret = require("./web_uret.js");
-[ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(REPO + "kalite-kitapcigi/web_" + n + ".html", webUret({ T, STAGES, CH, REF, FOTO, KEYS, FM, esc, dir: __dirname + "/" }, L)));
+[ "TR", "EN", "AR" ].forEach((n, L) => fs.writeFileSync(REPO + "kalite-kitapcigi/web_" + n + ".html", webUret({ T, STAGES, CH, REF, FOTO, KEYS, FM, adi, esc, dir: __dirname + "/" }, L)));
 console.log("chapters", STD.length, "items", STD.reduce((a, c) => a + c.it.length, 0));
