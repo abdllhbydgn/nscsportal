@@ -28637,7 +28637,7 @@ function _pdfAddSignature(pdf) {
         lc.width = Math.round((PW - 2 * M) / u * k); lc.height = Math.round(7 * k);
         const g = lc.getContext("2d");
         g.fillStyle = "#94A3B8"; g.font = "700 " + Math.round(3.6 * k) + "px 'Plus Jakarta Sans', Arial, sans-serif"; g.textBaseline = "middle";
-        g.fillText("NSCS — " + t3("Rapor devamı / Report continued", "Report continued", "تتمة التقرير / Report continued"), 0, Math.round(3.2 * k));
+        g.fillText("NSCS — " + t3("Rapor devamı", "Report continued", "تتمة التقرير"), 0, Math.round(3.2 * k));
         g.fillStyle = "#E2E8F0"; g.fillRect(0, lc.height - Math.round(.5 * k), lc.width, Math.round(.4 * k));
         pdf.addImage(lc.toDataURL("image/png"), "PNG", M, M, PW - 2 * M, LH);
       } catch (e) {}
@@ -89284,7 +89284,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 00:48";
+const EMS_BUILD = "2026-12-03 00:57";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
