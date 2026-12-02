@@ -1,24 +1,131 @@
 {
- "iplik": ["QA.FRM.08.01", "QA.FRM.08.02", "QA.FRM.08.03", "QA.FRM.08.04", "QA.FRM.07.19", "DP.FRM.08.01"],
- "orgu": ["ÜR.FRM.05.03", "ÜR.FRM.05.04", "ÜR.FRM.05.05", "QA.FRM.07.21"],
- "boya": ["QA.FRM.07.01", "QA.FRM.07.04", "QA.FRM.07.05", "QA.FRM.07.06", "QA.FRM.07.07", "QA.FRM.07.09", "QA.FRM.07.16", "QA.FRM.07.17", "QA.KRT.07.01"],
- "kumas": ["QA.FRM.01.01", "QA.FRM.01.02", "QA.FRM.01.03", "QA.FRM.01.08", "WH.FRM.01.01", "WH.FRM.01.02", "LB.FRM.09.06", "DP.FRM.08.02"],
- "aks": ["QA.FRM.01.04", "QA.FRM.01.05", "QA.FRM.01.06", "QA.FRM.01.07", "ÜR.FRM.05.08"],
- "plan": ["QA.FRM.00.01", "QA.FRM.00.02", "ÜR.FRM.05.01", "ÜR.FRM.05.02", "LB.FRM.09.01", "LB.FRM.09.02"],
- "pastal": ["QA.FRM.03.10"],
- "kesim": ["QA.FRM.02.01", "QA.FRM.02.02", "QA.FRM.02.03", "QA.FRM.02.04", "QA.FRM.02.05"],
- "tela": ["QA.FRM.03.11", "SW.FRM.03.03"],
- "baski": ["QA.FRM.03.04", "QA.FRM.03.05", "SW.FRM.03.02"],
- "dikim": ["QA.FRM.03.01", "SW.FRM.03.01", "QA.FRM.03.03", "QA.FRM.03.15"],
- "igne": ["QA.FRM.03.02", "QA.FRM.03.14"],
- "dugme": ["QA.FRM.03.13"],
- "el": ["ÜR.FRM.05.06"],
- "kk": ["QA.FRM.05.01", "QA.FRM.05.02", "QA.FRM.05.03", "QA.FRM.05.04", "QA.FRM.05.06", "QA.FRM.05.07"],
- "utu": ["ÜR.FRM.05.09"],
- "paket": ["ÜR.FRM.05.07", "ÜR.FRM.05.10", "ÜR.FRM.05.11"],
- "metal": ["QA.FRM.03.06", "QA.FRM.03.07", "QA.FRM.03.12", "QA.FRM.03.16"],
- "arind": ["QA.FRM.03.09"],
- "insp": ["QA.FRM.05.05", "LB.FRM.09.04", "LB.FRM.09.05"],
- "sevk": ["DP.FRM.08.04", "DP.FRM.08.05", "DP.FRM.08.06", "DP.FRM.08.07", "ÜR.FRM.05.12"],
- "org": ["EG.FRM.12.01", "EG.FRM.12.02", "İK.FRM.01.02"]
+ "iplik": [
+  "QA.FRM.08.01",
+  "QA.FRM.08.02",
+  "QA.FRM.08.03",
+  "QA.FRM.08.04",
+  "QA.FRM.07.19",
+  "DP.FRM.08.01"
+ ],
+ "orgu": [
+  "ÜR.FRM.05.03",
+  "ÜR.FRM.05.04",
+  "ÜR.FRM.05.05",
+  "QA.FRM.07.21"
+ ],
+ "boya": [
+  "QA.FRM.07.01",
+  "QA.FRM.07.04",
+  "QA.FRM.07.05",
+  "QA.FRM.07.06",
+  "QA.FRM.07.07",
+  "QA.FRM.07.09",
+  "QA.FRM.07.16",
+  "QA.FRM.07.17",
+  "QA.KRT.07.01"
+ ],
+ "kumas": [
+  "QA.FRM.01.01",
+  "QA.FRM.01.02",
+  "QA.FRM.01.03",
+  "QA.FRM.01.08",
+  "WH.FRM.01.01",
+  "WH.FRM.01.02",
+  "LB.FRM.09.06",
+  "DP.FRM.08.02"
+ ],
+ "aks": [
+  "QA.FRM.01.04",
+  "QA.FRM.01.05",
+  "QA.FRM.01.06",
+  "QA.FRM.01.07",
+  "ÜR.FRM.05.08"
+ ],
+ "plan": [
+  "QA.FRM.00.01",
+  "QA.FRM.00.02",
+  "ÜR.FRM.05.01",
+  "ÜR.FRM.05.02",
+  "LB.FRM.09.01",
+  "LB.FRM.09.02"
+ ],
+ "pastal": [
+  "QA.FRM.03.10"
+ ],
+ "kesim": [
+  "QA.FRM.02.01",
+  "QA.FRM.02.02",
+  "QA.FRM.02.03",
+  "QA.FRM.02.04",
+  "QA.FRM.02.05"
+ ],
+ "tela": [
+  "QA.FRM.03.11",
+  "SW.FRM.03.03"
+ ],
+ "baski": [
+  "QA.FRM.03.04",
+  "QA.FRM.03.05",
+  "SW.FRM.03.02"
+ ],
+ "dikim": [
+  "QA.FRM.03.01",
+  "SW.FRM.03.01",
+  "QA.FRM.03.03",
+  "QA.FRM.03.15"
+ ],
+ "igne": [
+  "QA.FRM.03.02",
+  "QA.FRM.03.14"
+ ],
+ "dugme": [
+  "QA.FRM.03.13"
+ ],
+ "el": [
+  "ÜR.FRM.05.06"
+ ],
+ "kk": [
+  "QA.FRM.05.01",
+  "QA.FRM.05.02",
+  "QA.FRM.05.03",
+  "QA.FRM.05.04",
+  "QA.FRM.05.06",
+  "QA.FRM.05.07"
+ ],
+ "utu": [
+  "ÜR.FRM.05.09"
+ ],
+ "paket": [
+  "ÜR.FRM.05.07",
+  "ÜR.FRM.05.10",
+  "ÜR.FRM.05.11"
+ ],
+ "metal": [
+  "QA.FRM.03.06",
+  "QA.FRM.03.07",
+  "QA.FRM.03.12",
+  "QA.FRM.03.16"
+ ],
+ "arind": [
+  "QA.FRM.03.09"
+ ],
+ "insp": [
+  "QA.FRM.05.05",
+  "LB.FRM.09.04",
+  "LB.FRM.09.05"
+ ],
+ "sevk": [
+  "DP.FRM.08.06",
+  "DP.FRM.08.07",
+  "ÜR.FRM.05.12"
+ ],
+ "org": [
+  "EG.FRM.12.01",
+  "EG.FRM.12.02",
+  "İK.FRM.01.02"
+ ],
+ "freez": [
+  "DP.FRM.08.04",
+  "DP.FRM.08.05"
+ ]
 }
