@@ -34,7 +34,8 @@ Object.assign(REF, {
   orgu: [ "ÜR.PRO.05.06", "ÜR.TL.05.01", "SO.PRO.23.14", "ÜR.TL.05.08", "QA.TL.02.03" ].map(refOf),
   boya: [ "BY.POL.06.01", "BY.PRO.06.02", "BY.PRO.06.04", "BY.TL.06.01", "BY.TL.06.04", "SO.PRO.23.04" ].map(refOf),
   baski: [ "ÜR.PRO.05.08", "ÜR.TL.05.04", "ÜR.TL.05.05", "ÜR.TL.05.10", "KS.TL.22.03", "SO.PRO.23.12", "SO.PRO.23.13" ].map(refOf),
-  sevk: [ "DP.POL.08.01", "DP.PRO.08.02", "İD.PRO.03.05", "DP.TL.08.03", "DP.TL.08.04", "SO.PRO.23.07" ].map(refOf)
+  sevk: [ "DP.POL.08.01", "DP.PRO.08.02", "DP.TL.08.03", "DP.TL.08.04", "SO.PRO.23.07" ].map(refOf),
+  freez: [ "İD.PRO.03.05", "QA.PRO.02.04", "İD.PRO.03.02", "DP.PRO.08.02" ].map(refOf)
 });
 REF.pastal = REF.pastal.concat([ "QA.PRO.02.12", "ÜR.PRO.05.04", "ÜR.TL.05.11" ].map(refOf));
 const KEYS = [
@@ -126,7 +127,8 @@ td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; font-size
 .toc li { padding: 5px 0; border-bottom: 1px dotted #CBD5E1; font-size: 12px; }
 .toc a { color: #1E293B; text-decoration: none; }
 .toc b { color: #FF8000; display: inline-block; min-width: 26px; }
-.chap { page-break-before: always; }
+.chap { margin-top: 9mm; } #s0 { page-break-before: always; margin-top: 0; }
+.flow, .chap .hd, .chap .ln, .goal, h3.sub, .pv h3 { break-after: avoid; page-break-after: avoid; } .chap .hd, .flow, .ccp, table.io, tr { break-inside: avoid; page-break-inside: avoid; }
 .chap .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .chap .no { background: #FF8000; color: #fff; font-weight: 800; width: 34px; height: 34px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
 .chap .hd h2 { flex: 1; margin: 0; border: 0; padding: 0; font-size: 19px; }
@@ -167,7 +169,7 @@ h3.sub { font-size: 14px; margin: 4px 0 8px; color: #1A3660; } h3.sub b { color:
   h += `<section class="chap" id="annB"><h2>${esc(t("annexB"))}</h2><table><thead><tr><th style="width:24%">${esc(T.colCode[L].split(" ")[0] + " " + (L === 0 ? "kodu" : L === 1 ? "code" : "الرمز"))}</th><th>${esc(L === 0 ? "Belge adı" : L === 1 ? "Document title" : "عنوان الوثيقة")}</th><th style="width:16%">${esc(t("colCh"))}</th></tr></thead><tbody>${Object.keys(idx).sort().map(k => `<tr><td><b>${esc(k)}</b></td><td>${esc(idx[k].name)}</td><td>${idx[k].ch.join(", ")}</td></tr>`).join("")}</tbody></table><div class="conf">${esc(t("conf"))}</div></section>`;
   const FK = JSON.parse(fs.readFileSync(__dirname + "/foto_kaynak.json", "utf8"));
   h += `<section class="chap" id="annC"><h2>${esc(t("annexC"))}</h2><p>${esc(t("annexCnote"))}</p><table class="cr"><thead><tr><th style="width:18%">${esc(t("colCh"))}</th><th style="width:30%">${esc(L === 0 ? "Fotoğraf" : L === 1 ? "Photo" : "الصورة")}</th><th style="width:18%">${esc(L === 0 ? "Yazar" : L === 1 ? "Author" : "المصور")}</th><th style="width:14%">${esc(L === 0 ? "Lisans" : L === 1 ? "Licence" : "الترخيص")}</th><th>${esc(L === 0 ? "Kaynak" : L === 1 ? "Source" : "المصدر")}</th></tr></thead><tbody>${FK.map(r => { const c = CH[r[0]]; const ph = (FOTO[r[0]] || []).find(f => f[0] === r[1]); return `<tr><td>${esc(c.t[L])}</td><td>${esc(ph ? ph[1 + L] : r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td style="font-size:8.5px;word-break:break-all">${esc(r[5])}</td></tr>`; }).join("")}</tbody></table></section>`;
-  return h + "<script>\nwindow.addEventListener(\"load\", function () {\n  var PX = 96 / 25.4, PAGEH = 259 * PX, W = 178 * PX;\n  document.documentElement.style.width = W + \"px\";\n  document.querySelectorAll(\".chap\").forEach(function (sec) {\n    var pv = sec.querySelector(\".pv\"); if (!pv) return;\n    var figs = pv.querySelectorAll(\"figure\"), n = figs.length; if (!n) return;\n    pv.style.display = \"none\";\n    var H = sec.getBoundingClientRect().height;\n    pv.style.display = \"\";\n    var R = PAGEH - (H % PAGEH) - 28;\n    if (R < 190) R = PAGEH - 40; // sığmıyorsa sonraki sayfayı doldur\n    var head = 26; pv.querySelectorAll(\"h3\").forEach(function (h3) { head += h3.getBoundingClientRect().height; });\n    var avail = R - head, gap = 8, cap = 24, best = null;\n    for (var k = 1; k <= 6 && !best; k++) {\n      var w = Math.min(Math.floor((W - k * gap) / k), 300), rows = Math.ceil(n / k);\n      if (rows * (w * 1.4142 + cap + gap) <= avail) best = { k: k, w: w };\n    }\n    if (!best) best = { k: 5, w: Math.floor((W - 5 * gap * 2) / 5) };\n    figs.forEach(function (f) { f.style.width = best.w + \"px\"; });\n  });\n});\n</script></body></html>";
+  return h + "<script>" + fs.readFileSync(__dirname + "/yerlesim.js", "utf8") + "</script></body></html>";
 }
 const out = process.argv[2] || (SP + "cikti/");
 fs.mkdirSync(out, { recursive: true });
