@@ -27477,7 +27477,7 @@ function startDailyAuditFromHub() {
 // ── İç denetim raporları: ay seçimi / Internal audit reports: month selection ──
 let _dailyAuditDashMonth = null;
 function _dailyAuditDashSel() {
-  return _dailyAuditDashMonth || _localISODate().slice(0, 7);
+  return _dailyAuditDashMonth || _icDataMonth();
 }
 function _dailyAuditRecordsOfMonth(monthStr) {
   const live = (dailyAuditRecords || []).filter(r => String(r.date || "").slice(0, 7) === monthStr);
@@ -27721,7 +27721,7 @@ function renderDailyAuditFacilityDashboard() {
 }
 function downloadDailyAuditHubJPG() {
   const el = document.getElementById("daily-audit-hub-capture-area");
-  downloadElementAsJPG(el, `EMS_Gunluk_Ic_Denetim_${_localISODate()}.jpg`, "#ffffff", _reportTitle("İç Denetim Durum Raporu", "Internal Audit Status Report", "تقرير حالة التدقيق الداخلي"));
+  downloadElementAsJPG(el, `EMS_Gunluk_Ic_Denetim_${_localISODate()}.jpg`, "#ffffff", _reportTitle("İç Denetim Durum Raporu", "Internal Audit Status Report", "تقرير حالة التدقيق الداخلي", _reportPeriod(_dailyAuditHubSel())));
 }
 function openDailyAuditReports() {
   try {
@@ -27741,7 +27741,7 @@ function closeDailyAuditReportsBg(e) {
 }
 function downloadDailyAuditReportsJPG() {
   const el = document.getElementById("daily-audit-reports-capture-area");
-  downloadElementAsJPG(el, `EMS_Ic_Denetim_Raporu_${_localISODate()}.jpg`, "#ffffff", _reportTitle("İç Denetim Raporu", "Internal Audit Report", "تقرير التدقيق الداخلي"));
+  downloadElementAsJPG(el, `EMS_Ic_Denetim_Raporu_${_localISODate()}.jpg`, "#ffffff", _reportTitle("İç Denetim Raporu", "Internal Audit Report", "تقرير التدقيق الداخلي", _reportPeriod(_dailyAuditDashSel())));
 }
 function renderDailyAuditMonthlyCompletionBox() {
   const box = document.getElementById("daily-audit-monthly-completion-box");
@@ -27762,7 +27762,7 @@ function renderDailyAuditMonthlyCompletionBox() {
 // are closed and opened via the month picker (from the archive). Records are never deleted, only shown per month.
 let _dailyAuditHubMonth = null;
 function _dailyAuditHubSel() {
-  return _dailyAuditHubMonth || _localISODate().slice(0, 7);
+  return _dailyAuditHubMonth || _icDataMonth();
 }
 async function setDailyAuditHubMonth(v) {
   if (!v || !/^\d{4}-\d{2}$/.test(v)) return;
@@ -27779,7 +27779,8 @@ function _dailyAuditMonthPicker(onSelect) {
   const cur = _localISODate().slice(0, 7);
   const live = sel === cur;
   const extra = `<span style="font-size:11.5px; font-weight:800; color:${live ? "#047857" : "#92400E"};">${live ? "🟢 " + t3("Bu ayın denetimleri devam ediyor", "This month's audits are in progress", "تدقيقات الشهر ده شغالة") : "🔒 " + t3("Kapanmış ay — arşiv görünümü", "Closed month — archive view", "شهر مقفول - عرض الأرشيف")}</span>`;
-  return typeof _deptMonthPickerHtml === "function" ? _deptMonthPickerHtml(sel, onSelect, "") : "";
+  const gec = !live && sel === _icDataMonth() ? _buAyDugmesi("setDailyAuditHubMonth(_deptCurMonth())") : "";
+  return typeof _deptMonthPickerHtml === "function" ? _deptMonthPickerHtml(sel, onSelect, gec) : "";
 }
 function _dailyAuditDeptMonthStat(deptKey, month) {
   const recs = _dailyAuditRecordsOfMonth(month).filter(r => r.dept === deptKey).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -27814,7 +27815,8 @@ let _dailyAuditMonthlyDate = new Date;
 function openDailyAuditMonthly(forDate) {
   try {
     const given = forDate instanceof Date && !isNaN(forDate.getTime());
-    _dailyAuditMonthlyDate = given ? new Date(forDate.getFullYear(), forDate.getMonth(), 1) : new Date;
+    const sonAy = _icDataMonth();
+    _dailyAuditMonthlyDate = given ? new Date(forDate.getFullYear(), forDate.getMonth(), 1) : new Date(+sonAy.slice(0, 4), +sonAy.slice(5, 7) - 1, 1);
     renderDailyAuditMonthly();
     document.getElementById("daily-audit-monthly-modal").classList.add("open");
     if (given && typeof FIREBASE_ENABLED !== "undefined" && FIREBASE_ENABLED && fbDb) {
@@ -27879,7 +27881,7 @@ function renderDailyAuditMonthly() {
     const deptsCovered = new Set(recs.map(r => r.dept)).size;
     const kpis = [ {
       icon: "📋",
-      label: t3("Bu Ay Yapılan Denetim", "Audits This Month", "التدقيقات هذا الشهر"),
+      label: t3("Aydaki Denetim", "Audits in Month", "تدقيقات الشهر"),
       val: totalAudits,
       color: "var(--primary)"
     }, {
@@ -28757,7 +28759,7 @@ function _dailyAuditMondayOf(date) {
 }
 function openDailyAuditWeekly() {
   try {
-    _dailyAuditWeeklyDate = new Date;
+    _dailyAuditWeeklyDate = _sonKayitGun(dailyAuditRecords);
     renderDailyAuditWeekly();
     document.getElementById("daily-audit-weekly-modal").classList.add("open");
   } catch (e) {
@@ -29197,7 +29199,7 @@ function renderDailyAuditList() {
   const top = document.getElementById("daily-audit-list-top");
   if (top) {
     const startBtn = live ? `<button type="button" class="editor-only-el" data-scope="daily_audit" onclick="startNewDailyAudit('${d.key}')" style="display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg, ${d.c1}, ${d.c2}); color:#fff; border:none; border-radius:14px; padding:14px 26px; font:inherit; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 8px 22px rgba(15,23,42,.18);">▶ ${t3("Denetime Başla", "Start Audit", "ابدأ التدقيق")}</button>` : `<span style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:#92400E; background:#FFFBEB; border:1px solid #FCD34D; border-radius:12px; padding:12px 18px;">🔒 ${t3("Bu ay kapandı; kayıtlar arşivde salt okunur.", "This month is closed; records are read-only in the archive.", "الشهر ده مقفول؛ السجلات للقراءة بس في الأرشيف.")}</span>`;
-    const scoreTxt = st.n ? `<div style="font-size:30px; font-weight:900; color:${st.pct >= 80 ? "var(--success)" : st.pct >= 50 ? "var(--warning)" : "var(--danger)"}; line-height:1;">${fmtPct(st.pct)}</div><div style="font-size:11.5px; font-weight:800; color:var(--muted); margin-top:4px;">${st.n} ${t3("denetim · ay ortalaması", "audit(s) · monthly average", "تدقيق · متوسط الشهر")}</div>` : `<div style="font-size:15px; font-weight:900; color:var(--muted);">⏳ ${t3("Bu ay henüz denetlenmedi", "Not audited this month yet", "لسه ما اتدققش الشهر ده")}</div>`;
+    const scoreTxt = st.n ? `<div style="font-size:30px; font-weight:900; color:${st.pct >= 80 ? "var(--success)" : st.pct >= 50 ? "var(--warning)" : "var(--danger)"}; line-height:1;">${fmtPct(st.pct)}</div><div style="font-size:11.5px; font-weight:800; color:var(--muted); margin-top:4px;">${st.n} ${t3("denetim · ay ortalaması", "audit(s) · monthly average", "تدقيق · متوسط الشهر")}</div>` : `<div style="font-size:15px; font-weight:900; color:var(--muted);">⏳ ${t3("Bu ayda denetim yok", "No audit in this month", "مفيش تدقيق في الشهر ده")}</div>`;
     top.innerHTML = `<div style="display:flex; flex-direction:column; gap:14px; align-items:center; background:#fafbfd; border:1.5px solid var(--border); border-radius:16px; padding:18px;">
       ${_dailyAuditMonthPicker("setDailyAuditHubMonth")}
       <div style="display:flex; align-items:center; justify-content:center; gap:28px; flex-wrap:wrap;"><div style="text-align:center;">${scoreTxt}</div>${startBtn}${_daAddQBtnHtml(d.key)}</div>
@@ -29205,7 +29207,7 @@ function renderDailyAuditList() {
     applyScopedElementVisibility(top);
   }
   const head = document.getElementById("daily-audit-list-head");
-  if (head) head.innerHTML = `🗂️ ${t3("Bu ayın denetim kayıtları", "This month's audit records", "سجلات تدقيق الشهر ده")} — ${escHtml(_dailyAuditMonthLabel(month))}`;
+  if (head) head.innerHTML = `🗂️ ${t3("Denetim kayıtları", "Audit records", "سجلات التدقيق")} — ${escHtml(_dailyAuditMonthLabel(month))}`;
   const tbody = document.getElementById("daily-audit-list-tbody");
   tbody.innerHTML = recs.length === 0 ? `\n    <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:30px; font-style:italic;">${live ? t3("Bu ay bu bölüm için henüz denetim yapılmadı. \"Denetime Başla\" ile başlayın.", "No audit for this area this month yet. Start with \"Start Audit\".", "القسم ده لسه ما اتدققش الشهر ده. ابدأ بـ \"بدء التدقيق\".") : t3("Bu ayda bu bölüm için denetim kaydı yok.", "No audit records for this area in this month.", "مفيش سجلات تدقيق للقسم ده في الشهر ده.")}</td></tr>\n  ` : recs.map(r => `\n    <tr style="border-top:1px solid var(--border); cursor:pointer;" onclick="openDailyAuditDetail(${r.id})">\n      <td style="padding:10px 12px; font-weight:700;">${new Date(r.date).toLocaleDateString(_dLoc())}</td>\n      <td style="padding:10px 12px;">${escHtml(r.inspectorName)}</td>\n      <td style="padding:10px 12px; font-weight:800; color:${r.score >= 80 ? "var(--success)" : r.score >= 50 ? "var(--warning)" : "var(--danger)"};">${fmtPct(r.score)}</td>\n      <td style="padding:10px 12px;">${r.nokCount > 0 ? `<span style="background:var(--danger); color:#fff; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:800;">${r.nokCount}</span>` : `<span style="color:var(--success); font-weight:800;">✓ 0</span>`}</td>\n      <td style="padding:10px 12px; text-align:end;"><span style="color:var(--primary); font-size:11px; font-weight:800;">${t3("Görüntüle", "View", "عرض")} →</span></td>\n    </tr>`).join("");
 }
@@ -29631,11 +29633,11 @@ function openSectionReportPicker() {
     return card(c.icon, c.color, null, c.label, `${qs.length} ${t3("madde", "items", "بند")}`, `downloadCategoryReportPDF('${c.key}')`);
   }).join("") + `</div></div>`;
   // İç denetimler / Internal audits
-  const curM = _localISODate().slice(0, 7);
+  const curM = _icDataMonth();
   const monthRecs = typeof _dailyAuditRecordsOfMonth === "function" ? _dailyAuditRecordsOfMonth(curM) : [];
   html += `<div class="srp-sec">` + secHead("📅", "#0D9488", t3("İç Denetimler", "Internal Audits", "التدقيق الداخلي"), DAILY_AUDIT_DEPARTMENTS.length, t3("Bölümün aylık iç denetim raporu (seçilebilir ay, PDF)", "Monthly internal audit report of the area (selectable month, PDF)", "تقرير التدقيق الداخلي الشهري للقسم (الشهر بتختاره، PDF)")) + `<div class="srp-grid">` + card("📊", "#0D9488", null, t3("Tüm İç Denetimler", "All Internal Audits", "كل عمليات التدقيق الداخلي"), t3("Aylık · haftalık · bölüm raporları", "Monthly · weekly · area reports", "تقارير شهرية · أسبوعية · حسب القسم"), "closeSectionReportPicker(); openDailyAuditReports();", pdfPill(t3("Aç", "Open", "فتح"))) + DAILY_AUDIT_DEPARTMENTS.map(d => {
     const n = monthRecs.filter(r => r.dept === d.key).length;
-    return card(d.icon, d.c1, d.c2, dailyAuditDeptLabel(d), `${t3("Bu ay", "This month", "الشهر ده")}: ${n} ${t3("denetim", "audits", "تدقيق")}`, `closeSectionReportPicker(); openDailyAuditDeptReport('${d.key}');`, pdfPill(t3("Rapor", "Report", "تقرير")));
+    return card(d.icon, d.c1, d.c2, dailyAuditDeptLabel(d), `${curM === _deptCurMonth() ? t3("Bu ay", "This month", "الشهر ده") : _reportPeriod(curM)}: ${n} ${t3("denetim", "audits", "تدقيق")}`, `closeSectionReportPicker(); openDailyAuditDeptReport('${d.key}');`, pdfPill(t3("Rapor", "Report", "تقرير")));
   }).join("") + `</div></div>`;
   // Departmanlar / Departments
   html += `<div class="srp-sec">` + secHead("🏭", "#C2410C", t3("Departmanlar", "Departments", "الأقسام"), PRODUCTION_MAIN_DEPARTMENTS.length, t3("Ana departmanın tamamı ya da tek bir alt departman", "The whole main department or a single sub-department", "القسم الرئيسي كله أو قسم فرعي واحد")) + `<div class="srp-groups">` + PRODUCTION_MAIN_DEPARTMENTS.map(md => {
@@ -30048,10 +30050,10 @@ function downloadDepartmentsHubScreenshot() {
   if (currentMainDeptKey) {
     const md = PRODUCTION_MAIN_DEPARTMENTS.find(x => x.key === currentMainDeptKey);
     const el = document.getElementById("departments-hub-sub-capture-area");
-    downloadElementAsJPG(el, `EMS_Departman_${md ? deptLabel(md).replace(/[^a-zA-Z0-9ığüşöçİĞÜŞÖÇ]/g, "_") : "Bolum"}_${dateStr}.jpg`, "#ffffff", _reportTitle("Departman Raporu", "Department Report", "تقرير القسم") + (md ? " — " + deptLabel(md) : ""));
+    downloadElementAsJPG(el, `EMS_Departman_${md ? deptLabel(md).replace(/[^a-zA-Z0-9ığüşöçİĞÜŞÖÇ]/g, "_") : "Bolum"}_${dateStr}.jpg`, "#ffffff", _reportTitle("Departman Raporu", "Department Report", "تقرير القسم", _reportPeriod(_deptHubSel())) + (md ? " — " + deptLabel(md) : ""));
   } else {
     const el = document.getElementById("departments-hub-capture-area");
-    downloadElementAsJPG(el, `EMS_Departmanlar_${dateStr}.jpg`, "#ffffff", _reportTitle("Departmanlar Raporu", "Departments Report", "تقرير الأقسام"));
+    downloadElementAsJPG(el, `EMS_Departmanlar_${dateStr}.jpg`, "#ffffff", _reportTitle("Departmanlar Raporu", "Departments Report", "تقرير الأقسام", _reportPeriod(_deptHubSel())));
   }
 }
 async function downloadAllDepartmentsReport() {
@@ -30297,7 +30299,8 @@ async function downloadDepartmentReport(deptKey) {
     btn.innerHTML = t3("Hazırlanıyor…", "Preparing…", "بنجهز...");
   }
   try {
-    _deptReportMonth = _deptChecklistMonth && _deptChecklistMonth !== _deptCurMonth() ? _deptChecklistMonth : null;
+    const ckAcik = document.getElementById("department-checklist-modal");
+    _deptReportMonth = _deptChecklistMonth || (ckAcik && ckAcik.classList.contains("open") ? _deptCurMonth() : _deptDataMonth());
     const result = await buildDepartmentReportPDF(deptKey, null);
     _deptReportMonth = null;
     if (result) result.pdf.save(result.fileName);
@@ -46449,7 +46452,7 @@ function downloadDeptChecklistKPIJPG() {
   const el = document.getElementById("dept-checklist-capture-area");
   const titleEl = document.getElementById("dept-checklist-title");
   const safeTitle = (titleEl && titleEl.innerText ? titleEl.innerText : "Departman").replace(/[^\wçğıöşüÇĞİÖŞÜ ]+/g, "").replace(/\s+/g, "_");
-  downloadElementAsJPG(el, `EMS_${safeTitle}_${_localISODate()}.jpg`, "#ffffff", _reportTitle("Departman Kontrol Raporu", "Department Checklist Report", "تقرير فحص القسم") + (titleEl && titleEl.innerText ? " — " + titleEl.innerText.trim() : ""));
+  downloadElementAsJPG(el, `EMS_${safeTitle}_${_localISODate()}.jpg`, "#ffffff", _reportTitle("Departman Kontrol Raporu", "Department Checklist Report", "تقرير فحص القسم", _reportPeriod(_deptChecklistMonth || _deptCurMonth())) + (titleEl && titleEl.innerText ? " — " + titleEl.innerText.trim() : ""));
 }
 function openDeptAuditHub() {
   try {
@@ -46574,7 +46577,7 @@ function downloadDeptAuditImageJPG() {
   const elId = _deptAuditView === "reports" ? "dept-audit-reports-capture-area" : "dept-audit-hub-capture-area";
   const el = document.getElementById(elId);
   const fname = _deptAuditView === "reports" ? `EMS_Departman_Denetim_Raporlari_${_localISODate()}.jpg` : `EMS_Departman_Denetimleri_${_localISODate()}.jpg`;
-  downloadElementAsJPG(el, fname, "#ffffff", _deptAuditView === "reports" ? _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام") : _reportTitle("Departman Denetimleri Durum Raporu", "Department Audits Status Report", "تقرير حالة تدقيقات الأقسام"));
+  downloadElementAsJPG(el, fname, "#ffffff", _deptAuditView === "reports" ? _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام", _reportPeriod(_sonKayitAy(departmentAuditRecords))) : _reportTitle("Departman Denetimleri Durum Raporu", "Department Audits Status Report", "تقرير حالة تدقيقات الأقسام"));
 }
 function renderDeptAuditHubView(body) {
   const deptOptions = PRODUCTION_MAIN_DEPARTMENTS.map(md => {
@@ -46592,11 +46595,11 @@ function renderDeptAuditHubView(body) {
   body.innerHTML = `\n    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:18px; flex-wrap:wrap;">\n      <div style="font-size:12.5px; color:var(--muted); line-height:1.5; flex:1; min-width:200px;">\n        ${t3("Her departman için bir denetim oturumu başlatın; denetçi adı, unvanı ve tarih otomatik kaydedilir.", "Start an audit session for a department; the inspector name, title and date are recorded automatically.", "ابدأ جلسة تدقيق لكل قسم؛ اسم المفتش ووظيفته والتاريخ بيتسجلوا أوتوماتيك.")}\n      </div>\n      <div style="display:flex; gap:10px; flex-wrap:wrap;">\n        <button onclick="openDeptAuditReports()" style="display:flex; align-items:center; gap:8px; background:#0f172a; color:#FF8000; border:none; padding:10px 18px; border-radius:99px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📊 ${t3("Raporlar", "Reports", "التقارير")}</button>\n      </div>\n    </div>\n\n    <div style="background:#fafbfd; border:1.5px solid var(--border); border-radius:14px; padding:18px; margin-bottom:24px;">\n      <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px;">🚀 ${t3("Yeni Denetim Başlat", "Start New Audit", "ابدأ تدقيق جديد")}</div>\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px; margin-bottom:14px;">\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Denetçi Adı Soyadı *", "Inspector Name *", "اسم المفتش *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-name" list="dept-audit-inspector-datalist" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Unvan (ör. Tekniker) *", "Title (e.g. Technician) *", "الوظيفة *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-title" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Sicil Numarası *", "Personnel/Registry No. *", "الرقم الوظيفي *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-sicol" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Denetlenecek Bölüm *", "Department to Audit *", "القسم المطلوب تدقيقه *")}</label>\n          <select id="dept-audit-hub-dept-select" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; background:#fff; box-sizing:border-box;">\n            <option value="">${t3("-- Bölüm Seçin --", "-- Select Department --", "-- اختار القسم --")}</option>\n            ${deptOptions}\n          </select>\n        </div>\n      </div>\n      <button class="btn-save" onclick="startDeptAuditFromHub()" style="width:100%; justify-content:center; font-size:13px;">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px; height:15px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>\n        ${t3("Denetimi Başlat", "Start Audit", "ابدأ التدقيق")}\n      </button>\n    </div>\n\n    <div id="dept-audit-hub-capture-area">\n      <div style="font-size:12px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;">🏭 ${t3("BÖLÜM DURUMLARI (SON DENETİM)", "DEPARTMENT STATUS (LATEST AUDIT)", "حالة الأقسام (آخر تدقيق)")}</div>\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px;">${gridHtml}</div>\n    </div>`;
 }
 function renderDeptAuditReportsView(body) {
-  const thisMonthStr = _localISODate().slice(0, 7);
+  const thisMonthStr = _sonKayitAy(departmentAuditRecords);
   const monthRecs = departmentAuditRecords.filter(r => (r.date || "").slice(0, 7) === thisMonthStr);
   const deptsThisMonth = new Set(monthRecs.map(r => r.dept)).size;
   const completionPct = Math.round(deptsThisMonth / PRODUCTION_DEPARTMENTS.length * 100);
-  const monthName = (new Date).toLocaleDateString(currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR", {
+  const monthName = new Date(+thisMonthStr.slice(0, 4), +thisMonthStr.slice(5, 7) - 1, 1).toLocaleDateString(currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR", {
     month: "long",
     year: "numeric"
   });
@@ -47135,7 +47138,7 @@ function deleteDeptAuditRecord(id) {
   renderDeptAuditBody();
 }
 async function openDeptAuditMonthly() {
-  _deptAuditMonthlyDate = new Date;
+  { const a = _sonKayitAy(departmentAuditRecords); _deptAuditMonthlyDate = new Date(+a.slice(0, 4), +a.slice(5, 7) - 1, 1); }
   _deptAuditView = "monthly";
   renderDeptAuditBody();
 }
@@ -47160,7 +47163,7 @@ function _mondayOf(date) {
   return d;
 }
 async function openDeptAuditWeekly() {
-  _deptAuditWeeklyDate = new Date;
+  _deptAuditWeeklyDate = _sonKayitGun(departmentAuditRecords);
   _deptAuditView = "weekly";
   renderDeptAuditBody();
 }
@@ -47240,7 +47243,7 @@ function renderDeptAuditMonthlyView(body) {
     const d = PRODUCTION_DEPARTMENTS.find(x => x.key === r.dept);
     return `\n      <tr style="border-top:1px solid var(--border); cursor:pointer;" onclick="openDeptAuditDetail(${r.id})">\n        <td style="padding:10px 12px; font-weight:700;">${new Date(r.date).toLocaleDateString(_dLoc())}</td>\n        <td style="padding:10px 12px;">${d ? d.icon + " " + deptLabel(d) : r.dept}</td>\n        <td style="padding:10px 12px;">${escHtml(r.inspectorName)}</td>\n        <td style="padding:10px 12px;">${escHtml(r.inspectorTitle || "-")}</td>\n        <td style="padding:10px 12px; font-weight:800; color:${r.score >= 80 ? "var(--success)" : r.score >= 50 ? "var(--warning)" : "var(--danger)"};">${fmtPct(r.score)}</td>\n        <td style="padding:10px 12px;">${r.critical > 0 ? `<span style="background:var(--danger); color:#fff; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:800;">${r.critical}</span>` : `<span style="color:var(--success); font-weight:800;">✓ 0</span>`}</td>\n      </tr>`;
   }).join("");
-  body.innerHTML = `\n    <div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:22px;">\n      <button onclick="changeDeptAuditMonth(-1)" style="width:38px; height:38px; border-radius:50%; border:1.5px solid var(--border-h); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px; height:16px;"><polyline points="15 18 9 12 15 6"/></svg></button>\n      <div style="font-size:18px; font-weight:900; color:var(--text); min-width:200px; text-align:center;">${label}</div>\n      <button onclick="changeDeptAuditMonth(1)" style="width:38px; height:38px; border-radius:50%; border:1.5px solid var(--border-h); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:${nextDisabled ? "0.35" : "1"};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px; height:16px;"><polyline points="9 18 15 12 9 6"/></svg></button>\n    </div>\n    <div id="dept-audit-monthly-capture-area">\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin-bottom:22px;">\n        <div class="customer-kpi" style="color:var(--primary);"><div style="font-size:18px; margin-bottom:2px;">📋</div><div class="customer-kpi-label">${t3("Bu Ay Yapılan Denetim", "Audits This Month", "التدقيقات هذا الشهر")}</div><div class="customer-kpi-val">${totalAudits}</div></div>\n        <div class="customer-kpi" style="color:${avgScore >= 80 ? "var(--success)" : avgScore >= 50 ? "var(--warning)" : "var(--danger)"};"><div style="font-size:18px; margin-bottom:2px;">🏆</div><div class="customer-kpi-label">${t3("Aylık Ortalama Skor", "Monthly Average Score", "متوسط النتيجة الشهرية")}</div><div class="customer-kpi-val">${fmtPct(avgScore)}</div></div>\n        <div class="customer-kpi" style="color:${totalCrit > 0 ? "var(--danger)" : "var(--success)"};"><div style="font-size:18px; margin-bottom:2px;">⚠️</div><div class="customer-kpi-label">${t3("Toplam Kritik Bulgu", "Total Critical Findings", "إجمالي النتايج الحرجة")}</div><div class="customer-kpi-val">${totalCrit}</div></div>\n        <div class="customer-kpi" style="color:var(--primary);"><div style="font-size:18px; margin-bottom:2px;">🏭</div><div class="customer-kpi-label">${t3("Denetlenen Departman", "Departments Audited", "الأقسام اللي اتدققت")}</div><div class="customer-kpi-val">${deptsCovered} / ${PRODUCTION_DEPARTMENTS.length}</div></div>\n      </div>\n      <div style="background:#fafbfd; border:1.5px solid var(--border); border-radius:14px; padding:18px; margin-bottom:22px;">\n        <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px;">🏭 ${t3("Ana Departman Bazında Aylık Özet", "Monthly Summary by Main Department", "ملخص شهري حسب القسم الرئيسي")}</div>\n        ${mainBars}\n      </div>\n      <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;">📋 ${t3("Ay İçindeki Denetimler", "Audits This Month", "التدقيقات هذا الشهر")}</div>\n      <div style="overflow-x:auto;">\n        <table style="width:100%; min-width:650px; border-collapse:collapse; font-size:13px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 8px 20px rgba(20,15,55,0.06);">\n          <thead><tr style="background:#F1F5F9; text-align:start;">\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Tarih", "Date", "التاريخ")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Departman", "Department", "القسم")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Denetçi", "Inspector", "المفتش")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Unvan", "Title", "المنصب")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Skor", "Score", "النتيجة")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Kritik", "Critical", "حرج")}</th>\n          </tr></thead>\n          <tbody>${tblRows}</tbody>\n        </table>\n      </div>\n    </div>\n`;
+  body.innerHTML = `\n    <div style="display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:22px;">\n      <button onclick="changeDeptAuditMonth(-1)" style="width:38px; height:38px; border-radius:50%; border:1.5px solid var(--border-h); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px; height:16px;"><polyline points="15 18 9 12 15 6"/></svg></button>\n      <div style="font-size:18px; font-weight:900; color:var(--text); min-width:200px; text-align:center;">${label}</div>\n      <button onclick="changeDeptAuditMonth(1)" style="width:38px; height:38px; border-radius:50%; border:1.5px solid var(--border-h); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:${nextDisabled ? "0.35" : "1"};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px; height:16px;"><polyline points="9 18 15 12 9 6"/></svg></button>\n    </div>\n    <div id="dept-audit-monthly-capture-area">\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin-bottom:22px;">\n        <div class="customer-kpi" style="color:var(--primary);"><div style="font-size:18px; margin-bottom:2px;">📋</div><div class="customer-kpi-label">${t3("Aydaki Denetim", "Audits in Month", "تدقيقات الشهر")}</div><div class="customer-kpi-val">${totalAudits}</div></div>\n        <div class="customer-kpi" style="color:${avgScore >= 80 ? "var(--success)" : avgScore >= 50 ? "var(--warning)" : "var(--danger)"};"><div style="font-size:18px; margin-bottom:2px;">🏆</div><div class="customer-kpi-label">${t3("Aylık Ortalama Skor", "Monthly Average Score", "متوسط النتيجة الشهرية")}</div><div class="customer-kpi-val">${fmtPct(avgScore)}</div></div>\n        <div class="customer-kpi" style="color:${totalCrit > 0 ? "var(--danger)" : "var(--success)"};"><div style="font-size:18px; margin-bottom:2px;">⚠️</div><div class="customer-kpi-label">${t3("Toplam Kritik Bulgu", "Total Critical Findings", "إجمالي النتايج الحرجة")}</div><div class="customer-kpi-val">${totalCrit}</div></div>\n        <div class="customer-kpi" style="color:var(--primary);"><div style="font-size:18px; margin-bottom:2px;">🏭</div><div class="customer-kpi-label">${t3("Denetlenen Departman", "Departments Audited", "الأقسام اللي اتدققت")}</div><div class="customer-kpi-val">${deptsCovered} / ${PRODUCTION_DEPARTMENTS.length}</div></div>\n      </div>\n      <div style="background:#fafbfd; border:1.5px solid var(--border); border-radius:14px; padding:18px; margin-bottom:22px;">\n        <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px;">🏭 ${t3("Ana Departman Bazında Aylık Özet", "Monthly Summary by Main Department", "ملخص شهري حسب القسم الرئيسي")}</div>\n        ${mainBars}\n      </div>\n      <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;">📋 ${t3("Ay İçindeki Denetimler", "Audits This Month", "التدقيقات هذا الشهر")}</div>\n      <div style="overflow-x:auto;">\n        <table style="width:100%; min-width:650px; border-collapse:collapse; font-size:13px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 8px 20px rgba(20,15,55,0.06);">\n          <thead><tr style="background:#F1F5F9; text-align:start;">\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Tarih", "Date", "التاريخ")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Departman", "Department", "القسم")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Denetçi", "Inspector", "المفتش")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Unvan", "Title", "المنصب")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Skor", "Score", "النتيجة")}</th>\n            <th style="padding:10px 12px; font-size:11px; color:var(--muted);">${t3("Kritik", "Critical", "حرج")}</th>\n          </tr></thead>\n          <tbody>${tblRows}</tbody>\n        </table>\n      </div>\n    </div>\n`;
 }
 async function generateDeptAuditPDF(record) {
   await _ensureLibs();
@@ -47325,7 +47328,7 @@ async function downloadDeptAuditPDF() {
       backgroundColor: "#ffffff",
       useCORS: true,
       captureWidth: 1040,
-      reportTitle: _deptAuditView === "monthly" ? _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام", _reportPeriod(_deptAuditMonthlyDate)) : _deptAuditView === "weekly" ? _reportTitle("Haftalık Departman Denetim Raporu", "Weekly Department Audit Report", "تقرير تدقيق الأقسام الأسبوعي", _weekRangeLabel(_deptAuditWeeklyDate)) : _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام")
+      reportTitle: _deptAuditView === "monthly" ? _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام", _reportPeriod(_deptAuditMonthlyDate)) : _deptAuditView === "weekly" ? _reportTitle("Haftalık Departman Denetim Raporu", "Weekly Department Audit Report", "تقرير تدقيق الأقسام الأسبوعي", _weekRangeLabel(_deptAuditWeeklyDate)) : _reportTitle("Departman Denetim Raporu", "Department Audit Report", "تقرير تدقيق الأقسام", _reportPeriod(_sonKayitAy(departmentAuditRecords)))
     });
     const pdf = _pdfStampPages(_pdfAddCanvasA4(null, jsPDFLib, canvas, el, { scale: _pdfCanvasScale(), orientation: "portrait" }));
     pdf.save(fname);
@@ -47354,7 +47357,8 @@ function openDepartmentsReports(month) {
   _deptReportsViewingArchived = false;
   _deptReportsViewMonth = _deptCurMonth();
   renderDepartmentsHub();
-  if (month && month !== _deptCurMonth()) setDeptReportsMonth(month); else _updateDeptReportsMonthNav();
+  const hedef = month || _deptDataMonth();
+  if (hedef !== _deptCurMonth()) setDeptReportsMonth(hedef); else _updateDeptReportsMonthNav();
   document.getElementById("departments-reports-modal").classList.add("open");
 }
 function closeDepartmentsReports() {
@@ -47378,6 +47382,48 @@ function downloadDepartmentsReportsJPG() {
 // frozen into a read-only archive on admin login. Old records without statusMonth belong to the start month (Sep 2026).
 function _deptCurMonth() {
   return _localISODate().slice(0, 7);
+}
+// ── BOŞ AY KURALI (ekranlar ve indirilen raporlar): bu ayda kayıt yoksa kaydı olan son ay gösterilir, ayın adı yazar /
+// EMPTY MONTH RULE (screens and downloaded reports): with no records this month, the latest month with records is shown and named
+function _sonKayitAy(list) {
+  const cur = _deptCurMonth();
+  const m = (list || []).map(r => String(r && r.date || "").slice(0, 7)).filter(x => /^\d{4}-\d{2}$/.test(x) && x <= cur).sort();
+  return m.length ? m[m.length - 1] : cur;
+}
+function _icDataMonth() {
+  return _sonKayitAy(typeof dailyAuditRecords !== "undefined" ? dailyAuditRecords : []);
+}
+// İçinde bulunulan hafta boşsa son kaydın tarihi (haftalık görünümler) / date of the latest record when this week is empty
+function _sonKayitGun(list) {
+  const bugun = new Date, pzt = new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate() - (bugun.getDay() + 6) % 7);
+  const t = (list || []).map(r => new Date(r && r.date)).filter(d => !isNaN(d) && d <= bugun).sort((a, b) => a - b);
+  return t.length && t[t.length - 1] < pzt ? t[t.length - 1] : bugun;
+}
+// Departman denetiminde "veri var": o ayda Tamamlandı/Devam madde ya da denetim kaydı / department data: any done or ongoing item, or an audit record
+let _deptDataMemo = null;
+function _deptDataMonth() {
+  if (_deptDataMemo) return _deptDataMemo;
+  const cur = _deptCurMonth();
+  let sonuc = cur;
+  try {
+    for (let m = cur, i = 0; i < 12 && m >= DEPT_CHECKLIST_SNAPSHOT_START_MONTH; m = _deptMonthAdd(m, -1), i++) {
+      if (Object.keys(_deptLatestAuditByDept(m)).length || _deptItemsForMonth(m).some(x => x.status === "compliant" || x.status === "minor")) { sonuc = m; break; }
+    }
+  } catch (e) { return cur; }
+  _deptDataMemo = sonuc;
+  setTimeout(() => { _deptDataMemo = null; }, 0);
+  return sonuc;
+}
+// Bu ay değilse kart/başlık sonuna ayın adı / month name suffix when it is not this month
+function _ayEki(m) {
+  return m && m !== _deptCurMonth() ? " · " + new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString(_dLoc(), { month: "long" }) : "";
+}
+function _buAyDugmesi(onclick) {
+  return `<button type="button" class="no-report" onclick="${onclick}" style="border:0; border-radius:10px; background:#1A3660; color:#fff; font-family:inherit; font-size:12px; font-weight:800; padding:8px 13px; cursor:pointer;">➕ ${t3("Bu aya geç (yeni denetim)", "Go to this month (new audit)", "انتقل للشهر الحالي (تدقيق جديد)")}</button>`;
+}
+function deptBuAyaGec() {
+  const ck = document.getElementById("department-checklist-modal");
+  if (ck && ck.classList.contains("open")) setDeptChecklistMonth(_deptCurMonth()); else setDeptHubMonth(_deptCurMonth());
 }
 function _deptMonthAdd(m, d) {
   const x = /^(\d{4})-(\d{2})$/.exec(m || "");
@@ -47481,7 +47527,7 @@ let _deptReportMonth = null;
 let _deptHubMonth = null;
 let _deptChecklistMonth = null;
 function _deptHubSel() {
-  return _deptHubMonth || _deptCurMonth();
+  return _deptHubMonth || _deptDataMonth();
 }
 // Bir alt bölüm için bu ayın denetimini başlatır (iç denetimlerdeki gibi: denetçi bilgisi → madde madde durum + fotoğraf → kayıt) /
 // Starts this month's audit for a sub-department (as in internal audits: inspector info → status + photo per item → record)
@@ -47589,18 +47635,18 @@ function _deptAuditBadgeHtml(deptKey, month, withBtn) {
 }
 function setDeptHubMonth(month) {
   if (!month || month > _deptCurMonth() || month < DEPT_CHECKLIST_SNAPSHOT_START_MONTH) return;
-  _deptHubMonth = month === _deptCurMonth() ? null : month;
+  _deptHubMonth = month;
   renderDepartmentsHub();
   if (currentMainDeptKey) renderSubDepartmentsGrid(currentMainDeptKey);
 }
 function _deptArchiveBanner(month) {
-  return `<div style="display:flex; align-items:center; gap:10px; background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:11px 16px; margin-bottom:16px; font-size:12.5px; font-weight:800; color:#92400E;">📦 ${t3("ARŞİV", "ARCHIVE", "الأرشيف")} — ${escHtml(_dailyAuditMonthLabel(month))} ${t3("ayının kapanış durumu (salt okunur, düzenlenemez)", "closing state for this month (read-only, cannot be edited)", "الحالة النهائية للشهر ده (للقراءة بس)")}</div>`;
+  return `<div style="display:flex; align-items:center; gap:10px; background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:12px; padding:11px 16px; margin-bottom:16px; font-size:12.5px; font-weight:800; color:#92400E;">📦 ${t3("ARŞİV", "ARCHIVE", "الأرشيف")} — ${escHtml(_dailyAuditMonthLabel(month))} ${t3("ayının kapanış durumu (salt okunur, düzenlenemez)", "closing state for this month (read-only, cannot be edited)", "الحالة النهائية للشهر ده (للقراءة بس)")}${month === _deptDataMonth() && month !== _deptCurMonth() ? _buAyDugmesi("deptBuAyaGec()") : ""}</div>`;
 }
 function _deptSrcItems() {
-  return _deptItemsForMonth(_deptReportMonth || _deptCurMonth());
+  return _deptItemsForMonth(_deptReportMonth || _deptDataMonth());
 }
 function _deptReportPeriod() {
-  return _reportPeriod(_deptReportMonth || _deptCurMonth());
+  return _reportPeriod(_deptReportMonth || _deptDataMonth());
 }
 // Durum değişikliği bu ayın denetimine yazılır; önceki ayın değeri (henüz arşivlenmediyse) mhist'te saklanır. /
 // A status change goes into this month's audit; the previous month's value (if not archived yet) is kept in mhist.
@@ -47658,7 +47704,7 @@ function _captureProductionChecklistSnapshotIfNeeded() {
 }
 // Belirli ayın raporunu indirir / Downloads the report of a given month
 async function downloadDeptMonthReport(kind, key, month) {
-  _deptReportMonth = month && month !== _deptCurMonth() ? month : null;
+  _deptReportMonth = month || null;
   try {
     if (kind === "all") await downloadAllDepartmentsReport(); else if (kind === "main") await downloadMainDepartmentReport(key); else {
       const r = await buildDepartmentReportPDF(key, null);
@@ -47759,14 +47805,14 @@ function renderDepartmentsHub() {
   if (!mainGrid) return;
   const hubBar = document.getElementById("dept-hub-month-bar");
   if (hubBar) hubBar.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%); border:1.5px solid #C7D2FE; border-radius:16px; padding:14px 18px;">
-    <div style="flex:1 1 280px; min-width:0;"><div style="font-size:11.5px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:.04em;">📅 ${t3("Aylık Departman Denetimi", "Monthly Department Audit", "تدقيق الأقسام الشهري")}</div><div style="font-size:13px; font-weight:900; color:var(--text); margin-top:4px;">📝 ${Object.keys(_deptLatestAuditByDept(_deptHubSel())).length} / ${PRODUCTION_DEPARTMENTS.length} ${t3("alt bölüm bu ay denetlendi", "sub-departments audited this month", "أقسام فرعية اتدققت الشهر ده")} · ${escHtml(_dailyAuditMonthLabel(_deptHubSel()))}</div><div style="font-size:12px; font-weight:600; color:rgba(15,23,42,0.6); margin-top:4px; line-height:1.45;">${t3("Her ay yeni bir denetim yapılır; ay bitince sonuçlar arşivlenir. Geçmiş bir ay seçince departmanlar, alt bölümler ve kontrol listeleri o ayın sonuçlarını gösterir; raporu indirebilirsiniz.", "A new audit is done every month; results are archived when the month ends. When you select a past month, departments, sub-departments and checklists show the results of that month; you can download its report.", "بيتعمل تدقيق جديد كل شهر والنتايج بتتأرشف لما الشهر يخلص. لما تختار شهر سابق، الأقسام والأقسام الفرعية وقوايم الفحص بتعرض نتايج الشهر ده وتقدر تنزّل تقريره.")}</div></div>
+    <div style="flex:1 1 280px; min-width:0;"><div style="font-size:11.5px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:.04em;">📅 ${t3("Aylık Departman Denetimi", "Monthly Department Audit", "تدقيق الأقسام الشهري")}</div><div style="font-size:13px; font-weight:900; color:var(--text); margin-top:4px;">📝 ${Object.keys(_deptLatestAuditByDept(_deptHubSel())).length} / ${PRODUCTION_DEPARTMENTS.length} ${(_deptHubSel() === _deptCurMonth() ? t3("alt bölüm bu ay denetlendi", "sub-departments audited this month", "أقسام فرعية اتدققت الشهر ده") : t3("alt bölüm denetlendi", "sub-departments audited", "أقسام فرعية اتدققت"))} · ${escHtml(_dailyAuditMonthLabel(_deptHubSel()))}</div><div style="font-size:12px; font-weight:600; color:rgba(15,23,42,0.6); margin-top:4px; line-height:1.45;">${t3("Her ay yeni bir denetim yapılır; ay bitince sonuçlar arşivlenir. Geçmiş bir ay seçince departmanlar, alt bölümler ve kontrol listeleri o ayın sonuçlarını gösterir; raporu indirebilirsiniz.", "A new audit is done every month; results are archived when the month ends. When you select a past month, departments, sub-departments and checklists show the results of that month; you can download its report.", "بيتعمل تدقيق جديد كل شهر والنتايج بتتأرشف لما الشهر يخلص. لما تختار شهر سابق، الأقسام والأقسام الفرعية وقوايم الفحص بتعرض نتايج الشهر ده وتقدر تنزّل تقريره.")}</div></div>
     ${_deptMonthPickerHtml(_deptHubSel(), "setDeptHubMonth", `<button type="button" class="no-report" onclick="downloadDeptMonthReport('all', null, '${_deptHubSel()}')" style="display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg, #E2C26A, #C8A44A); color:#142B4F; border:none; padding:9px 14px; border-radius:12px; font-family:inherit; font-size:12.5px; font-weight:900; cursor:pointer; box-shadow:0 6px 14px rgba(200,164,74,.3);">📄 ${escHtml(_dailyAuditMonthLabel(_deptHubSel()))} ${t3("PDF Raporu", "PDF Report", "تقرير PDF")}</button>`)}
   </div>`;
   const allTotal = _deptItemsForMonth(_deptHubSel()).length;
   const allComp = _deptItemsForMonth(_deptHubSel()).filter(x => x.status === "compliant").length;
   const allPct = allTotal > 0 ? Math.round(allComp / allTotal * 100) : 0;
   if (!_deptReportsViewingArchived) {
-    renderDepartmentReportsSummary(_deptItemsForMonth(_deptCurMonth()));
+    renderDepartmentReportsSummary(_deptItemsForMonth(_deptDataMonth()));
   }
   mainGrid.innerHTML = PRODUCTION_MAIN_DEPARTMENTS.map(md => {
     const items = _deptItemsForMonth(_deptHubSel()).filter(x => {
@@ -47838,7 +47884,7 @@ function renderSubDepartmentsGrid(mainKey) {
   const total = items.length, comp = items.filter(x => x.status === "compliant").length;
   const pct = total > 0 ? Math.round(comp / total * 100) : 0;
   if (header) {
-    header.innerHTML = `<div style="margin-bottom:14px;">${_deptMonthPickerHtml(month, "setDeptHubMonth")}</div>${archived ? _deptArchiveBanner(month) : ""}\n      <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#eef0f3; border-radius:14px; padding:14px 20px;">\n        <div style="font-size:12px; font-weight:800; color:var(--muted);">${subs.length} ${t3("Alt Departman", "Sub-Departments", "قسم فرعي")} · ${total} ${t3("Madde", "Items", "بند")} · ${comp} ${t3("Tamamlandı", "Completed", "مكتمل")} · <span style="color:var(--primary);">📝 ${subs.filter(sd => _deptLatestAuditByDept(month)[sd.key]).length} / ${subs.length} ${t3("alt bölüm bu ay denetlendi", "sub-departments audited this month", "أقسام فرعية اتدققت الشهر ده")}</span></div>\n        <div style="display:flex; align-items:center; gap:8px;">\n          <button onclick="downloadDeptMonthReport('main', '${mainKey}', '${month}')" style="display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--primary); color:var(--primary); padding:8px 14px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer;">\n            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>\n            ${t3("Rapor İndir", "Download Report", "تنزيل التقرير")}\n          </button>\n          <div style="font-size:15px; font-weight:900; color:${md.c2};">${fmtPct(pct)}</div>\n        </div>\n      </div>`;
+    header.innerHTML = `<div style="margin-bottom:14px;">${_deptMonthPickerHtml(month, "setDeptHubMonth")}</div>${archived ? _deptArchiveBanner(month) : ""}\n      <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#eef0f3; border-radius:14px; padding:14px 20px;">\n        <div style="font-size:12px; font-weight:800; color:var(--muted);">${subs.length} ${t3("Alt Departman", "Sub-Departments", "قسم فرعي")} · ${total} ${t3("Madde", "Items", "بند")} · ${comp} ${t3("Tamamlandı", "Completed", "مكتمل")} · <span style="color:var(--primary);">📝 ${subs.filter(sd => _deptLatestAuditByDept(month)[sd.key]).length} / ${subs.length} ${(month === _deptCurMonth() ? t3("alt bölüm bu ay denetlendi", "sub-departments audited this month", "أقسام فرعية اتدققت الشهر ده") : t3("alt bölüm denetlendi", "sub-departments audited", "أقسام فرعية اتدققت"))}</span></div>\n        <div style="display:flex; align-items:center; gap:8px;">\n          <button onclick="downloadDeptMonthReport('main', '${mainKey}', '${month}')" style="display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--primary); color:var(--primary); padding:8px 14px; border-radius:9px; font-size:11.5px; font-weight:800; cursor:pointer;">\n            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px; height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>\n            ${t3("Rapor İndir", "Download Report", "تنزيل التقرير")}\n          </button>\n          <div style="font-size:15px; font-weight:900; color:${md.c2};">${fmtPct(pct)}</div>\n        </div>\n      </div>`;
   }
   grid.innerHTML = subs.map(d => {
     const dItems = _deptItemsForMonth(month).filter(x => x.dept === d.key);
@@ -47898,7 +47944,7 @@ function openDeptComplianceChart(deptKey) {
     label: t3("Teknik", "Technical", "تقني"),
     color: "#D97706"
   } ];
-  const allItems = _deptSrcItems().filter(x => x.dept === deptKey);
+  const allItems = _deptItemsForMonth(_deptChecklistMonth || _deptCurMonth()).filter(x => x.dept === deptKey);
   const total = allItems.length;
   const comp = allItems.filter(x => x.status === "compliant").length;
   const min = allItems.filter(x => x.status === "minor").length;
@@ -69621,13 +69667,16 @@ async function exportReportPDF(opts) {
     "📋": _GRI('<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 11h6M9 15h6M9 19h3"/>'),
     "🕵️": _GRI('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>')
   };
+  let _sayfaDonem = null; // bu sayfanın verisi başka aya aitse başlıkta o ay / the page's own data month in its title
   function pageShell(icon, title, subtitle, bodyHtml) {
+    const _donem = _sayfaDonem || undefined;
+    _sayfaDonem = null;
     const _plain = String(title).replace(/<br>.*$/i, "").replace(/<[^>]+>/g, "").replace(/"/g, "");
     return `<div data-gr-title="${_plain}" data-gr-icon="${icon}" style="width:${PAGE_W}px; height:${PAGE_H}px; background:${BG}; font-family:'Plus Jakarta Sans',Arial,sans-serif; color:${INK}; box-sizing:border-box; display:flex; flex-direction:column;">
       <div style="height:10px; background:linear-gradient(90deg, #0F2140, ${NAVY});"></div>
       <div style="height:3px; background:linear-gradient(90deg, ${RED} 0 33%, ${GOLD} 33% 66%, ${NAVY} 66%);"></div>
       <div style="flex:1; padding:34px 64px 0; display:flex; flex-direction:column; min-height:0; position:relative; background:#FFFFFF;">
-        ${_pdfHeadHtml({ logo: LOGO_SRC, size: "lg", title: `${_reportTitleFor(title)}`, icon: GR_ICONS[icon] || icon, subHtml: `${subtitle ? `<div style="font-size:16px; color:${MUTE}; margin-top:6px; font-weight:600;">${subtitle}</div>` : ""}`, margin: "0" })}
+        ${_pdfHeadHtml({ logo: LOGO_SRC, size: "lg", title: `${_reportTitleFor(title, _donem)}`, icon: GR_ICONS[icon] || icon, subHtml: `${subtitle ? `<div style="font-size:16px; color:${MUTE}; margin-top:6px; font-weight:600;">${subtitle}</div>` : ""}`, margin: "0" })}
         <div style="flex:1; margin-top:24px; display:flex; flex-direction:column; min-height:0;">${bodyHtml}</div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#CBD5E1; background:linear-gradient(90deg, #0F2140, ${NAVY}); padding:12px 64px; margin-top:16px;">
@@ -69733,8 +69782,9 @@ async function exportReportPDF(opts) {
       }
     }
   }
+  _sayfaDonem = _reportPeriod(_deptDataMonth());
   pages.push(pageShell("🏭", t3("Departmanlar", "Departments", "الأقسام"), t3("Üretim departmanları — CSR modülünden bağımsız ayrı puanlama", "Production departments — scored separately from the CSR module", "أقسام الإنتاج — تقييم منفصل عن وحدة المسؤولية الاجتماعية"), `\n    <div style="display:flex; gap:22px; width:${PAGE_W - 128}px; height:586px;">\n      ${PRODUCTION_MAIN_DEPARTMENTS.map(md => {
-    const items = productionChecklist.filter(x => {
+    const items = _deptItemsForMonth(_deptDataMonth()).filter(x => {
       const sd = PRODUCTION_DEPARTMENTS.find(d => d.key === x.dept);
       return sd && sd.main === md.key;
     });
@@ -69924,6 +69974,7 @@ async function exportReportPDF(opts) {
   const dailyAuditTotalNok = dailyAuditAudited.reduce((s, x) => s + (x.latest.nokCount || 0), 0);
   if (dailyAuditTotalRecords > 0) {
     _dailyAuditPageIdx = pages.length;
+    _sayfaDonem = _reportPeriod(_icDataMonth());
     pages.push(pageShell("📅", t3("Günlük İç Denetim Özeti", "Daily Internal Audit Summary", "ملخص التدقيق الداخلي اليومي"), t3("Diğer modüllerden bağımsız ayrı puanlama", "Scored separately from other modules", "تقييم منفصل عن باقي الوحدات"), `\n      <div style="display:flex; gap:28px; width:${PAGE_W - 128}px; height:586px;">\n        <div style="flex:1; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:26px;">\n          ${ringSvg(dailyAuditOverallPct, 400, "#2D5A9A", INK, NAVY)}\n          <div style="font-size:19px; font-weight:700; color:${MUTE};">${dailyAuditAudited.length} / ${DAILY_AUDIT_DEPARTMENTS.length} BÖLÜM DENETLENDİ / DEPARTMENTS AUDITED</div>\n          <div style="display:flex; gap:30px; font-size:18px; font-weight:700;">\n            <div style="color:${MUTE};">📊 ${dailyAuditTotalRecords} TOPLAM DENETİM / TOTAL AUDITS</div>\n            <div style="color:${dailyAuditTotalNok > 0 ? BAD : OK};">⚠️ ${dailyAuditTotalNok} UYGUNSUZLUK / NON-CONFORMITIES</div>\n          </div>\n        </div>\n        <div style="flex:1.3; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px; display:flex; flex-direction:column; overflow:hidden;">\n          <div style="font-size:23px; font-weight:800; margin-bottom:24px;">${t3("BÖLÜM BAZLI EN SON SONUÇ", "MOST RECENT RESULT BY DEPARTMENT", "آخر نتيجة حسب القسم")}</div>\n          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:18px;">\n            ${dailyAuditLatestByDept.map(({d: d, latest: latest, count: count}) => {
       const p = latest ? latest.score : 0;
       return `<div style="display:flex; align-items:center; gap:18px;">\n                <div style="width:250px; font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.icon} ${dailyAuditDeptLabel(d)}</div>\n                <div style="flex:1; height:22px; background:#E5E8ED; border-radius:99px; overflow:hidden;">\n                  <div style="width:${p}%; height:100%; background:${d.c1};"></div>\n                </div>\n                <div style="width:80px; text-align:end; font-size:19px; font-weight:800; color:${latest ? d.c1 : MUTE};">${latest ? fmtPct(p) : "—"}</div>\n                <div style="width:100px; text-align:end; font-size:15px; color:${MUTE};">${count}x</div>\n              </div>`;
@@ -70850,7 +70901,8 @@ function ahubOpenSite(fn) { closeAdminHub(); const m = document.getElementById("
 function _ahdSiteHtml() {
   try {
     const fg = _fxFindingGroups(), cg = _fxCertGroups(), chg = _fxChemGroups(), month = _localISODate().slice(0, 7), today = _localISODate();
-    const daily = _fxMonthAvg(dailyAuditRecords, month, r => r.score), dept = _fxMonthAvg(departmentAuditRecords, month, r => r.score);
+    const icAy = _icDataMonth(), dAy = _sonKayitAy(departmentAuditRecords);
+    const daily = _fxMonthAvg(dailyAuditRecords, icAy, r => r.score), dept = _fxMonthAvg(departmentAuditRecords, dAy, r => r.score);
     const qs = _uniqueQuestions(), compN = qs.filter(q => q.status === "compliant").length, compPct = qs.length ? Math.round(compN / qs.length * 100) : 0;
     const todayAud = (dailyAuditRecords || []).filter(r => String(r.date || "").slice(0, 10) === today).length + (departmentAuditRecords || []).filter(r => String(r.date || "").slice(0, 10) === today).length;
     const pctTone = v => v === null ? "info" : v >= 80 ? "ok" : v >= 50 ? "warn" : "bad";
@@ -70865,8 +70917,8 @@ function _ahdSiteHtml() {
       card(fg.all.length ? "warn" : "ok", "bell", t3("Çözülmemiş bulgu", "Unresolved findings", "نتائج لسه ما اتحلتش"), fg.all.length, fg.all.length ? fg.soon.length + " " + t3("tanesi 7 gün içinde", "due within 7 days", "ميعادها خلال 7 أيام") : ok, "hub:custOpenF"),
       card(fg.overdue.length ? "bad" : "ok", "history", t3("Termini geçen", "Overdue", "متأخرة"), fg.overdue.length, fg.overdue.length ? t3("Acil aksiyon gerekli", "Urgent action needed", "محتاج إجراء عاجل") : ok, "hub:custOpenF"),
       card(cg.expired.length ? "bad" : cg.soon.length ? "warn" : "ok", "file", t3("Sertifika uyarısı", "Certificate warnings", "تنبيهات الشهادات"), cg.expired.length + cg.soon.length, cg.expired.length + cg.soon.length ? cg.expired.length + " " + t3("süresi dolmuş", "expired", "منتهية") + " · " + cg.soon.length + " " + t3("yaklaşıyor", "due soon", "قريبة") : ok, "openCertHub"),
-      card(pctTone(daily.avg), "check", t3("İç denetim ort. (bu ay)", "Internal audit avg. (month)", "متوسط التدقيق الداخلي"), daily.avg === null ? "—" : fmtPct(daily.avg), daily.n + " " + t3("denetim", "audit(s)", "تدقيق"), "openDailyAuditHub", daily.avg),
-      card(pctTone(dept.avg), "grid", t3("Departman denetimi ort.", "Dept. audit avg. (month)", "متوسط تدقيق الأقسام"), dept.avg === null ? "—" : fmtPct(dept.avg), dept.n + " " + t3("denetim", "audit(s)", "تدقيق"), "openDepartmentsHub", dept.avg),
+      card(pctTone(daily.avg), "check", t3("İç denetim ort.", "Internal audit avg.", "متوسط التدقيق الداخلي") + (_ayEki(icAy) || " (" + t3("bu ay", "month", "الشهر") + ")"), daily.avg === null ? "—" : fmtPct(daily.avg), daily.n + " " + t3("denetim", "audit(s)", "تدقيق"), "openDailyAuditHub", daily.avg),
+      card(pctTone(dept.avg), "grid", t3("Departman denetimi ort.", "Dept. audit avg.", "متوسط تدقيق الأقسام") + (_ayEki(dAy) || " (" + t3("bu ay", "month", "الشهر") + ")"), dept.avg === null ? "—" : fmtPct(dept.avg), dept.n + " " + t3("denetim", "audit(s)", "تدقيق"), "openDepartmentsHub", dept.avg),
       card(chg.low.length ? "bad" : "ok", "database", t3("Kritik kimyasal stok", "Low chemical stock", "مخزون كيميائي حرج"), chg.low.length, chg.withMin + " " + t3("malzeme izleniyor", "materials monitored", "مواد تحت المراقبة"), "openChemicalConsumptionHub"),
       card(todayAud ? "ok" : "info", "users", t3("Bugünkü denetimler", "Audits today", "تدقيقات النهارده"), todayAud, t3("İç + departman denetimi", "Internal + department audits", "داخلي + أقسام"), "openDailyAuditHub")
     ];
@@ -76509,10 +76561,10 @@ function renderProdGroup() {
     const order = tot("order");
     stats = [ [ "%" + pct(tot("ship"), order), t3("Sevkiyat · Sipariş", "Shipped · Order", "الشحن · الطلب") ], [ "%" + pct(cutTotal, order), t3("Kesim · Sipariş", "Cut · Order", "القص · الطلب") ], [ "%" + pct(tot("wastage"), tot("qc")), t3("Kayıp Oranı", "Loss Rate", "نسبة الفاقد") ] ];
   } else {
-    const k = g.keys[0], mo = _localISODate().slice(0, 7);
+    const k = g.keys[0], mo = _sonKayitAy(entriesAll.map(e => ({ date: e.d })));
     const monthSum = entriesAll.filter(e => String(e.d).slice(0, 7) === mo).reduce((s, e) => s + (+e.q || 0), 0);
     const last = entriesAll.slice().sort((a, b) => String(b.d).localeCompare(String(a.d)))[0];
-    stats = [ [ fmt(tot(k)), t3("Toplam (ton)", "Total (tons)", "الإجمالي (طن)") ], [ fmt(monthSum), t3("Bu Ay Giriş", "This Month", "الشهر ده") ], [ last ? new Date(last.d).toLocaleDateString(dloc, { day: "2-digit", month: "short" }) : "—", t3("Son Giriş", "Last Entry", "آخر إدخال") ] ];
+    stats = [ [ fmt(tot(k)), t3("Toplam (ton)", "Total (tons)", "الإجمالي (طن)") ], [ fmt(monthSum), mo === _deptCurMonth() ? t3("Bu Ay Giriş", "This Month", "الشهر ده") : _reportPeriod(mo) ], [ last ? new Date(last.d).toLocaleDateString(dloc, { day: "2-digit", month: "short" }) : "—", t3("Son Giriş", "Last Entry", "آخر إدخال") ] ];
   }
   const steps = g.steps.map((st, i) => `<span class="pgx-step"><em>${i + 1}</em>${escHtml(t3(st[0], st[1], st[1]))}</span>${i < g.steps.length - 1 ? '<span class="pgx-step-line"></span>' : ""}`).join("");
   const hero = `<div class="pgx-hero pgx-anim">
@@ -77907,8 +77959,8 @@ function renderMgmtSummary(targetEl) {
   const forReport = !embed && body !== document.getElementById("mgmt-summary-body");
   const fg = _fxFindingGroups(), cg = _fxCertGroups(), chg = _fxChemGroups();
   const month = _localISODate().slice(0, 7);
-  const daily = _fxMonthAvg(dailyAuditRecords, month, r => r.score);
-  const dept = _fxMonthAvg(departmentAuditRecords, month, r => r.score);
+  const daily = _fxMonthAvg(dailyAuditRecords, _icDataMonth(), r => r.score);
+  const dept = _fxMonthAvg(departmentAuditRecords, _sonKayitAy(departmentAuditRecords), r => r.score);
   const qs = _uniqueQuestions();
   const compPct = qs.length ? Math.round(qs.filter(q => q.status === "compliant").length / qs.length * 100) : 0;
   const avgTxt = x => x.avg === null ? "—" : fmtPct(x.avg);
@@ -77919,8 +77971,8 @@ function renderMgmtSummary(targetEl) {
     { i: "📋", l: t3("Genel Uyum", "Overall Compliance", "الامتثال العام"), v: fmtPct(compPct), c: "#4F46E5", bar: compPct, cap: compN + " / " + qs.length + " " + t3("kriter uyumlu", "criteria compliant", "معايير مطابقة") },
     { i: "🔴", l: t3("Açık Bulgu", "Open Findings", "ملاحظات مفتوحة"), v: fg.all.length, c: "#DC2626", to: "fx-sec-findings", cap: fg.all.length ? fg.soon.length + " " + t3("tanesi 7 gün içinde", "due within 7 days", "ميعادها خلال 7 أيام") : okTxt },
     { i: "⏰", l: t3("Termini Geçen", "Overdue", "متأخرة"), v: fg.overdue.length, c: "#B91C1C", to: "fx-sec-findings", cap: fg.overdue.length ? "⚠ " + t3("Acil aksiyon gerekli", "Urgent action needed", "محتاج إجراء عاجل") : okTxt },
-    { i: "📅", l: t3("Bu Ay İç Denetim Ort.", "This Month Internal Audit Avg.", "متوسط التدقيق الداخلي الشهر ده"), v: avgTxt(daily), c: "#059669", to: "fx-sec-audits", bar: daily.avg, cap: daily.n + " " + t3("denetim", "audit(s)", "تدقيق") },
-    { i: "🏭", l: t3("Bu Ay Departman Denetimi Ort.", "This Month Dept. Audit Avg.", "متوسط تدقيق الأقسام الشهر ده"), v: avgTxt(dept), c: "#0D9488", to: "fx-sec-audits", bar: dept.avg, cap: dept.n + " " + t3("denetim", "audit(s)", "تدقيق") },
+    { i: "📅", l: t3("İç Denetim Ort.", "Internal Audit Avg.", "متوسط التدقيق الداخلي") + (_ayEki(_icDataMonth()) || " · " + t3("Bu Ay", "This Month", "الشهر ده")), v: avgTxt(daily), c: "#059669", to: "fx-sec-audits", bar: daily.avg, cap: daily.n + " " + t3("denetim", "audit(s)", "تدقيق") },
+    { i: "🏭", l: t3("Departman Denetimi Ort.", "Dept. Audit Avg.", "متوسط تدقيق الأقسام") + (_ayEki(_sonKayitAy(departmentAuditRecords)) || " · " + t3("Bu Ay", "This Month", "الشهر ده")), v: avgTxt(dept), c: "#0D9488", to: "fx-sec-audits", bar: dept.avg, cap: dept.n + " " + t3("denetim", "audit(s)", "تدقيق") },
     { i: "📜", l: t3("Sertifika Uyarısı", "Certificate Warnings", "تنبيهات الشهادات"), v: cg.expired.length + cg.soon.length, c: "#EA580C", to: "fx-sec-certs", cap: cg.expired.length + cg.soon.length ? cg.expired.length + " " + t3("süresi dolmuş", "expired", "منتهية") : okTxt },
     { i: "🧪", l: t3("Kritik Stok", "Low Stock", "مخزون حرج"), v: chg.low.length, c: "#D97706", to: "fx-sec-chem", cap: chg.withMin + " " + t3("malzeme izleniyor", "materials monitored", "مواد تحت المراقبة") }
   ];
@@ -77968,7 +78020,7 @@ function renderMgmtSummary(targetEl) {
   // Denetim puanları / Audit scores
   const lastDaily = (dailyAuditRecords || []).slice().sort((p, q) => String(q.date || "").localeCompare(String(p.date || ""))).slice(0, 6);
   const auditsHtml = `<div class="fx-sec mg-block mg-sec" id="fx-sec-audits" style="--mg-c:#059669;">
-    ${_mgSecHead("📅", t3("Bu Ayın Denetim Puanları", "This Month's Audit Scores", "درجات التدقيق للشهر ده"), null, "#059669")}
+    ${_mgSecHead("📅", t3("Aylık Denetim Puanları", "Monthly Audit Scores", "درجات التدقيق الشهرية"), null, "#059669")}
     <div class="fx-pills">${_fxPill(t3("İç denetim", "Internal audits", "التدقيق الداخلي") + ": " + daily.n + " · " + t3("ort.", "avg.", "متوسط") + " " + avgTxt(daily), "#059669")} ${_fxPill(t3("Departman denetimi", "Department audits", "تدقيق الأقسام") + ": " + dept.n + " · " + t3("ort.", "avg.", "متوسط") + " " + avgTxt(dept), "#0D9488")}</div>
     ${lastDaily.length ? `${_mgScoreRowsHtml(lastDaily)}<div class="fx-note">${t3("Son 6 iç denetim gösteriliyor.", "Showing the last 6 internal audits.", "عرض آخر 6 عمليات تدقيق داخلي.")}</div>` : `<div class="fx-note">${t3("Henüz iç denetim kaydı yok.", "No internal audit records yet.", "مفيش سجلات تدقيق داخلي لسه.")}</div>`}
   </div>`;
@@ -78012,8 +78064,8 @@ function renderMgmtSummary(targetEl) {
 function _mgReportHtml() {
   const fg = _fxFindingGroups(), cg = _fxCertGroups(), chg = _fxChemGroups();
   const month = _localISODate().slice(0, 7);
-  const daily = _fxMonthAvg(dailyAuditRecords, month, r => r.score);
-  const dept = _fxMonthAvg(departmentAuditRecords, month, r => r.score);
+  const daily = _fxMonthAvg(dailyAuditRecords, _icDataMonth(), r => r.score);
+  const dept = _fxMonthAvg(departmentAuditRecords, _sonKayitAy(departmentAuditRecords), r => r.score);
   const qs = _uniqueQuestions();
   const compN = qs.filter(q => q.status === "compliant").length;
   const compPct = qs.length ? Math.round(compN / qs.length * 100) : 0;
@@ -78043,7 +78095,7 @@ function _mgReportHtml() {
     { label: t3("Genel Uyum", "Overall Compliance", "الامتثال العام"), val: fmtPct(compPct), sub: compN + " / " + qs.length, bar: compPct, color: tone(compPct), gold: true },
     { label: t3("Açık Bulgu", "Open Findings", "ملاحظات مفتوحة"), val: fg.all.length, sub: fg.soon.length + " " + t3("tanesi 7 gün içinde", "due in 7 days", "خلال 7 أيام"), bar: fg.all.length ? 100 : 0, color: fg.all.length ? WARN : OK },
     { label: t3("Termini Geçen", "Overdue", "متأخرة"), val: fg.overdue.length, sub: fg.overdue.length ? t3("Acil aksiyon", "Urgent action", "إجراء عاجل") : t3("Sorun yok", "All clear", "مفيش مشاكل"), bar: fg.overdue.length ? 100 : 0, color: fg.overdue.length ? BAD : OK },
-    { label: t3("İç Denetim Ort.", "Internal Audit Avg.", "متوسط التدقيق"), val: avgTxt(daily), sub: daily.n + " " + t3("denetim", "audits", "تدقيق"), bar: daily.avg || 0, color: tone(daily.avg) },
+    { label: t3("İç Denetim Ort.", "Internal Audit Avg.", "متوسط التدقيق") + _ayEki(_icDataMonth()), val: avgTxt(daily), sub: daily.n + " " + t3("denetim", "audits", "تدقيق"), bar: daily.avg || 0, color: tone(daily.avg) },
     { label: t3("Sertifika Uyarısı", "Certificate Warnings", "تنبيهات الشهادات"), val: cg.expired.length + cg.soon.length, sub: cg.expired.length + " " + t3("süresi dolmuş", "expired", "منتهية"), bar: cg.expired.length + cg.soon.length ? 100 : 0, color: cg.expired.length ? BAD : cg.soon.length ? WARN : OK },
     { label: t3("Kritik Stok", "Low Stock", "مخزون حرج"), val: chg.low.length, sub: chg.withMin + " " + t3("malzeme izleniyor", "monitored", "تحت المراقبة"), bar: chg.low.length ? 100 : 0, color: chg.low.length ? WARN : OK }
   ], { scale: .58, margin: "0" });
@@ -78060,7 +78112,7 @@ function _mgReportHtml() {
     table([ t3("Müşteri", "Customer", "العميل"), t3("Bulgu", "Finding", "الملاحظة"), t3("Sorumlu", "Responsible", "المسؤول"), t3("Termin", "Due", "الميعاد") ], fRows, [ 22, 44, 17, 17 ]) + more(due.length, CAP));
   // 02 Denetim puanları
   const lastDaily = (dailyAuditRecords || []).slice().sort((p, q) => String(q.date || "").localeCompare(String(p.date || ""))).slice(0, 10);
-  const s2 = sec("📅", t3("Bu Ayın Denetim Puanları", "This Month's Audit Scores", "درجات التدقيق للشهر ده"), null,
+  const s2 = sec("📅", t3("Aylık Denetim Puanları", "Monthly Audit Scores", "درجات التدقيق الشهرية"), null,
     `<div style="display:flex; gap:12px; margin-bottom:12px;">
       <div style="flex:1; padding:12px 16px; border:1px solid ${BORDER}; border-radius:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:13px; font-weight:800; color:${MUTE};">${t3("İç denetim", "Internal audits", "التدقيق الداخلي")} · ${daily.n}</span><span style="font-size:22px; font-weight:900; color:${tone(daily.avg)};">${avgTxt(daily)}</span></div>
       <div style="flex:1; padding:12px 16px; border:1px solid ${BORDER}; border-radius:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:13px; font-weight:800; color:${MUTE};">${t3("Departman denetimi", "Department audits", "تدقيق الأقسام")} · ${dept.n}</span><span style="font-size:22px; font-weight:900; color:${tone(dept.avg)};">${avgTxt(dept)}</span></div>
@@ -89284,7 +89336,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 00:57";
+const EMS_BUILD = "2026-12-03 01:09";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
