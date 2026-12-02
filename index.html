@@ -10955,6 +10955,11 @@ const BI_STATIC_TEXT = {
     en: "Search by name or email…",
     ar: "دوّر بالاسم أو الإيميل…"
   },
+  "KKD / PPE": {
+    tr: "KKD",
+    en: "PPE",
+    ar: "مهمات الوقاية"
+  },
   "E-posta / Email": {
     tr: "E-posta",
     en: "Email",
@@ -11305,7 +11310,7 @@ function _alEnScore(t) {
   return m.filter(w => w.length >= 3).length + _alCount(_AL_EN_EXTRA, t);
 }
 function _alNeeds(t, lang) {
-  t = (t || "").trim();
+  t = (t || "").replace(/Kiğılı/g, "").trim(); // marka adı dil kararına girmez / brand name is ignored
   if (t.length < 2 || !/[A-Za-zÀ-ž؀-ۿ]/.test(t)) return false;
   if (/^[\w.+-]+@[\w.-]+$/.test(t) || /^https?:\/\//.test(t) || _AL_KEEP.test(t)) return false;
   // Boşluksuz ve rakam/nokta içeren ifadeler kod sayılır, çevrilmez (ör. EMS.İS.PRO.18.05) /
@@ -11351,7 +11356,7 @@ function _alSplitBi(t) {
   const letters = s => (s.match(/[A-Za-zÀ-ž؀-ۿ]/g) || []).length;
   if (letters(left) < 2 || letters(right) < 2) return null;
   if (_AL_AR.test(right) || _AL_AR.test(left)) return null;
-  if (_AL_TR.test(right) || _alCount(_AL_TR_WORDS, right) > 0) return null;
+  if (_AL_TR.test(right) || _alCount(_AL_TR_WORDS, right.replace(/\bnot\b/gi, "")) > 0) return null; // İngilizce "not" Türkçe "not" sayılmaz / English "not" is not the Turkish word
   if (/^[A-ZÇĞİÖŞÜ0-9.&]{1,5}$/.test(right.trim())) return null;
   const _trMorph = /(lar|ler|ları|leri|ması|mesi|nın|nin|sı|si|mı|mi|ım|im|ği|gi|di|dı|ti|tı|ndi|nde|nda|lik|lık|siz|sız|li|lı|[a-z]{3,}i)$/i;
   if (!(_AL_TR.test(left) || _alCount(_AL_TR_WORDS, left) > 0 || left.split(/\s+/).some(w => _trMorph.test(w)))) return null;
@@ -11404,12 +11409,52 @@ function _alPump() {
     });
   }
 }
+// Soruların hazır Arapçası (ekranda gösterilen) rapor PDF'lerinde de kullanılır; makine çevirisine bırakılmaz /
+// The questions' prepared Arabic (as shown on screen) is used in report PDFs too, instead of machine translation
+let _alArQMap = null, _alArQSay = -1;
+function _alArQ(t) {
+  if (typeof auditQuestions === "undefined" || typeof AR_Q_TEXT === "undefined") return null;
+  if (_alArQSay !== auditQuestions.length) {
+    _alArQSay = auditQuestions.length;
+    _alArQMap = new Map;
+    const duz = x => String(x || "").trim().replace(/\s+/g, " ");
+    auditQuestions.forEach(q => {
+      // Kısa başlıkların (kapsam) hazır Arapçası / prepared Arabic of the short titles (scope)
+      const arS = q && typeof AR_Q_SCOPE !== "undefined" && AR_Q_SCOPE[q.id];
+      if (arS) {
+        const tamS = duz(q.scope), biS = _alSplitBi(tamS);
+        _alArQMap.set(tamS, arS);
+        if (biS) {
+          _alArQMap.set(biS.en, arS);
+          const kisa = biS.en.replace(/^[A-Za-z0-9& ]{2,30} - /, "");
+          if (kisa !== biS.en) _alArQMap.set(kisa, String(arS).replace(/^[^-–]{2,40}[-–]\s*/, ""));
+        }
+      }
+      const ar = q && AR_Q_TEXT[q.id];
+      if (!ar) return;
+      const tam = duz(q.text), bi = _alSplitBi(tam);
+      _alArQMap.set(tam, ar);
+      if (bi) { _alArQMap.set(bi.en, ar); _alArQMap.set(bi.tr, ar); }
+    });
+  }
+  return _alArQMap.get(t) || null;
+}
 function _alResolve(raw, lang, onLate) {
   const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
   const t = raw.trim().replace(/\s+/g, " ");
   if (!t) return null;
   let e = typeof BI_STATIC_TEXT !== "undefined" ? BI_STATIC_TEXT[t] : null;
   if (e && e[lang]) return lead + e[lang] + trail;
+  if (lang === "ar") {
+    const a = _alArQ(t);
+    if (a) return lead + a + trail;
+  }
+  // "12. Soru metni" biçimi: numara ayrılıp metin sözlükte aranır / numbered rows: look the text up without its number
+  const no = /^(\d{1,3}\.\s+)(.{4,})$/.exec(t);
+  if (no) {
+    const ic = _alResolve(no[2], lang, onLate ? r => onLate(lead + no[1] + r.trim() + trail) : null);
+    return ic === null ? null : lead + no[1] + ic + trail;
+  }
   let base = t;
   const bi = _alSplitBi(t);
   if (bi) {
@@ -11455,6 +11500,7 @@ async function _alPrepare(root) {
     const orig = n.nodeValue;
     const v = _alResolve(orig, lang, null);
     if (v !== null && v !== orig) n.nodeValue = v;
+    if (lang === "ar" && v !== null && _AL_AR.test(v)) return; // hazır Arapça bulundu, makine çevirisi üstüne yazmasın / prepared Arabic found
     const t = (v !== null ? v : orig).trim().replace(/\s+/g, " ");
     const bi = _alSplitBi(orig.trim().replace(/\s+/g, " "));
     const base = bi ? bi.en : t;
@@ -28240,6 +28286,7 @@ async function _h2cRun(el, opts) {
   } catch (e) {
     console.warn("Hızlı rapor çizimi başarısız, standart yönteme dönülüyor / Fast render failed, falling back:", e);
     delete opts.captureWidth;
+    try { await _alPrepare(el); } catch (e2) {}
     return html2canvas(el, _h2cWithColorFix(opts));
   }
 }
@@ -69428,16 +69475,16 @@ async function exportReportPDF(opts) {
     }
   })));
   const catShort = {
-    csr: "CSR & Compliance",
-    hse: "İSG / HSE",
-    env: "Çevre & Kimyasal Yönetimi / Environmental & Chemical",
-    cd: "Sivil Savunma Denetimi / Civil Defence Audit",
-    organic: "Organik Denetimi / Organic Audit",
-    higg: "Higg FEM Denetimi / Higg FEM Audit",
-    oekotex: "OEKO-TEX Denetimi / OEKO-TEX Audit",
-    sedex: "Sedex Denetimi / Sedex Audit",
-    fama: "Disney FAMA Hazırlık / Disney FAMA Readiness",
-    hr: "İK Denetimi / HR Audit"
+    csr: t3("CSR ve Uyum", "CSR & Compliance", "المسؤولية الاجتماعية والامتثال"),
+    hse: t3("İSG", "HSE", "السلامة والصحة المهنية"),
+    env: t3("Çevre & Kimyasal Yönetimi", "Environmental & Chemical", "البيئة وإدارة الكيماويات"),
+    cd: t3("Sivil Savunma Denetimi", "Civil Defence Audit", "تدقيق الدفاع المدني"),
+    organic: t3("Organik Denetimi", "Organic Audit", "التدقيق العضوي"),
+    higg: t3("Higg FEM Denetimi", "Higg FEM Audit", "تدقيق Higg FEM"),
+    oekotex: t3("OEKO-TEX Denetimi", "OEKO-TEX Audit", "تدقيق OEKO-TEX"),
+    sedex: t3("Sedex Denetimi", "Sedex Audit", "تدقيق Sedex"),
+    fama: t3("Disney FAMA Hazırlık", "Disney FAMA Readiness", "جاهزية Disney FAMA"),
+    hr: t3("İK Denetimi", "HR Audit", "تدقيق الموارد البشرية")
   };
   const catColors = {
     csr: "var(--primary)",
@@ -69521,7 +69568,7 @@ async function exportReportPDF(opts) {
       open: open
     };
   });
-  const reportDate = (new Date).toLocaleDateString("tr-TR", {
+  const reportDate = (new Date).toLocaleDateString(_dLoc(), {
     day: "2-digit",
     month: "long",
     year: "numeric"
@@ -69650,7 +69697,7 @@ async function exportReportPDF(opts) {
       </div>
     </div>
   </div>`);
-  pages.push(pageShell("📈", "KPI Gösterge Panosu", "Key Performance Indicators — Temel Performans Göstergeleri", `\n    ${_pdfKpiBandStd(tQ, comp, minr, crit, overallPct, { margin: "0 0 22px", scale: .78 })}\n    <div style="display:flex; gap:24px; width:${PAGE_W - 128}px; flex:1; min-height:0;">\n      <div style="flex:1; background:${CARD}; border:1px solid ${BORDER}; border-radius:16px; box-shadow:0 6px 18px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px;">\n        <div style="font-size:18px; font-weight:800; margin-bottom:16px; color:${NAVY};">${t3("DURUM DAĞILIMI", "STATUS DISTRIBUTION", "توزيع الحالة")}</div>\n        ${donutSvg(STATUS_SEGS(comp, minr, crit), 290, fmtPct(overallPct), t3("UYUM", "COMPLIANCE", "الالتزام"), 30)}
+  pages.push(pageShell("📈", t3("KPI Gösterge Panosu", "KPI Dashboard", "لوحة مؤشرات الأداء"), t3("Temel Performans Göstergeleri", "Key Performance Indicators", "مؤشرات الأداء الرئيسية"), `\n    ${_pdfKpiBandStd(tQ, comp, minr, crit, overallPct, { margin: "0 0 22px", scale: .78 })}\n    <div style="display:flex; gap:24px; width:${PAGE_W - 128}px; flex:1; min-height:0;">\n      <div style="flex:1; background:${CARD}; border:1px solid ${BORDER}; border-radius:16px; box-shadow:0 6px 18px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px;">\n        <div style="font-size:18px; font-weight:800; margin-bottom:16px; color:${NAVY};">${t3("DURUM DAĞILIMI", "STATUS DISTRIBUTION", "توزيع الحالة")}</div>\n        ${donutSvg(STATUS_SEGS(comp, minr, crit), 290, fmtPct(overallPct), t3("UYUM", "COMPLIANCE", "الالتزام"), 30)}
         <div style="width:100%; max-width:420px; margin-top:22px;">${legendHtml(STATUS_SEGS(comp, minr, crit))}</div>\n      </div>\n      <div style="flex:1.4; background:${CARD}; border:1px solid ${BORDER}; border-radius:16px; box-shadow:0 6px 18px rgba(15,33,64,0.06); padding:26px 32px; display:flex; flex-direction:column; justify-content:center;">\n        <div style="font-size:18px; font-weight:800; margin-bottom:12px; color:${NAVY};">${t3("MODÜL BAZLI DAĞILIM", "MODULE BREAKDOWN", "التوزيع حسب الوحدة")}</div>\n        ${moduleStats.map(m => `\n          <div style="margin-bottom:8px;">\n            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">\n              <span>${m.label}</span><span style="color:${NAVY}; font-weight:900;">${fmtPct(m.pct)}</span>\n            </div>\n            ${statusBar(m.comp, m.min, m.crit, 12)}\n          </div>`).join("")}\n      </div>\n    </div>\n  `));
   {
     const CERT_PAGE_H = 586;
@@ -69669,24 +69716,24 @@ async function exportReportPDF(opts) {
     };
     const colsFor = n => n <= 8 ? 1 : n <= 24 ? 2 : n <= 45 ? 3 : 4;
     if (certListAll.length <= CERT_MAX_PER_PAGE) {
-      pages.push(pageShell("🏅", "Sertifika Portalı", "Certificate Portal", `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(certListAll, CERT_LIST_AVAIL_H, colsFor(certListAll.length))}\n          </div>\n        </div>\n      `));
+      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "", `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(certListAll, CERT_LIST_AVAIL_H, colsFor(certListAll.length))}\n          </div>\n        </div>\n      `));
     } else {
       const firstChunkSize = Math.min(certListAll.length, 24);
       const firstChunk = certListAll.slice(0, firstChunkSize);
       const rest = certListAll.slice(firstChunkSize);
-      pages.push(pageShell("🏅", "Sertifika Portalı", "Certificate Portal — 1/" + (1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE)), `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(firstChunk, CERT_LIST_AVAIL_H, colsFor(firstChunk.length))}\n          </div>\n        </div>\n      `));
+      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "1/" + (1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE)), `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(firstChunk, CERT_LIST_AVAIL_H, colsFor(firstChunk.length))}\n          </div>\n        </div>\n      `));
       let pageNo = 2;
       const totalPages = 1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE);
       for (let i = 0; i < rest.length; i += CERT_MAX_PER_PAGE) {
         const chunk = rest.slice(i, i + CERT_MAX_PER_PAGE);
         const fullW = PAGE_W - 128;
         const fullAvailH = CERT_PAGE_H - 68 - 47;
-        pages.push(pageShell("🏅", "Sertifika Portalı (Devamı)", "Certificate Portal (Continued) — " + pageNo + "/" + totalPages, `\n          <div style="width:${fullW}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">${t3("SERTİFİKA LİSTESİ (DEVAMI)", "CERTIFICATE LIST (CONTINUED)", "قائمة الشهادات (تابع)")}</div>\n            ${certListPanelHtml(chunk, fullAvailH, colsFor(chunk.length) + 1)}\n          </div>\n        `));
+        pages.push(pageShell("🏅", t3("Sertifika Portalı (Devamı)", "Certificate Portal (Continued)", "بوابة الشهادات (تابع)"), pageNo + "/" + totalPages, `\n          <div style="width:${fullW}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">${t3("SERTİFİKA LİSTESİ (DEVAMI)", "CERTIFICATE LIST (CONTINUED)", "قائمة الشهادات (تابع)")}</div>\n            ${certListPanelHtml(chunk, fullAvailH, colsFor(chunk.length) + 1)}\n          </div>\n        `));
         pageNo++;
       }
     }
   }
-  pages.push(pageShell("🏭", "Departmanlar", "Production Departments — CSR modülünden bağımsız ayrı puanlama / Independent scoring, separate from the CSR module", `\n    <div style="display:flex; gap:22px; width:${PAGE_W - 128}px; height:586px;">\n      ${PRODUCTION_MAIN_DEPARTMENTS.map(md => {
+  pages.push(pageShell("🏭", t3("Departmanlar", "Departments", "الأقسام"), t3("Üretim departmanları — CSR modülünden bağımsız ayrı puanlama", "Production departments — scored separately from the CSR module", "أقسام الإنتاج — تقييم منفصل عن وحدة المسؤولية الاجتماعية"), `\n    <div style="display:flex; gap:22px; width:${PAGE_W - 128}px; height:586px;">\n      ${PRODUCTION_MAIN_DEPARTMENTS.map(md => {
     const items = productionChecklist.filter(x => {
       const sd = PRODUCTION_DEPARTMENTS.find(d => d.key === x.dept);
       return sd && sd.main === md.key;
@@ -69741,7 +69788,7 @@ async function exportReportPDF(opts) {
     const reportRows = Math.max(1, Math.ceil(reportCatCount / reportCols));
     const reportGridAreaW = PAGE_W - 128;
     const reportGridAreaH = 586;
-    pages.push(pageShell("📊", "TOPLAM ÜRETİM MİKTARLARI", "TOTAL PRODUCTION QUANTITIES — Textreem · " + t3("Tüm Zamanlar", "All Time", "كل الأوقات") + ": " + prodFormatDateDisplay(_prodMinDateStr) + " – " + prodFormatDateDisplay(_prodMaxDateStr), `\n      <div style="width:${reportGridAreaW}px; height:${reportGridAreaH}px; display:grid; grid-template-columns:repeat(${reportCols}, 1fr); grid-template-rows:repeat(${reportRows}, 1fr); gap:18px; box-sizing:border-box; overflow:hidden;">\n        ${reportCardsHtml}\n      </div>\n    `));
+    pages.push(pageShell("📊", t3("TOPLAM ÜRETİM MİKTARLARI", "TOTAL PRODUCTION QUANTITIES", "إجمالي كميات الإنتاج"), "Textreem · " + t3("Tüm Zamanlar", "All Time", "كل الأوقات") + ": " + prodFormatDateDisplay(_prodMinDateStr) + " – " + prodFormatDateDisplay(_prodMaxDateStr), `\n      <div style="width:${reportGridAreaW}px; height:${reportGridAreaH}px; display:grid; grid-template-columns:repeat(${reportCols}, 1fr); grid-template-rows:repeat(${reportRows}, 1fr); gap:18px; box-sizing:border-box; overflow:hidden;">\n        ${reportCardsHtml}\n      </div>\n    `));
     {
       const w = _wipEff(WIP_SNAPSHOT);
       const hasPackShipData = w.pack > 0 || w.ship > 0;
@@ -69795,7 +69842,7 @@ async function exportReportPDF(opts) {
       const wipEx = _wipExits(), wipExApplied = _wipApplyExits(wipStages, wipEx);
       const totalWip = _computeWipTotalFromStages(wipStages);
       const hasAnomaly = wipStages.some(s => s.from - s.to < 0);
-      pages.push(pageShell("🔄", "Süreçteki Miktar (WIP)", "Work In Progress — Henüz Sevk Edilmemiş Üretim / Production Not Yet Shipped", `\n        <div style="display:flex; flex-direction:column; width:${PAGE_W - 128}px; height:586px; gap:14px;">\n        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; background:#fff; border:1.5px solid ${BORDER}; border-inline-start:5px solid #1A3660; border-radius:18px; padding:20px 26px; box-shadow:0 8px 20px rgba(20,25,40,0.08);">\n          <div style="flex:1; min-width:180px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE}; text-transform:uppercase;">${t3("Toplam Kesim", "Total Cut", "إجمالي القص")}</div>\n            <div style="font-size:34px; font-weight:900; color:${INK};">${w.cut.toLocaleString("tr-TR")}</div>\n          </div>\n          <div style="font-size:26px; color:#1A3660; font-weight:900;">${hasAnomaly ? "·" : "−"}</div>\n          <div style="flex:1; min-width:180px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE}; text-transform:uppercase;">${hasPackShipData ? t3("Toplam Sevkiyat", "Total Shipped", "إجمالي الشحن") : t3("Kalite Kontrolden Geçen", "Passed Quality Control", "عدّى مراقبة الجودة")}</div>\n            <div style="font-size:34px; font-weight:900; color:${INK};">${(hasPackShipData ? w.ship : w.qc).toLocaleString("tr-TR")}</div>\n          </div>\n          <div style="font-size:26px; color:#1A3660; font-weight:900;">→</div>\n          <div style="flex:1.5; min-width:220px;">\n            <div style="font-size:13px; font-weight:800; color:#1A3660; text-transform:uppercase;">${t3("Süreçte Bekleyen (WIP)", "Currently In Progress (WIP)", "شغّال دلوقتي")}${hasAnomaly ? " (" + t3("aşamaların toplamı", "sum of stages", "مجموع المراحل") + ")" : ""}</div>\n            <div style="font-size:40px; font-weight:900; color:#1A3660;">${totalWip.toLocaleString("tr-TR")} <span style="font-size:15px; font-weight:700; color:${MUTE};">${t3("adet", "pcs", "قطعة")}</span></div><div style="font-size:12px; font-weight:700; color:${MUTE}; margin-top:4px;">${hasPackShipData ? w.cut.toLocaleString("tr-TR") + " − " + w.ship.toLocaleString("tr-TR") + " − " + wipExApplied.hot.toLocaleString("tr-TR") + " (" + t3("2. Kalite", "2nd quality", "الدرجة التانية") + ") − " + wipExApplied.waste.toLocaleString("tr-TR") + " (" + t3("Kayıp", "Wastage", "الفاقد") + ")" : ""}</div>\n          </div>\n        </div>\n        ${hasAnomaly ? `<div style="display:flex; align-items:flex-start; gap:10px; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:12px 16px; font-size:12px; color:#92400E; line-height:1.5;"><span style="font-size:16px;">⚠️</span><span>${t3("Kaynak üretim dosyasında bir aşamanın miktarı bir önceki aşamadan DAHA YÜKSEK çıkıyor (veri tutarsızlığı). Bu yüzden üstteki basit çıkarma ile WIP toplamı birebir aynı olmayabilir; WIP toplamı aşama aşama dağılımın kendi toplamından hesaplanır.", "In the source file, one stage’s quantity comes out HIGHER than the previous stage (a data inconsistency). The simple subtraction above may not exactly equal the WIP total; the WIP total is computed from the stage-by-stage breakdown’s own sum.", "في الملف الأصلي، كمية إحدى المراحل ظاهرة أعلى من المرحلة اللي قبلها.")}</span></div>` : !hasPackShipData ? `<div style="display:flex; align-items:flex-start; gap:10px; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:12px 16px; font-size:12px; color:#92400E; line-height:1.5;"><span style="font-size:16px;">ℹ️</span><span>${t3("Yüklü üretim dosyasında Paketleme ve Sevkiyat süreçlerine ait veri bulunmuyor, bu yüzden zincir Kalite Kontrol aşamasında durduruluyor.", "The loaded production file has no data for the Packing and Shipping processes, so the chain stops at the Quality Control stage.", "ملف الإنتاج اللي اتحمّل مفيهوش بيانات للتعبئة والشحن، عشان كده السلسلة بتقف عند مرحلة مراقبة الجودة.")}</span></div>` : ""}\n        <div style="font-size:14px; font-weight:800; color:${INK}; text-transform:uppercase; letter-spacing:.03em;">${t3("AŞAMA AŞAMA DAĞILIM", "STAGE-BY-STAGE BREAKDOWN", "التوزيع حسب المرحلة")}</div>\n        <div style="flex:1; min-height:0; overflow:hidden;">\n          ${_wipDonutChartHtml(wipStages, totalWip, {
+      pages.push(pageShell("🔄", t3("Süreçteki Miktar (WIP)", "Work In Progress (WIP)", "الإنتاج قيد التنفيذ (WIP)"), t3("Henüz sevk edilmemiş üretim", "Production not yet shipped", "إنتاج لم يُشحن بعد"), `\n        <div style="display:flex; flex-direction:column; width:${PAGE_W - 128}px; height:586px; gap:14px;">\n        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; background:#fff; border:1.5px solid ${BORDER}; border-inline-start:5px solid #1A3660; border-radius:18px; padding:20px 26px; box-shadow:0 8px 20px rgba(20,25,40,0.08);">\n          <div style="flex:1; min-width:180px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE}; text-transform:uppercase;">${t3("Toplam Kesim", "Total Cut", "إجمالي القص")}</div>\n            <div style="font-size:34px; font-weight:900; color:${INK};">${w.cut.toLocaleString("tr-TR")}</div>\n          </div>\n          <div style="font-size:26px; color:#1A3660; font-weight:900;">${hasAnomaly ? "·" : "−"}</div>\n          <div style="flex:1; min-width:180px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE}; text-transform:uppercase;">${hasPackShipData ? t3("Toplam Sevkiyat", "Total Shipped", "إجمالي الشحن") : t3("Kalite Kontrolden Geçen", "Passed Quality Control", "عدّى مراقبة الجودة")}</div>\n            <div style="font-size:34px; font-weight:900; color:${INK};">${(hasPackShipData ? w.ship : w.qc).toLocaleString("tr-TR")}</div>\n          </div>\n          <div style="font-size:26px; color:#1A3660; font-weight:900;">→</div>\n          <div style="flex:1.5; min-width:220px;">\n            <div style="font-size:13px; font-weight:800; color:#1A3660; text-transform:uppercase;">${t3("Süreçte Bekleyen (WIP)", "Currently In Progress (WIP)", "شغّال دلوقتي")}${hasAnomaly ? " (" + t3("aşamaların toplamı", "sum of stages", "مجموع المراحل") + ")" : ""}</div>\n            <div style="font-size:40px; font-weight:900; color:#1A3660;">${totalWip.toLocaleString("tr-TR")} <span style="font-size:15px; font-weight:700; color:${MUTE};">${t3("adet", "pcs", "قطعة")}</span></div><div style="font-size:12px; font-weight:700; color:${MUTE}; margin-top:4px;">${hasPackShipData ? w.cut.toLocaleString("tr-TR") + " − " + w.ship.toLocaleString("tr-TR") + " − " + wipExApplied.hot.toLocaleString("tr-TR") + " (" + t3("2. Kalite", "2nd quality", "الدرجة التانية") + ") − " + wipExApplied.waste.toLocaleString("tr-TR") + " (" + t3("Kayıp", "Wastage", "الفاقد") + ")" : ""}</div>\n          </div>\n        </div>\n        ${hasAnomaly ? `<div style="display:flex; align-items:flex-start; gap:10px; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:12px 16px; font-size:12px; color:#92400E; line-height:1.5;"><span style="font-size:16px;">⚠️</span><span>${t3("Kaynak üretim dosyasında bir aşamanın miktarı bir önceki aşamadan DAHA YÜKSEK çıkıyor (veri tutarsızlığı). Bu yüzden üstteki basit çıkarma ile WIP toplamı birebir aynı olmayabilir; WIP toplamı aşama aşama dağılımın kendi toplamından hesaplanır.", "In the source file, one stage’s quantity comes out HIGHER than the previous stage (a data inconsistency). The simple subtraction above may not exactly equal the WIP total; the WIP total is computed from the stage-by-stage breakdown’s own sum.", "في الملف الأصلي، كمية إحدى المراحل ظاهرة أعلى من المرحلة اللي قبلها.")}</span></div>` : !hasPackShipData ? `<div style="display:flex; align-items:flex-start; gap:10px; background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:12px 16px; font-size:12px; color:#92400E; line-height:1.5;"><span style="font-size:16px;">ℹ️</span><span>${t3("Yüklü üretim dosyasında Paketleme ve Sevkiyat süreçlerine ait veri bulunmuyor, bu yüzden zincir Kalite Kontrol aşamasında durduruluyor.", "The loaded production file has no data for the Packing and Shipping processes, so the chain stops at the Quality Control stage.", "ملف الإنتاج اللي اتحمّل مفيهوش بيانات للتعبئة والشحن، عشان كده السلسلة بتقف عند مرحلة مراقبة الجودة.")}</span></div>` : ""}\n        <div style="font-size:14px; font-weight:800; color:${INK}; text-transform:uppercase; letter-spacing:.03em;">${t3("AŞAMA AŞAMA DAĞILIM", "STAGE-BY-STAGE BREAKDOWN", "التوزيع حسب المرحلة")}</div>\n        <div style="flex:1; min-height:0; overflow:hidden;">\n          ${_wipDonutChartHtml(wipStages, totalWip, {
         cardBg: CARD,
         cardBorder: BORDER,
         textColor: INK,
@@ -69808,7 +69855,7 @@ async function exportReportPDF(opts) {
       })}\n        </div>\n        <div style="font-size:14px; font-weight:800; color:${INK}; text-transform:uppercase; letter-spacing:.03em;">${t3("SÜSLEME İŞLEMLERİ (BİLGİ AMAÇLI)", "DECORATION PROCESSES (INFORMATIONAL)", "عمليات التزيين (للعلم)")}</div>\n        <div style="display:flex; gap:18px;">\n          <div style="flex:1; background:${CARD}; border:1.5px solid ${BORDER}; border-radius:14px; padding:16px 20px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE};">🖨️ ${t3("Baskıda Tamamlanan", "Completed in Printing", "خلص في الطباعة")}</div>\n            <div style="font-size:26px; font-weight:900; color:#7C3AED;">${w.print.toLocaleString("tr-TR")}</div>\n          </div>\n          <div style="flex:1; background:${CARD}; border:1.5px solid ${BORDER}; border-radius:14px; padding:16px 20px;">\n            <div style="font-size:13px; font-weight:800; color:${MUTE};">🪡 ${t3("Nakışta Tamamlanan", "Completed in Embroidery", "خلص في التطريز")}</div>\n            <div style="font-size:26px; font-weight:900; color:#F472B6;">${w.embroider.toLocaleString("tr-TR")}</div>\n          </div>\n        </div>\n        </div>\n      `));
     }
   } else {
-    pages.push(pageShell("🏭", "Üretim Özeti", "Production Summary — Textreem", `\n      <div style="flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:${MUTE};">\n        <div style="font-size:64px;">📄</div>\n        <div style="font-size:18px; font-weight:800; color:${INK};">${t3("Bu oturumda henüz bir Textreem dosyası bağlanmadı.", "No Textreem file has been connected in this session yet.", "ملف Textreem لسه ما اتربطش في الجلسة دي.")}</div>\n        <div style="font-size:14px; max-width:900px; text-align:center;">${t3('Üretim verisini bu rapora dahil etmek için önce sol menüden "Üretim Raporları" ekranını açıp Excel/CSV dosyasını bağlayın, ardından bu raporu tekrar oluşturun.', 'To include production data in this report, first open "Production Reports" from the sidebar and connect the Excel/CSV file, then regenerate this report.', 'علشان تضيف بيانات الإنتاج في التقرير ده، افتح الأول "تقارير الإنتاج" من القائمة الجانبية واربط ملف Excel/CSV، وبعد كده اعمل التقرير تاني.')}</div>\n      </div>\n    `));
+    pages.push(pageShell("🏭", t3("Üretim Özeti", "Production Summary", "ملخص الإنتاج"), "Textreem", `\n      <div style="flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:${MUTE};">\n        <div style="font-size:64px;">📄</div>\n        <div style="font-size:18px; font-weight:800; color:${INK};">${t3("Bu oturumda henüz bir Textreem dosyası bağlanmadı.", "No Textreem file has been connected in this session yet.", "ملف Textreem لسه ما اتربطش في الجلسة دي.")}</div>\n        <div style="font-size:14px; max-width:900px; text-align:center;">${t3('Üretim verisini bu rapora dahil etmek için önce sol menüden "Üretim Raporları" ekranını açıp Excel/CSV dosyasını bağlayın, ardından bu raporu tekrar oluşturun.', 'To include production data in this report, first open "Production Reports" from the sidebar and connect the Excel/CSV file, then regenerate this report.', 'علشان تضيف بيانات الإنتاج في التقرير ده، افتح الأول "تقارير الإنتاج" من القائمة الجانبية واربط ملف Excel/CSV، وبعد كده اعمل التقرير تاني.')}</div>\n      </div>\n    `));
   }
   if (typeof chemicalMaterials !== "undefined" && chemicalMaterials.length > 0 && typeof _chemicalDeptStats === "function") {
     [ "printing", "dyehouse", "general" ].forEach(dk => {
@@ -69820,7 +69867,7 @@ async function exportReportPDF(opts) {
       const top = st.perMaterial.slice().sort((a, b) => b.closingBalance - a.closingBalance).slice(0, 6);
       const mx = Math.max(1, ...top.map(x => x.closingBalance));
       const cols = [ NAVY, RED, GOLD, "#2563EB", "#EA580C", "#0891B2" ];
-      const kc = (val, label, color) => kpiCard(val, String(label).toLocaleUpperCase("tr-TR"), color);
+      const kc = (val, label, color) => kpiCard(val, String(label).toLocaleUpperCase(_dLoc()), color);
       pages.push(pageShell("🧪", dLbl + " " + t3("Kimyasal Tüketim Raporu", "Chemical Consumption Report", "تقرير استهلاك المواد الكيميائية"), t3("Depo Stok ve Tüketim Özeti", "Warehouse Stock and Consumption Summary", "ملخص المخزون والاستهلاك"), `\n        <div style="display:flex; flex-direction:column; width:${PAGE_W - 128}px; flex:1;">\n          <div style="display:flex; gap:24px; margin-bottom:30px;">\n            ${kc(st.matCount, t3("Toplam Malzeme", "Total Materials", "إجمالي المواد"), NAVY)}\n            ${kc(fmtNum(Math.round(tRec)) + " kg", t3("Toplam Gelen", "Total Received", "إجمالي الوارد"), "#2563EB")}\n            ${kc(fmtNum(Math.round(tUse)) + " kg", t3("Toplam Kullanılan", "Total Used", "إجمالي المستخدم"), "#EA580C")}\n            ${kc(fmtNum(Math.round(st.totalStock)) + " kg", t3("Güncel Stok", "Current Stock", "المخزون الحالي"), GOLD)}\n          </div>\n          ${top.length ? `<div style="font-size:15px; font-weight:800; color:${NAVY}; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:16px;">📦 ${t3("En Yüksek Stoklu 6 Malzeme", "Top 6 Materials by Stock", "أعلى 6 مواد في المخزون")}</div>\n          <div style="display:flex; flex-direction:column; gap:14px;">\n            ${top.map((x, i) => `<div style="display:flex; align-items:center; gap:16px;">\n              <div style="width:280px; flex-shrink:0; font-size:14px; font-weight:700; color:${INK}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(x.material.name)}</div>\n              <div style="flex:1; background:${CARD}; border-radius:8px; height:26px; overflow:hidden;"><div style="height:100%; width:${Math.max(4, Math.round(x.closingBalance / mx * 100))}%; background:${cols[i % cols.length]}; border-radius:8px;"></div></div>\n              <div style="width:110px; flex-shrink:0; text-align:end; font-size:15px; font-weight:900; color:${NAVY};">${fmtNum(Math.round(x.closingBalance))} ${escHtml(x.material.unit)}</div>\n            </div>`).join("")}\n          </div>` : ""}\n        </div>\n      `));
       const _mS = _chemMonthlySeries(dk).slice(-6);
       if (_mS.length) pages.push(pageShell("📆", dLbl + " " + t3("Aylık Giriş · Kullanım · Stok", "Monthly Received · Consumed · Stock", "الوارد · المستخدم · المخزون شهريًا"), _chemPeriodLabel(_mS[0].period) + " → " + _chemPeriodLabel(_mS[_mS.length - 1].period), `<div style="display:flex; flex-direction:column; gap:22px; width:${PAGE_W - 128}px;">${_chemMonthlyBarsHtml(_mS, 200)}${_chemMonthlyTableHtml(_mS, true)}</div>`));
@@ -69877,7 +69924,7 @@ async function exportReportPDF(opts) {
   const dailyAuditTotalNok = dailyAuditAudited.reduce((s, x) => s + (x.latest.nokCount || 0), 0);
   if (dailyAuditTotalRecords > 0) {
     _dailyAuditPageIdx = pages.length;
-    pages.push(pageShell("📅", "Günlük İç Denetim Özeti", "Daily Internal Audit Summary — Diğer modüllerden bağımsız ayrı puanlama / Independent scoring, separate from other modules", `\n      <div style="display:flex; gap:28px; width:${PAGE_W - 128}px; height:586px;">\n        <div style="flex:1; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:26px;">\n          ${ringSvg(dailyAuditOverallPct, 400, "#2D5A9A", INK, NAVY)}\n          <div style="font-size:19px; font-weight:700; color:${MUTE};">${dailyAuditAudited.length} / ${DAILY_AUDIT_DEPARTMENTS.length} BÖLÜM DENETLENDİ / DEPARTMENTS AUDITED</div>\n          <div style="display:flex; gap:30px; font-size:18px; font-weight:700;">\n            <div style="color:${MUTE};">📊 ${dailyAuditTotalRecords} TOPLAM DENETİM / TOTAL AUDITS</div>\n            <div style="color:${dailyAuditTotalNok > 0 ? BAD : OK};">⚠️ ${dailyAuditTotalNok} UYGUNSUZLUK / NON-CONFORMITIES</div>\n          </div>\n        </div>\n        <div style="flex:1.3; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px; display:flex; flex-direction:column; overflow:hidden;">\n          <div style="font-size:23px; font-weight:800; margin-bottom:24px;">${t3("BÖLÜM BAZLI EN SON SONUÇ", "MOST RECENT RESULT BY DEPARTMENT", "آخر نتيجة حسب القسم")}</div>\n          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:18px;">\n            ${dailyAuditLatestByDept.map(({d: d, latest: latest, count: count}) => {
+    pages.push(pageShell("📅", t3("Günlük İç Denetim Özeti", "Daily Internal Audit Summary", "ملخص التدقيق الداخلي اليومي"), t3("Diğer modüllerden bağımsız ayrı puanlama", "Scored separately from other modules", "تقييم منفصل عن باقي الوحدات"), `\n      <div style="display:flex; gap:28px; width:${PAGE_W - 128}px; height:586px;">\n        <div style="flex:1; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:26px;">\n          ${ringSvg(dailyAuditOverallPct, 400, "#2D5A9A", INK, NAVY)}\n          <div style="font-size:19px; font-weight:700; color:${MUTE};">${dailyAuditAudited.length} / ${DAILY_AUDIT_DEPARTMENTS.length} BÖLÜM DENETLENDİ / DEPARTMENTS AUDITED</div>\n          <div style="display:flex; gap:30px; font-size:18px; font-weight:700;">\n            <div style="color:${MUTE};">📊 ${dailyAuditTotalRecords} TOPLAM DENETİM / TOTAL AUDITS</div>\n            <div style="color:${dailyAuditTotalNok > 0 ? BAD : OK};">⚠️ ${dailyAuditTotalNok} UYGUNSUZLUK / NON-CONFORMITIES</div>\n          </div>\n        </div>\n        <div style="flex:1.3; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px; display:flex; flex-direction:column; overflow:hidden;">\n          <div style="font-size:23px; font-weight:800; margin-bottom:24px;">${t3("BÖLÜM BAZLI EN SON SONUÇ", "MOST RECENT RESULT BY DEPARTMENT", "آخر نتيجة حسب القسم")}</div>\n          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:18px;">\n            ${dailyAuditLatestByDept.map(({d: d, latest: latest, count: count}) => {
       const p = latest ? latest.score : 0;
       return `<div style="display:flex; align-items:center; gap:18px;">\n                <div style="width:250px; font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.icon} ${dailyAuditDeptLabel(d)}</div>\n                <div style="flex:1; height:22px; background:#E5E8ED; border-radius:99px; overflow:hidden;">\n                  <div style="width:${p}%; height:100%; background:${d.c1};"></div>\n                </div>\n                <div style="width:80px; text-align:end; font-size:19px; font-weight:800; color:${latest ? d.c1 : MUTE};">${latest ? fmtPct(p) : "—"}</div>\n                <div style="width:100px; text-align:end; font-size:15px; color:${MUTE};">${count}x</div>\n              </div>`;
     }).join("")}\n          </div>\n        </div>\n      </div>\n    `));
@@ -73230,13 +73277,13 @@ async function downloadChemicalDeptReportPDF() {
     const BG = "#FFFFFF", CARD = "#F8FAFC", BORDER = "#E5E8ED", NAVY = "#1A3660", RED = "#C1272D", GOLD = "#C8A44A", INK = "#0F172A", MUTE = "#64748B";
     const PAGE_W = 1600, PAGE_H = 900;
     const LOGO_SRC = EMS_REPORT_LOGO;
-    const reportDate = (new Date).toLocaleDateString("tr-TR", {
+    const reportDate = (new Date).toLocaleDateString(_dLoc(), {
       day: "2-digit",
       month: "long",
       year: "numeric"
     });
     function pageShell(icon, title, subtitle, bodyHtml) {
-      return `<div style="width:${PAGE_W}px; height:${PAGE_H}px; background:${BG}; font-family:'Plus Jakarta Sans',Arial,sans-serif; color:${INK}; box-sizing:border-box; display:flex; flex-direction:column;">\n        <div style="height:12px; background:linear-gradient(90deg, ${RED}, ${GOLD}, ${NAVY});"></div>\n        <div style="flex:1; padding:44px 64px; display:flex; flex-direction:column; min-height:0; position:relative; background:radial-gradient(ellipse 900px 500px at top right, rgba(200,164,74,0.05), transparent);">\n          ${_pdfHeadHtml({ logo: LOGO_SRC, size: "lg", title: `${_reportTitleFor(title)}`, icon: icon, subHtml: `${subtitle ? `<div style="font-size:16px; color:${MUTE}; margin-top:6px; font-weight:600;">${subtitle}</div>` : ""}`, margin: "0" })}\n          <div style="height:3px; background:linear-gradient(90deg, ${RED}, transparent); width:220px; margin:20px 0 0; border-radius:2px;"></div>\n          <div style="flex:1; margin-top:20px; display:flex; flex-direction:column; min-height:0;">${bodyHtml}</div>\n          <div style="display:flex; justify-content:space-between; font-size:13px; color:${MUTE}; border-top:1.5px solid ${BORDER}; padding-top:14px; margin-top:18px;">\n            <span>NSCS — Kimyasal Depo Yönetimi / Chemical Warehouse Management · ${reportDate}</span>\n            <span>${deptLabel} ${t3("Tüketim Raporu", "Consumption Report", "تقرير الاستهلاك")}</span>\n          </div>\n        </div>\n      </div>`;
+      return `<div style="width:${PAGE_W}px; height:${PAGE_H}px; background:${BG}; font-family:'Plus Jakarta Sans',Arial,sans-serif; color:${INK}; box-sizing:border-box; display:flex; flex-direction:column;">\n        <div style="height:12px; background:linear-gradient(90deg, ${RED}, ${GOLD}, ${NAVY});"></div>\n        <div style="flex:1; padding:44px 64px; display:flex; flex-direction:column; min-height:0; position:relative; background:radial-gradient(ellipse 900px 500px at top right, rgba(200,164,74,0.05), transparent);">\n          ${_pdfHeadHtml({ logo: LOGO_SRC, size: "lg", title: `${_reportTitleFor(title)}`, icon: icon, subHtml: `${subtitle ? `<div style="font-size:16px; color:${MUTE}; margin-top:6px; font-weight:600;">${subtitle}</div>` : ""}`, margin: "0" })}\n          <div style="height:3px; background:linear-gradient(90deg, ${RED}, transparent); width:220px; margin:20px 0 0; border-radius:2px;"></div>\n          <div style="flex:1; margin-top:20px; display:flex; flex-direction:column; min-height:0;">${bodyHtml}</div>\n          <div style="display:flex; justify-content:space-between; font-size:13px; color:${MUTE}; border-top:1.5px solid ${BORDER}; padding-top:14px; margin-top:18px;">\n            <span>NSCS — ${t3("Kimyasal Depo Yönetimi", "Chemical Warehouse Management", "إدارة مستودع المواد الكيميائية")} · ${reportDate}</span>\n            <span>${deptLabel} ${t3("Tüketim Raporu", "Consumption Report", "تقرير الاستهلاك")}</span>\n          </div>\n        </div>\n      </div>`;
     }
     function kpiCard(val, label, color) {
       return `<div style="flex:1; background:${CARD}; border:2px solid ${BORDER}; border-radius:16px; overflow:hidden; box-shadow:0 12px 28px rgba(20,15,55,0.08), 0 2px 8px rgba(20,15,55,0.05);">\n        <div style="height:8px; background:${color};"></div>\n        <div style="padding:22px 24px;">\n          <div style="font-size:42px; font-weight:900; color:${color}; line-height:1;">${val}</div>\n          <div style="font-size:15px; font-weight:700; color:${MUTE}; margin-top:10px;">${label}</div>\n        </div>\n      </div>`;
@@ -77413,7 +77460,7 @@ function exportProductionDailyPDF() {
     dateDisplay = t3("Hafta", "Week", "الأسبوع") + ": " + prodFormatDateShort(rangeStart) + " – " + prodFormatDateShort(rangeEnd);
   } else if (_prodViewPeriod === "month") {
     const d = prodStrToDate(_prodViewDateStr);
-    dateDisplay = d.toLocaleDateString("tr-TR", {
+    dateDisplay = d.toLocaleDateString(_dLoc(), {
       month: "long",
       year: "numeric"
     });
@@ -89237,7 +89284,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-02 22:42";
+const EMS_BUILD = "2026-12-03 00:48";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
