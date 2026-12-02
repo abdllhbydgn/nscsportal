@@ -597,6 +597,9 @@ body.qms-open { overflow: hidden; }
 .qms-ph .tt i { display: block; font-style: normal; font-size: 11px; color: #444; margin-top: 5px; }
 .qms-ph .k { background: #f2f2f2; font-weight: 700; width: 104px; white-space: nowrap; }
 .qms-ph .v { width: 142px; white-space: nowrap; }
+/* SOP tabloları telefonda yana taşmasın: satır kaydır, sabit sütun genişliğini bırak */
+.qms-sopdoc table:not(.qms-ph) td, .qms-sopdoc table:not(.qms-ph) th { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 !important; }
+@media (max-width: 560px) { .qms-sopdoc table:not(.qms-ph) { table-layout: auto; min-width: 0 !important; } .qms-sopdoc table:not(.qms-ph) th[width] { width: auto; } .qms-sopdoc table:not(.qms-ph) td, .qms-sopdoc table:not(.qms-ph) th { padding: 4px !important; font-size: 10.5px !important; } }
 @media (max-width: 560px) { .qms-ph { font-size: 10px; min-width: 0 !important; } .qms-ph td { padding: 3px 4px; min-width: 0 !important; max-width: none !important; } .qms-ph .lg { width: 56px; padding: 3px; } .qms-ph .lg img { width: 46px; } .qms-ph .tt { padding: 5px; } .qms-ph .tt b { font-size: 12px; overflow-wrap: anywhere; } .qms-ph .tt i { font-size: 9.5px; overflow-wrap: anywhere; } .qms-ph .k { width: 50px; white-space: normal; font-size: 9px; } .qms-ph .v { width: 62px; white-space: normal; overflow-wrap: anywhere; font-size: 9.5px; } }
 .qms-ff-body { scrollbar-width: auto; scrollbar-color: #8a94a6 #e6e9ef; }
 .qms-ff-body::-webkit-scrollbar { width: 13px; height: 13px; }
@@ -43924,6 +43927,32 @@ function _arDictLoad() {
     })
     .catch(() => { _arDictLoading = false; });
 }
+// Belge ve form adları seçili dilde gösterilir (prosedurler/belge_adlari.json: kod → [TR, EN, AR]). Ad hangi dilde kayıtlı olursa olsun sözlükten eşlenir. /
+// Document and form names follow the selected language (code → [TR, EN, AR]), whichever language the stored name is in.
+let _belgeAdlari = null, _belgeAdlariBusy = false;
+function _belgeAdlariLoad() {
+  if (_belgeAdlari || _belgeAdlariBusy || typeof fetch !== "function") return;
+  _belgeAdlariBusy = true;
+  fetch("prosedurler/belge_adlari.json?v=" + encodeURIComponent(typeof EMS_BUILD !== "undefined" ? EMS_BUILD : "1"))
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      _belgeAdlariBusy = false;
+      if (!d) return;
+      _belgeAdlari = d;
+      Object.keys(d).forEach(k => {
+        const a = d[k], v = { tr: a[0], en: a[1], ar: a[2] };
+        a.forEach(n => { if (n) _DYN_DICT[n] = v; });
+      });
+      try { setLanguage(currentLang); } catch (e) {}
+    })
+    .catch(() => { _belgeAdlariBusy = false; });
+}
+// "NSCS.ÜR.TL.05.02" / "EMS.ÜR.TL.05.02." → seçili dildeki ad; sözlükte yoksa verilen ad
+function _belgeAd(code, yedek) {
+  const a = _belgeAdlari && _belgeAdlari["NSCS." + String(code || "").replace(/^(EMS|NSCS)\./, "").replace(/\.$/, "")];
+  return a ? a[currentLang === "en" ? 1 : currentLang === "ar" ? 2 : 0] : yedek;
+}
+setTimeout(_belgeAdlariLoad, 0);
 function _dyn(text) {
   if (text === null || text === undefined) return text;
   const t = String(text).trim();
@@ -57658,7 +57687,8 @@ const _QMS_OK_KEY = "ems_qms_unlocked";
 
 function _qmsDept(key) { return QMS_ALL.find(d => d.key === key); }
 function _qmsName(o) { return currentLang === "en" ? o.en : currentLang === "ar" ? (o.ar || o.tr) : o.tr; }
-function _qmsTxt(tr, en) { return currentLang === "en" ? en : tr; }
+// Arapçada sözlükte / çeviride karşılığı gösterilir (eskiden Türkçe kalıyordu) / Arabic uses the dictionary or translation instead of showing Turkish
+function _qmsTxt(tr, en) { return currentLang === "en" ? en : currentLang === "ar" ? _dyn(tr) : tr; }
 function _qmsAdmin() { return currentUserRole === "admin"; }
 function _qmsVisitor() {
   try {
@@ -57899,6 +57929,7 @@ function _qmsRender() {
     return;
   }
   const st = _qmsState;
+  if (_qmsIdx && _qmsIdx.lang !== currentLang) { _qmsIdx = null; _qmsIdxLoad(); } // dil değişti: bölüm adları yeni dilde kurulsun
   let h = '<div id="qms-root" class="qms">';
   if (st.view === "dept" && _qmsDept(st.dept)) h += _qmsDeptHtml(_qmsDept(st.dept));
   else if (st.view === "dops") h += _qmsDopsHtml();
@@ -60026,6 +60057,9 @@ function _qmsTraceHtml() {
 }
 
 /* ---------- Doküman Dizini + Arama ---------- */
+// Doküman klasör başlıkları üç dilde (manifest klasör adları) / document folder headings in three languages
+const _KLASOR_ADI = [["Üretim & Üretim Planlama","Production & Production Planning","الإنتاج وتخطيط الإنتاج"],["Boyahane & Terbiye Süreçleri","Dyehouse & Finishing Processes","عمليات الصباغة والتجهيز"],["Satın Alma & Tedarikçi Yönetimi","Purchasing & Supplier Management","المشتريات وإدارة الموردين"],["Bakım & Teknik Hizmetler","Maintenance & Technical Services","الصيانة والخدمات الفنية"],["Depo, Lojistik & Sevkiyat","Warehouse, Logistics & Shipping","المخازن واللوجستيات والشحن"],["Laboratuvar & Test","Laboratory & Testing","المعمل والاختبارات"],["Ürün Güvenliği & İzlenebilirlik","Product Safety & Traceability","سلامة المنتج والتتبع"],["Yangın & Sivil Savunma","Fire & Civil Defence","الحريق والدفاع المدني"],["Yönetim Sistemi & Doküman Kontrol","Management System & Document Control","نظام الإدارة ومراقبة الوثائق"],["Eğitim & Yetkinlik","Training & Competence","التدريب والكفاءة"],["Müşteri Gereklilikleri (Davranış Kuralları & RSL)","Customer Requirements (Code of Conduct & RSL)","متطلبات العملاء (قواعد السلوك وRSL)"],["Geri Dönüştürülmüş Ürün Süreçleri (GRS/RCS)","Recycled Product Processes (GRS/RCS)","عمليات المنتجات المعاد تدويرها (GRS/RCS)"],["Bilgi Güvenliği & Kişisel Veri Koruma","Information Security & Personal Data Protection","أمن المعلومات وحماية البيانات الشخصية"],["Sürdürülebilirlik","Sustainability","الاستدامة"],["Yasal Dokümanlar","Legal Documents","الوثائق القانونية"],["Global Security Verification (GSV)","Global Security Verification (GSV)","التحقق الأمني العالمي (GSV)"],["Kalite","Quality","الجودة"],["Çevre Yönetimi","Environmental Management","الإدارة البيئية"],["Kimyasal Yönetimi","Chemical Management","إدارة الكيماويات"],["İş Sağlığı ve İş Güvenliği (İSG)","Occupational Health and Safety (OHS)","السلامة والصحة المهنية"],["İK Politikaları","HR Policies","سياسات الموارد البشرية"],["Organik Üretim Süreçleri","Organic Production Processes","عمليات الإنتاج العضوي"],["Kalite Süreçleri","Quality Processes","عمليات الجودة"],["Standart Operasyon Prosedürleri (SOP)","Standard Operating Procedures (SOP)","إجراءات التشغيل القياسية (SOP)"],["Ön Hazırlık ve Risk Analizi","Pre-Production and Risk Analysis","التجهيز المسبق وتحليل المخاطر"],["Aksesuar Kontrol Bölümü","Accessory Control Department","قسم مراقبة الإكسسوارات"],["Kumaş Kontrol Bölümü","Fabric Inspection Department","قسم فحص القماش"],["Kesimhane Bölümü","Cutting Department","قسم القص"],["Dikimhane Bölümü","Sewing Department","قسم الخياطة"],["Ütü Final Kontrol Bölümü","Pressing and Final Control Department","قسم الكي والفحص النهائي"],["Makine Bakım Bölümü","Machine Maintenance Department","قسم صيانة الماكينات"],["Boyahane Bölümü","Dyehouse Department","قسم الصباغة"],["İplik Bölümü","Spinning Department","قسم الغزل"],["Yıkama Bölümü (ERTELENDİ)","Washing Department (POSTPONED)","قسم الغسيل (مؤجل)"],["Satın Alma ve Tedarikçi","Purchasing and Suppliers","المشتريات والموردين"],["Depo ve Sevkiyat","Warehouse and Shipping","المخزن والشحن"],["Laboratuvar ve Kalibrasyon","Laboratory and Calibration","المعمل والمعايرة"],["Örme Dokuma Bölümü","Knitting and Weaving Department","قسم التريكو والنسيج"],["Eğitim ve Yetkinlik","Training and Competence","التدريب والكفاءة"],["Müşteri Şikâyeti","Customer Complaint","شكاوى العملاء"],["İç Denetim ve Yönetim Gözden Geçirme","Internal Audit and Management Review","التدقيق الداخلي ومراجعة الإدارة"],["Organik Üretim","Organic Production","الإنتاج العضوي"],["İnsan Kaynakları","Human Resources","الموارد البشرية"],["İdari İşler ve Güvenlik","Administrative Affairs and Security","الشؤون الإدارية والأمن"]];
+function _klasorAd(c) { const k = _KLASOR_ADI.find(x => x[0] === c); return k ? k[currentLang === "en" ? 1 : currentLang === "ar" ? 2 : 0] : c; }
 let _qmsIdx = null, _qmsIdxBusy = false;
 const _QMS_IDX_TYPES = [ [ "all", "Tümü", "All", "الكل" ], [ "PRO", "Prosedür", "Procedure", "إجراء" ], [ "TL", "Talimat", "Instruction", "تعليمات" ], [ "FRM", "Form", "Form", "نموذج" ], [ "SOP", "SOP", "SOP", "SOP" ], [ "POL", "Politika", "Policy", "سياسة" ] ];
 function _qmsIdxType(c) {
@@ -60048,17 +60082,18 @@ function _qmsIdxLoad() {
       const k = _qmsDocs(d);
       [ [ "prs", k.prs ], [ "tlm", k.tlm ], [ "frm", k.frm ] ].forEach(([ kk, arr ]) => arr.forEach(a => {
         const it = add({ code: a.code, name: _qmsTxt(a.tr, a.en), type: _qmsIdxType(a.code), cat: dn });
+        if (!it.diller && !it.official) it.diller = [ a.tr, a.en ];
         if (QMS_FRM_OLD[a.code]) it.alias = QMS_FRM_OLD[a.code];
         it.qms.push({ dept: d.key, dn: dn, tab: kk, step: a.steps[0] || 0 });
         const oc = kk === "prs" ? QMS_PRS_OFFICIAL[a.code] : kk === "tlm" ? QMS_TLM_OFFICIAL[a.code] : null;
         if (oc) { const o = items.get(oc); it.officialCode = oc; if (o && o.url) it.url = o.url; }
       }));
       const r = QMS_SOP_RICH[d.key];
-      if (r) { const it = add({ code: r.no, name: r.title, type: "SOP", cat: dn }); it.qms.push({ dept: d.key, dn: dn, tab: "sop", step: 0 }); }
+      if (r) { const it = add({ code: r.no, name: r.title, type: "SOP", cat: dn }); it.diller = [ r.title, (QMS_SOP_EN[d.key] || r).title, (QMS_SOP_AR[d.key] || r).title ]; it.qms.push({ dept: d.key, dn: dn, tab: "sop", step: 0 }); }
     });
     // "Bu belge nerede geçiyor": belgeler arasındaki atıflar (kod → atıf yapanlar)
     Object.keys(refs || {}).forEach(src => (refs[src] || []).forEach(t0 => { const t = QMS_FRM_NEW[t0] || t0; const it = items.get(t); if (it && it.cited.indexOf(src) < 0) it.cited.push(src); }));
-    _qmsIdx = { items: Array.from(items.values()).sort((a, b) => a.code.localeCompare(b.code, "tr", { numeric: true })), map: items, refs: refs || {} };
+    _qmsIdx = { lang: currentLang, items: Array.from(items.values()).sort((a, b) => a.code.localeCompare(b.code, "tr", { numeric: true })), map: items, refs: refs || {} };
     _qmsIdxBusy = false;
     _qmsBulkApproveMaybe();
     _qmsDemoTopUpMaybe(); _qmsDemoApproveMaybe();
@@ -60076,14 +60111,18 @@ function _qmsIdxDl(code) {
   const a = document.createElement("a"); a.href = _qmsIdxAbs(it.url); a.download = it.url.split("/").pop(); document.body.appendChild(a); a.click(); a.remove();
 }
 function _qmsIdxSearch(q) { _qmsGo({ view: "idx", q: q, tab: "all" }); }
+function _qmsIdxAd(it) {
+  const d = it.diller;
+  return _belgeAd(it.code, d ? currentLang === "en" ? d[1] : currentLang === "ar" ? d[2] || _dyn(d[0]) : d[0] : it.name);
+}
 function _qmsIdxRow(it) {
   const cls = it.type === "FRM" ? " f" : "";
   const typ = _QMS_IDX_TYPES.filter(x => x[0] === it.type)[0];
   const where = [];
   if (it.officialCode) where.push(t3("Resmî belge: ", "Official document: ", "المستند الرسمي: ") + it.officialCode);
-  if (it.official && !it.officialCode) where.push(t3("Resmî belge", "Official document", "مستند رسمي") + (it.cat ? " · " + it.cat : ""));
+  if (it.official && !it.officialCode) where.push(t3("Resmî belge", "Official document", "مستند رسمي") + (it.cat ? " · " + _klasorAd(it.cat) : ""));
   it.qms.forEach(q => where.push(q.dn + (it.type === "SOP" ? "" : " · " + t3("Adım ", "Step ", "الخطوة ") + (q.step + 1))));
-  let h = '<div class="qms-doc"><span class="qms-code' + cls + '">' + escHtml(it.code) + "</span>" + _qmsFileBadge(_qmsFileExt(it)) + '<span class="qms-doc-t" style="cursor:pointer" title="' + escHtml(t3("Türkçe önizleme", "Turkish preview", "معاينة بالتركي")) + '" onclick=\'_qmsIdxPreview("' + escHtml(it.code) + '")\'>' + escHtml(it.name) +
+  let h = '<div class="qms-doc"><span class="qms-code' + cls + '">' + escHtml(it.code) + "</span>" + _qmsFileBadge(_qmsFileExt(it)) + '<span class="qms-doc-t" style="cursor:pointer" title="' + escHtml(t3("Türkçe önizleme", "Turkish preview", "معاينة بالتركي")) + '" onclick=\'_qmsIdxPreview("' + escHtml(it.code) + '")\'>' + escHtml(_qmsIdxAd(it)) +
     "<br><small>" + escHtml((typ ? t3(typ[1], typ[2], typ[3]) + " · " : "") + where.join(" · ") + (it.alias ? " · " + t3("eski kod: ", "old code: ", "الكود القديم: ") + it.alias : "")) + "</small>";
   if (it.cited.length) h += "<br><small>" + escHtml(t3("Geçtiği belgeler: ", "Cited in: ", "مذكور في: ")) + it.cited.slice(0, 6).map(c => '<button type="button" class="qms-link" onclick=\'_qmsIdxSearch("' + escHtml(c) + '")\'>' + escHtml(c) + "</button>").join(" ") + (it.cited.length > 6 ? " +" + (it.cited.length - 6) : "") + "</small>";
   h += "</span>";
@@ -60137,10 +60176,10 @@ function _qmsPaperHead(titleTr, titleEn, code, date, rev, kind) {
   const e = escHtml;
   return '<table class="qms-ph"><tr><td class="lg" rowspan="4"><img src="' + (typeof EMS_REPORT_LOGO !== "undefined" ? EMS_REPORT_LOGO : "") + '" alt="NSCS"></td><td class="tt" rowspan="4">' +
     (kind ? '<span style="font-size:11px;color:#555;font-weight:700;">' + e(kind) + "</span>" : "") + "<b>" + e(titleTr) + "</b>" + (titleEn ? "<i>" + e(titleEn) + "</i>" : "") + "</td>" +
-    '<td class="k">Belge No</td><td class="v">' + e(code || "—") + "</td></tr>" +
-    '<tr><td class="k">Onay Tarihi</td><td class="v">' + e(date || "—") + "</td></tr>" +
-    '<tr><td class="k">Revizyon No</td><td class="v">' + e(rev || "R01") + "</td></tr>" +
-    '<tr><td class="k">Revizyon Tarihi</td><td class="v">—</td></tr></table>';
+    '<td class="k">' + e(t3("Belge No", "Document No", "رقم الوثيقة")) + '</td><td class="v">' + e(code || "—") + "</td></tr>" +
+    '<tr><td class="k">' + e(t3("Onay Tarihi", "Approval Date", "تاريخ الاعتماد")) + '</td><td class="v">' + e(date || "—") + "</td></tr>" +
+    '<tr><td class="k">' + e(t3("Revizyon No", "Revision No", "رقم المراجعة")) + '</td><td class="v">' + e(rev || "R01") + "</td></tr>" +
+    '<tr><td class="k">' + e(t3("Revizyon Tarihi", "Revision Date", "تاريخ المراجعة")) + '</td><td class="v">—</td></tr></table>';
 }
 // Türkçe resmî belge çevirileri (prosedurler_tr/): resmî EN+AR belgeye dokunulmaz; Türkçe kopya ayrı dosyadır /
 // Turkish translations of the official documents (prosedurler_tr/): the official EN+AR file is untouched; the Turkish copy is a separate file
@@ -60217,7 +60256,7 @@ function _qmsIdxHtml() {
   if (!String(st.q || "").trim()) h += _qmsIdxDashHtml(_qmsIdx.items);
   const refSet = mRef ? new Set((_qmsIdx.refs[mRef[1].trim()] || []).map(t => QMS_FRM_NEW[t] || t)) : null;
   const q = mRef ? "" : _qmsIdxNorm(st.q), toks = q ? q.split(" ") : [];
-  const hay = it => _qmsIdxNorm(it.code + " " + (it.alias || "") + " " + it.name + " " + it.cat + " " + it.qms.map(x => x.dn).join(" ") + " " + (it.officialCode || ""));
+  const hay = it => _qmsIdxNorm(it.code + " " + (it.alias || "") + " " + it.name + " " + (_belgeAdlari && _belgeAdlari["NSCS." + it.code.replace(/^(EMS|NSCS)\./, "")] || []).join(" ") + " " + _klasorAd(it.cat) + " " + it.cat + " " + it.qms.map(x => x.dn).join(" ") + " " + (it.officialCode || ""));
   const list = _qmsIdx.items.filter(it => (ty === "all" || it.type === ty) && (refSet ? refSet.has(it.code) : toks.every(t => hay(it).indexOf(t) >= 0)));
   h += '<div class="qms-panel"><div class="qms-tabs">' + _QMS_IDX_TYPES.map(x => '<button type="button" class="qms-tab' + (ty === x[0] ? " on" : "") + '" onclick=\'_qmsGo({view:"idx",tab:"' + x[0] + '"})\'>' + escHtml(t3(x[1], x[2], x[3])) + "</button>").join("") + "</div>" +
     '<div class="qms-note" style="margin:0 0 8px">' + escHtml(list.length + " " + t3("belge", "documents", "وثيقة") + (q ? " · “" + st.q + "”" : "") + (mRef ? " · " + t3("şu belgede geçenler: ", "referenced in: ", "المذكورة في: ") + mRef[1].trim() : "")) + "</div>";
@@ -60225,7 +60264,7 @@ function _qmsIdxHtml() {
   if (q) h += list.slice(0, 200).map(it => _qmsIdxRow(it)).join("") + (list.length > 200 ? '<div class="qms-note">' + escHtml(t3("İlk 200 sonuç gösteriliyor; aramayı daraltın.", "Showing the first 200 results; narrow the search.", "بيتعرض أول 200 نتيجة؛ ضيّق البحث.")) + "</div>" : "");
   else {
     const by = {}; list.forEach(it => { (by[it.cat || "—"] = by[it.cat || "—"] || []).push(it); });
-    Object.keys(by).sort((a, b) => a.localeCompare(b, "tr", { numeric: true })).forEach(c => { h += '<div class="qms-sublbl">' + escHtml(c) + " (" + by[c].length + ")</div>" + by[c].map(it => _qmsIdxRow(it)).join(""); });
+    Object.keys(by).sort((a, b) => a.localeCompare(b, "tr", { numeric: true })).forEach(c => { h += '<div class="qms-sublbl">' + escHtml(_klasorAd(c)) + " (" + by[c].length + ")</div>" + by[c].map(it => _qmsIdxRow(it)).join(""); });
   }
   return h + "</div>";
 }
@@ -64352,15 +64391,23 @@ function renderHomeSectionDashboards() {
   const wCert = t3("Sertifika", "Certs", "شهادة");
   const wQuestion = t3("Soru", "Questions", "سؤال");
   const _thisMonthStr = _localISODate().slice(0, 7);
-  const _thisMonthLabel = (new Date).toLocaleDateString(currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR", {
-    month: "long"
-  });
-  const _monthAuditRecs = dailyAuditRecords.filter(r => (r.date || "").slice(0, 7) === _thisMonthStr);
+  // Bu ay henüz kayıt yoksa kart boş kalmasın: kaydı olan en son ay gösterilir ve başlıkta ayın adı yazar
+  const _ayAdi = m => new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 1).toLocaleDateString(currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR", { month: "long" });
+  const _icAylar = dailyAuditRecords.map(r => (r.date || "").slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m) && m <= _thisMonthStr).sort();
+  const _icAy = _icAylar.length ? _icAylar[_icAylar.length - 1] : _thisMonthStr;
+  const _thisMonthLabel = _ayAdi(_icAy);
+  const _monthAuditRecs = dailyAuditRecords.filter(r => (r.date || "").slice(0, 7) === _icAy);
   const dailyAuditDeptsThisMonth = new Set(_monthAuditRecs.map(r => r.dept)).size;
   const dailyAuditPct = Math.round(dailyAuditDeptsThisMonth / DAILY_AUDIT_DEPARTMENTS.length * 100);
   const wDept = t3("Bölüm", "Depts", "قسم");
-  const deptComp = _deptSrcItems().filter(x => x.status === "compliant").length;
-  const deptTotal = productionChecklist.length;
+  let _depAy = _deptCurMonth(), _depItems = _deptItemsForMonth(_depAy);
+  const _depVar = (m, it) => it.some(x => x.status === "compliant" || x.status === "minor") || Object.keys(_deptLatestAuditByDept(m)).length > 0;
+  for (let m = _depAy, it = _depItems, i = 0; i < 12 && m >= DEPT_CHECKLIST_SNAPSHOT_START_MONTH; m = _deptMonthAdd(m, -1), it = null, i++) {
+    it = it || _deptItemsForMonth(m);
+    if (_depVar(m, it)) { _depAy = m; _depItems = it; break; }
+  }
+  const deptComp = _depItems.filter(x => x.status === "compliant").length;
+  const deptTotal = _depItems.length || productionChecklist.length;
   const deptPct = deptTotal > 0 ? Math.round(deptComp / deptTotal * 100) : 0;
   const wItem = t3("Madde", "Items", "بند");
   const sections = [ {
@@ -64380,7 +64427,7 @@ function renderHomeSectionDashboards() {
     onclick: "openDetailModal('category','cd')",
     count: `${compOf(cdQ)} / ${cdQ.length} ${wQuestion}`
   }, {
-    label: t3("İç Denetimler", "Internal Audits", "التدقيق الداخلي"),
+    label: t3("İç Denetimler", "Internal Audits", "التدقيق الداخلي") + (_icAy !== _thisMonthStr ? " · " + _ayAdi(_icAy) : ""),
     pct: dailyAuditPct,
     color: "#6C5CE7",
     dark: "#4F3BC4",
@@ -64388,7 +64435,7 @@ function renderHomeSectionDashboards() {
     onclick: "openDailyAuditHub()",
     count: `${dailyAuditDeptsThisMonth} / ${DAILY_AUDIT_DEPARTMENTS.length} ${wDept} ${t3(_thisMonthLabel + "'de tamamlandı", "completed in " + _thisMonthLabel, "اكتمل في " + _thisMonthLabel)}`
   }, {
-    label: t3("Departman Denetimleri", "Department Audits", "تدقيقات الأقسام"),
+    label: t3("Departman Denetimleri", "Department Audits", "تدقيقات الأقسام") + (_depAy !== _thisMonthStr ? " · " + _ayAdi(_depAy) : ""),
     pct: deptPct,
     color: "#E8C878",
     dark: "#B8923E",
@@ -83386,7 +83433,7 @@ body.hp-anim .hpx-c { animation: hpUp .7s both; }
     var grid = document.getElementById("ring-dashboard-grid"); if (!grid) return;
     var olds = Array.prototype.slice.call(grid.children).filter(function (c) { return c.classList.contains("ring-card"); });
     var items = olds.map(function (old) {
-      var t = old.querySelector(".donut3 text"), pct = t ? parseFloat(t.textContent) : NaN;
+      var t = old.querySelector(".donut3 text"), pct = t ? parseFloat(String(t.textContent).replace(/[%٪s]/g, "").replace(",", ".")) : NaN; // TR "%70", EN "70%"
       if (isNaN(pct)) { var m = (old.textContent || "").match(/(\d+(?:[.,]\d+)?)\s*%/); pct = m ? parseFloat(m[1].replace(",", ".")) : 0; }
       var bs = Array.prototype.map.call(old.querySelectorAll(".sec-legend .sl-row b"), function (e) { return parseFloat(e.textContent) || 0; }), cnt0 = "";
       if (bs.length >= 3) cnt0 = bs[0] + " / " + (bs[0] + bs[1] + bs[2]);
@@ -89185,7 +89232,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-02 21:57";
+const EMS_BUILD = "2026-12-02 19:24";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
