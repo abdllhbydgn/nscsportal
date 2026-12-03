@@ -4,6 +4,10 @@
 
 Site tek dosyadır: `index.html` (GitHub Pages + Firebase/Firestore). Bu kurallar her oturumda geçerlidir.
 
+## SÜRÜM HER CEVAPTA (kullanıcı kuralı, 03.12.2026, HER ZAMAN)
+- **Her cevapta** yayındaki sürümü yaz: "Sürüm: GG.AA.YYYY SS:DD" (Kahire saati). Ara mesajlar dahil.
+- Yayın yapıldıysa yeni sürümü **ilk mesajda hemen** yaz; canlıda henüz doğrulanmadıysa bunu belirt, sürümü yazmayı erteleme.
+
 ## Soru ekleme / birleştirme / senkronizasyon (HER ZAMAN)
 - Yeni bir soru, bulgu, CAP maddesi veya kontrol listesi eklerken **önce diğer tüm bölümlerde aynı soru var mı kontrol et** (CSR, İSG, Çevre, Sivil Savunma, Organik, Higg, OEKO-TEX, Inditex, M&S, Müşteri Denetim Soruları ve müşteri bulguları).
 - Aynı soru varsa **birleştir**: yeni kayıt açma, mevcut soruyu bağla (`CUSTOMER_DOC_QUESTIONS` "same" alanı, `_qMergeDefs` grupları).
