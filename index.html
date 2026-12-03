@@ -43868,6 +43868,26 @@ function closeSiteAnnouncementPopup() {
 function openSiteAnnouncementEditor() { openAnnFixedEditor(); }
 function closeSiteAnnouncementEditor() { closeAnnFixedEditor(); }
 const _DYN_DICT = {
+  "Chemical Storage": {
+    tr: "Kimyasal Depolama",
+    en: "Chemical Storage",
+    ar: "تخزين المواد الكيميائية"
+  },
+  "Air Emission": {
+    tr: "Hava Emisyonu",
+    en: "Air Emission",
+    ar: "الانبعاثات الهوائية"
+  },
+  "Chemical Compliance": {
+    tr: "Kimyasal Uygunluk",
+    en: "Chemical Compliance",
+    ar: "مطابقة المواد الكيميائية"
+  },
+  "Environmental Measurements (Occupational Hygiene)": {
+    tr: "Ortam Ölçümleri (İş Hijyeni)",
+    en: "Environmental Measurements (Occupational Hygiene)",
+    ar: "قياسات بيئة العمل (الصحة المهنية)"
+  },
   "Çevre Yönetimi": {
     tr: "Çevre Yönetimi",
     en: "Environmental Management",
@@ -56126,11 +56146,11 @@ function openDetailModal(type, value, catFilter, statusFilter) {
       descText = t3("Henüz ele alınmamış, aksiyon bekleyen sorular ve kriterler burada listelenir.", "Questions and criteria that have not yet been addressed and are awaiting action are listed here.", "الأسئلة والمعايير اللي لسه ماتعاملش معاها وبتستنى إجراء معروضة هنا.");
     }
   } else if (type === "group") {
-    titleText = t3("CSR & Compliance", "CSR & Compliance", "CSR & Compliance");
+    titleText = t3("CSR & Compliance", "CSR & Compliance", "المسؤولية الاجتماعية والامتثال (CSR)");
     descText = t3("Sürdürülebilirlik ve Kurum Bilgileri & CSR modüllerine ait tüm kriterler burada birleştirilmiş şekilde görüntülenir.", "All criteria from the Sustainability and Legal & CSR modules are displayed here combined.", "معايير وحدتي الاستدامة والمعلومات المؤسسية والمسؤولية الاجتماعية معروضة هنا مجمّعة.");
   } else if (type === "category") {
     const names = {
-      csr: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. CSR & Compliance"),
+      csr: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. المسؤولية الاجتماعية والامتثال (CSR)"),
       hse: t3("2. İş Sağlığı ve Güvenliği", "2. HSE & Safety", "2. الصحة والسلامة المهنية"),
       env: t3("3. Çevre ve Kimyasal Yönetimi", "3. Environmental & Chemical", "3. البيئة وإدارة المواد الكيميائية"),
       cd: t3("4. Sivil Savunma Denetimi", "4. Civil Defence Audit", "4. تدقيق الدفاع المدني"),
@@ -56174,7 +56194,7 @@ function openDetailModal(type, value, catFilter, statusFilter) {
   if (type === "status" || type === "group") {
     const allCatOptions = [ {
       v: "csr",
-      l: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. CSR & Compliance")
+      l: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. المسؤولية الاجتماعية والامتثال (CSR)")
     }, {
       v: "hse",
       l: t3("2. İSG", "2. HSE", "2. الصحة والسلامة المهنية")
@@ -56249,7 +56269,7 @@ function openDetailModal(type, value, catFilter, statusFilter) {
   }
   let combined = [];
   const catNames = {
-    csr: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. CSR & Compliance"),
+    csr: t3("1. CSR & Compliance", "1. CSR & Compliance", "1. المسؤولية الاجتماعية والامتثال (CSR)"),
     hse: t3("2. İSG & Güvenlik", "2. HSE & Safety", "2. الصحة والسلامة المهنية"),
     env: t3("3. Çevre ve Kimyasal Yönetimi", "3. Environmental & Chemical", "3. البيئة وإدارة المواد الكيميائية"),
     cd: t3("4. Sivil Savunma Denetimi", "4. Civil Defence Audit", "4. تدقيق الدفاع المدني"),
@@ -69842,12 +69862,12 @@ async function exportReportPDF(opts) {
     };
     const colsFor = n => n <= 8 ? 1 : n <= 24 ? 2 : n <= 45 ? 3 : 4;
     if (certListAll.length <= CERT_MAX_PER_PAGE) {
-      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "", `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(certListAll, CERT_LIST_AVAIL_H, colsFor(certListAll.length))}\n          </div>\n        </div>\n      `));
+      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "", `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} ${t3("Alındı", "Received", "تم الاستلام")}: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} ${t3("Devam Ediyor", "Ongoing", "قيد التنفيذ")}: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} ${t3("Yok", "None", "مش موجود")}: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">${t3("SERTİFİKA LİSTESİ", "CERTIFICATE LIST", "قائمة الشهادات")} (${certListAll.length})</div>\n            ${certListPanelHtml(certListAll, CERT_LIST_AVAIL_H, colsFor(certListAll.length))}\n          </div>\n        </div>\n      `));
     } else {
       const firstChunkSize = Math.min(certListAll.length, 24);
       const firstChunk = certListAll.slice(0, firstChunkSize);
       const rest = certListAll.slice(firstChunkSize);
-      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "1/" + (1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE)), `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} Alındı/Received: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} Devam/Ongoing: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} Yok/None: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">SERTİFİKA LİSTESİ / CERTIFICATE LIST (${certListAll.length})</div>\n            ${certListPanelHtml(firstChunk, CERT_LIST_AVAIL_H, colsFor(firstChunk.length))}\n          </div>\n        </div>\n      `));
+      pages.push(pageShell("🏅", t3("Sertifika Portalı", "Certificate Portal", "بوابة الشهادات"), "1/" + (1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE)), `\n        <div style="display:flex; gap:26px; width:${PAGE_W - 128}px; height:${CERT_PAGE_H}px;">\n          <div style="width:${CERT_LEFT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:28px;">\n            ${ringSvg(certPct, 380, GOLD, INK, "#F97316")}\n            <div style="display:flex; gap:26px; font-size:16px; font-weight:700; flex-wrap:wrap; justify-content:center;">\n              <div style="display:flex; align-items:center; gap:8px; color:${OK};">${certStatusBadgeSvg("compliant", 22)} ${t3("Alındı", "Received", "تم الاستلام")}: ${certComp}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${WARN};">${certStatusBadgeSvg("minor", 22)} ${t3("Devam Ediyor", "Ongoing", "قيد التنفيذ")}: ${certMin}</div>\n              <div style="display:flex; align-items:center; gap:8px; color:${BAD};">${certStatusBadgeSvg("critical", 22)} ${t3("Yok", "None", "مش موجود")}: ${certCrit}</div>\n            </div>\n          </div>\n          <div style="width:${CERT_RIGHT_W}px; height:${CERT_PAGE_H}px; background:${CARD}; border:1px solid ${BORDER}; border-radius:20px; box-shadow:0 8px 24px rgba(15,33,64,0.06); padding:34px;">\n            <div style="font-size:22px; font-weight:800; margin-bottom:20px; height:27px;">${t3("SERTİFİKA LİSTESİ", "CERTIFICATE LIST", "قائمة الشهادات")} (${certListAll.length})</div>\n            ${certListPanelHtml(firstChunk, CERT_LIST_AVAIL_H, colsFor(firstChunk.length))}\n          </div>\n        </div>\n      `));
       let pageNo = 2;
       const totalPages = 1 + Math.ceil(rest.length / CERT_MAX_PER_PAGE);
       for (let i = 0; i < rest.length; i += CERT_MAX_PER_PAGE) {
@@ -89417,7 +89437,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 01:58";
+const EMS_BUILD = "2026-12-03 02:59";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
