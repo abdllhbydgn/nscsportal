@@ -58361,7 +58361,7 @@ function _qmsBulkApproveMaybe() {
 function _qmsBulkApproveClick() {
   if (!_qmsAdmin() || !_qmsIdx) return;
   const n = _qmsBulkCodes().filter(c => _qmsDocStatusOf(c).status !== "approved").length;
-  if (!n) { alert(t3("Onay bekleyen belge yok; hepsi onaylı.", "No document is waiting; all are approved.", "مفيش وثائق مستنية اعتماد؛ كلها معتمدة.")); return; }
+  if (!n) { alert(t3("Toplu onay bekleyen belge yok. Yeni taslak formlar tek tek onaylanır.", "No document is waiting for bulk approval. New draft forms are approved one by one.", "مفيش وثائق مستنية الاعتماد المجمّع. نماذج المسودة الجديدة بتتعتمد واحد واحد.")); return; }
   if (!confirm(t3(n + " belge “Onaylı” yapılsın mı? Onaylayan: Yönetici.", n + " documents will be set to “Approved”. Approver: Admin.", "هيتم اعتماد " + n + " وثيقة. المعتمِد: المدير."))) return;
   _qmsBulkApprove();
 }
@@ -58389,9 +58389,9 @@ function _qmsBlankBtns(code) {
 function _qmsDocRow(d, x) {
   const label = _qmsTxt(x.tr, x.en);
   const off = x.kind === "prs" ? QMS_PRS_OFFICIAL[x.code] : x.kind === "tlm" ? QMS_TLM_OFFICIAL[x.code] : null;
-  const st = _qmsTaslakMi(x.code) ? (x.kind === "frm" ? t3("Taslak · Form Arşivi'nde", "Draft · In Form Archive", "مسودة · في أرشيف النماذج") : t3("Taslak talimat · " + x.code, "Draft instruction · " + x.code, "مسودة تعليمات · " + x.code)) : off ? t3((x.kind === "tlm" ? "Resmî talimat · " : "Resmî prosedür · ") + off, (x.kind === "tlm" ? "Official instruction · " : "Official procedure · ") + off, (x.kind === "tlm" ? "التعليمات الرسمية · " : "الإجراء الرسمي · ") + off) : x.kind === "frm" && x.real ? t3("Form Arşivi'nde", "In Form Archive", "في أرشيف النماذج") : "";
-  const showSt = !(x.kind === "frm" && x.real);
+  const st = _qmsTaslakMi(x.code) && x.kind !== "frm" && _qmsDocStatusOf(x.code).status !== "approved" ? t3("Talimat · " + x.code, "Instruction · " + x.code, "تعليمات · " + x.code) : off ? t3((x.kind === "tlm" ? "Resmî talimat · " : "Resmî prosedür · ") + off, (x.kind === "tlm" ? "Official instruction · " : "Official procedure · ") + off, (x.kind === "tlm" ? "التعليمات الرسمية · " : "الإجراء الرسمي · ") + off) : x.kind === "frm" && x.real ? t3("Form Arşivi'nde", "In Form Archive", "في أرشيف النماذج") : "";
   const taslakForm = x.kind === "frm" && _qmsTaslakMi(x.code);
+  const showSt = !(x.kind === "frm" && x.real) || taslakForm;
   const pvCode = off || x.code, pvIt = _qmsIdx && _qmsIdx.map.get(pvCode);
   return '<div class="qms-doc"><span class="qms-code' + (x.kind === "frm" ? " f" : "") + '" title="' + escHtml(x.code) + '">' + escHtml(off || x.code) + "</span>" + _qmsFileBadge(_qmsFileExt(pvIt, x.kind)) + '<span class="qms-doc-t">' + escHtml(label) + '</span>' +
     (x.kind === "frm" ? "" : '<button type="button" class="qms-btn g" onclick=\'_qmsIdxPreview("' + escHtml(pvCode) + '")\'>👁 ' + escHtml(t3("Önizle (TR)", "Preview (TR)", "معاينة (TR)")) + "</button>") + '<span class="qms-rev">' + escHtml(st) + "</span>" + (showSt ? _qmsDocStatusHtml(off || x.code) : "") +
@@ -60364,7 +60364,7 @@ function _qmsIdxRow(it) {
   h += "</span>";
   const rc = it.officialCode || it.code;
   if (_qmsIdx && _qmsIdx.refs[rc] && _qmsIdx.refs[rc].length) h += '<button type="button" class="qms-btn g" onclick=\'_qmsIdxSearch("ilgili:' + escHtml(rc) + '")\'>' + escHtml(t3("İlgili belgeler (", "Related (", "ذات الصلة (") + _qmsIdx.refs[rc].length + ")") + "</button>";
-  if (it.type !== "FRM" || !it.official) h += _qmsDocStatusHtml(it.officialCode || it.code);
+  if (it.type !== "FRM" || !it.official || _qmsTaslakMi(it.code)) h += _qmsDocStatusHtml(it.officialCode || it.code);
   if (it.type === "FRM") h += _qmsBlankBtns(it.code); else h += '<button type="button" class="qms-btn g" onclick=\'_qmsIdxPreview("' + escHtml(it.code) + '")\'>👁 ' + escHtml(t3("Önizle (TR)", "Preview (TR)", "معاينة (TR)")) + "</button>";
   if (it.url) h += '<button type="button" class="qms-btn r" onclick=\'_qmsIdxOpen("' + escHtml(it.code) + '")\'>' + escHtml(t3("Aç", "Open", "فتح")) + '</button><button type="button" class="qms-btn g" onclick=\'_qmsIdxDl("' + escHtml(it.code) + '")\'>' + escHtml(t3("İndir", "Download", "تنزيل")) + "</button>";
   if (it.qms.length) { const q = it.qms[0]; h += '<button type="button" class="qms-btn g" onclick=\'_qmsGo({view:"dept",dept:"' + q.dept + '",tab:"' + q.tab + '",step:' + q.step + ',sub:null,q:""})\'>' + escHtml(t3("Bölüme git", "Go to department", "روح للقسم")) + "</button>"; }
@@ -60384,7 +60384,7 @@ function _qmsIdxDashHtml(items) {
   const e = escHtml, T = t3;
   const cnt = t => items.filter(i => i.type === t).length;
   const card = (n, lbl, tab, col) => '<button type="button" class="qms-dcard" style="border-top-color:' + col + ';" ' + (tab ? 'onclick=\'_qmsGo({view:"idx",tab:"' + tab + '"})\'' : "") + '><span class="qms-dnum">' + n + '</span><span class="qms-dlbl">' + e(lbl) + "</span></button>";
-  const flow = items.filter(i => i.type !== "FRM");
+  const flow = items.filter(i => i.type !== "FRM" || _qmsTaslakMi(i.code));
   let ap = 0, rv = 0, dr = 0;
   flow.forEach(i => { const s = _qmsDocStatusOf(i.officialCode || i.code).status; if (s === "approved") ap++; else if (s === "review") rv++; else dr++; });
   const withFile = items.filter(i => i.url).length, noDept = items.filter(i => !i.qms.length).length;
@@ -89490,7 +89490,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 03:56";
+const EMS_BUILD = "2026-12-03 12:00";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
