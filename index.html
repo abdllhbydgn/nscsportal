@@ -58351,7 +58351,28 @@ function _qmsBulkApprove() {
   _qmsSave(); _qmsRender();
   return n;
 }
+// Yeni NSCS form taslakları kullanıcı isteğiyle (03.12.2026) bir kerelik "Onaylı" yapılır; "Taslağa döndür" sonrası yeniden onaylanmaz
+// One-time approval of the new NSCS draft forms (user request); never re-runs after "Back to draft"
+const QMS_YENI_FORM_MARK = "__bulk_approve_nscs_frm_v1";
+function _qmsYeniFormOnayMaybe() {
+  try {
+    if (!_qmsAdmin() || _qmsDocStateOf(QMS_YENI_FORM_MARK)) return;
+    if (!(_qmsDocLoaded || _qmsDocMissing) && FIREBASE_ENABLED && fbDb) return;
+    const today = _qmsToday();
+    let n = 0;
+    QMS_YENI_TASLAK.map(x => x[2]).filter(c => /\.FRM\./.test(c)).forEach(code => {
+      if (_qmsDocStatusOf(code).status === "approved") return;
+      const patch = { status: "approved", approvals: [ { by: "Yönetici", note: "", at: today, bulk: true } ], sentAt: today, approvedAt: today, updatedAt: Date.now() };
+      const st = _qmsDocStateOf(code);
+      if (st) Object.assign(st, patch); else qmsDocStates.push(Object.assign({ id: code }, patch));
+      n++;
+    });
+    qmsDocStates.push({ id: QMS_YENI_FORM_MARK, status: "marker", approvals: [], at: today, n: n, updatedAt: Date.now() });
+    _qmsSave(); _qmsRender();
+  } catch (e) { console.warn("[Yeni form onayı]", e); }
+}
 function _qmsBulkApproveMaybe() {
+  _qmsYeniFormOnayMaybe();
   try {
     if (!_qmsAdmin() || !_qmsIdx || _qmsDocStateOf(QMS_BULK_MARK)) return;
     if (!(_qmsDocLoaded || _qmsDocMissing) && FIREBASE_ENABLED && fbDb) return;
@@ -89490,7 +89511,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 12:00";
+const EMS_BUILD = "2026-12-03 12:43";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
