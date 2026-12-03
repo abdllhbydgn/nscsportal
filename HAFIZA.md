@@ -44,3 +44,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 2026-12-03: Çeviri anahtarı DENENDİ: başka siteden ve adressiz 403, siteden 200 → kısıtlama zaten var, tekrar önerme. Açık kalan tek ek önlem: Google'da günlük karakter sınırı (isteğe bağlı).
 - 2026-12-03: NQMS: 20 yeni NSCS form taslağı + tela talimatı bölüm adımlarına bağlandı (`QMS_YENI_TASLAK`; yeni taslak eklemek = bu listeye satır). El Kitabı belge no NSCS.QA.EK.01.01. El Kitabı PDF: komut satırı yazdırması çalışmıyor, CDP `Page.printToPDF` ile üret.
 - 2026-12-03: Yeni NSCS form taslaklarına Taslak → Onayda → Onaylı düğmeleri (bölüm sayfası + Doküman Dizini); toplu onay formları kapsamaz. İş Akış Şeması Formu Yönetimin Gözden Geçirmesi'nde kalacak (kullanıcı kararı).
+- 2026-12-03: Kullanıcı isteğiyle 20 yeni NSCS formu bir kerelik otomatik "Onaylı" (_qmsYeniFormOnayMaybe; yönetici KYS'yi açınca).
