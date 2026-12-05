@@ -220,6 +220,11 @@ html body .login-error.ok, html body #view-welcome .login-error.ok, html body #l
 .sf-link { width: 56px; height: 56px; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; }
 @media (max-width: 640px) { .sf-link { width: 44px; height: 44px; } .sf-link svg { width: 25px; height: 25px; } .group-logo-footer-row { gap: 8px !important; } .group-logo-footer-row .group-logo-footer-link:not(.sf-link) { padding: 6px 9px !important; } .group-logo-footer-row .group-logo-footer-img { height: 24px !important; max-width: 62px !important; } .group-logo-footer-row .group-logo-footer-img.nscstr-only { height: 22px !important; max-width: 78px !important; } .group-logo-footer-row .group-logo-footer-img.arapca-only { height: 34px !important; max-width: 44px !important; } }
 .sf-link svg { display: block; }
+/* nscs alt bilgi logosu: harfler + turuncu çizgi + tek satır İngilizce yazı (her dilde aynı); bütün alt logolar aynı yükseklikte */
+.group-logo-footer-link:not(.sf-link) { height: 56px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; padding: 4px 12px !important; }
+.group-logo-footer-link.nscstr-card .group-logo-footer-img.nscstr-only { height: 31px; width: auto; max-width: none; }
+.nscstr-sub { align-self: stretch; margin-top: 2px; padding-top: 2px; border-top: 1.5px solid #FF8000; text-align: center; white-space: nowrap; text-transform: uppercase; font-size: 6.5px; line-height: 1.25; letter-spacing: 0.02em; font-weight: 700; color: #1f2a44; }
+@media (max-width: 640px) { .group-logo-footer-row .group-logo-footer-link:not(.sf-link) { height: 44px; padding: 3px 8px !important; } .group-logo-footer-row .group-logo-footer-link.nscstr-card .group-logo-footer-img.nscstr-only { height: 24px !important; width: auto !important; max-width: none !important; } .group-logo-footer-row .group-logo-footer-link:not(.sf-link) .group-logo-footer-img.arapca-only { height: 36px !important; } .nscstr-sub { margin-top: 1px; padding-top: 1px; font-size: 5.5px; } }
 .group-logo-footer-img.arapca-only { height: 46px; width: auto; max-width: 60px; }
 .group-logo-footer-img.nscstr-only { height: 28px; width: auto; max-width: 104px; }
 .group-logo-footer-img { height: 34px; width: auto; max-width: 110px; object-fit: contain; display: block; }
@@ -4988,7 +4993,7 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
   <div class="group-logo-footer-label" data-i18n="footer_group_label">NSCS GRUP</div>
   <div class="group-logo-footer-row" aria-label="Social media">
     <span id="social-footer-row" style="display:contents"></span>
-    <a href="https://www.nscstr.com/" target="_blank" rel="noopener noreferrer" class="group-logo-footer-link" title="NSCSTR - Kurumsal Danışmanlık / Corporate Consultancy" aria-label="NSCSTR"><img class="group-logo-footer-img nscstr-only" alt="NSCSTR" src="img/nscstr.png"></a>
+    <a href="https://www.nscstr.com/" target="_blank" rel="noopener noreferrer" class="group-logo-footer-link nscstr-card" title="NSCSTR - Kurumsal Danışmanlık / Corporate Consultancy" aria-label="NSCSTR"><img class="group-logo-footer-img nscstr-only" alt="NSCSTR" src="img/nscstr.png"><span class="nscstr-sub" translate="no" dir="ltr">New Surveillance Consultant Systems</span></a>
     <a href="https://abdllhbydgn.github.io/arapca/#/fabrika" target="_blank" rel="noopener noreferrer" class="group-logo-footer-link" title="Arapça Öğreniyorum / أتعلم العربية">
       <img class="group-logo-footer-img arapca-only" alt="Arapça Öğreniyorum" src="img/arapca.png" alt="Arapça Öğren / أتعلم العربية" alt="Arapça Öğreniyorum" class="group-logo-footer-img">
     </a>
@@ -89511,7 +89516,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-03 12:43";
+const EMS_BUILD = "2026-12-05 16:15";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
