@@ -212,6 +212,8 @@ html body .login-error.ok, html body #view-welcome .login-error.ok, html body #l
 .site-footer { container-type: inline-size; width: 100%; }
 @media (min-width: 901px) { @container (max-width: 820px) { .site-footer .site-footer-main { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } } }
 @media (min-width: 1520px) { @container (max-width: 1100px) { .site-footer .site-footer-main { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } } }
+/* iletişim sütunu: e-posta, telefon ve adres aynı boyda */
+@media (min-width: 1520px) { .site-footer .site-footer-contact-item, .site-footer .site-footer-contact-item a { font-size: var(--ft-fs, 13.5px); } }
 /* telefon numarası Arapçada da soldan sağa yazılır */
 .site-footer-contact-item a[href^="tel"] { direction: ltr; unicode-bidi: isolate; }
 .site-footer-social { display: flex; gap: 10px; margin-top: 14px; }
@@ -5047,13 +5049,16 @@ const EMS_SOCIAL = { linkedin: "https://www.linkedin.com/in/abdullahbaydogan/", 
       if (!m || !m.offsetWidth) return;
       var root = document.documentElement, fs = 13.5;
       root.style.setProperty("--ft-fs", fs + "px");
-      while (m.scrollWidth > m.clientWidth + 1 && fs > 10.5) { fs -= 0.25; root.style.setProperty("--ft-fs", fs + "px"); }
+      var tasiyor = function() { if (m.scrollWidth > m.clientWidth + 1) return true; var c = m.lastElementChild, st = getComputedStyle(m); if (window.innerWidth < 1520 || !c) return false; var r = m.getBoundingClientRect(), q = c.getBoundingClientRect(), p = 12; return st.direction === "rtl" ? q.left < r.left + p : q.right > r.right - p; };
+      while (fs > 10.5 && tasiyor()) { fs -= 0.25; root.style.setProperty("--ft-fs", fs + "px"); }
     });
   }
   fitFooter();
   window.addEventListener("resize", fitFooter);
   window.addEventListener("load", fitFooter);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFooter);
+  // Dil değişince yazılar uzar; pencere boyutu değişmese de yeniden sığdır
+  try { var m1 = document.querySelector("footer.site-footer .site-footer-main"); if (m1 && window.MutationObserver) new MutationObserver(fitFooter).observe(m1, { subtree: true, childList: true, characterData: true }); } catch (e) {}
   try { if (window.ResizeObserver) { var m0 = document.querySelector("footer.site-footer .site-footer-main"); if (m0) { var _ftW = 0; new ResizeObserver(function() { var w = m0.offsetWidth; if (w !== _ftW) { _ftW = w; fitFooter(); } }).observe(m0); } } } catch (e) {}
   // Sol menü kullanıcı bloğu yüksekliği = sağdaki "Eroğlu Grubu" çizgisinden sayfa dibine / sidebar user block height = from group-logo line to page bottom
   var _sfLast = -1, _sfRaf = 0;
@@ -89526,7 +89531,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-05 17:55";
+const EMS_BUILD = "2026-12-05 18:06";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
