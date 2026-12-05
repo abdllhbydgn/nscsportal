@@ -208,6 +208,10 @@ html body .login-error.ok, html body #view-welcome .login-error.ok, html body #l
 }
 .site-footer-contact-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: #2c3242; margin-bottom: 10px; line-height: 1.5; font-weight: 600; }
 .site-footer-contact-item .fi { flex-shrink: 0; margin-top: 1px; font-size: 14px; }
+/* alt bilgi dar bir pencerenin içine taşınınca sütunlar alta geçer, yazı kesilmez */
+.site-footer { container-type: inline-size; width: 100%; }
+@media (min-width: 901px) { @container (max-width: 820px) { .site-footer .site-footer-main { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } } }
+@media (min-width: 1520px) { @container (max-width: 1100px) { .site-footer .site-footer-main { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } } }
 /* telefon numarası Arapçada da soldan sağa yazılır */
 .site-footer-contact-item a[href^="tel"] { direction: ltr; unicode-bidi: isolate; }
 .site-footer-social { display: flex; gap: 10px; margin-top: 14px; }
@@ -4987,7 +4991,9 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
       <div class="site-footer-col-title" data-i18n="footer_support">Destek &amp; İletişim</div>
       <div class="site-footer-contact-item"><span class="fi">🏢</span><span onclick="openFactoryLocationModal()" role="button" tabindex="0" style="cursor:pointer; text-decoration:underline; text-decoration-color:rgba(44,50,66,0.35); text-underline-offset:2px;" data-i18n="footer_address">Kahire, Mısır</span></div>
       <div class="site-footer-contact-item"><span class="fi">✉️</span><a href="mailto:abdullah.baydogan@nscstr.com" style="white-space:nowrap;">abdullah.baydogan@nscstr.com</a></div>
+      <div class="site-footer-contact-item"><span class="fi">✉️</span><a href="mailto:abdullahbaydogan@hotmail.com" style="white-space:nowrap;">abdullahbaydogan@hotmail.com</a></div>
       <div class="site-footer-contact-item"><span class="fi">📞</span><a href="tel:+201206403742">+20 (120) 640 37 42</a></div>
+      <div class="site-footer-contact-item"><span class="fi">📞</span><a href="tel:+905331454236">+90 (533) 145 42 36</a></div>
     </div>
   </div>
   <div class="group-logo-footer">
@@ -5032,12 +5038,12 @@ const EMS_SOCIAL = { linkedin: "https://www.linkedin.com/in/abdullahbaydogan/", 
   var y = document.getElementById("footer-year");
   // Telif yılı sabit: 2023 (kullanıcı kararı, 16.11.2026) / copyright year is fixed to 2023
   // Alt bilgi sütunları taşarsa yazıyı kademeli küçült / shrink footer text until the columns fit
-  var _ftRaf = 0;
+  var _ftRaf = 0, _ftAsil = null;
   function fitFooter() {
     if (_ftRaf) return;
     _ftRaf = requestAnimationFrame(function() {
       _ftRaf = 0;
-      var m = document.querySelector("footer.site-footer .site-footer-main");
+      var m = _ftAsil || (_ftAsil = document.querySelector("footer.site-footer .site-footer-main"));
       if (!m || !m.offsetWidth) return;
       var root = document.documentElement, fs = 13.5;
       root.style.setProperty("--ft-fs", fs + "px");
@@ -5779,7 +5785,9 @@ const EMS_SOCIAL = { linkedin: "https://www.linkedin.com/in/abdullahbaydogan/", 
       <div class="site-footer-col-title" data-i18n="footer_support">Destek &amp; İletişim</div>
       <div class="site-footer-contact-item"><span class="fi">🏢</span><span onclick="openFactoryLocationModal()" role="button" tabindex="0" style="cursor:pointer; text-decoration:underline; text-decoration-color:rgba(44,50,66,0.35); text-underline-offset:2px;" data-i18n="footer_address">Kahire, Mısır</span></div>
       <div class="site-footer-contact-item"><span class="fi">✉️</span><a href="mailto:abdullah.baydogan@nscstr.com">abdullah.baydogan@nscstr.com</a></div>
+      <div class="site-footer-contact-item"><span class="fi">✉️</span><a href="mailto:abdullahbaydogan@hotmail.com">abdullahbaydogan@hotmail.com</a></div>
       <div class="site-footer-contact-item"><span class="fi">📞</span><a href="tel:+201206403742">+20 (120) 640 37 42</a></div>
+      <div class="site-footer-contact-item"><span class="fi">📞</span><a href="tel:+905331454236">+90 (533) 145 42 36</a></div>
     </div>
   </div>
   <div class="site-footer-bottom">
@@ -89518,7 +89526,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-05 17:48";
+const EMS_BUILD = "2026-12-05 17:55";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
