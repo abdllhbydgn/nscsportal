@@ -31,6 +31,26 @@ service cloud.firestore {
         ('visitor' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departments);
     }
 
+    // --- Firma Rehberi üyeliği (başlangıç) ---
+    match /fr_users/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'ad', 'firma', 'tel', 'status', 'at'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 100
+        && request.resource.data.firma is string && request.resource.data.firma.size() <= 120
+        && request.resource.data.tel is string && request.resource.data.tel.size() <= 40);
+      allow update, delete: if isAdmin();
+    }
+    match /fr_config/anahtar {
+      allow get: if isAdmin() || (request.auth != null && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/fr_users/$(request.auth.uid)).data.status == 'approved');
+      allow write: if isAdmin();
+    }
+    // --- Firma Rehberi üyeliği (bitiş) ---
+
     match /ems_csr/{docId} {
       // Ziyaretçi SADECE ziyaretçi sayfalarının kullandığı 5 belgeyi okuyabilir (siteContent: yöneticinin yazı/menü değişiklikleri) (site bilgilendirmesi ziyaretçiye kapalı).
       // Bu liste sitedeki VISITOR_PUBLIC_DOCS listesiyle AYNI olmalıdır.
