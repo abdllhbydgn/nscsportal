@@ -43,6 +43,12 @@ service cloud.firestore {
         && request.resource.data.firma is string && request.resource.data.firma.size() <= 120
         && request.resource.data.tel is string && request.resource.data.tel.size() <= 40);
       allow update, delete: if isAdmin();
+      // onayli uye yalniz "ozellikleri ac" istegini yazabilir; acma karari yoneticinin
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['istek'])
+        && request.resource.data.istek == request.time;
     }
     match /fr_config/anahtar {
       allow get: if isAdmin() || (request.auth != null && request.auth.token.email_verified == true
