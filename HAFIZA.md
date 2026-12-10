@@ -45,3 +45,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 2026-12-03: NQMS: 20 yeni NSCS form taslağı + tela talimatı bölüm adımlarına bağlandı (`QMS_YENI_TASLAK`; yeni taslak eklemek = bu listeye satır). El Kitabı belge no NSCS.QA.EK.01.01. El Kitabı PDF: komut satırı yazdırması çalışmıyor, CDP `Page.printToPDF` ile üret.
 - 2026-12-03: Yeni NSCS form taslaklarına Taslak → Onayda → Onaylı düğmeleri (bölüm sayfası + Doküman Dizini); toplu onay formları kapsamaz. İş Akış Şeması Formu Yönetimin Gözden Geçirmesi'nde kalacak (kullanıcı kararı).
 - 2026-12-03: Kullanıcı isteğiyle 20 yeni NSCS formu bir kerelik otomatik "Onaylı" (_qmsYeniFormOnayMaybe; yönetici KYS'yi açınca).
+- 10.12.2026: Admin yan menüye 'Firma Rehberi' (openFirmDirectory). Liste /nscstr/rehber/ iframe'i; iç bilgiler ems_private/firmDir_* (yalnız yönetici), 'Dosya yükle' ile programın portal-rehberi.json dosyasından.
