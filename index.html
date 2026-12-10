@@ -79409,27 +79409,10 @@ function _firmDirMerged() {
   }
   return v;
 }
-function _firmDirSplit(s, n) {
-  const out = [];
-  for (let i = 0; i < s.length;) {
-    let j = Math.min(s.length, i + n);
-    const c = s.charCodeAt(j - 1);
-    if (j < s.length && c >= 0xD800 && c <= 0xDBFF) j++;
-    out.push(s.slice(i, j)); i = j;
-  }
-  return out;
-}
-async function _firmDirWrite(data) {
-  const parts = _firmDirSplit(JSON.stringify(data), 250000);
-  for (let i = 0; i < parts.length; i++) await _firmDirDoc("firmDir_" + i).set({ d: parts[i] });
-  await _firmDirDoc("firmDir_meta").set({ parts: parts.length, at: data.tarih || "", count: data.turk.length + data.misir.length + data.acente.length, savedAt: new Date().toISOString() });
-}
-// mesaj üç dilde tutulur; dil değişince yeniden yazılır
 function _firmDirStatus(tr, en, ar, warn) { _firmDirMsg = [tr, en, ar, warn]; _firmDirPaint(); }
 function _firmDirPaint() {
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
   set("firmdir-title", "🏢 " + t3("Firma Rehberi", "Company Directory", "دليل الشركات"));
-  set("firmdir-upload", "⬆ " + t3("Dosya yükle", "Upload file", "رفع ملف"));
   set("firmdir-close", "✕ " + t3("Kapat", "Close", "إغلاق"));
   const n = Object.values(_firmDirEditMap).filter(e => e.del).length;
   set("firmdir-trash", "🗑 " + t3("Silinenler", "Deleted", "المحذوفات") + " (" + n + ")");
@@ -79456,7 +79439,7 @@ async function _firmDirLoad() {
   _firmDirStatus("Yükleniyor…", "Loading…", "بيتحمّل…");
   try {
     _firmDirData = await _firmDirRead();
-    if (!_firmDirData) { _firmDirStatus("Henüz tam liste yüklenmedi: “Dosya yükle” ile portal-rehberi.json dosyasını seçin.", "The full list has not been uploaded yet: use “Upload file” and choose portal-rehberi.json.", "القائمة الكاملة لم تُرفع بعد: اضغط «رفع ملف» واختر portal-rehberi.json.", true); return; }
+    if (!_firmDirData) { _firmDirStatus("Rehber listesi henüz yüklenmemiş.", "The directory list has not been uploaded yet.", "لم يتم رفع قائمة الدليل بعد.", true); return; }
     _firmDirEditMap = await _firmDirReadEdits();
     _firmDirShow();
   } catch (e) {
@@ -79511,24 +79494,6 @@ function _firmDirBin(refresh) {
   }
   document.getElementById("firmdir").appendChild(box);
 }
-async function _firmDirUpload(input) {
-  const file = input.files && input.files[0];
-  input.value = "";
-  if (!file || currentUserRole !== "admin") return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (data.tur !== "firma-rehberi" || !_FIRMDIR_LISTS.every(k => Array.isArray(data[k]))) { _firmDirStatus("Bu dosya Firma Rehberi dosyası değil.", "This is not a Company Directory file.", "ده مش ملف دليل الشركات.", true); return; }
-    _firmDirStatus("Buluta yazılıyor…", "Saving to the cloud…", "جارٍ الحفظ على السحابة…");
-    await _firmDirWrite(data);
-    _firmDirData = data;
-    _firmDirEditMap = await _firmDirReadEdits();
-    _firmDirShow();
-  } catch (e) {
-    console.error("Firma Rehberi yüklenemedi:", e);
-    const k = e && e.code || e.message;
-    _firmDirStatus("Yüklenemedi (" + k + ")", "Upload failed (" + k + ")", "فشل الرفع (" + k + ")", true);
-  }
-}
 function closeFirmDirectory() {
   const m = document.getElementById("firmdir");
   if (m) m.remove();
@@ -79549,9 +79514,7 @@ function openFirmDirectory() {
       <b id="firmdir-title" style="font-size:15px;"></b>
       <span id="firmdir-status" role="status" style="font-size:12px; flex:1; min-width:160px;"></span>
       <button type="button" id="firmdir-trash" style="${btn}" onclick="_firmDirBin()"></button>
-      <button type="button" id="firmdir-upload" style="${btn}" onclick="document.getElementById('firmdir-file').click()"></button>
       <button type="button" id="firmdir-close" style="${btn}" onclick="closeFirmDirectory()"></button>
-      <input type="file" id="firmdir-file" accept=".json,application/json" style="display:none;" onchange="_firmDirUpload(this)">
     </div>
     <iframe id="firmdir-frame" title="Firma Rehberi" style="flex:1; width:100%; border:0; background:#fff;"></iframe>`;
   document.body.appendChild(m);
@@ -89726,7 +89689,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-10 23:57";
+const EMS_BUILD = "2026-12-11 01:15";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
