@@ -79375,16 +79375,39 @@ const _FIN_EXP_CATS = () => [ [ "rent", t3("Kira", "Rent", "الإيجار"), "�
 const _FIN_INC_CUR = [ "USD", "EGP" ];
 const _FIN_EXP_CUR = [ "TRY", "EGP", "USD" ];
 const _FIN_COLORS = [ "#1A3660", "#C8A44A", "#FF8000", "#0D9488", "#7C3AED", "#EA580C", "#2563EB", "#DB2777", "#059669", "#64748B", "#A16207" ];
-// ---- Firma Rehberi (yalnız yönetici; veri ems_private/firmDir_*) / Company directory (admin only) ----
-// Liste, github.io'daki rehber sayfasıdır; iç bilgiler yalnız yöneticinin okuyabildiği belgelerden gelir.
-let _firmDirData = null;
+// ---- Firma Rehberi (yalnız yönetici) / Company directory (admin only) ----
+// Liste, github.io'daki rehber sayfasıdır. İç bilgiler yalnız yöneticinin okuyabildiği belgelerden gelir:
+// ems_private/firmDir_* = programdan yüklenen tam liste; ems_private/firmDir_meta/edits/{id} = portalda yapılan ekle, düzelt, sil.
+let _firmDirData = null, _firmDirEditMap = {}, _firmDirMsg = null;
 const _FIRMDIR_URL = "/nscstr/rehber/";
+const _FIRMDIR_LISTS = ["turk", "misir", "acente"];
 function _firmDirDoc(id) { return FIREBASE_ENABLED && fbDb ? fbDb.collection("ems_private").doc(id) : null; }
+function _firmDirEditCol() { return _firmDirDoc("firmDir_meta").collection("edits"); }
 async function _firmDirRead() {
   const meta = await _firmDirDoc("firmDir_meta").get();
   if (!meta.exists) return null;
   const parts = await Promise.all(Array.from({ length: meta.data().parts }, (_, i) => _firmDirDoc("firmDir_" + i).get()));
   return JSON.parse(parts.map(p => p.data().d).join(""));
+}
+async function _firmDirReadEdits() {
+  const snap = await _firmDirEditCol().get(), out = {};
+  snap.forEach(d => { out[d.id] = d.data(); });
+  return out;
+}
+// tam liste + portal değişiklikleri
+function _firmDirMerged() {
+  const v = JSON.parse(JSON.stringify(_firmDirData));
+  for (const [id, e] of Object.entries(_firmDirEditMap)) {
+    let at = null;
+    for (const l of _FIRMDIR_LISTS) { const i = v[l].findIndex(f => f.id === id); if (i >= 0) { at = { l, i }; break; } }
+    const f = e.del ? null : JSON.parse(e.f);
+    if (at && f && at.l === e.l) v[at.l][at.i] = f;
+    else {
+      if (at) v[at.l].splice(at.i, 1);
+      if (f && v[e.l]) v[e.l].unshift(f);
+    }
+  }
+  return v;
 }
 function _firmDirSplit(s, n) {
   const out = [];
@@ -79401,29 +79424,92 @@ async function _firmDirWrite(data) {
   for (let i = 0; i < parts.length; i++) await _firmDirDoc("firmDir_" + i).set({ d: parts[i] });
   await _firmDirDoc("firmDir_meta").set({ parts: parts.length, at: data.tarih || "", count: data.turk.length + data.misir.length + data.acente.length, savedAt: new Date().toISOString() });
 }
-function _firmDirStatus(text, warn) {
-  const el = document.getElementById("firmdir-status");
-  if (el) { el.textContent = text; el.style.color = warn ? "#FFB4A8" : "#C9D3EA"; }
+// mesaj üç dilde tutulur; dil değişince yeniden yazılır
+function _firmDirStatus(tr, en, ar, warn) { _firmDirMsg = [tr, en, ar, warn]; _firmDirPaint(); }
+function _firmDirPaint() {
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set("firmdir-title", "🏢 " + t3("Firma Rehberi", "Company Directory", "دليل الشركات"));
+  set("firmdir-upload", "⬆ " + t3("Dosya yükle", "Upload file", "رفع ملف"));
+  set("firmdir-close", "✕ " + t3("Kapat", "Close", "إغلاق"));
+  const n = Object.values(_firmDirEditMap).filter(e => e.del).length;
+  set("firmdir-trash", "🗑 " + t3("Silinenler", "Deleted", "المحذوفات") + " (" + n + ")");
+  const st = document.getElementById("firmdir-status");
+  if (st && _firmDirMsg) { st.textContent = t3(_firmDirMsg[0], _firmDirMsg[1], _firmDirMsg[2]); st.style.color = _firmDirMsg[3] ? "#FFB4A8" : "#C9D3EA"; }
+  if (document.getElementById("firmdir-bin")) _firmDirBin(true);
+}
+// rehberin kendi TR/EN/AR düğmesi değişince portal da aynı dile geçer
+function _firmDirLang(e) {
+  if (e.key !== "fr_dil" || !["tr", "en", "ar"].includes(e.newValue) || e.newValue === currentLang) return;
+  setLanguage(e.newValue);
+  _firmDirPaint();
 }
 function _firmDirShow() {
   const f = document.getElementById("firmdir-frame");
   if (!f || !_firmDirData) return;
   const w = f.contentWindow;
-  if (!w || typeof w.yoneticiYukle !== "function") { _firmDirStatus(t3("Rehber sayfası yüklenemedi. Sayfayı yenileyin.", "The directory page could not be loaded. Please reload.", "تعذر تحميل صفحة الدليل. أعد تحميل الصفحة."), true); return; }
-  w.yoneticiYukle(JSON.parse(JSON.stringify(_firmDirData)));
+  if (!w || typeof w.yoneticiYukle !== "function") { _firmDirStatus("Rehber sayfası yüklenemedi. Sayfayı yenileyin.", "The directory page could not be loaded. Please reload.", "تعذر تحميل صفحة الدليل. أعد تحميل الصفحة.", true); return; }
+  w.yoneticiYukle(_firmDirMerged());
   const d = String(_firmDirData.tarih || "").slice(0, 10).split("-").reverse().join(".");
-  _firmDirStatus(t3("Tüm bilgiler · son güncelleme ", "All details · last updated ", "كل البيانات · آخر تحديث ") + d);
+  _firmDirStatus("Tüm bilgiler · ana liste " + d, "All details · base list " + d, "كل البيانات · القائمة الأساسية " + d);
 }
 async function _firmDirLoad() {
-  _firmDirStatus(t3("Yükleniyor…", "Loading…", "بيتحمّل…"));
+  _firmDirStatus("Yükleniyor…", "Loading…", "بيتحمّل…");
   try {
     _firmDirData = await _firmDirRead();
-    if (_firmDirData) _firmDirShow();
-    else _firmDirStatus(t3("Henüz tam liste yüklenmedi: “Dosya yükle” ile portal-rehberi.json dosyasını seçin.", "The full list has not been uploaded yet: use “Upload file” and choose portal-rehberi.json.", "القائمة الكاملة لم تُرفع بعد: اضغط «رفع ملف» واختر portal-rehberi.json."), true);
+    if (!_firmDirData) { _firmDirStatus("Henüz tam liste yüklenmedi: “Dosya yükle” ile portal-rehberi.json dosyasını seçin.", "The full list has not been uploaded yet: use “Upload file” and choose portal-rehberi.json.", "القائمة الكاملة لم تُرفع بعد: اضغط «رفع ملف» واختر portal-rehberi.json.", true); return; }
+    _firmDirEditMap = await _firmDirReadEdits();
+    _firmDirShow();
   } catch (e) {
     console.error("Firma Rehberi okunamadı:", e);
-    _firmDirStatus(t3("Bulut okunamadı (" + (e && e.code || "hata") + ")", "Could not read from the cloud (" + (e && e.code || "error") + ")", "تعذرت القراءة من السحابة (" + (e && e.code || "خطأ") + ")"), true);
+    const k = e && e.code || "?";
+    _firmDirStatus("Bulut okunamadı (" + k + ")", "Could not read from the cloud (" + k + ")", "تعذرت القراءة من السحابة (" + k + ")", true);
   }
+}
+// rehber sayfasından çağrılır: [{id, l, f, sil}]
+async function firmDirSave(json) {
+  if (currentUserRole !== "admin") throw new Error(t3("Yalnız yönetici kaydedebilir.", "Only the admin can save.", "الحفظ للمدير فقط."));
+  try {
+    for (const x of JSON.parse(json)) {
+      const e = { l: x.l, f: JSON.stringify(x.f), del: !!x.sil, at: new Date().toISOString() };
+      await _firmDirEditCol().doc(x.id).set(e);
+      _firmDirEditMap[x.id] = e;
+    }
+  } catch (e) {
+    console.error("Firma Rehberi kaydedilemedi:", e);
+    throw new Error(t3("Kaydedilemedi", "Could not save", "تعذر الحفظ") + " (" + (e && e.code || e.message) + ")");
+  }
+  _firmDirStatus("Buluta kaydedildi. Ziyaretçi sayfası henüz değişmez.", "Saved to the cloud. The visitor page does not change yet.", "تم الحفظ على السحابة. صفحة الزوار لا تتغير بعد.");
+}
+function _firmDirBin(refresh) {
+  const old = document.getElementById("firmdir-bin");
+  if (old) { old.remove(); if (!refresh) return; }
+  const box = document.createElement("div");
+  box.id = "firmdir-bin";
+  box.style.cssText = "position:absolute; inset-inline-end:10px; top:58px; z-index:2; width:min(380px,calc(100vw - 20px)); max-height:65vh; overflow:auto; background:#fff; color:#111C36; border-radius:12px; box-shadow:0 12px 40px #0008; padding:10px 14px;";
+  const rows = Object.entries(_firmDirEditMap).filter(([, e]) => e.del);
+  if (!rows.length) box.textContent = t3("Silinen firma yok.", "No deleted companies.", "لا توجد شركات محذوفة.");
+  for (const [id, e] of rows) {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #E4E8F0;";
+    const name = document.createElement("span");
+    name.style.cssText = "flex:1; font-weight:700; font-size:13px;";
+    name.textContent = (JSON.parse(e.f) || {}).ad || id;
+    const back = document.createElement("button");
+    back.type = "button";
+    back.style.cssText = "border:0; background:#ff7f00; color:#fff; border-radius:8px; padding:6px 12px; font-weight:800; cursor:pointer; font-family:inherit;";
+    back.textContent = t3("Geri al", "Restore", "استرجاع");
+    back.onclick = async () => {
+      back.disabled = true;
+      try {
+        await firmDirSave(JSON.stringify([{ id, l: e.l, f: JSON.parse(e.f), sil: false }]));
+        _firmDirShow();
+        const bin = document.getElementById("firmdir-bin"); if (bin) bin.remove();
+      } catch (err) { back.disabled = false; alert(err.message); }
+    };
+    row.append(name, back);
+    box.appendChild(row);
+  }
+  document.getElementById("firmdir").appendChild(box);
 }
 async function _firmDirUpload(input) {
   const file = input.files && input.files[0];
@@ -79431,20 +79517,23 @@ async function _firmDirUpload(input) {
   if (!file || currentUserRole !== "admin") return;
   try {
     const data = JSON.parse(await file.text());
-    if (data.tur !== "firma-rehberi" || !["turk", "misir", "acente"].every(k => Array.isArray(data[k]))) { _firmDirStatus(t3("Bu dosya Firma Rehberi dosyası değil.", "This is not a Company Directory file.", "ده مش ملف دليل الشركات."), true); return; }
-    _firmDirStatus(t3("Buluta yazılıyor…", "Saving to the cloud…", "جارٍ الحفظ على السحابة…"));
+    if (data.tur !== "firma-rehberi" || !_FIRMDIR_LISTS.every(k => Array.isArray(data[k]))) { _firmDirStatus("Bu dosya Firma Rehberi dosyası değil.", "This is not a Company Directory file.", "ده مش ملف دليل الشركات.", true); return; }
+    _firmDirStatus("Buluta yazılıyor…", "Saving to the cloud…", "جارٍ الحفظ على السحابة…");
     await _firmDirWrite(data);
     _firmDirData = data;
+    _firmDirEditMap = await _firmDirReadEdits();
     _firmDirShow();
   } catch (e) {
     console.error("Firma Rehberi yüklenemedi:", e);
-    _firmDirStatus(t3("Yüklenemedi (" + (e && e.code || e.message) + ")", "Upload failed (" + (e && e.code || e.message) + ")", "فشل الرفع (" + (e && e.code || e.message) + ")"), true);
+    const k = e && e.code || e.message;
+    _firmDirStatus("Yüklenemedi (" + k + ")", "Upload failed (" + k + ")", "فشل الرفع (" + k + ")", true);
   }
 }
 function closeFirmDirectory() {
   const m = document.getElementById("firmdir");
   if (m) m.remove();
-  _firmDirData = null;
+  window.removeEventListener("storage", _firmDirLang);
+  _firmDirData = null; _firmDirEditMap = {}; _firmDirMsg = null;
   try { saveLastView("home"); } catch (e) {}
 }
 function openFirmDirectory() {
@@ -79457,14 +79546,17 @@ function openFirmDirectory() {
   m.id = "firmdir";
   m.style.cssText = "position:fixed; inset:0; z-index:99990; display:flex; flex-direction:column; background:#0B1228;";
   m.innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 14px; color:#fff; border-bottom:3px solid #ff7f00;">
-      <b style="font-size:15px;">🏢 ${t3("Firma Rehberi", "Company Directory", "دليل الشركات")}</b>
+      <b id="firmdir-title" style="font-size:15px;"></b>
       <span id="firmdir-status" role="status" style="font-size:12px; flex:1; min-width:160px;"></span>
-      <button type="button" style="${btn}" onclick="document.getElementById('firmdir-file').click()">⬆ ${t3("Dosya yükle", "Upload file", "رفع ملف")}</button>
-      <button type="button" style="${btn}" onclick="closeFirmDirectory()">✕ ${t3("Kapat", "Close", "إغلاق")}</button>
+      <button type="button" id="firmdir-trash" style="${btn}" onclick="_firmDirBin()"></button>
+      <button type="button" id="firmdir-upload" style="${btn}" onclick="document.getElementById('firmdir-file').click()"></button>
+      <button type="button" id="firmdir-close" style="${btn}" onclick="closeFirmDirectory()"></button>
       <input type="file" id="firmdir-file" accept=".json,application/json" style="display:none;" onchange="_firmDirUpload(this)">
     </div>
     <iframe id="firmdir-frame" title="Firma Rehberi" style="flex:1; width:100%; border:0; background:#fff;"></iframe>`;
   document.body.appendChild(m);
+  _firmDirPaint();
+  window.addEventListener("storage", _firmDirLang);
   const f = m.querySelector("#firmdir-frame");
   f.onload = () => { if (_firmDirData) _firmDirShow(); else _firmDirLoad(); };
   f.src = _FIRMDIR_URL;
@@ -89634,7 +89726,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-10 14:48";
+const EMS_BUILD = "2026-12-10 17:29";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
