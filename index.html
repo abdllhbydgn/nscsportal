@@ -79383,6 +79383,31 @@ const _FIRMDIR_URL = "/nscstr/rehber/";
 const _FIRMDIR_LISTS = ["turk", "misir", "acente"];
 function _firmDirDoc(id) { return FIREBASE_ENABLED && fbDb ? fbDb.collection("ems_private").doc(id) : null; }
 function _firmDirEditCol() { return _firmDirDoc("firmDir_meta").collection("edits"); }
+// ziyaretçi sayfasının okuduğu kopya: yalnız herkese açık alanlar; silinenlerde yalnız kayıt numarası
+function _firmDirPubCol() { return fbDb.collection("public_firms"); }
+let _firmDirPubOk = true;
+async function _firmDirPublish(id, e, pub) {
+  const doc = e.del ? { l: e.l, del: true, at: e.at } : { l: e.l, del: false, at: e.at, f: JSON.stringify(pub) };
+  try { await _firmDirPubCol().doc(id).set(doc); _firmDirPubOk = true; }
+  catch (err) { console.warn("Ziyaretçi sayfasına yansıtılamadı:", err && err.code); _firmDirPubOk = false; }
+}
+// daha önce yapılmış ama ziyaretçiye henüz gitmemiş değişiklikleri tamamlar
+async function _firmDirSync(w) {
+  const ids = Object.keys(_firmDirEditMap);
+  if (!ids.length || typeof w.acikKayit !== "function") return;
+  let seen = {};
+  try { (await _firmDirPubCol().get()).forEach(d => { seen[d.id] = d.data().at; }); }
+  catch (err) { _firmDirPubOk = false; _firmDirPubStatus(); return; }
+  for (const id of ids) {
+    const e = _firmDirEditMap[id];
+    if (seen[id] === e.at) continue;
+    await _firmDirPublish(id, e, e.del ? null : w.acikKayit(JSON.parse(e.f)));
+    if (!_firmDirPubOk) { _firmDirPubStatus(); return; }
+  }
+}
+function _firmDirPubStatus() {
+  _firmDirStatus("Değişiklik kayıtlı. Ziyaretçiler görsün diye Firebase kuralı henüz eklenmemiş.", "Saved. The Firebase rule that lets visitors see changes is not added yet.", "تم الحفظ. قاعدة Firebase التي تُظهر التغييرات للزوار لم تُضف بعد.", true);
+}
 async function _firmDirRead() {
   const meta = await _firmDirDoc("firmDir_meta").get();
   if (!meta.exists) return null;
@@ -79449,6 +79474,7 @@ function _firmDirShow() {
   const w = f.contentWindow;
   if (!w || typeof w.yoneticiYukle !== "function") { _firmDirStatus("Rehber sayfası yüklenemedi. Sayfayı yenileyin.", "The directory page could not be loaded. Please reload.", "تعذر تحميل صفحة الدليل. أعد تحميل الصفحة.", true); return; }
   w.yoneticiYukle(_firmDirMerged());
+  _firmDirSync(w);
   const d = String(_firmDirData.tarih || "").slice(0, 10).split("-").reverse().join(".");
   _firmDirStatus("Tüm bilgiler · ana liste " + d, "All details · base list " + d, "كل البيانات · القائمة الأساسية " + d);
 }
@@ -79473,12 +79499,14 @@ async function firmDirSave(json) {
       const e = { l: x.l, f: JSON.stringify(x.f), del: !!x.sil, at: new Date().toISOString() };
       await _firmDirEditCol().doc(x.id).set(e);
       _firmDirEditMap[x.id] = e;
+      await _firmDirPublish(x.id, e, x.pub);
     }
   } catch (e) {
     console.error("Firma Rehberi kaydedilemedi:", e);
     throw new Error(t3("Kaydedilemedi", "Could not save", "تعذر الحفظ") + " (" + (e && e.code || e.message) + ")");
   }
-  _firmDirStatus("Buluta kaydedildi. Ziyaretçi sayfası henüz değişmez.", "Saved to the cloud. The visitor page does not change yet.", "تم الحفظ على السحابة. صفحة الزوار لا تتغير بعد.");
+  if (_firmDirPubOk) _firmDirStatus("Kaydedildi. Ziyaretçiler de görür.", "Saved. Visitors see it too.", "تم الحفظ. الزوار يرونه أيضًا.");
+  else _firmDirPubStatus();
 }
 function _firmDirBin(refresh) {
   const old = document.getElementById("firmdir-bin");
@@ -79501,7 +79529,8 @@ function _firmDirBin(refresh) {
     back.onclick = async () => {
       back.disabled = true;
       try {
-        await firmDirSave(JSON.stringify([{ id, l: e.l, f: JSON.parse(e.f), sil: false }]));
+        const f = JSON.parse(e.f), w = document.getElementById("firmdir-frame").contentWindow;
+        await firmDirSave(JSON.stringify([{ id, l: e.l, f, sil: false, pub: w.acikKayit(f) }]));
         _firmDirShow();
         const bin = document.getElementById("firmdir-bin"); if (bin) bin.remove();
       } catch (err) { back.disabled = false; alert(err.message); }
@@ -89726,7 +89755,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-10 17:29";
+const EMS_BUILD = "2026-12-10 17:48";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
