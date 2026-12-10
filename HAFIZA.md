@@ -47,3 +47,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 2026-12-03: Kullanıcı isteğiyle 20 yeni NSCS formu bir kerelik otomatik "Onaylı" (_qmsYeniFormOnayMaybe; yönetici KYS'yi açınca).
 - 10.12.2026: Admin yan menüye 'Firma Rehberi' (openFirmDirectory). Liste /nscstr/rehber/ iframe'i; iç bilgiler ems_private/firmDir_* (yalnız yönetici), 'Dosya yükle' ile programın portal-rehberi.json dosyasından.
 - 10.12.2026: Firma Rehberi'nde yönetici ekle/düzelt/sil/geri al (firmDirSave; ems_private/firmDir_meta/edits/{id}); rehberin dil düğmesi portal dilini de değiştirir. Ziyaretçi sayfası portal değişikliklerini henüz görmez (public-read kural gerekir).
+- 10.12.2026: Firma Rehberi üyeliği için `firestore.rules`'a `fr_users` + `fr_config/anahtar` bloğu eklendi (aynı blok konsolda yayında). Konsola kural yapıştırırken bu blok silinmesin.
