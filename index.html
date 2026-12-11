@@ -4432,6 +4432,11 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span data-i18n="nav_visitor">Ziyaretçi Kayıt</span>
         <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
       </button>
+      <button class="side-nav-item" onclick="try{ openEder(); }catch(e){ console.error('Eder Maliyet açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">🧵</span>
+        <span data-i18n="nav_eder">EDER MALİYET</span>
+        <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      </button>
       <button class="side-nav-item" onclick="try{ openQmsPage(); }catch(e){ console.error('Kalite Yönetim Sistemi açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">✅</span>
         <span data-i18n="nav_qms">Kalite Yönetim Sistemi</span>
@@ -8232,6 +8237,11 @@ const UI_TRANSLATIONS = {
     en: "Quality Control",
     ar: "مراقبة الجودة"
   },
+  nav_eder: {
+    tr: "EDER MALİYET",
+    en: "EDER COSTING",
+    ar: "إيدر للتكلفة"
+  },
   nav_visitor: {
     tr: "Ziyaretçi Kayıt",
     en: "Visitor Log",
@@ -10925,7 +10935,7 @@ function _teamRerenderForLanguage() {
   const ss = document.getElementById("team-self-service-modal");
   if (ss && ss.classList.contains("open") && typeof renderTeamSelfServiceView === "function") renderTeamSelfServiceView();
 }
-const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "hb-modal", "openHandbook" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
+const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "eder-modal", "openEder" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "hb-modal", "openHandbook" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
 const _langLastOpenArgs = {};
 function _langInstallOpenTrackers() {
   _LANG_RERENDER_SCREENS.forEach(([, fn]) => {
@@ -55852,6 +55862,9 @@ function _applySavedView(saved) {
      case "visitor":
       openVisitor(p.tab);
       break;
+     case "eder":
+      openEder(p.g);
+      break;
      case "qc":
       openQc(p.tab, p.dept || "", p.only || "");
       break;
@@ -55954,6 +55967,9 @@ function goHome() {
   } catch (e) {}
   try {
     closeVisitor();
+  } catch (e) {}
+  try {
+    closeEder();
   } catch (e) {}
   try {
     closeAvans();
@@ -81384,6 +81400,7 @@ function _fxInit() {
           "cert-hub-modal": T("Sertifikalar", "Certificates", "الشهادات"),
           "urge-modal": T("Ür-Ge - Ar-Ge Departmanı", "Ür-Ge - Ar-Ge Department", "قسم Ür-Ge - Ar-Ge"),
           "visitor-modal": T("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار"),
+          "eder-modal": T("EDER MALİYET", "EDER COSTING", "إيدر للتكلفة"),
           "avans-modal": T("Avans Talebi", "Advance Request", "طلب سلفة"),
           "defs-modal": T("Tanımlamalar", "Definitions", "التعريفات"),
            "hb-modal": T("NQMS El Kitabı", "NQMS Handbook", "كتيب NQMS"),
@@ -84011,6 +84028,275 @@ html body.ems-shell-on #side-nav#side-nav#side-nav#side-nav#side-nav#side-nav .s
 html body.ems-shell-on #side-nav#side-nav#side-nav#side-nav#side-nav#side-nav .side-nav-item .nav-emoji svg { stroke: #fff !important; stroke-width: 1.9; }
 html body.ems-shell-on #side-nav#side-nav#side-nav#side-nav#side-nav#side-nav .side-nav-item .nav-emoji img { image-rendering: auto; filter: none; opacity: 1; }
 </style>
+<style id="eder-css">
+/* ═══ EDER MALİYET — ürün grupları ders sayfaları (11.12.2026) ═══ */
+#eder-modal { font-size: 14px; line-height: 1.55; }
+#eder-modal .qa-dept-overlay-inner { max-width: 1280px; padding-top: 22px; }
+.ed-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ed-side { position: sticky; top: 8px; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 10px; box-shadow: 0 8px 22px rgba(15,23,42,.06); max-height: calc(100vh - 150px); overflow-y: auto; }
+.ed-side h4 { margin: 4px 8px 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #64748B; }
+.ed-g { display: flex; align-items: center; gap: 9px; width: 100%; text-align: start; padding: 9px 11px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; font: 700 13.5px/1.25 inherit; color: #1E293B; }
+.ed-g:hover { background: #F1F5F9; }
+.ed-g.on { background: #FFF3E3; color: #9A4B00; box-shadow: inset 3px 0 0 #FF8000; }
+html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF8000; }
+.ed-g i { font-style: normal; font-size: 18px; width: 24px; text-align: center; flex: none; }
+.ed-g span { flex: 1; min-width: 0; }
+.ed-g small { font-size: 10px; font-weight: 800; color: #94A3B8; letter-spacing: .04em; flex: none; }
+.ed-g small.ok { color: #15803D; }
+.ed-main { min-width: 0; }
+.ed-hero { background: linear-gradient(120deg, #1E2A3D, #16202E); color: #fff; border-radius: 18px; padding: 20px 22px; margin-bottom: 14px; position: relative; overflow: hidden; }
+.ed-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(500px circle at 90% -40%, rgba(255,128,0,.35), transparent 60%); pointer-events: none; }
+.ed-hero small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #FFB266; font-weight: 800; }
+.ed-hero h2 { margin: 4px 0 4px; font-size: 26px; font-weight: 900; color: #fff; }
+.ed-hero p { margin: 0; color: #CBD5E1; font-size: 13.5px; max-width: 78ch; }
+.ed-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.ed-kpi { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 14px; border-inline-start: 4px solid #FF8000; }
+.ed-kpi b { display: block; font-size: 24px; font-weight: 900; color: #1E2A3D; line-height: 1.15; }
+.ed-kpi span { font-size: 12px; color: #64748B; font-weight: 700; }
+.ed-sec { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+.ed-sec h3 { margin: 0 0 4px; font-size: 17px; font-weight: 900; color: #1E2A3D; display: flex; align-items: center; gap: 8px; }
+.ed-sec h3 em { font-style: normal; font-size: 11px; font-weight: 900; background: #1E2A3D; color: #fff; border-radius: 99px; padding: 2px 9px; flex: none; }
+.ed-sec p, .ed-hero p { text-align: start !important; }
+.ed-sec p { margin: 6px 0; color: #334155; font-size: 14px; }
+.ed-sec ul { margin: 6px 0; padding-inline-start: 20px; color: #334155; }
+.ed-sec li { margin: 3px 0; }
+.ed-box { border-radius: 12px; padding: 11px 14px; margin: 10px 0; font-size: 13.5px; }
+.ed-box.f { background: #F0F9FF; border: 1px solid #BAE6FD; color: #0C4A6E; }
+.ed-box.w { background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; }
+.ed-box.g { background: #F0FDF4; border: 1px solid #BBF7D0; color: #14532D; }
+.ed-box code { font: 800 13.5px/1.5 Consolas, monospace; display: block; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; }
+.ed-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ed-chipset { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ed-chipset span { background: #F1F5F9; border-radius: 99px; padding: 4px 11px; font-size: 12.5px; font-weight: 700; color: #334155; }
+.ed-ops { margin-top: 8px; }
+.ed-op { display: grid; grid-template-columns: 30px minmax(0, 1fr) 58px 40px 52px; gap: 4px 8px; align-items: center; padding: 8px 4px; border-top: 1px solid #EEF2F7; }
+.ed-op.h { border-top: 0; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #64748B; padding-bottom: 4px; }
+.ed-op .no { width: 26px; height: 26px; border-radius: 50%; background: #1E2A3D; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
+.ed-op.hot .no { background: #FF8000; }
+.ed-op .nm { min-width: 0; font-weight: 800; color: #1E293B; font-size: 13.5px; overflow-wrap: anywhere; }
+.ed-op .nm small { display: block; font-weight: 600; color: #64748B; font-size: 12px; }
+.ed-op .n { text-align: end; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ed-op .cl { color: #9A4B00; }
+.ed-op .bar { grid-column: 2 / -1; height: 6px; border-radius: 99px; background: #EEF2F7; overflow: hidden; }
+.ed-op .bar i { display: block; height: 100%; background: linear-gradient(90deg, #1E2A3D, #FF8000); border-radius: 99px; }
+.ed-op.t { border-top: 2px solid #1E2A3D; font-weight: 900; }
+.ed-calc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.ed-calc label { display: block; font-size: 12px; font-weight: 800; color: #475569; }
+.ed-calc input, .ed-calc select { width: 100%; box-sizing: border-box; margin-top: 3px; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 10px; font: 700 14px inherit; background: #fff; color: #0F172A; }
+.ed-res { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.ed-res div { flex: 1 1 160px; background: #FFF3E3; border: 1px solid #FFD9A8; border-radius: 12px; padding: 10px 14px; }
+.ed-res b { display: block; font-size: 22px; font-weight: 900; color: #9A4B00; }
+.ed-res span { font-size: 12px; color: #7C4A12; font-weight: 700; }
+.ed-mach { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.ed-m { border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; }
+.ed-m b.c { font-size: 26px; font-weight: 900; color: #FF8000; min-width: 40px; text-align: center; }
+.ed-m div b { display: block; font-weight: 800; color: #1E293B; font-size: 13.5px; }
+.ed-m div span { font-size: 12px; color: #64748B; }
+.ed-pipe { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 10px 0 4px; }
+.ed-st { position: relative; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 9px 12px; min-width: 130px; flex: 0 1 auto; }
+.ed-st b { display: block; font-size: 13px; color: #1E293B; }
+.ed-st span { font-size: 11.5px; color: #64748B; }
+.ed-st.sew { border-color: #FF8000; background: #FFF7ED; }
+.ed-st:not(:last-child)::after { content: "→"; position: absolute; inset-inline-end: -23px; top: 50%; transform: translateY(-50%); color: #FF8000; font-weight: 900; font-size: 18px; }
+html[dir="rtl"] .ed-st:not(:last-child)::after { content: "←"; }
+.ed-sub { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.ed-sub div { background: #fff; border: 1.5px solid #FFD9A8; border-radius: 12px; padding: 9px 10px; }
+.ed-sub b { display: block; font-size: 12.5px; color: #9A4B00; }
+.ed-sub span { display: block; font-size: 12px; color: #475569; }
+.ed-src { font-size: 12.5px; color: #475569; }
+.ed-src li { margin: 5px 0; overflow-wrap: anywhere; }
+.ed-src a { color: #1D4ED8; text-decoration: underline; }
+.ed-soon { text-align: center; padding: 40px 20px; }
+.ed-soon .i { font-size: 46px; }
+@media (max-width: 900px) {
+  .ed-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ed-side { position: static; max-height: none; padding: 8px; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; }
+  .ed-side h4 { display: none; }
+  .ed-g { width: auto; flex: none; white-space: nowrap; padding: 8px 12px; border: 1px solid #E2E8F0; }
+  .ed-g small { display: none; }
+  .ed-g.on { box-shadow: none; border-color: #FF8000; }
+  .ed-kpis, .ed-calc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ed-sub { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  #eder-modal .qa-dept-overlay-inner { padding: 14px 10px 80px; }
+  .ed-two, .ed-mach { grid-template-columns: minmax(0, 1fr); }
+  .ed-hero h2 { font-size: 21px; }
+  .ed-pipe { flex-direction: column; gap: 22px; }
+  .ed-st { width: 100%; box-sizing: border-box; }
+  .ed-st:not(:last-child)::after { content: "↓"; inset-inline-end: auto; inset-inline-start: 50%; top: auto; bottom: -22px; transform: none; }
+  html[dir="rtl"] .ed-st:not(:last-child)::after { content: "↓"; }
+  .ed-op { grid-template-columns: 28px minmax(0, 1fr) 50px 34px 44px; gap: 3px 6px; }
+  .ed-kpi b { font-size: 20px; }
+  #eder-modal .qa-dept-overlay-header { padding: 12px 14px; }
+  #eder-modal .qa-dept-overlay-header-title { font-size: 15px; letter-spacing: .08em; }
+  #eder-modal .qa-dept-overlay-logo { display: none; }
+}
+</style>
+<div id="eder-modal" class="qa-dept-overlay">
+  <div class="qa-dept-overlay-header">
+    <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS" class="qa-dept-overlay-logo" onclick="closeEder(); goHome();" role="button" tabindex="0">
+    <div class="qa-dept-overlay-header-title" id="eder-title">EDER MALİYET</div>
+    <div style="display:flex; align-items:center; gap:10px; justify-self:end; position:relative; z-index:1;">
+      <button class="qa-dept-overlay-close" onclick="closeEder(); goHome();" data-i18n-attr="title:btn_home" title="Anasayfa / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="qa-dept-overlay-body" id="eder-body"><div class="qa-dept-overlay-inner" id="eder-inner"></div></div>
+</div>
+<script id="eder-module">
+// ═══ EDER MALİYET — "üniversite dersi" gibi ürün grupları: operasyon, makine, süre (SAM), hat dengeleme (11.12.2026) ═══
+// Ekran şifresi: Avans / Ziyaretçi Kayıt ile aynı kapı (_avGate, SHA-256 özeti; şifre dosyada yok). Depo herkese açık: bu yalnız ekran kapısıdır.
+// Veri kuralı: kaynakta olmayan kesin sayı YAZILMAZ; makine türleri "tipik" diye işaretlenir. T-shirt kaynağı: Rahman ve ark. 2023 (IJIM 17/3).
+let _ederPinOk = false;
+const _ederUI = { g: "tshirt", sam: "conv", tgt: 1000, min: 480, eff: 67 };
+// [anahtar, simge, [TR, EN, AR], hazır mı]
+const EDER_GROUPS = [
+  ["tshirt", "👕", ["T-shirt", "T-shirt", "تيشيرت"], true],
+  ["sweat", "🧥", ["Sweatshirt", "Sweatshirt", "سويت شيرت"], false],
+  ["polo", "👔", ["Polo T-shirt", "Polo T-shirt", "تيشيرت بولو"], false],
+  ["shirt", "👔", ["Gömlek", "Shirt", "قميص"], false],
+  ["pants", "👖", ["Pantolon (kumaş)", "Trousers (woven)", "بنطلون (قماش)"], false],
+  ["denim", "👖", ["Denim pantolon", "Denim jeans", "بنطلون جينز"], false],
+  ["shorts", "🩳", ["Şort", "Shorts", "شورت"], false],
+  ["skirt", "👗", ["Etek", "Skirt", "جيبة"], false],
+  ["dress", "👗", ["Elbise", "Dress", "فستان"], false],
+  ["vest", "🦺", ["Yelek", "Vest / Waistcoat", "سترة بدون أكمام"], false],
+  ["jacket", "🧥", ["Ceket", "Jacket / Blazer", "جاكيت"], false],
+  ["suit", "🤵", ["Takım elbise (ceket + pantolon)", "Suit (jacket + trousers)", "بدلة (جاكيت + بنطلون)"], false],
+  ["coat", "🧥", ["Mont / dış giyim", "Coat / outerwear", "معطف / ملابس خارجية"], false],
+  ["under", "🩲", ["İç çamaşırı", "Underwear", "ملابس داخلية"], false],
+  ["pyj", "🛌", ["Pijama", "Pyjamas", "بيجامة"], false],
+  ["work", "🦺", ["İş giysisi / iş çamaşırı", "Workwear", "ملابس العمل"], false],
+  ["socks", "🧦", ["Çorap", "Socks", "شرابات"], false],
+  ["shoes", "👟", ["Ayakkabı", "Footwear", "حذاء"], false],
+  ["hat", "🧣", ["Atkı / şapka", "Scarf / hat", "إيشارب / قبعة"], false]
+];
+// Tipik makine türleri (makale makine adı vermez; genel sektör kaynaklarına göre tipik kullanım)
+const EDER_M = {
+  el: ["El / tezgâh (makine yok)", "Hand / table (no machine)", "يدوي / ترابيزة (بدون ماكينة)"],
+  dd: ["Düz dikiş makinesi (tek iğne)", "Lockstitch machine (single needle)", "ماكينة غرزة مستقيمة (إبرة واحدة)"],
+  ov: ["4-5 iplik overlok makinesi", "4/5-thread overlock machine", "ماكينة أوفرلوك 4-5 خيوط"],
+  rc: ["Reçme (coverstitch) makinesi", "Coverstitch (flatlock) machine", "ماكينة كفر ستيتش (ريجمة)"]
+};
+// Rahman ve ark. (2023) Tablo 1: tam kollu basit T-shirt, 19 operasyon. [TR, EN, AR, makine, SMV geleneksel hat, SMV iyileştirilmiş hat, kişi]
+const EDER_TS = [
+  ["Ön ve arka parçayı eşleştirme", "Back and front part matching", "مطابقة الأمام مع الخلف", "el", 0.268, 0.241, 1],
+  ["Omuz birleştirme", "Shoulder joining", "تجميع الكتف", "ov", 0.336, 0.281, 1],
+  ["Omuz üst dikişi", "Shoulder top stitching", "غرزة الكتف العلوية", "dd", 0.308, 0.295, 1],
+  ["İplik temizleme", "Thread cutting", "قص الخيوط", "el", 0.241, 0.174, 1],
+  ["Yaka ribi hazırlama", "Rib (neckband) making", "تجهيز ريب الرقبة", "dd", 0.416, 0.389, 1],
+  ["Rib sabitleme (tack)", "Rib tack", "تثبيت الريب (تاك)", "dd", 0.282, 0.241, 1],
+  ["Yaka ribi takma", "Rib joining", "تركيب ريب الرقبة", "ov", 0.523, 0.493, 2],
+  ["Bant (tape) dikişi", "Tape joining", "خياطة الشريط (تيب)", "rc", 0.336, 0.308, 1],
+  ["Ana etiket takma", "Main label attach", "تركيب الليبل الرئيسي", "dd", 0.322, 0.281, 1],
+  ["Kol ile gövdeyi eşleştirme", "Sleeve matching with body", "مطابقة الكم مع الجسم", "el", 0.255, 0.228, 1],
+  ["Kol takma", "Sleeve joining", "تركيب الكم", "ov", 0.470, 0.429, 2],
+  ["Yan dikiş", "Side seam", "خياطة الجنب", "ov", 0.764, 0.694, 3],
+  ["Bakım etiketi takma", "Care label joining", "تركيب ليبل الغسيل", "dd", 0.215, 0.161, 1],
+  ["Gövdeyi ters-yüz çevirme", "Body turning", "قلب الجسم", "el", 0.429, 0.279, 1],
+  ["Kol ağzı (kıvırma-dikme)", "Sleeve hem", "ذيل الكم (ثني وخياطة)", "rc", 0.348, 0.281, 1],
+  ["Kol ağzı sabitleme (tack)", "Sleeve hem tack", "تثبيت ذيل الكم (تاك)", "dd", 0.241, 0.214, 1],
+  ["Etek ucu (kıvırma-dikme)", "Bottom hem", "الذيل السفلي (ثني وخياطة)", "rc", 0.389, 0.362, 1],
+  ["Etek ucu sabitleme (tack)", "Bottom hem tack", "تثبيت الذيل السفلي (تاك)", "dd", 0.268, 0.241, 1],
+  ["Son iplik temizleme", "Final thread cut", "القص النهائي للخيوط", "el", 0.429, 0.348, 1]
+];
+// Dikim aşamaları (operasyon numaraları; kaynaktaki sıraya göre gruplandı)
+const EDER_TS_STAGES = [
+  [[1, 4], ["Omuz", "Shoulders", "الأكتاف"]],
+  [[5, 9], ["Yaka ve etiket", "Neck and label", "الرقبة والليبل"]],
+  [[10, 11], ["Kol takma", "Sleeve setting", "تركيب الكم"]],
+  [[12, 13], ["Yan dikiş", "Side seam", "خياطة الجنب"]],
+  [[14, 19], ["Kol ağzı ve etek", "Sleeve and bottom hem", "ذيل الكم والذيل السفلي"]]
+];
+const _edL = () => (currentLang === "en" ? 1 : currentLang === "ar" ? 2 : 0);
+const _edT = a => a[_edL()];
+const _edF = (n, d) => { const s = Number(n).toFixed(d); return currentLang === "tr" ? s.replace(".", ",") : s; };
+const _edSum = (idx, from, to) => EDER_TS.slice(from - 1, to).reduce((s, o) => s + o[idx] * 1, 0);
+
+function openEder(g) {
+  if (!_ederPinOk) { _avGate(() => { _ederPinOk = true; openEder(g); }, t3("Eder Maliyet", "Eder Costing", "إيدر للتكلفة")); return; }
+  if (g && EDER_GROUPS.some(x => x[0] === g)) _ederUI.g = g;
+  saveLastView("eder", { g: _ederUI.g });
+  document.getElementById("eder-modal").classList.add("open");
+  _ederRender();
+}
+function closeEder() {
+  _ederPinOk = false; // her açılışta şifre
+  const m = document.getElementById("eder-modal");
+  if (m) m.classList.remove("open");
+}
+function ederPick(g) {
+  _ederUI.g = g;
+  saveLastView("eder", { g });
+  _ederRender();
+  const b = document.getElementById("eder-body"); if (b) b.scrollTop = 0;
+}
+function _ederRender() {
+  const inner = document.getElementById("eder-inner"); if (!inner) return;
+  const ttl = document.getElementById("eder-title");
+  if (ttl) ttl.textContent = t3("EDER MALİYET", "EDER COSTING", "إيدر للتكلفة");
+  const side = `<div class="ed-side"><h4>${escHtml(t3("Ürün grupları", "Product groups", "مجموعات المنتجات"))}</h4>${EDER_GROUPS.map(x => `<button type="button" class="ed-g${x[0] === _ederUI.g ? " on" : ""}" onclick="ederPick('${x[0]}')"><i>${x[1]}</i><span>${escHtml(_edT(x[2]))}</span>${x[3] ? `<small class="ok">${escHtml(t3("HAZIR", "READY", "جاهز"))}</small>` : ""}</button>`).join("")}</div>`;
+  const grp = EDER_GROUPS.find(x => x[0] === _ederUI.g) || EDER_GROUPS[0];
+  inner.innerHTML = `<div class="ed-wrap">${side}<div class="ed-main">${grp[3] ? _ederTshirt(grp) : _ederSoon(grp)}</div></div>`;
+  if (grp[3]) _ederCalc();
+}
+function _ederSoon(grp) {
+  return `<div class="ed-sec ed-soon"><div class="i">${grp[1]}</div><h3 style="justify-content:center">${escHtml(_edT(grp[2]))}</h3><p>${escHtml(t3("Bu ürün grubunun dersi hazırlanıyor. Operasyon, makine ve süre değerleri kaynaklı olarak toplandıkça eklenecek.", "The lesson for this product group is being prepared. Operations, machines and times will be added as sourced data is collected.", "جاري تحضير درس هذه المجموعة. ستُضاف العمليات والماكينات والأزمنة بعد جمعها من مصادر موثقة."))}</p><p>${escHtml(t3("İlk hazır ders: T-shirt.", "First ready lesson: T-shirt.", "أول درس جاهز: التيشيرت."))}</p></div>`;
+}
+function _ederTshirt(grp) {
+  const e = escHtml, T3 = t3, ops = EDER_TS;
+  const idx = _ederUI.sam === "lean" ? 5 : 4, tot = _edSum(idx, 1, 19), pers = ops.reduce((s, o) => s + o[6], 0), mx = Math.max.apply(null, ops.map(o => o[idx]));
+  // 1. giriş
+  const intro = `<div class="ed-hero"><small>${e(T3("Ders 1 · Örme giyim", "Lesson 1 · Knitwear", "الدرس 1 · الملابس المحبوكة"))}</small><h2>${grp[1]} ${e(T3("T-shirt", "T-shirt", "تيشيرت"))}</h2><p>${e(T3("Ürüne giriş, operasyonların baştan sona sırası, makineler, süreler (SAM) ve bantta kaç kişi gerektiği. Sayılar tam kollu basit bir T-shirt'ün hakemli bir çalışmada ölçülmüş değerleridir.", "Introduction to the product, the operations from start to finish, machines, times (SAM) and how many people the line needs. The figures are measured values for a basic full-sleeve T-shirt from a peer-reviewed study.", "مقدمة عن المنتج، وتسلسل العمليات من البداية للنهاية، والماكينات، والأزمنة (SAM)، وعدد العمال المطلوب على الخط. الأرقام قيم مقاسة لتيشيرت بسيط بكم طويل من دراسة محكّمة."))}</p></div>`;
+  const kp = `<div class="ed-kpis"><div class="ed-kpi"><b>19</b><span>${e(T3("dikim operasyonu", "sewing operations", "عملية خياطة"))}</span></div><div class="ed-kpi"><b>${_edF(tot, 2)} ${e(T3("dk", "min", "د"))}</b><span>${e(T3("toplam SAM (süre)", "total SAM (time)", "إجمالي SAM (الزمن)"))}</span></div><div class="ed-kpi"><b>${pers}</b><span>${e(T3("kişi bantta (kaynak hat)", "people on the line (source line)", "عامل على الخط (خط المصدر)"))}</span></div><div class="ed-kpi"><b>${currentLang === "tr" ? "%67,11" : "67.11%"}</b><span>${e(T3("hat verimi (kaynak hat)", "line efficiency (source line)", "كفاءة الخط (خط المصدر)"))}</span></div></div>`;
+  const s1 = `<div class="ed-sec"><h3><em>1</em>${e(T3("Ürüne giriş", "Introduction", "مقدمة"))}</h3><p>${e(T3("T-shirt, çoğunlukla örme kumaştan (süprem, ribana) üretilen basit bir giysidir: ön ve arka beden, iki kol, yaka ribi ve etiketlerden oluşur. Örme kumaş esnek olduğu için dikişlerde esneyen, kenarı saran dikiş türleri kullanılır.", "A T-shirt is a simple garment usually made of knitted fabric (jersey, rib): front and back body, two sleeves, a neck rib and labels. Because knits stretch, seams use stretchable, edge-wrapping stitch types.", "التيشيرت قطعة بسيطة تُصنع غالبًا من قماش محبوك (سنجل جيرسي، ريب): جسم أمامي وخلفي وكمّان وريب رقبة وليبلات. ولأن المحبوك مطاطي، تُستخدم غرز مرنة تلف حافة القماش."))}</p><div class="ed-two"><div><b>${e(T3("Kumaş türleri (genel bilgi)", "Fabric types (general)", "أنواع الأقمشة (معلومة عامة)"))}</b><div class="ed-chipset"><span>${e(T3("Süprem (single jersey) · gövde, kol", "Single jersey · body, sleeves", "سنجل جيرسي · الجسم والأكمام"))}</span><span>${e(T3("Ribana (1x1) · yaka", "Rib (1x1) · neck", "ريب (1×1) · الرقبة"))}</span><span>${e(T3("İnterlok / pike · bazı modeller", "Interlock / piqué · some styles", "إنترلوك / بيكيه · بعض الموديلات"))}</span></div></div><div><b>${e(T3("Dikiş türleri (ISO 4915 sınıfları)", "Stitch types (ISO 4915 classes)", "أنواع الغرز (تصنيف ISO 4915)"))}</b><div class="ed-chipset"><span>${e(T3("504 / 514 · 3-4 iplik overlok (birleştirme)", "504 / 514 · 3-4 thread overlock (joining)", "504 / 514 · أوفرلوك 3-4 خيوط (تجميع)"))}</span><span>${e(T3("602 · reçme (kol ağzı, etek)", "602 · coverstitch (sleeve, bottom hem)", "602 · كفر ستيتش (ذيل الكم والذيل)"))}</span><span>${e(T3("301 / 401 · düz dikiş, zincir", "301 / 401 · lockstitch, chainstitch", "301 / 401 · غرزة مستقيمة وسلسلة"))}</span></div></div></div></div>`;
+  // 2. operasyonlar
+  const rows = ops.map((o, i) => `<div class="ed-op${o[idx] === mx ? " hot" : ""}"><div class="no">${i + 1}</div><div class="nm">${e(_edT(o))}<small>${e(_edT(EDER_M[o[3]]))}</small></div><div class="n">${_edF(o[idx], 3)}</div><div class="n">${o[6]}</div><div class="n cl" data-cl="${i}">–</div><div class="bar"><i style="width:${(o[idx] / mx * 100).toFixed(0)}%"></i></div></div>`).join("");
+  const s2 = `<div class="ed-sec"><h3><em>2</em>${e(T3("Kaç operasyon? Baştan sona sıra", "How many operations? From start to finish", "كم عملية؟ بالترتيب من البداية للنهاية"))}</h3><p>${e(T3("Kaynak hatta tam kollu basit bir T-shirt 19 dikim operasyonundan oluşuyor. Sıra önemlidir: parçalar önce eşleştirilir, sonra omuz, yaka, kol, yan ve en son etekler dikilir. Turuncu satır en uzun (darboğaz) operasyondur.", "In the source line a basic full-sleeve T-shirt has 19 sewing operations. Order matters: parts are matched first, then shoulders, neck, sleeves, side seams and finally hems are sewn. The orange row is the longest (bottleneck) operation.", "في خط المصدر يتكون التيشيرت البسيط بكم طويل من 19 عملية خياطة. الترتيب مهم: تُطابق القطع أولًا ثم الأكتاف فالرقبة فالأكمام فالجنبين وأخيرًا الذيول. الصف البرتقالي هو أطول عملية (عنق الزجاجة)."))}</p><div class="ed-box f">${e(T3("Süre sütunu SAM (standart dakika) değeridir; kişi sütunu kaynak hattaki kişi sayısıdır. Son sütun, aşağıdaki hesaplayıcıdaki hedefe göre her operasyon için gereken kişi sayısıdır.", "The time column is SAM (standard minutes); the people column is the headcount in the source line. The last column is the people needed per operation for the target in the calculator below.", "عمود الزمن هو SAM (الدقيقة القياسية)، وعمود العمال هو عدد العمال في خط المصدر. والعمود الأخير هو عدد العمال اللازم لكل عملية حسب الهدف في الحاسبة بالأسفل."))}</div><div class="ed-ops"><div class="ed-op h"><div>#</div><div>${e(T3("Operasyon · tipik makine", "Operation · typical machine", "العملية · الماكينة المعتادة"))}</div><div class="n">${e(T3("SAM dk", "SAM min", "SAM د"))}</div><div class="n">${e(T3("Kişi", "People", "عمال"))}</div><div class="n">${e(T3("Hedef", "Target", "الهدف"))}</div></div>${rows}<div class="ed-op t"><div></div><div class="nm">${e(T3("Toplam", "Total", "الإجمالي"))}</div><div class="n">${_edF(tot, 3)}</div><div class="n">${pers}</div><div class="n cl" id="ed-cl-tot">–</div></div></div><div class="ed-box w">${e(T3("Makine türü makalede verilmemiştir; genel sektör kaynaklarındaki tipik kullanıma göre atanmıştır ve fabrikaya göre değişir. Kesim, ütü ve paketleme süreleri bu kaynakta yoktur, bu yüzden toplam yalnız dikim operasyonlarının SAM değeridir.", "The source does not name machine types; they are assigned from typical use in general industry sources and vary by factory. Cutting, pressing and packing times are not in this source, so the total is the SAM of sewing operations only.", "المصدر لا يذكر أنواع الماكينات؛ تم تحديدها حسب الاستخدام المعتاد في المصادر العامة وتختلف من مصنع لآخر. أزمنة القص والكي والتغليف غير موجودة في هذا المصدر، لذلك الإجمالي هو SAM عمليات الخياطة فقط."))}</div></div>`;
+  // 3. hat dengeleme
+  const s3 = `<div class="ed-sec"><h3><em>3</em>${e(T3("Bantta kaç kişi olmalı? (hat dengeleme)", "How many people on the line? (line balancing)", "كم عاملًا على الخط؟ (موازنة الخط)"))}</h3><p>${e(T3("Bir parçanın tüm dikim süresi (toplam SAM) ile günlük hedef, gün içindeki çalışma dakikası ve verim birleştirilir. Verim, işçinin tam çalışmasının ne kadarını gerçekten üretime çevirdiğini gösterir.", "The total sewing time of one piece (total SAM) is combined with the daily target, the working minutes and the efficiency. Efficiency shows how much of full working time is really turned into output.", "يُجمع زمن الخياطة الكامل للقطعة (إجمالي SAM) مع الهدف اليومي ودقائق العمل والكفاءة. الكفاءة تبيّن كم من وقت العمل الكامل يتحول فعلًا لإنتاج."))}</p><div class="ed-box f"><b>${e(T3("Gerekli kişi sayısı", "Required people", "عدد العمال المطلوب"))}</b><code>${e(T3("= Toplam SAM × Günlük hedef ÷ (Çalışma dakikası × Verim)", "= Total SAM × Daily target ÷ (Working minutes × Efficiency)", "= إجمالي SAM × الهدف اليومي ÷ (دقائق العمل × الكفاءة)"))}</code><b style="display:block;margin-top:8px">${e(T3("Saatlik hat hedefi", "Line target per hour", "هدف الخط في الساعة"))}</b><code>${e(T3("= Kişi × 60 × Verim ÷ SAM", "= People × 60 × Efficiency ÷ SAM", "= العمال × 60 × الكفاءة ÷ SAM"))}</code><b style="display:block;margin-top:8px">${e(T3("Hat verimi", "Line efficiency", "كفاءة الخط"))}</b><code>${e(T3("= SAM × Üretim × 100 ÷ (Kişi × Çalışma saati × 60)", "= SAM × Output × 100 ÷ (People × Working hours × 60)", "= SAM × الإنتاج × 100 ÷ (العمال × ساعات العمل × 60)"))}</code></div><div class="ed-calc"><label>${e(T3("Günlük hedef (adet)", "Daily target (pcs)", "الهدف اليومي (قطعة)"))}<input id="ed-tgt" type="number" min="1" step="50" value="${_ederUI.tgt}" oninput="_ederCalc()"></label><label>${e(T3("Çalışma (dakika)", "Working (minutes)", "العمل (دقيقة)"))}<input id="ed-min" type="number" min="60" step="10" value="${_ederUI.min}" oninput="_ederCalc()"></label><label>${e(T3("Verim (%)", "Efficiency (%)", "الكفاءة (%)"))}<input id="ed-eff" type="number" min="30" max="100" step="1" value="${_ederUI.eff}" oninput="_ederCalc()"></label><label>${e(T3("Hangi hat süresi", "Which line time", "أي زمن خط"))}<select id="ed-sam" onchange="_ederCalc()"><option value="conv"${_ederUI.sam === "conv" ? " selected" : ""}>${e(T3("Geleneksel hat 6,840", "Conventional line 6.840", "الخط التقليدي 6.840"))}</option><option value="lean"${_ederUI.sam === "lean" ? " selected" : ""}>${e(T3("İyileştirilmiş hat 5,940", "Improved (lean) line 5.940", "الخط المحسّن 5.940"))}</option></select></label></div><div class="ed-res"><div><b id="ed-r1">–</b><span>${e(T3("gerekli toplam kişi (yukarı yuvarlanır)", "required people (rounded up)", "إجمالي العمال المطلوب (تقريب لأعلى)"))}</span></div><div><b id="ed-r2">–</b><span>${e(T3("saatlik hat hedefi (adet)", "line target per hour (pcs)", "هدف الخط في الساعة (قطعة)"))}</span></div><div><b id="ed-r3">–</b><span>${e(T3("tek parça için hat süresi (dk)", "line time per piece (min)", "زمن الخط للقطعة (د)"))}</span></div></div><div class="ed-box g">${e(T3("Örnek: günde 1.000 adet, 480 dk, %67 verimle geleneksel hat yaklaşık 21,3 kişi, yani 22 kişi gerektirir. Kaynak çalışmada aynı hat 23 kişiyle çalışıyor (verim %67,11); iyileştirmeyle 21 kişiye düşmüştür. Operasyon başına değerler küsuratlıdır: tam kişiye yuvarlanır ve en uzun operasyonlara fazladan kişi konur.", "Example: 1,000 pcs a day, 480 min, 67% efficiency: the conventional line needs about 21.3, so 22 people. In the source study the same line runs with 23 people (efficiency 67.11%); after improvement it dropped to 21. Per-operation values are fractions: they are rounded to whole people and the longest operations get extra people.", "مثال: 1000 قطعة يوميًا و480 دقيقة وكفاءة 67%: يحتاج الخط التقليدي نحو 21.3 أي 22 عاملًا. في دراسة المصدر يعمل الخط نفسه بـ23 عاملًا (كفاءة 67.11%) وبعد التحسين نزل إلى 21. القيم لكل عملية كسرية: تُقرَّب لعامل كامل ويوضع عمال إضافيون على أطول العمليات."))}</div></div>`;
+  // 4. makineler
+  const mach = {}; ops.forEach((o, i) => { const m = mach[o[3]] = mach[o[3]] || { p: 0, ops: [] }; m.p += o[6]; m.ops.push(i + 1); });
+  const s4 = `<div class="ed-sec"><h3><em>4</em>${e(T3("Makine ve kişi listesi", "Machines and people", "قائمة الماكينات والعمال"))}</h3><p>${e(T3("Kaynak hattaki 23 kişinin tipik makinelere dağılımı (bir kişi bir makine):", "How the 23 people of the source line spread over typical machines (one person per machine):", "توزيع الـ23 عاملًا في خط المصدر على الماكينات المعتادة (عامل لكل ماكينة):"))}</p><div class="ed-mach">${["ov", "dd", "rc", "el"].map(k => `<div class="ed-m"><b class="c">${mach[k].p}</b><div><b>${e(_edT(EDER_M[k]))}</b><span>${e(T3("operasyon", "operations", "عمليات"))}: ${mach[k].ops.join(", ")}</span></div></div>`).join("")}</div><div class="ed-box w">${e(T3("Bu dağılım tahminîdir: kişi sayıları kaynaktan, makine türleri tipik kullanımdan gelir. Gerçek hatta makine sayısı model ve fabrikaya göre değişir.", "This split is an estimate: people counts come from the source, machine types from typical use. The real machine count varies by style and factory.", "هذا التوزيع تقديري: أعداد العمال من المصدر وأنواع الماكينات من الاستخدام المعتاد. العدد الفعلي للماكينات يختلف حسب الموديل والمصنع."))}</div></div>`;
+  // 5. akış şeması
+  const pipe = [
+    ["📦", T3("Kumaş kabul", "Fabric receiving", "استلام القماش"), "", 0],
+    ["✂️", T3("Serim ve kesim", "Spreading and cutting", "الفرد والقص"), "", 0],
+    ["🎨", T3("Baskı / nakış", "Print / embroidery", "طباعة / تطريز"), T3("modele göre", "if the style has it", "حسب الموديل"), 0],
+    ["🧵", T3("Dikim", "Sewing", "الخياطة"), T3("19 operasyon", "19 operations", "19 عملية"), 1],
+    ["🔍", T3("Kalite kontrol", "Quality control", "مراقبة الجودة"), "", 0],
+    ["♨️", T3("Ütü ve son temizlik", "Pressing and finishing", "الكي والتنظيف النهائي"), "", 0],
+    ["📦", T3("Katlama ve paketleme", "Folding and packing", "الطي والتغليف"), "", 0],
+    ["🚚", T3("Sevkiyat", "Shipping", "الشحن"), "", 0]
+  ].map(p => `<div class="ed-st${p[3] ? " sew" : ""}"><b>${p[0]} ${e(p[1])}</b><span>${e(p[2] || T3("süre bu kaynakta yok", "time not in this source", "الزمن غير موجود في هذا المصدر"))}</span></div>`).join("");
+  const sub = EDER_TS_STAGES.map(s => `<div><b>${e(_edT(s[1]))}</b><span>${e(T3("Operasyon", "Operations", "العمليات"))} ${s[0][0]}–${s[0][1]}</span><span>${_edF(_edSum(idx, s[0][0], s[0][1]), 3)} ${e(T3("dk", "min", "د"))}</span></div>`).join("");
+  const s5 = `<div class="ed-sec"><h3><em>5</em>${e(T3("Akış şeması: baştan sona", "Flow chart: start to finish", "مخطط التدفق: من البداية للنهاية"))}</h3><div class="ed-pipe">${pipe}</div><p style="margin-top:14px"><b>${e(T3("Dikim aşamasının içi:", "Inside the sewing stage:", "داخل مرحلة الخياطة:"))}</b></p><div class="ed-sub">${sub}</div></div>`;
+  // 6. dikkat
+  const s6 = `<div class="ed-sec"><h3><em>6</em>${e(T3("Dikkat edilecek noktalar", "Points to watch", "نقاط يجب الانتباه لها"))}</h3><ul><li>${e(T3("Sıra bozulursa ölçü ve şekil tutmaz; operasyon sırası kaynakta da \"çok önemli\" diye vurgulanır.", "If the order is broken, size and shape are lost; the source also stresses that the sequence is very important.", "لو اختل الترتيب تضيع المقاسات والشكل؛ والمصدر يؤكد أن التسلسل مهم جدًا."))}</li><li>${e(T3("Darboğaz yan dikiştir (0,764 dk): burada 3 kişi çalışır. Yan dikiş ile bakım etiketi (13. operasyon) tek kişiye birleştirilebilir (kaynak çalışmanın önerisi).", "The bottleneck is the side seam (0.764 min): 3 people work there. The side seam and the care label (operation 13) can be combined for one operator (the source study's proposal).", "عنق الزجاجة هو خياطة الجنب (0.764 د): يعمل عليها 3 عمال. ويمكن دمج الجنب مع ليبل الغسيل (العملية 13) لعامل واحد (اقتراح دراسة المصدر)."))}</li><li>${e(T3("Gereksiz hareket, bekleme ve taşıma azaltılınca toplam süre 6,84 dk'dan 5,94 dk'ya (0,9 dk) inmiştir.", "Cutting unnecessary movement, waiting and transport brought the total from 6.84 to 5.94 min (0.9 min).", "بتقليل الحركة والانتظار والنقل غير الضروري نزل الإجمالي من 6.84 إلى 5.94 د (0.9 د)."))}</li><li>${e(T3("Kaynak hatta tamire giden parça %5,02, lekeli parça %3,77, red %1,41 idi; trafik ışığı sistemi ve 5S sonrası %4, %1,80 ve %0,68'e düştü.", "In the source line, repaired pieces were 5.02%, stained pieces 3.77% and rejects 1.41%; after the traffic-light system and 5S they fell to 4%, 1.80% and 0.68%.", "في خط المصدر كانت القطع المعادة للتصليح 5.02% والمتسخة 3.77% والمرفوضة 1.41%؛ وبعد نظام إشارة المرور و5S نزلت إلى 4% و1.80% و0.68%."))}</li></ul><div class="ed-box w">${e(T3("Not: yukarıdaki oranlar tek bir fabrikanın ölçümüdür, genel ortalama değildir.", "Note: the rates above are one factory's measurements, not a general average.", "ملاحظة: النسب أعلاه قياسات مصنع واحد وليست متوسطًا عامًا."))}</div></div>`;
+  // 7. kaynaklar
+  const li = (txt, url) => `<li>${e(txt)} <a href="${url}" target="_blank" rel="noopener noreferrer">${e(url.replace(/^https?:\/\//, "").slice(0, 70))}</a></li>`;
+  const s7 = `<div class="ed-sec"><h3><em>7</em>${e(T3("Kaynaklar", "Sources", "المصادر"))}</h3><ul class="ed-src">${li("Rahman, S. S., Baten, A., Hoque, M., Mahmud, M. I. (2023). Impact of lean manufacturing on productivity and layout design in sewing section of a garment industry. International Journal of Industrial Management, 17(3), 152-161. DOI 10.15282/ijim.17.3.2023.8955 (19 operasyon, SMV, kişi sayısı, formüller, hata oranları).", "https://journal.ump.edu.my/ijim/article/view/8955")}${li("Amann: Industrial stitch types explained, thread consumption and ISO 4915 (dikiş sınıfları).", "https://www.amann.com/knowledgehub/amann-wiki/industrial-stitch-types-explained-sewing-thread-consumption-and-iso-4915/")}${li("Coats: Basic stitch types (504, 514, 602, 605).", "https://www.coats.com/tr/?p=12500")}${li("Online Clothing Study: Types of machines required to make T-shirts (tipik makineler).", "https://www.onlineclothingstudy.com/2011/10/which-machines-are-needed-to-make-basic.html")}${li("Online Clothing Study (Sarkar, 2017): How to do sequencing of stitching operations in a garment (operasyon sıralama yöntemi).", "https://www.onlineclothingstudy.com/2017/09/how-to-do-sequencing-of-stitching-operations-in-a-garment.html")}</ul><div class="ed-box w">${e(T3("Bu sayfadaki değerler referans / ortalama değerlerdir; fabrika, model, kumaş ve makineye göre değişir. Kaynak çalışma tam kollu basit bir T-shirt'ü ölçmüştür; başka kaynaklarda T-shirt için 12-18 operasyon ve 6-27 dk gibi geniş aralıklar görülür (satıcı blogu, doğrulanmadı). Kendi fabrikanızda zaman etüdüyle doğrulayın.", "The values on this page are reference / average values; they vary with factory, style, fabric and machine. The source study measured a basic full-sleeve T-shirt; other sources show wide ranges such as 12-18 operations and 6-27 min (vendor blog, unverified). Verify with a time study in your own factory.", "القيم في هذه الصفحة قيم مرجعية / متوسطة؛ وتختلف حسب المصنع والموديل والقماش والماكينة. الدراسة المصدر قاست تيشيرت بسيط بكم طويل؛ وفي مصادر أخرى نطاقات واسعة مثل 12-18 عملية و6-27 د (مدونة بائع، غير موثقة). تحقق بدراسة زمن في مصنعك."))}</div></div>`;
+  return intro + kp + s1 + s2 + s3 + s4 + s5 + s6 + s7;
+}
+// Hesaplayıcı: sayfa yeniden çizilmeden yalnız sayıları günceller
+function _ederCalc() {
+  const g = id => document.getElementById(id);
+  if (!g("ed-tgt")) return;
+  const tgt = Math.max(1, Number(g("ed-tgt").value) || 0), min = Math.max(1, Number(g("ed-min").value) || 0), eff = Math.min(100, Math.max(1, Number(g("ed-eff").value) || 0)), sam = g("ed-sam").value;
+  _ederUI.tgt = tgt; _ederUI.min = min; _ederUI.eff = eff;
+  const changed = sam !== _ederUI.sam; _ederUI.sam = sam;
+  if (changed) { _ederRender(); return; }
+  const idx = sam === "lean" ? 5 : 4, tot = _edSum(idx, 1, 19), avail = min * eff / 100;
+  const need = tot * tgt / avail;
+  g("ed-r1").textContent = _edF(need, 1) + " → " + Math.ceil(need - 1e-9);
+  g("ed-r2").textContent = Math.floor(Math.ceil(need - 1e-9) * 60 * eff / 100 / tot);
+  g("ed-r3").textContent = _edF(tot, 3);
+  document.querySelectorAll("[data-cl]").forEach(el => { el.textContent = _edF(EDER_TS[Number(el.dataset.cl)][idx] * tgt / avail, 2); });
+  const t = g("ed-cl-tot"); if (t) t.textContent = _edF(need, 1);
+}
+</script>
 <style id="visitor-css">
 /* ═══ ZİYARETÇİ KAYIT (27.10.2026) ═══ */
 #visitor-modal .qa-dept-overlay-inner { max-width: 1100px; padding-top: 28px; }
@@ -89684,7 +89970,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-11 20:58";
+const EMS_BUILD = "2026-12-11 21:44";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
