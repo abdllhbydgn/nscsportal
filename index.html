@@ -84124,6 +84124,11 @@ html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF7F00; }
 .ed-stc .oc i { display: block; height: 100%; background: #1E2A3D; border-radius: 99px; }
 .ed-stc.bn .oc i { background: #FF7F00; }
 .ed-stc .ft { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #334155; margin-top: 4px; }
+.ed-stc.tot { background: #1E2A3D; border-color: #1E2A3D; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.ed-stc.tot .hd b.m { color: #FFB266; letter-spacing: .12em; font-size: 12px; }
+.ed-stc.tot .big { font-size: 40px; font-weight: 900; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.ed-stc.tot .big span { font-size: 16px; font-weight: 800; color: #FFD3A3; }
+.ed-stc.tot p { color: #CBD5E1; margin: 4px 0 0; }
 .ed-mach { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
 .ed-m { border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 14px; display: flex; gap: 14px; align-items: center; }
 .ed-m b.c { font-size: 28px; font-weight: 900; color: #FF7F00; min-width: 40px; text-align: center; }
@@ -84370,7 +84375,7 @@ function _ederCalc() {
     [_edF(md.balance * 100, 0) + "%", T3("hat denge oranı", "line balance ratio", "نسبة توازن الخط")],
     [Math.floor(md.cap), T3("hat kapasitesi (adet/gün, en yavaş istasyon)", "line capacity (pcs/day, slowest station)", "طاقة الخط (قطعة/يوم، أبطأ محطة)")]
   ].map(r => `<div><b>${e(String(r[0]))}</b><span>${e(r[1])}</span></div>`).join("");
-  g("ed-stations").innerHTML = md.groups.map(gr => `<div class="ed-stc${gr === md.bn ? " bn" : ""}"><div class="hd"><b class="l">${gr.L}</b><b class="m">${e(_edT(EDER_M[gr.m]))}</b>${gr === md.bn ? `<em>${e(T3("EN YÜKLÜ", "MOST LOADED", "الأعلى حملًا"))}</em>` : ""}</div><p>${e(T3("Operasyon", "Operations", "العمليات"))}: ${gr.ops.map(i => i + 1).join(", ")}</p><div class="oc"><i style="width:${Math.min(100, gr.occ * 100).toFixed(0)}%"></i></div><div class="ft"><span>${e(T3("Yük", "Load", "الحمل"))} ${_edF(gr.w, 2)}</span><span>${gr.p} ${e(T3("kişi", "people", "عمال"))}</span><span>%${_edF(gr.occ * 100, 0)}</span></div></div>`).join("");
+  g("ed-stations").innerHTML = md.groups.map(gr => `<div class="ed-stc${gr === md.bn ? " bn" : ""}"><div class="hd"><b class="l">${gr.L}</b><b class="m">${e(_edT(EDER_M[gr.m]))}</b>${gr === md.bn ? `<em>${e(T3("EN YÜKLÜ", "MOST LOADED", "الأعلى حملًا"))}</em>` : ""}</div><p>${e(T3("Operasyon", "Operations", "العمليات"))}: ${gr.ops.map(i => i + 1).join(", ")}</p><div class="oc"><i style="width:${Math.min(100, gr.occ * 100).toFixed(0)}%"></i></div><div class="ft"><span>${e(T3("Yük", "Load", "الحمل"))} ${_edF(gr.w, 2)}</span><span>${gr.p} ${e(T3("kişi", "people", "عمال"))}</span><span>%${_edF(gr.occ * 100, 0)}</span></div></div>`).join("") + `<div class="ed-stc tot"><div class="hd"><b class="m">${e(T3("TOPLAM", "TOTAL", "الإجمالي"))}</b></div><div class="big">${md.people} <span>${e(T3("kişi", "people", "عامل"))}</span></div><p>${e(T3("tüm hatta", "whole line", "الخط كله"))} · ${e(T3("iş yükü", "workload", "الحمل"))} ${_edF(md.wsum, 1)}</p></div>`;
   const bnTxt = _edT(EDER_M[md.bn.m]) + ", %" + _edF(md.bn.occ * 100, 0);
   g("ed-ex").innerHTML = e(T3("Sonuç: günde " + md.tgt + " adet, " + md.min + " dk ve %" + md.eff + " verimle toplam iş yükü " + _edF(md.wsum, 1) + " kişidir. Aynı makinede ardışık işler birleştirilince hat ", "Result: at " + md.tgt + " pcs a day, " + md.min + " min and " + md.eff + "% efficiency the total workload is " + _edF(md.wsum, 1) + " people. Combining consecutive jobs on the same machine, the line is built with ", "النتيجة: بهدف " + md.tgt + " قطعة يوميًا و" + md.min + " دقيقة وكفاءة " + md.eff + "% يبلغ إجمالي الحمل " + _edF(md.wsum, 1) + " عاملًا. وبدمج الأعمال المتتالية على نفس الماكينة يُبنى الخط بـ ")) + "<b>" + md.people + " " + e(T3("kişiyle", "people", "عاملًا")) + "</b> " + e(T3("kurulur. En yüklü istasyon ", ". The most loaded station is ", ". أعلى محطة حملًا هي ")) + "<b>" + md.bn.L + "</b> (" + e(bnTxt) + ")" + e(T3("; hat hızını bu istasyon belirler.", "; it sets the line pace.", "؛ وهي تحدد سرعة الخط."));
   const ex3 = g("ed-ex3");
@@ -90065,7 +90070,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-11 22:37";
+const EMS_BUILD = "2026-12-11 22:40";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
