@@ -84044,10 +84044,11 @@ body.ems-focus .ed-top { display: flex; }
 body.ems-focus .ed-side { top: 78px; max-height: calc(100dvh - 94px); }
 .ed-side h4 { margin: 12px 10px 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #94A3B8; font-weight: 900; }
 .ed-side h4:first-child { margin-top: 6px; }
-.ed-g { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 8px 10px; border: 0; background: transparent; border-radius: 11px; cursor: pointer; font: 700 13.5px/1.25 inherit; color: #1E293B; }
+.ed-g { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 6px 10px; border: 0; background: transparent; border-radius: 11px; cursor: pointer; font: 700 13.5px/1.25 inherit; color: #1E293B; }
 .ed-g:hover { background: #F1F5F9; }
 .ed-g.on { background: #FFF1E0; color: #8A4200; box-shadow: inset 3px 0 0 #FF7F00; }
 html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF7F00; }
+.ed-gp { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; flex: none; background: #EEF2F7; display: block; }
 .ed-g i { font-style: normal; font-size: 18px; width: 24px; text-align: center; flex: none; }
 .ed-g span { flex: 1; min-width: 0; }
 .ed-g em { font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .06em; color: #15803D; background: #DCFCE7; border-radius: 99px; padding: 2px 7px; flex: none; }
@@ -84171,7 +84172,8 @@ html[dir="rtl"] .ed-st:not(:last-child)::after { content: "←"; }
   .ed-app { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 12px 70px; }
   .ed-side { position: static !important; max-height: none !important; padding: 8px; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; }
   .ed-side h4 { display: none; }
-  .ed-g { width: auto; flex: none; white-space: nowrap; padding: 8px 12px; border: 1px solid #E2E8F0; }
+  .ed-g { width: auto; flex: none; white-space: nowrap; padding: 6px 12px 6px 6px; border: 1px solid #E2E8F0; }
+  .ed-gp { width: 40px; height: 40px; border-radius: 10px; }
   .ed-g em { display: none; }
   .ed-g.on { box-shadow: none !important; border-color: #FF7F00; }
   .ed-kpis, .ed-calc, .ed-res { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -84349,7 +84351,7 @@ function _ederRender() {
   const ttl = document.getElementById("eder-title");
   if (ttl) ttl.textContent = T3("Eder Maliyet", "Eder Costing", "إيدر للتكلفة");
   const grp = EDER_GROUPS.find(x => x[0] === _ederUI.g) || EDER_GROUPS[0];
-  const side = `<nav class="ed-side">${EDER_CATS.map(c => `<h4>${e(_edT(c[1]))}</h4>${EDER_GROUPS.filter(x => x[4] === c[0]).map(x => `<button type="button" class="ed-g${x[0] === grp[0] ? " on" : ""}" onclick="ederPick('${x[0]}')"><i>${x[1]}</i><span>${e(_edT(x[2]))}</span>${x[3] ? `<em>${e(T3("HAZIR", "READY", "جاهز"))}</em>` : ""}</button>`).join("")}`).join("")}</nav>`;
+  const side = `<nav class="ed-side">${EDER_CATS.map(c => `<h4>${e(_edT(c[1]))}</h4>${EDER_GROUPS.filter(x => x[4] === c[0]).map(x => `<button type="button" class="ed-g${x[0] === grp[0] ? " on" : ""}" onclick="ederPick('${x[0]}')"><img class="ed-gp" src="eder/foto/${x[0]}.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${x[1]}'}))"><span>${e(_edT(x[2]))}</span>${x[3] ? `<em>${e(T3("HAZIR", "READY", "جاهز"))}</em>` : ""}</button>`).join("")}`).join("")}</nav>`;
   const top = `<div class="ed-top"><b>${e(T3("Eder Maliyet", "Eder Costing", "إيدر للتكلفة"))}</b><i>›</i><span>${e(_edT(grp[2]))}</span></div>`;
   inner.innerHTML = `${top}<div class="ed-app">${side}<div class="ed-main">${grp[3] ? _ederTshirt(grp) : _ederSoon(grp)}</div></div>`;
   if (grp[3]) { _ederBuildTable(); _ederCalc(); }
@@ -90142,7 +90144,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-11 22:56";
+const EMS_BUILD = "2026-12-11 22:59";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
