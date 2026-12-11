@@ -49,6 +49,13 @@ service cloud.firestore {
         && resource.data.status == 'approved'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['istek'])
         && request.resource.data.istek == request.time;
+      // onayli uye yalniz oturum kaydini yazabilir (bir hesap tek cihaz, giris kaydi); baska alana dokunamaz
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['oturum', 'girisler'])
+        && request.resource.data.oturum.id is string && request.resource.data.oturum.id.size() <= 40
+        && request.resource.data.girisler is list && request.resource.data.girisler.size() <= 20;
     }
     match /fr_config/anahtar {
       allow get: if isAdmin() || (request.auth != null && request.auth.token.email_verified == true
