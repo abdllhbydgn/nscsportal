@@ -84132,6 +84132,8 @@ html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF7F00; }
 .ed-res div { background: #FFF1E0; border: 1px solid #FFD9A8; border-radius: 14px; padding: 11px 14px; }
 .ed-res b { display: block; font-size: 22px; font-weight: 900; color: #8A4200; font-variant-numeric: tabular-nums; }
 .ed-res span { font-size: 12px; color: #7C4A12; font-weight: 700; }
+.ed-res .ed-day b, .ed-res .ed-day span { color: #D80000; font-weight: 900; }
+.ed-res .ed-day span { font-size: 13px; }
 .ed-sts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
 .ed-stc { border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 11px 13px; background: #fff; }
 .ed-stc.bn { border-color: #FF7F00; background: #FFF7ED; }
@@ -84575,7 +84577,7 @@ function _ederCalc() {
     [f(md.balance * 100, 0) + "%", T3("hat denge oranı", "line balance ratio", "نسبة توازن الخط")],
     [Math.floor(md.cap) + " " + T3("adet", "pcs", "قطعة"), T3("hat kapasitesi / gün (en yavaş istasyon)", "line capacity / day (slowest station)", "طاقة الخط / يوم (أبطأ محطة)")],
     md.ppl > 0 ? [Math.floor(md.pplOut) + " " + T3("adet", "pcs", "قطعة"), T3(md.ppl + " kişiyle günlük üretim (ideal denge)", "daily output with " + md.ppl + " people (ideal balance)", "الإنتاج اليومي بـ " + md.ppl + " عامل (توازن مثالي)")] : ["–", T3("eldeki kişi sayısını yazın: ne kadar çıkacağı görünür", "enter the people you have to see the output", "اكتب عدد العمال المتوفرين لترى الإنتاج")]
-  ].map(r => `<div><b>${e(String(r[0]))}</b><span>${e(r[1])}</span></div>`).join("");
+  ].map((r, i) => `<div${i === 6 ? " class=\"ed-day\"" : ""}><b>${e(String(r[0]))}</b><span>${e(r[1])}</span></div>`).join("");
   const nm = gr => gr.ops.map(_edNm).join(" + ");
   g("ed-stations").innerHTML = md.groups.map(gr => `<div class="ed-stc${gr === md.bn ? " bn" : ""}"><div class="hd"><b class="m">${e(_edT(EDER_M[gr.m]))}</b>${gr === md.bn ? `<em>${e(T3("EN YÜKLÜ", "MOST LOADED", "الأعلى حملًا"))}</em>` : ""}</div><p>${e(T3("Operasyon", "Operations", "العمليات"))}: ${gr.ops.map(o => o.i + 1).join(", ")}</p><div class="oc"><i style="width:${Math.min(100, gr.occ * 100).toFixed(0)}%"></i></div><div class="ft"><span>${e(T3("Gerekli kişi", "People needed", "المطلوب"))} ${f(gr.w, 2)}</span><span>${e(T3("Atanan", "Assigned", "المعين"))} ${gr.p}</span><span>%${f(gr.occ * 100, 0)}</span></div></div>`).join("") + `<div class="ed-stc tot"><div class="hd"><b class="m">${e(T3("TOPLAM GEREKLİ KİŞİ", "TOTAL PEOPLE NEEDED", "إجمالي العمال المطلوبين"))}</b></div><div class="big">${md.people} <span>${e(T3("kişi", "people", "عامل"))}</span></div><p>${e(T3("tüm hatta atanan kişi", "assigned on the whole line", "المعينون على الخط كله"))} · ${e(T3("hesaplanan", "calculated", "المحسوب"))} ${f(md.wsum, 1)}</p></div>`;
   const bnTxt = _edT(EDER_M[md.bn.m]) + ", %" + f(md.bn.occ * 100, 0);
@@ -90272,7 +90274,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-12 03:14";
+const EMS_BUILD = "2026-12-12 03:18";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
