@@ -84789,7 +84789,7 @@ function _ederCalc() {
     const ex0 = g("ed-ex3"); if (ex0) ex0.innerHTML = ""; _ederDers(md); return;
   }
   {
-    const tam = x => Math.floor(x + 1e-9), saatlik = x => tam(x * 60 / md.min), p = x => f(x, 1);
+    const tam = x => Math.floor(x + 1e-9), saatlik = x => tam(x * 60 / md.min);
     const kart = (v, l, hi) => '<div class="ed-r' + (hi ? " hi" : "") + '"><b>' + e(v) + '</b><span>' + e(l) + '</span></div>';
     const bas = (no, t) => '<div class="ed-rb"><h4><i>' + no + '</i>' + e(t) + '</h4>';
     const sat = (ad, not, gun, vurgu) => '<tr' + (vurgu ? ' class="hi"' : "") + '><th>' + e(ad) + '<small>' + e(not) + '</small></th><td><b>' + saatlik(gun) + '</b></td><td><b>' + tam(gun) + '</b></td></tr>';
@@ -84799,10 +84799,10 @@ function _ederCalc() {
       + kart(f(md.takt, 0) + " " + T3("sn", "s", "ث"), T3("takt süresi (hedefe yetişmek için kaç saniyede bir ürün bitmeli)", "takt time (how often one piece must be finished to reach the target)", "زمن التاكت (كل كم ثانية يجب أن تنتهي قطعة)"))
       + '</div></div>'
       + bas(2, T3("Günde " + md.tgt + " adet için kaç kişi?", "How many people for " + md.tgt + " pieces a day?", "كم عاملًا لإنتاج " + md.tgt + " قطعة يوميًا؟")) + '<div class="ed-rg">'
-      + kart(p(md.wsum1), T3("hiç durmadan çalışılsa (%100 performans)", "if nobody ever stopped (100% performance)", "لو لم يتوقف أحد (أداء 100%)"))
-      + kart(p(md.wsum), T3("sizin verimle (%" + md.eff + ")", "at your efficiency (" + md.eff + "%)", "بكفاءتك (" + md.eff + "%)"))
-      + kart(String(md.people), T3("bantta gereken: her makineye tam kişi", "needed on the line: a whole person on each machine", "المطلوب على الخط: عامل كامل لكل ماكينة"), true)
-      + '</div></div>'
+      + kart(String(Math.ceil(md.wsum1 - 1e-9)), T3("hiç durmadan çalışılsa (%100 performans)", "if nobody ever stopped (100% performance)", "لو لم يتوقف أحد (أداء 100%)"))
+      + kart(String(Math.ceil(md.wsum - 1e-9)), T3("sizin veriminizle (%" + md.eff + "): en az bu kadar", "at your efficiency (" + md.eff + "%): at least this many", "بكفاءتك (" + md.eff + "%): على الأقل هذا العدد"))
+      + kart(String(md.people), T3("tahmini: her makineye ayrı kişi oturursa", "estimate: with a separate person on each machine", "تقديري: إذا جلس عامل على كل ماكينة"), true)
+      + '</div><p class="ed-rn">' + e(T3("Yarım kişi olmadığı için sayılar yukarı yuvarlanır. İş iyi dağıtılırsa (bir kişi iki makineye bakarsa) bant " + Math.ceil(md.wsum - 1e-9) + " kişiye yaklaşır.", "There is no half person, so numbers are rounded up. With good work sharing (one person running two machines) the line gets close to " + Math.ceil(md.wsum - 1e-9) + " people.", "لا يوجد نصف عامل لذلك تُقرّب الأعداد لأعلى. ومع توزيع جيد للعمل (عامل على ماكينتين) يقترب الخط من " + Math.ceil(md.wsum - 1e-9) + " عامل.")) + '</p></div>'
       + bas(3, T3("Kaç adet çıkar?", "How many pieces?", "كم قطعة ننتج؟")) + '<table class="ed-rt"><tr><th></th><th>' + e(T3("Saatte", "Per hour", "في الساعة")) + '</th><th>' + e(T3("Günde", "Per day", "في اليوم")) + '</th></tr>'
       + sat(T3(md.people + " kişilik bant", md.people + "-person line", "خط من " + md.people + " عامل"), T3("en çok; hızı en yavaş iş belirler", "at most; the slowest job sets the pace", "الأقصى؛ أبطأ عملية تحدد السرعة"), md.cap, true)
       + (md.ppl > 0 ? sat(T3("Sizin " + md.ppl + " kişiniz", "Your " + md.ppl + " workers", "عمالك الـ " + md.ppl), T3("iş tam eşit bölünürse", "if work is shared equally", "إذا وُزع العمل بالتساوي"), md.pplOut, false) : "")
