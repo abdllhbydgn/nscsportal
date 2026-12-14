@@ -84114,6 +84114,54 @@ html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF7F00; }
 .ed-op .nm small { display: block; font-weight: 600; color: #64748B; font-size: 12px; }
 .ed-op .nm .bar { height: 5px; border-radius: 99px; background: #EEF2F7; overflow: hidden; margin-top: 4px; }
 .ed-op .rt { grid-column: 2 / -1; font-size: 11.5px; font-weight: 700; color: #64748B; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ed-hero .ed-kpis, .ed-hero .ed-toc { display: none; }
+.ed-op .x, #ed-optable .ed-op .mc { display: none; }
+#ed-optable.mcon .ed-op .mc { display: flex; }
+#ed-optable .ed-op { grid-template-columns: 30px minmax(0, 1fr) 92px 96px 96px; }
+#ed-optable.mcon .ed-op { grid-template-columns: 30px minmax(0, 1fr) 92px 96px 96px 150px; }
+.ed-mcb { display: inline-flex; flex-direction: row !important; align-items: center; gap: 6px; cursor: pointer; }
+.ed-flow { list-style: none; margin: 12px 0 0; padding: 0; }
+.ed-flow li { display: flex; gap: 12px; position: relative; padding-bottom: 12px; }
+.ed-flow li:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 14px; top: 30px; bottom: 0; width: 2px; background: #E2E8F0; }
+.ed-flow li > em { font-style: normal; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #FF7F00; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+.ed-flow li > div { flex: 1; min-width: 0; background: #FFF7ED; border: 1.5px solid #FFD9A8; border-radius: 12px; padding: 8px 12px; }
+.ed-flow b { display: block; font-size: 14px; color: #1E293B; }
+.ed-flow small { display: block; font-size: 12px; font-weight: 800; color: #9A4B00; }
+.ed-flow span { display: block; font-size: 12.5px; line-height: 1.6; color: #475569; }
+.ed-flow li.dis > em { background: #94A3B8; }
+.ed-flow li.dis > div { background: #F8FAFC; border-color: #E2E8F0; }
+.ed-ans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 18px; }
+.ed-a { background: #FFF4E8; border: 1px solid #FFD9B0; border-radius: 14px; padding: 12px; text-align: center; }
+.ed-a b { display: block; font-size: 24px; font-weight: 900; color: #9A4B00; }
+.ed-a span { display: block; font-size: 12.5px; font-weight: 700; color: #475569; }
+.ed-a.hi { background: #1E2A3D; border-color: #1E2A3D; }
+.ed-a.hi b { color: #FFA94D; }
+.ed-a.hi span { color: #fff; }
+.ed-step { border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+.ed-step .q { font-size: 15.5px; font-weight: 900; color: #1E293B; display: flex; align-items: center; gap: 9px; }
+.ed-step .q em { font-style: normal; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #FF7F00; color: #fff; display: grid; place-items: center; font-size: 13px; }
+.ed-step p { margin: 8px 0; }
+.ed-step .fm { background: #F8FAFC; border-radius: 10px; padding: 9px 12px; }
+.ed-step .fm span { display: block; font-size: 12.5px; font-weight: 700; color: #64748B; }
+.ed-step .fm code { display: block; font-size: 16px; font-weight: 900; color: #1E2A3D; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
+.ed-step .son { margin-top: 8px; font-weight: 900; color: #9A4B00; font-size: 14.5px; }
+.ed-cmp { border: 2px solid #1E2A3D; border-radius: 14px; padding: 14px; margin-top: 12px; }
+.ed-cmp table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+.ed-cmp th, .ed-cmp td { border-bottom: 1px solid #E2E8F0; padding: 7px 6px; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.ed-more { margin-top: 4px; }
+.ed-more > summary { cursor: pointer; font-weight: 900; color: #1E293B; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+.ed-more h3 em, #ed-s2 h3 em { display: none; }
+@media (max-width: 760px) {
+  .ed-ans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ed-a b { font-size: 19px; }
+  .ed-step { padding: 12px; }
+  .ed-step .fm code { font-size: 14px; }
+  .ed-cmp table { font-size: 11px; }
+  #ed-optable .ed-op { grid-template-columns: 22px minmax(0, 1fr) 62px 52px 48px; gap: 3px 6px; }
+  #ed-optable.mcon .ed-op { grid-template-columns: 22px minmax(0, 1fr) 62px 52px 48px; }
+  #ed-optable.mcon .ed-op .mc { grid-column: 2 / -1; }
+  #ed-optable .ed-op.h .mc, #ed-optable .ed-op.t .mc { display: none; }
+}
 .ed-op .nm .bar i { display: block; height: 100%; background: linear-gradient(90deg, #1E2A3D, #FF7F00); border-radius: 99px; }
 .ed-op .n { text-align: end; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ed-op .cl { color: #9A4B00; }
@@ -84414,13 +84462,13 @@ function _ederTshirt(grp) {
   const s1L = LS ? `<div class="ed-sec" id="ed-s1"><h3><em>1</em>${e(T3("Ürüne giriş", "Introduction", "مقدمة"))}</h3><p>${e(_edT(LS.intro))}</p><div class="ed-two"><div><b>${e(T3("Kumaş türleri (genel bilgi)", "Fabric types (general)", "أنواع الأقمشة (معلومة عامة)"))}</b><div class="ed-chipset">${LS.fabrics.map(x => `<span>${e(_edT(x))}</span>`).join("")}</div></div><div><b>${e(T3("Dikiş türleri (ISO 4915 sınıfları)", "Stitch types (ISO 4915 classes)", "أنواع الغرز (تصنيف ISO 4915)"))}</b><div class="ed-chipset">${LS.stitches.map(x => `<span>${e(_edT(x))}</span>`).join("")}</div></div></div></div>` : "";
   // 2 operasyonlar
   const mOpt = EDER_MORDER.map(k => `<option value="${k}">${e(_edT(EDER_MS[k]))}</option>`).join("");
-  const s2 = `<div class="ed-sec" id="ed-s2"><h3><em>2</em>${e(T3("Operasyonlar: kendi sürelerinizi yazın", "Operations: enter your own times", "العمليات: اكتب أزمنتك"))}</h3><p>${e(T3("" + PH[0] + " Müşterinize göre: kullandığınız işlemi işaretleyin, kullanmadığınızı boş bırakın; süre kutusuna kendi ölçtüğünüz süreyi yazın, makineyi değiştirin, yeni iş ekleyin. Hesap kendiliğinden güncellenir. Turuncu satır en uzun (darboğaz) işlemdir.", "" + PH[1] + " For your customer: tick the operations you use and leave the others empty; type your own measured time in the time box, change the machine, add new jobs. The calculation updates by itself. The orange row is the longest (bottleneck) job.", "" + PH[2] + " حسب عميلك: ضع علامة على العمليات التي تستخدمها واترك الباقي فارغًا؛ واكتب الزمن الذي قستَه وغيّر الماكينة وأضف أعمالًا جديدة. يتحدث الحساب تلقائيًا. الصف البرتقالي هو أطول عملية (عنق الزجاجة)."))}</p><div class="ed-tools"><label>${e(T3("Süre birimi", "Time unit", "وحدة الزمن"))}<select id="ed-unit" onchange="ederUnit(this.value)"><option value="min"${_ederUI.unit === "min" ? " selected" : ""}>${e(T3("dakika", "minutes", "دقيقة"))}</option><option value="sec"${_ederUI.unit === "sec" ? " selected" : ""}>${e(T3("saniye", "seconds", "ثانية"))}</option></select></label><button type="button" class="ed-btn" onclick="ederReset()">${e(T3("Referans değerleri geri yükle", "Restore reference values", "استعادة القيم المرجعية"))}</button></div><div id="ed-optable"></div><div class="ed-add"><b>${e(T3("+ Yeni iş ekle (müşteriye özel)", "+ Add a job (customer specific)", "+ إضافة عمل (خاص بالعميل)"))}</b><input id="ed-cn" type="text" maxlength="60" placeholder="${e(T3("İş adı", "Job name", "اسم العمل"))}"><select id="ed-cm">${mOpt}</select><input id="ed-ct" type="number" min="0" step="0.001" placeholder="${e(T3("Süre (" + (_ederUI.unit === "sec" ? "saniye" : "dakika") + ")", "Time (" + (_ederUI.unit === "sec" ? "seconds" : "minutes") + ")", "الزمن (" + (_ederUI.unit === "sec" ? "ثانية" : "دقيقة") + ")"))}"><button type="button" class="ed-btn on" onclick="ederAdd()">${e(T3("Ekle", "Add", "إضافة"))}</button></div><div class="ed-box f">${e(T3("Gri süre = referans, turuncu süre = sizin süreniz. İşaretsiz satırlar hesaba girmez. Süre = standart dakika (bir işin ölçülmüş süresi). Gerekli kişi = o işi hedefe yetiştirmek için gereken kişi miktarı (kesirli, örnek 0,85). Verileriniz yalnız bu tarayıcıda saklanır." + (LS && LS.refNote ? " " + LS.refNote[0] : "") + "", "Grey time = reference, orange time = your time. Unticked rows are not counted. Time = standard minutes (the measured time of a job). Required people = the number of people needed to meet the target (fractional, e.g. 0.85). Your data is stored in this browser only." + (LS && LS.refNote ? " " + LS.refNote[1] : "") + "", "الزمن الرمادي = مرجعي، والبرتقالي = زمنك. الصفوف غير المحددة لا تُحسب. الزمن = الدقائق القياسية (الزمن المقاس للعملية). العمال المطلوبون = عدد العمال اللازم لتحقيق الهدف (كسري، مثل 0.85). بياناتك تُحفظ في هذا المتصفح فقط." + (LS && LS.refNote ? " " + LS.refNote[2] : "") + ""))}</div></div>`;
+  const s2 = `<div class="ed-sec" id="ed-s2"><h3><em>2</em>${e(T3("Operasyonlar: kendi sürelerinizi yazın", "Operations: enter your own times", "العمليات: اكتب أزمنتك"))}</h3><p>${e(T3("Yaptığınız işlemi işaretli bırakın, süresini yazın. Turuncu satır en uzun işlemdir.", "Keep the operations you do ticked and type their time. The orange row is the longest job.", "اترك العمليات التي تنفذها محددة واكتب زمنها. الصف البرتقالي هو أطول عملية."))}${LS ? " " + e(T3("Süreler boş başlar.", "Times start empty.", "تبدأ الأزمنة فارغة.")) : ""}</p><div class="ed-tools"><label>${e(T3("Süre birimi", "Time unit", "وحدة الزمن"))}<select id="ed-unit" onchange="ederUnit(this.value)"><option value="min"${_ederUI.unit === "min" ? " selected" : ""}>${e(T3("dakika", "minutes", "دقيقة"))}</option><option value="sec"${_ederUI.unit === "sec" ? " selected" : ""}>${e(T3("saniye", "seconds", "ثانية"))}</option></select></label><button type="button" class="ed-btn" onclick="ederReset()">${e(T3("Referans değerleri geri yükle", "Restore reference values", "استعادة القيم المرجعية"))}</button><label class="ed-mcb"><input type="checkbox" onchange="document.getElementById('ed-optable').classList.toggle('mcon', this.checked)"> ${e(T3("Makine sütununu göster", "Show machine column", "إظهار عمود الماكينة"))}</label></div><div id="ed-optable"></div><div class="ed-add"><b>${e(T3("+ Yeni iş ekle (müşteriye özel)", "+ Add a job (customer specific)", "+ إضافة عمل (خاص بالعميل)"))}</b><input id="ed-cn" type="text" maxlength="60" placeholder="${e(T3("İş adı", "Job name", "اسم العمل"))}"><select id="ed-cm">${mOpt}</select><input id="ed-ct" type="number" min="0" step="0.001" placeholder="${e(T3("Süre (" + (_ederUI.unit === "sec" ? "saniye" : "dakika") + ")", "Time (" + (_ederUI.unit === "sec" ? "seconds" : "minutes") + ")", "الزمن (" + (_ederUI.unit === "sec" ? "ثانية" : "دقيقة") + ")"))}"><button type="button" class="ed-btn on" onclick="ederAdd()">${e(T3("Ekle", "Add", "إضافة"))}</button></div><div class="ed-box f">${e(T3("Gri süre = referans, turuncu süre = sizin süreniz. İşaretsiz satırlar hesaba girmez. Süre = standart dakika (bir işin ölçülmüş süresi). Gerekli kişi = o işi hedefe yetiştirmek için gereken kişi miktarı (kesirli, örnek 0,85). Verileriniz yalnız bu tarayıcıda saklanır." + (LS && LS.refNote ? " " + LS.refNote[0] : "") + "", "Grey time = reference, orange time = your time. Unticked rows are not counted. Time = standard minutes (the measured time of a job). Required people = the number of people needed to meet the target (fractional, e.g. 0.85). Your data is stored in this browser only." + (LS && LS.refNote ? " " + LS.refNote[1] : "") + "", "الزمن الرمادي = مرجعي، والبرتقالي = زمنك. الصفوف غير المحددة لا تُحسب. الزمن = الدقائق القياسية (الزمن المقاس للعملية). العمال المطلوبون = عدد العمال اللازم لتحقيق الهدف (كسري، مثل 0.85). بياناتك تُحفظ في هذا المتصفح فقط." + (LS && LS.refNote ? " " + LS.refNote[2] : "") + ""))}</div></div>`;
   // 3 yalın mantık
   const s3 = `<div class="ed-sec" id="ed-s3"><h3><em>6</em>${e(T3("Yalın üretim mantığı", "Lean production logic", "منطق الإنتاج الرشيق"))}</h3><p>${e(T3("Yalın üretimde amaç, müşterinin ödediği işi en az israfla, müşterinin istediği hızda üretmektir. Hat bu fikirlerle kurulur:", "In lean production the goal is to make what the customer pays for with the least waste, at the pace the customer needs. The line is built on these ideas:", "الهدف في الإنتاج الرشيق هو تصنيع ما يدفع العميل ثمنه بأقل هدر وبالسرعة التي يطلبها. يُبنى الخط على هذه الأفكار:"))}</p><div class="ed-five"><div><b>${e(T3("1 · Katma değer", "1 · Value", "1 · القيمة"))}</b><span>${e(T3("Dikim operasyonları değer katar. Taşıma, bekleme, tekrar eşleştirme, gereksiz tack gibi işler katma değersizdir; çıkarılır.", "Sewing operations add value. Moving, waiting, re-matching and needless tacks do not; remove them.", "عمليات الخياطة تضيف قيمة. أما النقل والانتظار وإعادة المطابقة والتاك غير الضروري فلا؛ تُحذف."))}</span></div><div><b>${e(T3("2 · Takt süresi", "2 · Takt time", "2 · زمن التاكت"))}</b><span>${e(T3("Müşteri hızı: çalışma süresi ÷ günlük talep. Hat bu hızda akmalıdır, ne yavaş ne hızlı.", "The customer pace: working time ÷ daily demand. The line must flow at this pace, no slower, no faster.", "إيقاع العميل: زمن العمل ÷ الطلب اليومي. يجب أن يسير الخط بهذا الإيقاع لا أبطأ ولا أسرع."))}</span></div><div><b>${e(T3("3 · Tek parça akışı", "3 · One-piece flow", "3 · تدفق القطعة الواحدة"))}</b><span>${e(T3("Parça operasyondan operasyona küçük miktarlarla gider; ara stok azalır, hata hemen görülür.", "Pieces move between operations in small quantities; WIP drops and defects show up at once.", "تنتقل القطع بين العمليات بكميات صغيرة؛ يقل المخزون الوسيط وتظهر العيوب فورًا."))}</span></div><div><b>${e(T3("4 · Hat dengeleme", "4 · Line balancing", "4 · موازنة الخط"))}</b><span>${e(T3("İş, takt'a göre kişilere bölünür. En yüklü istasyon (darboğaz) bütün hattın hızını belirler.", "Work is split among people by takt. The most loaded station (bottleneck) sets the pace of the whole line.", "يُقسَّم العمل بين العمال حسب التاكت. أكثر المحطات حملًا (عنق الزجاجة) تحدد سرعة الخط كله."))}</span></div><div><b>${e(T3("5 · Çok becerili operatör", "5 · Multi-skilled operators", "5 · عامل متعدد المهارات"))}</b><span>${e(T3("Aynı makinede ardışık işleri bir kişi yürütürse yük dengelenir, bekleme azalır.", "When one person runs consecutive jobs on the same machine, the load balances and waiting drops.", "عندما يؤدي عامل واحد أعمالًا متتالية على نفس الماكينة يتوازن الحمل ويقل الانتظار."))}</span></div></div><div class="ed-box f"><b>${e(T3("Hesap formülleri", "Formulas", "المعادلات"))}</b><code>${e(T3("Takt süresi = Çalışma süresi ÷ Günlük talep", "Takt time = Working time ÷ Daily demand", "زمن التاكت = زمن العمل ÷ الطلب اليومي"))}</code><code>${e(T3("Gerekli kişi (bir iş için) = Süre × Günlük hedef ÷ (Çalışma dakikası × Verim)", "Required people (one job) = SAM × Daily target ÷ (Working minutes × Efficiency)", "العمال المطلوبون (لعملية) = SAM × الهدف اليومي ÷ (دقائق العمل × الكفاءة)"))}</code><code>${e(T3("İstasyondaki kişi = istasyonun gerekli kişisi yukarı yuvarlanır", "People at a station = station load rounded up", "العمال في المحطة = حمل المحطة مقرّبًا لأعلى"))}</code><code>${e(T3("Hat denge oranı = Toplam gerekli kişi ÷ Atanan toplam kişi", "Line balance ratio = Total load ÷ Total people assigned", "نسبة توازن الخط = إجمالي الحمل ÷ إجمالي العمال المعينين"))}</code><code>${e(T3("Hat kapasitesi = en yavaş istasyonun kapasitesi", "Line capacity = capacity of the slowest station", "طاقة الخط = طاقة أبطأ محطة"))}</code></div><div class="ed-box g" id="ed-ex3"></div></div>`;
   // 4 hat hesabı
-  const s4 = `<div class="ed-sec" id="ed-s4"><h3><em>3</em>${e(T3("Yalın hat hesabı: bantta kaç kişi, kaç adet?", "Lean line calculation: how many people, how many pieces?", "الحساب الرشيق: كم عاملًا وكم قطعة؟"))}</h3><p>${e(T3("Hedefi, dakikayı ve verimi yazın; tablodaki sürelerinizle takt, kişi sayısı ve çıkacak üretim kendiliğinden hesaplanır. Eldeki kişi sayısını yazarsanız o kişiyle ne kadar çıkacağını da gösterir.", "Enter the target, minutes and efficiency; with the times in your table, takt, people and the output are calculated by themselves. If you enter the people you have, it also shows how much they can produce.", "اكتب الهدف والدقائق والكفاءة؛ ومع أزمنة جدولك يُحسب التاكت وعدد العمال والإنتاج تلقائيًا. وإذا كتبت عدد العمال المتوفرين فسيظهر كم ينتجون."))}</p>${currentUserRole === "admin" ? `<div class="ed-tools"><button type="button" class="ed-btn on" onclick="ederPdf()">📄 ${e(T3("PDF indir (dikim bandı raporu)", "Download PDF (sewing line report)", "تنزيل PDF (تقرير خط الخياطة)"))}</button></div>` : ""}<div class="ed-calc"><label>${e(T3("Günlük hedef (adet)", "Daily target (pcs)", "الهدف اليومي (قطعة)"))}<input id="ed-tgt" type="number" min="1" step="50" value="${_ederUI.tgt}" oninput="_ederCalc()"></label><label>${e(T3("Çalışma (dakika)", "Working (minutes)", "العمل (دقيقة)"))}<input id="ed-min" type="number" min="60" step="10" value="${_ederUI.min}" oninput="_ederCalc()"></label><label>${e(T3("Verim (%) · önerilen hedef 85", "Efficiency (%) · suggested target 85", "الكفاءة (%) · الهدف المقترح 85"))}<input id="ed-eff" type="number" min="30" max="100" step="1" value="${_ederUI.eff}" oninput="_ederCalc()"></label><label>${e(T3("Eldeki kişi (isteğe bağlı)", "People you have (optional)", "العمال المتوفرون (اختياري)"))}<input id="ed-ppl" type="number" min="0" step="1" value="${_ederUI.ppl || ""}" placeholder="0" oninput="_ederCalc()"></label></div><div class="ed-res" id="ed-res"></div><div class="ed-box f" id="ed-form"></div><div class="ed-sts" id="ed-stations"></div><div class="ed-box g" id="ed-ex"></div></div>`;
+  const s4 = `<div class="ed-sec" id="ed-s4"><h3><em>3</em>${e(T3("Yalın hat hesabı: bantta kaç kişi, kaç adet?", "Lean line calculation: how many people, how many pieces?", "الحساب الرشيق: كم عاملًا وكم قطعة؟"))}</h3><p>${e(T3("En üstte yazdığınız değerlerle bandın ayrıntılı hesabı (takt, istasyonlar, denge).", "Detailed line calculation with the values you typed at the top (takt, stations, balance).", "الحساب التفصيلي للخط بالقيم التي كتبتها في الأعلى (التاكت والمحطات والتوازن)."))}</p><div class="ed-res" id="ed-res"></div><div class="ed-box f" id="ed-form"></div><div class="ed-sts" id="ed-stations"></div><div class="ed-box g" id="ed-ex"></div></div>`;
   // 5 makineler
-  const s5 = `<div class="ed-sec" id="ed-s5"><h3><em>4</em>${e(T3("Makine ve kişi listesi", "Machines and people", "قائمة الماكينات والعمال"))}</h3><p>${e(T3("Yukarıdaki hesaba göre hatta gereken makineler (bir kişi bir makine):", "Machines needed on the line from the calculation above (one person per machine):", "الماكينات اللازمة على الخط حسب الحساب أعلاه (عامل لكل ماكينة):"))}</p><div class="ed-mach" id="ed-mach"></div><div class="ed-box w">${e(T3("Makine sayıları hesaptan, makine türleri tipik kullanımdan gelir; gerçek hatta model ve fabrikaya göre değişir. Kesim, baskı ve paketleme bu hesaba dahil değildir; ütü yalnız listede işaretliyse dahildir.", "Machine counts come from the calculation and machine types from typical use; the real line varies by style and factory. Cutting, printing and packing are not included in this calculation; pressing only if ticked in the list.", "أعداد الماكينات من الحساب وأنواعها من الاستخدام المعتاد؛ والخط الفعلي يختلف حسب الموديل والمصنع. القص والطباعة والتغليف غير مشمولة في هذا الحساب؛ والكي فقط إذا حددته في القائمة."))}</div></div>`;
+  const s5 = `<div class="ed-sec" id="ed-s5"><h3><em>4</em>${e(T3("Makine ve kişi listesi", "Machines and people", "قائمة الماكينات والعمال"))}</h3><p>${e(T3("Yukarıdaki hesaba göre hatta gereken makineler (bir kişi bir makine):", "Machines needed on the line from the calculation above (one person per machine):", "الماكينات اللازمة على الخط حسب الحساب أعلاه (عامل لكل ماكينة):"))}</p><div class="ed-mach" id="ed-mach"></div><div class="ed-box w">${e(T3("Makine sayıları hesaptan, makine türleri tipik kullanımdan gelir; gerçek hatta model ve fabrikaya göre değişir. Bu hesaba yalnız tabloda işaretli işlemler girer.", "Machine counts come from the calculation and machine types from typical use; the real line varies by style and factory. Only the operations ticked in the table are included in this calculation.", "أعداد الماكينات من الحساب وأنواعها من الاستخدام المعتاد؛ والخط الفعلي يختلف حسب الموديل والمصنع. لا يدخل في هذا الحساب إلا العمليات المحددة في الجدول."))}</div></div>`;
   // 6 akış
   const pipe = [
     ["📦", T3("Kumaş kabul", "Fabric receiving", "استلام القماش"), "", 0],
@@ -84432,10 +84480,12 @@ function _ederTshirt(grp) {
     ["📦", T3("Katlama ve paketleme", "Folding and packing", "الطي والتغليف"), "", 0],
     ["🚚", T3("Sevkiyat", "Shipping", "الشحن"), "", 0]
   ].map(p => `<div class="ed-st${p[3] ? " sew" : ""}"><b>${p[0]} ${e(p[1])}</b><span>${p[3] ? p[2] : e(p[2] || T3("süre bu listede yok", "time not in this list", "الزمن غير موجود في هذه القائمة"))}</span></div>`).join("");
-  const s6 = `<div class="ed-sec" id="ed-s6"><h3><em>5</em>${e(T3("Akış şeması: baştan sona", "Flow chart: start to finish", "مخطط التدفق: من البداية للنهاية"))}</h3><div class="ed-pipe">${pipe}</div><p style="margin-top:14px"><b>${e(T3("Dikim aşamasının içi (süre, dk):", "Inside the sewing stage (SAM min):", "داخل مرحلة الخياطة (SAM د):"))}</b></p><div class="ed-sub" id="ed-sub"></div></div>`;
+  const s6 = `<div class="ed-sec" id="ed-s6"><h3>${e(T3("İş akışı: baştan sona", "Work flow: start to finish", "سير العمل: من البداية للنهاية") + " · " + (LS ? _edT(LS.title) : T3("T-shirt", "T-shirt", "تيشيرت")))}</h3><p>${e(T3("Sırayla yapılan işler. Turuncu adımların süresi hesaba girer; gri adımlar hazırlık ve sevkiyat adımlarıdır, süreleri bu hesapta yoktur.", "The work in order. Orange steps are timed in the calculation; grey steps are preparation and shipping and are not timed here.", "الأعمال بالترتيب. الخطوات البرتقالية داخلة في الحساب؛ والرمادية تحضير وشحن ولا تُحسب هنا."))}</p><ol class="ed-flow" id="ed-flow"></ol><div id="ed-sub" style="display:none"></div></div>`;
   // 7 notlar
   const s7 = `<div class="ed-sec" id="ed-s7"><h3><em>7</em>${e(T3("Yalın notlar: dikkat edilecekler", "Lean notes: points to watch", "ملاحظات رشيقة: نقاط الانتباه"))}</h3><ul><li>${e(T3("Önce gereksiz işi çıkar, sonra hızlandır: hiç yapılmayan iş en ucuz iştir; müşterinin istemediği ya da başka yerde yapılan işlemlerin işaretini kaldırın.", "First remove needless work, then speed up: work never done is the cheapest work; untick operations the customer does not ask for or that are done elsewhere.", "احذف العمل غير الضروري أولًا ثم سرّع: العمل الذي لا يُنفَّذ هو الأرخص؛ ألغِ تحديد العمليات التي لا يطلبها العميل أو تُنجز في مكان آخر."))}</li><li>${e(T3("Hesapta turuncu işaretli en yüklü istasyon hat hızını belirler. Aynı makinede çalışanları çok becerili yetiştirip bu istasyona yardım ettirin; süreleri kendi ölçümünüzle güncelleyince en yüklü istasyon da değişebilir.", "In the calculation the orange (most loaded) station sets the line pace. Train people on the same machine to be multi-skilled so they can help it; when you update the times with your own measurements the most loaded station may change.", "في الحساب تحدد المحطة البرتقالية (الأعلى حملًا) سرعة الخط. درّب العمال على نفس الماكينة ليكونوا متعددي المهارات ويساعدوها؛ وعند تحديث الأزمنة بقياساتك قد تتغير المحطة الأعلى حملًا."))}</li><li>${e(T3("Operasyonlar arasında ara stoku (WIP) küçük tutun; yığılan parça darboğazın işareti ve hatanın saklandığı yerdir.", "Keep WIP between operations small; piled-up pieces point to the bottleneck and hide defects.", "أبقِ المخزون الوسيط بين العمليات صغيرًا؛ تراكم القطع علامة على عنق الزجاجة ومكان تختبئ فيه العيوب."))}</li><li>${e(T3("Hatayı kaynağında yakalayın: sonraki operasyon, önceki operasyonun parçasını kabul etmeden kontrol eder; tamir ve ters-yüz/temizlik işi azalır.", "Catch defects at the source: each operation checks the previous one's piece before accepting it; repair and cleaning work drops.", "اكتشف العيب من مصدره: كل عملية تفحص قطعة العملية السابقة قبل قبولها؛ فيقل التصليح والتنظيف."))}</li><li>${e(T3("5S: makine başında yalnız gereken iğne, iplik ve etiket bulunur; her şeyin yeri belli olursa hareket ve bekleme israfı azalır.", "5S: only the needed needle, thread and labels at the machine; with a fixed place for everything, motion and waiting waste fall.", "5S: عند الماكينة فقط الإبرة والخيط والليبلات اللازمة؛ ومكان ثابت لكل شيء يقلل هدر الحركة والانتظار."))}</li></ul><div class="ed-box w">${e(T3("Bu sayfadaki değerler referans / ortalama değerlerdir; fabrika, model, kumaş ve makineye göre değişir. Kendi fabrikanızda zaman etüdüyle doğrulayın.", "The values on this page are reference / average values; they vary with factory, style, fabric and machine. Verify with a time study in your own factory.", "القيم في هذه الصفحة قيم مرجعية / متوسطة؛ وتختلف حسب المصنع والموديل والقماش والماكينة. تحقق بدراسة زمن في مصنعك."))}</div></div>`;
-  return hero + (LS ? s1L : s1) + s2 + s4 + s5 + s6 + s3 + s7;
+  const ders = `<div class="ed-sec ed-ders" id="ed-ders"><h3>${e(T3("Hesap: adım adım", "The calculation, step by step", "الحساب خطوة بخطوة"))}</h3><p>${e(T3("Kutulara kendi sayınızı yazın, cevaplar hemen aşağıda çıkar.", "Type your own numbers in the boxes; the answers appear right below.", "اكتب أرقامك في الخانات وستظهر الإجابات تحتها فورًا."))}</p><div class="ed-calc"><label>${e(T3("Günlük hedef (adet)", "Daily target (pcs)", "الهدف اليومي (قطعة)"))}<input id="ed-tgt" type="number" min="1" step="50" value="${_ederUI.tgt}" oninput="_ederCalc()"></label><label>${e(T3("Günde kaç dakika", "Minutes per day", "دقائق العمل في اليوم"))}<input id="ed-min" type="number" min="60" step="10" value="${_ederUI.min}" oninput="_ederCalc()"></label><label>${e(T3("Verim (%)", "Efficiency (%)", "الكفاءة (%)"))}<input id="ed-eff" type="number" min="30" max="100" step="1" value="${_ederUI.eff}" oninput="_ederCalc()"></label><label>${e(T3("Çalışan sayınız", "Your number of workers", "عدد عمالك"))}<input id="ed-ppl" type="number" min="0" step="1" value="${_ederUI.ppl || ""}" placeholder="0" oninput="_ederCalc()"></label></div><div id="ed-ders-out"></div>${currentUserRole === "admin" ? `<div class="ed-tools"><button type="button" class="ed-btn on" onclick="ederPdf()">📄 ${e(T3("PDF indir (dikim bandı raporu)", "Download PDF (sewing line report)", "تنزيل PDF (تقرير خط الخياطة)"))}</button></div>` : ""}</div>`;
+  const more = `<details class="ed-more"><summary>${e(T3("Ayrıntılar (ürün bilgisi, istasyonlar, makineler, akış, notlar)", "Details (product, stations, machines, flow, notes)", "التفاصيل (المنتج والمحطات والماكينات والتدفق والملاحظات)"))}</summary>${(LS ? s1L : s1) + s4 + s5 + s3 + s7}</details>`;
+  return hero + ders + s2 + s6 + more;
 }
 // ═══ DİKİM BANDI PDF RAPORU ═══ Seçili işlemler, süreler, istasyonlar ve makine listesi. Yalnız yönetici.
 function _ederPdfPages() {
@@ -84518,13 +84568,13 @@ function _ederBuildTable() {
   const e = escHtml, T3 = t3, items = _ederItems();
   const mSel = o => `<select class="msel" onchange="ederMach('${o.k}',this.value)">${EDER_MORDER.map(k => `<option value="${k}"${o.m === k ? " selected" : ""}>${e(_edT(EDER_MS[k]))}</option>`).join("")}</select>`;
   const un = _ederUI.unit === "sec" ? T3("sn", "s", "ث") : T3("dk", "min", "د");
-  let html = `<div class="ed-op h"><div>#</div><div>${e(T3("Operasyon", "Operation", "العملية"))}</div><div class="n">${e(T3("Süre (SAM)", "Time (SAM)", "الزمن (SAM)"))} (${e(un)})</div><div class="n x">${e(T3("Kişi %100", "People 100%", "العمال 100%"))}</div><div class="n" id="ed-h-eff">${e(T3("Kişi", "People", "العمال"))}</div><div>${e(T3("Makine / model", "Machine / model", "الماكينة / الموديل"))}</div></div>`;
+  let html = `<div class="ed-op h"><div>#</div><div>${e(T3("Operasyon", "Operation", "العملية"))}</div><div class="n">${e(T3("Süre (SAM)", "Time (SAM)", "الزمن (SAM)"))} (${e(un)})</div><div class="n x">${e(T3("Kişi %100", "People 100%", "العمال 100%"))}</div><div class="n">${e(T3("1 kişi saatte", "1 person per hour", "عامل في الساعة"))}</div><div class="n">${e(T3("Gereken kişi", "People needed", "العمال المطلوبون"))}</div><div class="mc">${e(T3("Makine / model", "Machine / model", "الماكينة / الموديل"))}</div></div>`;
   let last = -1;
   items.forEach((o, i) => {
     if (o.stage !== last) { last = o.stage; const st = EDER_STAGES[o.stage]; if (st) html += `<div class="ed-sg">${e(_edT(st))}</div>`; }
-    html += `<div class="ed-op" id="ed-r-${o.k}"><div class="no">${i + 1}</div><div class="nm"><label class="ck"><input type="checkbox"${o.on ? " checked" : ""} onchange="ederToggle('${o.k}',this.checked)"><span>${e(_edNm(o))}</span></label>${o.custom ? `<button type="button" class="dx" title="${e(T3("Sil", "Delete", "حذف"))}" onclick="ederDel(${o.id})">×</button>` : ""}<div class="bar"><i></i></div></div><div class="n"><input class="ti" type="number" min="0" step="${_ederUI.unit === "sec" ? 1 : 0.001}" value="${_edIn(o.t)}" oninput="ederSet('${o.k}',this.value)"></div><div class="n x c1">–</div><div class="n cl">–</div><div class="mc">${mSel(o)}<input class="mi" type="text" maxlength="40" placeholder="${e(T3("Model", "Model", "الموديل"))}" value="${e(o.mc || "")}" oninput="ederMc('${o.k}',this.value)"></div><div class="rt"></div></div>`;
+    html += `<div class="ed-op" id="ed-r-${o.k}"><div class="no">${i + 1}</div><div class="nm"><label class="ck"><input type="checkbox"${o.on ? " checked" : ""} onchange="ederToggle('${o.k}',this.checked)"><span>${e(_edNm(o))}</span></label>${o.custom ? `<button type="button" class="dx" title="${e(T3("Sil", "Delete", "حذف"))}" onclick="ederDel(${o.id})">×</button>` : ""}<div class="bar"><i></i></div></div><div class="n"><input class="ti" type="number" min="0" step="${_ederUI.unit === "sec" ? 1 : 0.001}" value="${_edIn(o.t)}" oninput="ederSet('${o.k}',this.value)"></div><div class="n sa">–</div><div class="n x c1">–</div><div class="n cl">–</div><div class="mc">${mSel(o)}<input class="mi" type="text" maxlength="40" placeholder="${e(T3("Model", "Model", "الموديل"))}" value="${e(o.mc || "")}" oninput="ederMc('${o.k}',this.value)"></div></div>`;
   });
-  html += `<div class="ed-op t"><div></div><div class="nm">${e(T3("Toplam (açık işler)", "Total (active jobs)", "الإجمالي (الأعمال المفعّلة)"))}</div><div class="n" id="ed-tt">–</div><div class="n x" id="ed-tw1">–</div><div class="n cl" id="ed-tw">–</div><div></div></div>`;
+  html += `<div class="ed-op t"><div></div><div class="nm">${e(T3("Toplam (açık işler)", "Total (active jobs)", "الإجمالي (الأعمال المفعّلة)"))}</div><div class="n" id="ed-tt">–</div><div class="n"></div><div class="n x" id="ed-tw1">–</div><div class="n cl" id="ed-tw">–</div><div class="mc"></div></div>`;
   el.innerHTML = html;
 }
 // Model: tüm hesap burada
@@ -84544,6 +84594,106 @@ function _ederModel() {
   const bn = groups.reduce((b, x) => (!b || x.occ > b.occ ? x : b), null);
   return { std, mtot, wsum1, tgt, min, eff, ppl, avail, items, on, tot, groups, people, wsum, bn, takt: min * 60 / tgt, cap: groups.length ? Math.min.apply(null, groups.map(x => x.cap)) : 0, balance: people ? wsum / people : 0, pplOut: ppl > 0 && tot > 0 ? ppl * avail / tot : 0 };
 }
+// Ürüne özel iş akışı: [dikim/üretim tablosundan ÖNCE yapılanlar, SONRA yapılanlar]. Aradaki aşamalar ürünün kendi işlem listesinden gelir.
+const _EF = {
+  kumas: ["Kumaş kabul ve kontrol", "Fabric receiving and inspection", "استلام القماش وفحصه"],
+  kumasRib: ["Kumaş ve ribana kabul, kontrol", "Fabric and rib receiving, inspection", "استلام القماش والريب وفحصهما"],
+  kumasTela: ["Kumaş ve tela kabul, kontrol", "Fabric and interlining receiving, inspection", "استلام القماش والفازلين وفحصهما"],
+  denim: ["Denim kumaş kabul ve kontrol", "Denim fabric receiving and inspection", "استلام قماش الدنيم وفحصه"],
+  astarli: ["Kumaş, astar ve tela kabul, kontrol", "Fabric, lining and interlining receiving, inspection", "استلام القماش والبطانة والفازلين وفحصها"],
+  dolgu: ["Dış kumaş, astar ve dolgu kabul", "Shell, lining and filling receiving", "استلام القماش الخارجي والبطانة والحشو"],
+  lastik: ["Örme kumaş, rib ve lastik kabul", "Knit fabric, rib and elastic receiving", "استلام المحبوك والريب والأستيك"],
+  iplik: ["İplik ve lastik iplik kabul", "Yarn and elastic yarn receiving", "استلام الخيط وخيط الأستيك"],
+  deri: ["Deri, astar, taban ve yardımcı malzeme kabul", "Leather, lining, sole and trim receiving", "استلام الجلد والبطانة والنعل والمستلزمات"],
+  kep: ["Kumaş, iplik ve aksesuar kabul", "Fabric, yarn and accessory receiving", "استلام القماش والخيط والإكسسوارات"],
+  kesim: ["Serim ve kesim", "Spreading and cutting", "الفرد والقص"],
+  baski: ["Baskı / nakış (modelde varsa)", "Print / embroidery (if the style has it)", "طباعة / تطريز (حسب الموديل)"],
+  yikama: ["Yıkama ve kurutma", "Washing and drying", "الغسيل والتجفيف"],
+  yikamaM: ["Yıkama (modelde varsa)", "Washing (if the style has it)", "الغسيل (حسب الموديل)"],
+  dugme: ["İlik ve düğme (modelde varsa)", "Buttonholes and buttons (if the style has them)", "العراوي والأزرار (حسب الموديل)"],
+  utu: ["Ütü ve son temizlik", "Pressing and finishing", "الكي والتشطيب"],
+  kk: ["Son kalite kontrol", "Final quality control", "مراقبة الجودة النهائية"],
+  pk: ["Katlama ve paketleme", "Folding and packing", "الطي والتغليف"],
+  aski: ["Askıya alma ve paketleme", "Hanging and packing", "التعليق والتغليف"],
+  koli: ["Kolileme", "Cartoning", "التعبئة في كراتين"],
+  sevk: ["Sevkiyat", "Shipping", "الشحن"]
+};
+const EDER_FLOW = {
+  tshirt: ["kumasRib kesim baski", "kk utu pk sevk"], sweat: ["kumasRib kesim baski", "kk utu pk sevk"],
+  polo2: ["kumasRib kesim", "dugme kk utu pk sevk"], shirt: ["kumasTela kesim", "kk koli sevk"],
+  pants: ["kumas kesim", "kk pk sevk"], chino: ["kumas kesim", "yikamaM utu kk pk sevk"],
+  jup: ["denim kesim", "yikama utu kk pk sevk"], shorts: ["kumas kesim", "pk sevk"],
+  skirt: ["astarli kesim", "pk sevk"], dress: ["astarli kesim", "pk sevk"],
+  vest: ["dolgu", "koli sevk"], coat: ["dolgu", "koli sevk"],
+  jacket: ["astarli kesim", "aski sevk"], suit: ["astarli kesim", "aski sevk"],
+  under: ["lastik kesim", "koli sevk"], pyj: ["lastik kesim", "koli sevk"],
+  socks: ["iplik", "koli sevk"], shoes: ["deri", "koli sevk"],
+  hat: ["kep kesim", "koli sevk"], shawl: ["kumas", "koli sevk"]
+};
+function _ederFlow(md) {
+  const box = document.getElementById("ed-flow"); if (!box) return;
+  const e = escHtml, T3 = t3, f = _edF, fl = EDER_FLOW[_ederUI.g] || ["kumas kesim", "kk pk sevk"];
+  let n = 0;
+  const duz = k => '<li class="dis"><em>' + (++n) + '</em><div><b>' + e(_edT(_EF[k])) + '</b></div></li>';
+  let h = fl[0].split(" ").map(duz).join("");
+  EDER_STAGES.forEach((st, si) => {
+    const os = md.items.filter(o => o.on && o.stage === si); if (!os.length) return;
+    const top = os.reduce((a, o) => a + (o.t > 0 ? o.t : 0), 0);
+    const ad = st[0] === "Son" ? T3("Son işlemler", "Final operations", "العمليات النهائية") : _edT(st);
+    h += '<li><em>' + (++n) + '</em><div><b>' + e(ad) + '</b><small>' + os.length + " " + e(T3("işlem", "operations", "عملية")) + (top > 0 ? " · " + f(top, 2) + " " + e(T3("dk", "min", "د")) : "") + '</small><span>' + os.map(o => e(_edNm(o))).join(currentLang === "ar" ? " ← " : " → ") + '</span></div></li>';
+  });
+  h += fl[1].split(" ").map(duz).join("");
+  box.innerHTML = h;
+}
+// Hiç bilmeyene anlatır gibi: 4 soru, her biri formül + kendi sayıları + sonuç
+function _ederDers(md) {
+  const box = document.getElementById("ed-ders-out"); if (!box) return;
+  const e = escHtml, T3 = t3, f = _edF;
+  _ederFlow(md);
+  if (!md.on.length || !(md.tot > 0)) { box.innerHTML = '<div class="ed-box w">' + e(T3("Önce aşağıdaki tabloda işlem sürelerinizi yazın; cevaplar burada çıkar.", "First type your operation times in the table below; the answers appear here.", "اكتب أولًا أزمنة العمليات في الجدول أدناه لتظهر الإجابات هنا.")) + '</div>'; return; }
+  const v = md.eff / 100, sam = md.tot, P = md.ppl, H = md.tgt, M = md.min;
+  const ksa = String(+sam.toFixed(3)), nSam = currentLang === "tr" ? ksa.replace(".", ",") : ksa, nv = f(v, 2), dk60 = f(60 * v, 0), dkG = f(M * v, 0);
+  const h1 = Math.floor(60 * v / sam + 1e-9), d1 = Math.floor(M * v / sam + 1e-9);
+  const hp = Math.floor(P * 60 * v / sam + 1e-9), dp = Math.floor(P * M * v / sam + 1e-9);
+  const need = H * sam / (M * v), needUp = Math.ceil(need - 1e-9);
+  const pcs = T3("adet", "pcs", "قطعة"), kisi = T3("kişi", "people", "عامل"), dk = T3("dk", "min", "د");
+  const card = (val, lbl, hi) => '<div class="ed-a' + (hi ? " hi" : "") + '"><b>' + e(val) + '</b><span>' + e(lbl) + '</span></div>';
+  const step = (no, q, why, formul, sayi, sonuc) => '<div class="ed-step"><div class="q"><em>' + no + '</em>' + e(q) + '</div><p>' + e(why) + '</p><div class="fm"><span>' + e(formul) + '</span><code dir="ltr">' + e(sayi) + '</code></div><div class="son">' + e(sonuc) + '</div></div>';
+  let h = '<div class="ed-ans">'
+    + card(nSam + " " + dk, T3("bir ürünün yapım süresi", "time to make one piece", "زمن صنع القطعة الواحدة"))
+    + card(needUp + " " + kisi, T3("günde " + H + " adet için gereken", "needed for " + H + " pcs a day", "المطلوب لإنتاج " + H + " قطعة يوميًا"))
+    + card(P > 0 ? dp + " " + pcs : "–", P > 0 ? T3(P + " kişiyle günde", "per day with " + P + " workers", "يوميًا بـ " + P + " عامل") : T3("çalışan sayınızı yazın", "type your worker count", "اكتب عدد العمال"), true)
+    + card(P > 0 ? hp + " " + pcs : "–", P > 0 ? T3(P + " kişiyle saatte", "per hour with " + P + " workers", "في الساعة بـ " + P + " عامل") : T3("çalışan sayınızı yazın", "type your worker count", "اكتب عدد العمال"), true)
+    + '</div>';
+  h += step(1, T3("Bir ürün kaç dakikada yapılır?", "How many minutes to make one piece?", "كم دقيقة لصنع قطعة واحدة؟"),
+    T3("Tablodaki işaretli işlemlerin süreleri toplanır. Buna SAM (standart dakika) denir.", "Add up the times of the ticked operations. This is called SAM (standard minutes).", "نجمع أزمنة العمليات المحددة في الجدول. ويسمى هذا SAM (الدقائق القياسية)."),
+    T3("SAM = işlem sürelerinin toplamı", "SAM = sum of operation times", "SAM = مجموع أزمنة العمليات"),
+    md.on.length + " " + T3("işlem", "operations", "عملية") + " → " + nSam + " " + dk,
+    T3("Bir ürün " + nSam + " dakikada yapılır.", "One piece takes " + nSam + " minutes.", "صنع القطعة الواحدة يستغرق " + nSam + " دقيقة."));
+  h += step(2, T3("Bir kişi kaç adet yapar?", "How many pieces can one person make?", "كم قطعة يصنعها العامل الواحد؟"),
+    T3("Kimse her dakika çalışamaz (makine durur, parça beklenir). %" + md.eff + " verim demek: 60 dakikanın " + dk60 + " dakikası, " + M + " dakikanın " + dkG + " dakikası gerçekten işe gider.", "Nobody works every single minute (machine stops, waiting). " + md.eff + "% efficiency means " + dk60 + " of 60 minutes, or " + dkG + " of " + M + " minutes, are real work.", "لا أحد يعمل كل دقيقة (توقف الماكينة، انتظار). كفاءة " + md.eff + "% تعني أن " + dk60 + " دقيقة من 60، و" + dkG + " دقيقة من " + M + "، هي عمل فعلي."),
+    T3("Adet = çalışılan dakika × verim ÷ SAM", "Pieces = working minutes × efficiency ÷ SAM", "القطع = دقائق العمل × الكفاءة ÷ SAM"),
+    T3("saatte: ", "per hour: ", "في الساعة: ") + "60 × " + nv + " ÷ " + nSam + " = " + h1 + "   |   " + T3("günde: ", "per day: ", "في اليوم: ") + M + " × " + nv + " ÷ " + nSam + " = " + d1,
+    T3("1 kişi saatte " + h1 + ", günde " + d1 + " adet yapar.", "1 person makes " + h1 + " pcs an hour, " + d1 + " a day.", "العامل الواحد يصنع " + h1 + " قطعة في الساعة و" + d1 + " في اليوم."));
+  h += step(3, T3("Elimdeki kişiyle kaç adet çıkar?", "How many pieces with the people I have?", "كم قطعة ننتج بالعمال المتوفرين؟"),
+    T3("Bir kişinin yaptığı, kişi sayısıyla çarpılır.", "What one person makes, multiplied by the number of workers.", "إنتاج العامل الواحد مضروبًا في عدد العمال."),
+    T3("Günlük adet = çalışan × " + M + " × verim ÷ SAM", "Daily pieces = workers × " + M + " × efficiency ÷ SAM", "الإنتاج اليومي = العمال × " + M + " × الكفاءة ÷ SAM"),
+    P > 0 ? P + " × " + M + " × " + nv + " ÷ " + nSam + " = " + dp : "–",
+    P > 0 ? T3(P + " kişi günde " + dp + ", saatte " + hp + " adet çıkarır.", P + " workers make " + dp + " pcs a day, " + hp + " an hour.", P + " عامل ينتجون " + dp + " قطعة يوميًا و" + hp + " في الساعة.") : T3("Yukarıdaki \"Çalışan sayınız\" kutusunu doldurun.", "Fill in the \"Your number of workers\" box above.", "املأ خانة \"عدد عمالك\" في الأعلى."));
+  h += step(4, T3("Hedefim için kaç kişi lazım?", "How many people do I need for my target?", "كم عاملًا أحتاج لتحقيق الهدف؟"),
+    T3("Hedefin toplam dakikası, bir kişinin günlük çalışma dakikasına bölünür. Yarım kişi olmadığı için yukarı yuvarlanır.", "The total minutes of the target divided by one person's working minutes. Round up, there is no half person.", "مجموع دقائق الهدف مقسومًا على دقائق عمل العامل. ونقرّب لأعلى لأنه لا يوجد نصف عامل."),
+    T3("Kişi = hedef adet × SAM ÷ (" + M + " × verim)", "People = target × SAM ÷ (" + M + " × efficiency)", "العمال = الهدف × SAM ÷ (" + M + " × الكفاءة)"),
+    H + " × " + nSam + " ÷ (" + M + " × " + nv + ") = " + f(need, 1) + " → " + needUp,
+    T3("Günde " + H + " adet için " + needUp + " kişi gerekir.", needUp + " people are needed for " + H + " pcs a day.", "يلزم " + needUp + " عامل لإنتاج " + H + " قطعة يوميًا.") + (P > 0 ? " " + (P >= needUp ? T3("Sizin " + P + " kişiniz yeter ✅", "Your " + P + " workers are enough ✅", "عمالك الـ " + P + " يكفون ✅") : T3("Sizin " + P + " kişiniz yetmez, " + (needUp - P) + " kişi eksik ❌", "Your " + P + " workers are not enough, " + (needUp - P) + " short ❌", "عمالك الـ " + P + " لا يكفون، ينقص " + (needUp - P) + " ❌")) : ""));
+  h += '<div class="ed-box w">' + e(T3("Gerçek bantta dikkat: Bu cevaplar iş kişilere tam eşit bölünürse çıkar. Bantta her makineye tam kişi oturur ve en yavaş makine hızı belirler. Makinelere göre dağıtınca bu işlem listesi " + md.people + " kişilik bir bant ister.", "On a real line: these answers assume the work is shared perfectly. Each machine needs a whole person and the slowest one sets the pace. Split by machine, this operation list needs a line of " + md.people + " people.", "في الخط الفعلي: هذه النتائج تفترض توزيع العمل بالتساوي. كل ماكينة تحتاج عاملًا كاملًا وأبطأ ماكينة تحدد السرعة. وبالتوزيع على الماكينات تحتاج هذه العمليات خطًا من " + md.people + " عامل.")) + '</div>';
+  const row = (a, b, c) => '<tr><td>' + e(a) + '</td><td>' + e(b) + '</td><td>' + e(c) + '</td></tr>';
+  h += '<div class="ed-cmp"><b>' + e(T3("Bu hesap doğru mu? Dünyada nasıl yapılıyor?", "Is this right? How is it done worldwide?", "هل هذا صحيح؟ كيف يُحسب عالميًا؟")) + '</b><table><tr><th>' + e(T3("Ne hesaplanıyor", "What", "المطلوب")) + '</th><th>' + e(T3("Hazır giyimde kullanılan formül", "Formula used in the garment industry", "المعادلة المستخدمة في صناعة الملابس")) + '</th><th>' + e(T3("Sizin formülünüz", "Your formula", "معادلتك")) + '</th></tr>'
+    + row(T3("Günlük adet", "Daily pieces", "الإنتاج اليومي"), T3("kişi × dakika × verim ÷ SAM", "people × minutes × efficiency ÷ SAM", "العمال × الدقائق × الكفاءة ÷ SAM"), T3("Aynı ✅ Doğru", "Same ✅ Correct", "مطابقة ✅ صحيحة"))
+    + row(T3("Saatlik adet", "Hourly pieces", "الإنتاج في الساعة"), T3("kişi × 60 × verim ÷ SAM", "people × 60 × efficiency ÷ SAM", "العمال × 60 × الكفاءة ÷ SAM"), T3("Aynı ✅ Doğru", "Same ✅ Correct", "مطابقة ✅ صحيحة"))
+    + row(T3("Gereken kişi", "People needed", "العمال المطلوبون"), T3("hedef × SAM ÷ (dakika × verim)", "target × SAM ÷ (minutes × efficiency)", "الهدف × SAM ÷ (الدقائق × الكفاءة)"), T3("Aynı ✅ Doğru", "Same ✅ Correct", "مطابقة ✅ صحيحة"))
+    + '</table><p>' + e(T3("Tek şart: yazdığınız süre SAM olmalı. Kronometreyle ölçtüyseniz önce paylar eklenir: SAM = ölçülen süre × çalışanın temposu + mola, yorgunluk ve aksama payı (genelde %15–20).", "One condition: the time you type must be SAM. If you timed it with a stopwatch, add allowances first: SAM = observed time × worker's pace + allowance for rest, fatigue and delays (usually 15–20%).", "شرط واحد: أن يكون الزمن المكتوب هو SAM. إذا قسته بساعة التوقيت فأضف السماحات أولًا: SAM = الزمن المقاس × سرعة العامل + سماحية الراحة والتعب والتأخير (عادة 15–20%).")) + '</p></div>';
+  box.innerHTML = h;
+}
 function _ederCalc() {
   const g = id => document.getElementById(id);
   if (!g("ed-optable")) return;
@@ -84555,12 +84705,12 @@ function _ederCalc() {
     r.classList.toggle("off", !o.on); r.classList.toggle("hot", active && o.t === mx);
     r.querySelector(".cl").textContent = active ? f(o.w, 2) : "–";
     r.querySelector(".c1").textContent = active ? f(o.w1, 2) : "–";
-    { const rt = r.querySelector(".rt"); if (rt) rt.textContent = active ? T3("1 kişi: saatlik " + f(60 * md.eff / 100 / o.s, 2) + " adet · günlük " + f(md.min * md.eff / 100 / o.s, 2) + " adet", "1 person: " + f(60 * md.eff / 100 / o.s, 2) + " pcs/hour · " + f(md.min * md.eff / 100 / o.s, 2) + " pcs/day", "عامل واحد: " + f(60 * md.eff / 100 / o.s, 2) + " قطعة/ساعة · " + f(md.min * md.eff / 100 / o.s, 2) + " قطعة/يوم") : ""; }
+    r.querySelector(".sa").textContent = active ? f(60 * md.eff / 100 / o.s, 0) : "–";
     r.querySelector(".bar i").style.width = (active && mx ? (o.t / mx * 100).toFixed(0) : 0) + "%";
     const ti = r.querySelector(".ti"); ti.classList.toggle("chg", o.custom || Math.abs(o.t - o.ref) > 1e-9);
   });
   g("ed-tt").textContent = f(md.mtot, 3); g("ed-tw1").textContent = f(md.wsum1, 1); g("ed-tw").textContent = f(md.wsum, 1);
-  { const hx = g("ed-h-eff"); if (hx) hx.textContent = T3("Kişi", "People", "العمال") + " %" + md.eff; }
+  _ederDers(md);
   { const fm = g("ed-form"); if (fm) { const ef = md.eff / 100, fe = x => f(x, 2);
     let h = "<b>" + e(T3("Formüller", "Formulas", "المعادلات")) + "</b>"
       + "<code>" + e(T3("Gereken kişi = hedef adet × SAM ÷ (çalışma dk × verim)", "People needed = target pcs × SAM ÷ (working min × efficiency)", "العمال المطلوبون = الهدف × SAM ÷ (دقائق العمل × الكفاءة)")) + "<br>= " + md.tgt + " × " + fe(md.tot) + " ÷ (" + md.min + " × " + f(ef, 2) + ") = " + f(md.wsum, 1) + " " + e(T3("kişi", "people", "عامل")) + "</code>";
@@ -84576,7 +84726,7 @@ function _ederCalc() {
     g("ed-k1").textContent = "–"; g("ed-k2").textContent = "0"; g("ed-k3").textContent = "–"; g("ed-k4").textContent = "–";
     g("ed-res").innerHTML = "<div><b>–</b><span>" + e(T3("En az bir iş açın ve süresini yazın", "Switch on at least one job and enter its time", "فعّل عملًا واحدًا على الأقل واكتب زمنه")) + "</span></div>";
     g("ed-stations").innerHTML = ""; g("ed-ex").innerHTML = ""; g("ed-mach").innerHTML = ""; g("ed-sub").innerHTML = "";
-    const ex0 = g("ed-ex3"); if (ex0) ex0.innerHTML = ""; return;
+    const ex0 = g("ed-ex3"); if (ex0) ex0.innerHTML = ""; _ederDers(md); return;
   }
   g("ed-res").innerHTML = [
     [f(md.wsum1, 1) + " / " + f(md.wsum, 1), T3("toplam eleman: %100 performansta / %" + md.eff + " performansta ", "total people: at 100% performance / at " + md.eff + "% performance ", "إجمالي العمال: بأداء 100% / بأداء " + md.eff + "% ")],
