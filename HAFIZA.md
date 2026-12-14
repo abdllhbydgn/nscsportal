@@ -59,3 +59,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 14.12.2026: Eder: hat dengeleme tablosu (_ederBalance: işe tam kişi + kalan paylar ortak kişiye, en çok 2 makine; ekran/PDF/özet aynı sayı), karşılaştırmada formüller, telefonda iş adı tam satır.
 - 14.12.2026: Alt logo sırası (NSCS GROUP, .nb-sira): arka plansız, adlı; Quality Portal logosu turuncu kare siyah N + beyaz QP + onay. Aynı sıra arapca ve nscstr/rehber sayfalarında da kullanılır.
 - 14.12.2026: Portaldaki eski nscs logosunun hepsi (img/logo, logo-alt, rapor logoları, sekme simgesi, og-image-v7) yeni NQP + QUALITY ASSURANCE PORTAL logosu oldu (kullanıcı emri). Word/Excel belge ve formların içindeki logo değişmedi.
+- 14.12.2026: Ana logo (img/logo, logo-alt 900x700) büyütüldü; alt logo yazıları dört sitede tek tip (11px/800, baş harf büyük).
