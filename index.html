@@ -84749,7 +84749,7 @@ function _ederDers(md) {
     const bas = (c, ust, alt_) => '<th class="' + c + '"><strong>' + e(ust) + '</strong><small>' + e(alt_) + '</small></th>';
     const satir = (ad, x, y) => '<tr><th>' + e(ad) + '</th>' + x + y + '</tr>';
     yz.innerHTML = '<table><tr><th></th>' + bas("g", T3("%" + md.eff + " GERÇEK", md.eff + "% REAL", "فعلي " + md.eff + "%"), T3("sizin veriminiz: planı buna göre yapın", "your efficiency: plan with this", "كفاءتك: خطط على أساسه")) + bas("t", T3("%100 TEORİK", "100% THEORY", "نظري 100%"), T3("tam performans: hiç durmadan çalışılsa", "full performance: if nobody ever stopped", "أداء كامل: دون أي توقف")) + '</tr>'
-      + satir(T3("Günlük çalışma (dakika)", "Working minutes a day", "دقائق العمل يوميًا"), '<td class="g"><b>' + e(av) + '</b></td>', '<td class="t"><b>' + M + '</b></td>')
+      + satir(T3("Gerçekten dikişe giden dakika (" + M + " × %" + md.eff + ")", "Minutes really spent sewing (" + M + " × " + md.eff + "%)", "دقائق الخياطة الفعلية (" + M + " × " + md.eff + "%)"), '<td class="g"><b>' + e(av) + '</b></td>', '<td class="t"><b>' + M + '</b></td>')
       + satir(T3("1 kişi günde (adet)", "1 person a day", "عامل واحد يوميًا"), cell(A[0], "g"), cell(B[0], "t"))
       + satir(P > 0 ? T3(P + " kişiyle günde (adet)", P + " workers a day", P + " عامل يوميًا") : T3("Elimdeki kişiyle", "With my workers", "بالعمال المتوفرين"), cell(A[1], "g"), cell(B[1], "t"))
       + satir(T3(H + " adet için kişi", "People for " + H + " pcs", "العمال لـ " + H + " قطعة"), '<td class="g"><b>' + A[2] + '</b></td>', '<td class="t"><b>' + B[2] + '</b></td>')
@@ -90517,7 +90517,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-14 21:26";
+const EMS_BUILD = "2026-12-14 21:36";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
