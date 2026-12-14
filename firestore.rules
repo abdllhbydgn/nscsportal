@@ -33,6 +33,15 @@ service cloud.firestore {
 
     // --- Firma Rehberi üyeliği (başlangıç) ---
     match /fr_users/{uid} {
+      // odemis uye toplu indirme hakkini yalniz 1 azaltabilir; yeni hakki yonetici verir
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && resource.data.status == 'approved'
+        && resource.data.ozellik == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hak', 'sonIndirme'])
+        && resource.data.get('hak', 1) >= 1
+        && request.resource.data.hak == resource.data.get('hak', 1) - 1
+        && request.resource.data.sonIndirme == request.time;
       allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
       allow list: if isAdmin();
       allow create: if isAdmin() || (request.auth != null && request.auth.uid == uid
