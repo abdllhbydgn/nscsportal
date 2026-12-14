@@ -50,3 +50,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 10.12.2026: Firma Rehberi üyeliği için `firestore.rules`'a `fr_users` + `fr_config/anahtar` bloğu eklendi (aynı blok konsolda yayında). Konsola kural yapıştırırken bu blok silinmesin.
 - 11.12.2026: Portaldaki Firma Rehberi başlığından "Dosya yükle" düğmesi kaldırıldı (kullanıcı isteği).
 - 11.12.2026: Rehber üyesi 'Özellikleri aç' isteği: r_users bloğuna yalnız `istek` alanı için izin eklendi (konsolda yayında); açma kararı yöneticide.
+- 14.12.2026: Eder Maliyet yeni ekran (kullanıcı onaylı): hesap = kişi×480×verim÷SAM (SAM = yazılan süre, ek bölme yok); üstte 4 soruluk ders (_ederDers), ürüne özel iş akışı (EDER_FLOW/_ederFlow), diğer bölümler "Ayrıntılar" altında. Akışa giysi adımı koyma (ayakkabı/çorap farklı).
