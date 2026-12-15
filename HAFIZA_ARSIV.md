@@ -985,3 +985,4 @@ Yöntem: Playwright tarayıcısı (scratchpad `audit/crawl.js`): 38 ekran × TR/
 - 14.12.2026 (son hal): Eder Maliyet ekranı 3 adım, otomatik: 1) süreler tablosu (iş | süre | 1 kişi günde/saatte) 2) elimdeki kişi → adet 3) günlük hedef → kişi + takt. SAM/takt/verim yanında parantez içinde anlamı; kalan her şey "Ayrıntılar" altında. Kullanıcı sade anlatım istiyor.
 - 14.12.2026: Rehber toplu indirme 1 keredir (fr_users.hak; yeni hakkı yönetici Üyeler'den verir). Kural konsolda + firestore.rules'ta, rehber yayında (program\uyelik.js, uyeler.js). Gerçek üye hesabıyla denenmedi.
 - 14.12.2026: Eder Maliyet üç cevap artık en üstte tek satırda (#ed-ders .ed-row), büyük ekranda sabit kalır; süre tablosu altında. Kullanıcı onayladı.
+- 14.12.2026: Eder Maliyet: %100 performans karşılaştırması (ed-yuz), bant alanı 3 sıra (bir ürün / kişi / adet). Kullanıcı kutularda düz Türkçe açıklama ve SAM/takt anlamı parantezde istiyor.

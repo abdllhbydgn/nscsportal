@@ -85655,7 +85655,13 @@ function _dnRender() {
   const inner = document.getElementById("denim-inner"); if (!inner) return;
   const ti = document.getElementById("denim-title"); if (ti) ti.textContent = t3("DENİM & YIKAMA", "DENIM & WASHING", "الدنيم والغسيل");
   if (!_DN_RENDER[_dn.tab]) _dn.tab = "intro";
+  const oldNav = inner.querySelector(".dn-tabs"); const keep = oldNav ? oldNav.scrollLeft : null;
   inner.innerHTML = `<nav class="dn-tabs" role="tablist">${DN_TABS.map(t => `<button type="button" role="tab" class="dn-tab ${_dn.tab === t[0] ? "on" : ""}" onclick="dnTab('${t[0]}')"><span>${t[1]}</span>${_dnT(t[2])}</button>`).join("")}</nav><div class="dn-body">${_DN_RENDER[_dn.tab]()}</div>`;
+  const nav = inner.querySelector(".dn-tabs"), on = nav && nav.querySelector(".dn-tab.on");
+  if (nav) {
+    if (keep !== null) nav.scrollLeft = keep;
+    if (on) { const nb = nav.getBoundingClientRect(), ob = on.getBoundingClientRect(); if (ob.left < nb.left) nav.scrollLeft -= (nb.left - ob.left) + 8; else if (ob.right > nb.right) nav.scrollLeft += (ob.right - nb.right) + 8; }
+  }
 }
 function dnTab(t) { _dn.tab = t; try { saveLastView("denim", { tab: t }); } catch (e) {} _dnRender(); const b = document.getElementById("denim-body"); if (b) b.scrollTop = 0; }
 function dnWash(g) { _dn.wash = g; _dnRender(); }
@@ -91287,7 +91293,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 23:02";
+const EMS_BUILD = "2026-12-15 23:04";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /

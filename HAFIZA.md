@@ -45,7 +45,6 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 2026-12-03: NQMS: 20 yeni NSCS form taslağı + tela talimatı bölüm adımlarına bağlandı (`QMS_YENI_TASLAK`; yeni taslak eklemek = bu listeye satır). El Kitabı belge no NSCS.QA.EK.01.01. El Kitabı PDF: komut satırı yazdırması çalışmıyor, CDP `Page.printToPDF` ile üret.
 - 2026-12-03: Yeni NSCS form taslaklarına Taslak → Onayda → Onaylı düğmeleri (bölüm sayfası + Doküman Dizini); toplu onay formları kapsamaz. İş Akış Şeması Formu Yönetimin Gözden Geçirmesi'nde kalacak (kullanıcı kararı).
 - 2026-12-03: Kullanıcı isteğiyle 20 yeni NSCS formu bir kerelik otomatik "Onaylı" (_qmsYeniFormOnayMaybe; yönetici KYS'yi açınca).
-- 14.12.2026: Eder Maliyet: %100 performans karşılaştırması (ed-yuz), bant alanı 3 sıra (bir ürün / kişi / adet). Kullanıcı kutularda düz Türkçe açıklama ve SAM/takt anlamı parantezde istiyor.
 - 14.12.2026: Eder: %85 gerçek / %100 teorik ayrı bölüm (#ed-kars), bütün bölümler hep açık (kullanıcı açıp kapatmak istemiyor), kişi kutuları tam sayı.
 - 14.12.2026: Eder: hat dengeleme tablosu (_ederBalance: işe tam kişi + kalan paylar ortak kişiye, en çok 2 makine; ekran/PDF/özet aynı sayı), karşılaştırmada formüller, telefonda iş adı tam satır.
 - 14.12.2026: Alt logo sırası (NSCS GROUP, .nb-sira): arka plansız, adlı; Quality Portal logosu turuncu kare siyah N + beyaz QP + onay. Aynı sıra arapca ve nscstr/rehber sayfalarında da kullanılır.
@@ -68,3 +67,4 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 15.12.2026: Menü simgesi 👖 artık pantolon çizimi (IC.pants, EMO 👖→pants); Denim Tanıtım sayfasındaki anlamsız 'Fotoğraf örnek…' notu kaldırıldı. Excel logo büyütme: formların başlıkları birbirinden çok farklı (103 formda resim yok, bazılarında logo küçük kutuda); örnek hazırlanıyor, onaysız uygulanmaz.
 - 15.12.2026: Denim Tanıtım 'Denim türleri' 6'dan 16'ya çıktı; kullanıcı kuralı: her türden TEK örnek (indigo tek kart, stretch tek kart). Veri DN_TYPES.
 - 15.12.2026: Excel form başlık logosu büyütüldü (25 form, yalnız NQP logolu + birleşik hücreli olanlar; satır ve logo x1,17–1,35, Excel'de önce/sonra render ile kontrol; araç scratchpad xl_buyut.py; manifest rev -nqp3). Atlananlar: yer yok (logo hücreyi zaten dolduruyor), birleşik hücre yok (7), RPR.04.05 Excel'de açılmadı. Başka firma logolu formlara dokunulmadı.
+- 15.12.2026: Denim sekme çubuğu hata düzeltmesi: sağdaki sekmeye tıklayınca çubuk en sola dönüyordu; _dnRender artık scrollLeft'i korur ve etkin sekmeyi görünür tutar (TR/AR, 1100 ve 390 px denendi).
