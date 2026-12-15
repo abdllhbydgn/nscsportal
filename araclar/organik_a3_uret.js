@@ -20,7 +20,7 @@ function page(o){const [c,l]=colors[o.col||'g'];
  <div class="mid">${o.num!=null?`<div class="num">${o.num}</div>`:`<div class="num" style="font-size:96pt">${o.sym}</div>`}<div class="nm"><div class="tr">${esc(o.tr)}</div><div class="en">${esc(o.en)}</div><div class="ar">${esc(o.ar)}</div></div></div>
  <div class="rules">${o.rules.map(r=>`<div class="r"><b>${esc(r[0])}</b><div>${esc(r[1])}</div><div class="a">${esc(r[2])}</div></div>`).join('')}</div>
  <div class="bot"><span>${esc(o.foot[0])}</span><small>${esc(o.foot[1])}</small></div></div>`;}
-const FOOT=['ORGANİK ÜRÜN · ORGANIC PRODUCT · منتج عضوي','EMS Eroğlu Manufacturing Studio · www.eroglumanufacturing.com'];
+const FOOT=['ORGANİK ÜRÜN · ORGANIC PRODUCT · منتج عضوي','NSCS Textile Consulting · www.nscstr.com'];
 const TRH=['Uygulama','Practice','التطبيق'];
 const pages=[];
 ST.forEach((s,i)=>{const n=String(i+1).padStart(2,'0');
