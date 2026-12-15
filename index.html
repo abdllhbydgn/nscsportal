@@ -84979,7 +84979,7 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-body { display: flex; flex-direction: column; gap: 18px; }
 #denim-modal .dn-hero { display: grid; grid-template-columns: 200px 1fr; gap: 26px; align-items: center; padding: 26px; border-radius: 22px; color: #fff; background: radial-gradient(900px 300px at 80% -20%, #2f4fa8 0%, transparent 60%), linear-gradient(135deg, #0f172a 0%, #172554 100%); box-shadow: 0 18px 40px -18px rgba(15,23,42,.7); }
 #denim-modal .dn-photo { background: #fff; padding: 7px; border-radius: 14px; box-shadow: 0 14px 30px -10px rgba(0,0,0,.6); transform: rotate(-2deg); width: fit-content; }
-#denim-modal .dn-photo img { display: block; border-radius: 8px; width: 192px; height: 256px; object-fit: cover; }
+#denim-modal .dn-photo img { display: block; border-radius: 8px; width: 150px; height: 287px; object-fit: cover; }
 #denim-modal .dn-kick { font-size: 11.5px; font-weight: 900; letter-spacing: .12em; color: var(--dno); margin-bottom: 8px; }
 #denim-modal .dn-hero h1 { font-size: 30px; line-height: 1.15; font-weight: 900; margin-bottom: 12px; }
 #denim-modal .dn-hero p { color: #cbd5e1; font-size: 14.5px; max-width: 720px; }
@@ -85510,14 +85510,14 @@ const _dnSec = (title, sub) => `<div class="dn-sech"><h2>${title}</h2>${sub ? `<
 
 // ── sekmeler ──
 function _dnIntro() {
-  let h = `<section class="dn-hero"><div class="dn-photo"><img src="denim/kot.jpg" width="192" height="256" alt="${t3("Denim pantolon", "Denim jeans", "بنطلون جينز")}"></div>
+  let h = `<section class="dn-hero"><div class="dn-photo"><img src="denim/kot.jpg" width="150" height="287" alt="${t3("Denim pantolon", "Denim jeans", "بنطلون جينز")}"></div>
   <div class="dn-herotx"><div class="dn-kick">${t3("DENİM VE YIKAMA BİLGİ MERKEZİ", "DENIM AND WASHING KNOWLEDGE CENTRE", "مركز معرفة الدنيم والغسيل")}</div>
   <h1>${t3("Denim: kumaştan yıkamaya her adım", "Denim: every step from fabric to washing", "الدنيم: كل خطوة من القماش إلى الغسيل")}</h1>
   <p>${t3("Bu bölüm diğer bölümlerden bağımsız bir kütüphanedir: denim tanıtımı, üretim şeması, teknik bilgiler, yıkama prosesleri, operasyonlar ve time study, belgeler ve görseller.", "This section is a standalone library, independent of the other sections: denim introduction, production flow, technical data, washing processes, operations and time study, documents and visuals.", "هذا القسم مكتبة مستقلة عن بقية الأقسام: نبذة عن الدنيم ومخطط الإنتاج والمعلومات الفنية وعمليات الغسيل والعمليات ودراسة الوقت والمستندات والصور.")}</p>
   <div class="dn-facts">${DN_FACTS.map(f => `<div class="dn-fact"><b>${f[0]}</b><span>${_dnT(f[1])}</span></div>`).join("")}</div></div></section>`;
   h += `<div class="dn-grid g3">${DN_INTRO.map(c => _dnCard(_dnT(c[0]), `<p>${_dnT(c[1])}</p>`)).join("")}</div>`;
   h += _dnSec(t3("Denim türleri", "Denim types", "أنواع الدنيم")) + `<div class="dn-grid g3">${DN_TYPES.map(c => _dnCard(c[0], `<p>${_dnT(c[1])}</p>`, "sm")).join("")}</div>`;
-  h += `<div class="dn-note">💡 ${t3("Fotoğraf örnek bir ham denim pantolondur; daha net bir fotoğraf eklenince güncellenir.", "The photo is a sample raw denim jean; it will be updated when a sharper photo is added.", "الصورة بنطلون دنيم خام كمثال؛ وستُحدَّث عند إضافة صورة أوضح.")}</div>`;
+  h += `<div class="dn-note">💡 ${t3("Fotoğraf örnek bir denim pantolondur.", "The photo is a sample denim jean.", "الصورة بنطلون دنيم كمثال.")}</div>`;
   return h;
 }
 function _dnSchema() {
@@ -85611,7 +85611,7 @@ function _dnVisual() {
   ${fig(_dnSvgDye(), t3("Indigo boyama döngüsü", "Indigo dyeing cycle", "دورة صباغة الإنديجو"))}
   ${fig(_dnSvgFade(), t3("Yıkama ile solma ölçeği", "Fade scale with washing", "مقياس البهتان بالغسيل"))}
   ${fig(_dnSvgLaser(), t3("Lazer işlemi akışı", "Laser process flow", "تدفق معالجة الليزر"))}</div>`;
-  h += `<figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="192" height="256" alt=""><figcaption>${t3("Örnek ham denim pantolon (fotoğraf)", "Sample raw denim jean (photo)", "بنطلون دنيم خام كمثال (صورة)")}</figcaption></figure>`;
+  h += `<figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Örnek ham denim pantolon (fotoğraf)", "Sample raw denim jean (photo)", "بنطلون دنيم خام كمثال (صورة)")}</figcaption></figure>`;
   return h;
 }
 
@@ -91253,7 +91253,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 22:17";
+const EMS_BUILD = "2026-12-15 22:25";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /

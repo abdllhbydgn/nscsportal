@@ -976,3 +976,8 @@ Yöntem: Playwright tarayıcısı (scratchpad `audit/crawl.js`): 38 ekran × TR/
 
 ## 22.11.2026 — Yasal Dökümanlar (Admin Paneli)
 - Admin Paneli'nde yeni bölüm "Yasal Dökümanlar" (`legalDocs`, `_ahubOpenLegalDocs`): Prosedürler kütüphanesindeki (store `legal`) adında "yasal/legal" geçen klasör(ler) burada açılır; Prosedürler listesinden gizlenir (`_legalFolderFilter`, yalnız görünüm; bulut verisi taşınmadı/silinmedi). Şirket Profili Admin Paneli'nde duruyor, sol menüde yok (kullanıcı kararı).
+- 10.12.2026: Admin yan menüye 'Firma Rehberi' (openFirmDirectory). Liste /nscstr/rehber/ iframe'i; iç bilgiler ems_private/firmDir_* (yalnız yönetici), 'Dosya yükle' ile programın portal-rehberi.json dosyasından.
+- 10.12.2026: Firma Rehberi'nde yönetici ekle/düzelt/sil/geri al (firmDirSave; ems_private/firmDir_meta/edits/{id}); rehberin dil düğmesi portal dilini de değiştirir. Ziyaretçi sayfası portal değişikliklerini henüz görmez (public-read kural gerekir).
+- 10.12.2026: Firma Rehberi üyeliği için `firestore.rules`'a `fr_users` + `fr_config/anahtar` bloğu eklendi (aynı blok konsolda yayında). Konsola kural yapıştırırken bu blok silinmesin.
+- 11.12.2026: Portaldaki Firma Rehberi başlığından "Dosya yükle" düğmesi kaldırıldı (kullanıcı isteği).
+- 11.12.2026: Rehber üyesi 'Özellikleri aç' isteği: r_users bloğuna yalnız `istek` alanı için izin eklendi (konsolda yayında); açma kararı yöneticide.
