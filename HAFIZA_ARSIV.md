@@ -986,3 +986,4 @@ Yöntem: Playwright tarayıcısı (scratchpad `audit/crawl.js`): 38 ekran × TR/
 - 14.12.2026: Rehber toplu indirme 1 keredir (fr_users.hak; yeni hakkı yönetici Üyeler'den verir). Kural konsolda + firestore.rules'ta, rehber yayında (program\uyelik.js, uyeler.js). Gerçek üye hesabıyla denenmedi.
 - 14.12.2026: Eder Maliyet üç cevap artık en üstte tek satırda (#ed-ders .ed-row), büyük ekranda sabit kalır; süre tablosu altında. Kullanıcı onayladı.
 - 14.12.2026: Eder Maliyet: %100 performans karşılaştırması (ed-yuz), bant alanı 3 sıra (bir ürün / kişi / adet). Kullanıcı kutularda düz Türkçe açıklama ve SAM/takt anlamı parantezde istiyor.
+- 14.12.2026: Eder: %85 gerçek / %100 teorik ayrı bölüm (#ed-kars), bütün bölümler hep açık (kullanıcı açıp kapatmak istemiyor), kişi kutuları tam sayı.
