@@ -85102,16 +85102,16 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-mchips u { text-decoration: none; color: var(--dno); font-weight: 900; }
 #denim-modal .dn-mgo { margin-top: 4px; width: 100%; background: var(--dnn); color: #fff; border-radius: 11px; padding: 9px 12px; font-weight: 800; font-size: 13px; }
 #denim-modal .dn-mc:hover .dn-mgo { background: var(--dno); }
-#denim-modal .dn-mh { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 20px 24px; border-radius: 22px; color: #fff; background: linear-gradient(135deg, #0f172a, #1e3a8a); }
-#denim-modal .dn-mback { all: unset; cursor: pointer; background: rgba(255,255,255,.14); border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 13px; }
-#denim-modal .dn-mback:hover { background: var(--dno); }
-#denim-modal .dn-mh img { height: 130px; width: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+#denim-modal .dn-mh { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 20px 24px; border-radius: 22px; color: var(--dnn); background: linear-gradient(135deg, #f6f9fd, #d6e5f6); border: 1px solid #c5d8ee; box-shadow: 0 10px 26px -16px rgba(15,23,42,.35); }
+#denim-modal .dn-mback { all: unset; cursor: pointer; background: #fff; color: var(--dnb); border: 1px solid #c5d8ee; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 13px; }
+#denim-modal .dn-mback:hover { background: var(--dno); color: #fff; border-color: var(--dno); }
+#denim-modal .dn-mh img { height: 130px; width: auto; filter: drop-shadow(0 8px 10px rgba(15,23,42,.35)); }
 #denim-modal .dn-mh h1 { font-size: 26px; font-weight: 900; }
-#denim-modal .dn-mh p { color: #cbd5e1; margin-top: 4px; max-width: 460px; font-size: 13.5px; }
+#denim-modal .dn-mh p { color: #475569; margin-top: 4px; max-width: 460px; font-size: 13.5px; }
 #denim-modal .dn-mk { display: flex; gap: 10px; flex-wrap: wrap; margin-inline-start: auto; }
-#denim-modal .dn-mk > div { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 9px 16px; text-align: center; min-width: 92px; }
-#denim-modal .dn-mk b { display: block; font-size: 24px; font-weight: 900; color: #ffab4a; line-height: 1.1; }
-#denim-modal .dn-mk span { font-size: 11.5px; color: #cbd5e1; }
+#denim-modal .dn-mk > div { background: #fff; border: 1px solid #c5d8ee; border-radius: 14px; padding: 9px 16px; text-align: center; min-width: 92px; }
+#denim-modal .dn-mk b { display: block; font-size: 24px; font-weight: 900; color: var(--dno); line-height: 1.1; }
+#denim-modal .dn-mk span { font-size: 11.5px; color: #64748b; }
 #denim-modal .dn-mtabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border, #e2e8f0); }
 #denim-modal .dn-mtab { all: unset; cursor: pointer; flex: none; padding: 10px 15px; font-size: 13.5px; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; white-space: nowrap; }
 #denim-modal .dn-mtab.on { color: var(--dnb); border-color: var(--dno); }
@@ -91507,7 +91507,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 02:48";
+const EMS_BUILD = "2026-12-16 02:50";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
