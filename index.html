@@ -85079,7 +85079,7 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-fig svg { width: 100%; height: auto; max-height: 360px; }
 #denim-modal .dn-fig figcaption { font-weight: 800; font-size: 13px; color: var(--dnn); text-align: center; }
 #denim-modal .dn-fig1 { max-width: 260px; }
-#denim-modal .dn-ph { width: 192px; height: 256px; border-radius: 10px; object-fit: cover; }
+#denim-modal .dn-ph { width: 150px; height: 287px; border-radius: 10px; object-fit: contain; }
 @media (max-width: 860px) {
   #denim-modal .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #denim-modal .dn-hero { grid-template-columns: 1fr; text-align: center; padding: 20px 16px; }
@@ -85440,7 +85440,7 @@ const _dnCode = c => String(c).replace(/^(EMS|NSCS)\./, "NQP.");
 // ── SVG görseller ──
 function _dnSvgJean() {
   const L = (x1, y1, x2, y2, tx, ty, txt, anchor) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FF8000" stroke-width="1.4"/><circle cx="${x1}" cy="${y1}" r="3" fill="#FF8000"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="#0f172a">${txt}</text>`;
-  return `<svg viewBox="0 0 520 440" role="img" aria-label="${t3("5 cepli pantolon anatomisi", "5-pocket jeans anatomy", "تشريح بنطلون الجينز بخمسة جيوب")}">
+  return `<svg viewBox="0 0 600 440" style="direction:ltr" role="img" aria-label="${t3("5 cepli pantolon anatomisi", "5-pocket jeans anatomy", "تشريح بنطلون الجينز بخمسة جيوب")}">
   <defs><linearGradient id="dnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27428a"/><stop offset="1" stop-color="#14264f"/></linearGradient></defs>
   <path d="M170 40 H350 L368 420 H270 L260 190 L250 190 L240 420 H142 Z" fill="url(#dnG)" stroke="#0b1736" stroke-width="2"/>
   <rect x="170" y="40" width="180" height="22" fill="#1d3470" stroke="#0b1736" stroke-width="1.5"/>
@@ -91253,7 +91253,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 22:25";
+const EMS_BUILD = "2026-12-15 22:31";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
