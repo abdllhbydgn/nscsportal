@@ -85089,7 +85089,7 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-fig svg { width: 100%; height: auto; max-height: 360px; }
 #denim-modal .dn-fig figcaption { font-weight: 800; font-size: 13px; color: var(--dnn); text-align: center; }
 #denim-modal .dn-fig1 { max-width: 260px; width: 100%; }
-#denim-modal .dn-phs { grid-template-columns: repeat(2, minmax(0, 260px)); }
+#denim-modal .dn-phs { grid-template-columns: repeat(auto-fill, minmax(150px, 235px)); justify-content: start; }
 #denim-modal .dn-ph { width: auto; max-width: 100%; height: 270px; border-radius: 10px; object-fit: contain; }
 @media (max-width: 860px) {
   #denim-modal .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -85100,6 +85100,8 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 @media (max-width: 640px) {
   #denim-modal .qa-dept-overlay-inner { padding: 14px 10px 80px; }
   #denim-modal .g2, #denim-modal .g3, #denim-modal .dn-doclist, #denim-modal .dn-todo { grid-template-columns: 1fr; }
+  #denim-modal .dn-phs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #denim-modal .dn-fig1 { max-width: none; }
   #denim-modal .dn-hero h1 { font-size: 23px; }
   #denim-modal .dn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #denim-modal .dn-kpis { grid-template-columns: 1fr; }
@@ -85645,7 +85647,7 @@ function _dnVisual() {
   ${fig(_dnSvgDye(), t3("Indigo boyama döngüsü", "Indigo dyeing cycle", "دورة صباغة الإنديجو"))}
   ${fig(_dnSvgFade(), t3("Yıkama ile solma ölçeği", "Fade scale with washing", "مقياس البهتان بالغسيل"))}
   ${fig(_dnSvgLaser(), t3("Lazer işlemi akışı", "Laser process flow", "تدفق معالجة الليزر"))}</div>`;
-  h += `<div class="dn-grid g2 dn-phs"><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ham.jpg" width="160" height="263" alt=""><figcaption>${t3("Ham (raw) denim pantolon", "Raw denim jean", "بنطلون دنيم خام (Raw)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Yıkanmış denim pantolon", "Washed denim jean", "بنطلون دنيم مغسول")}</figcaption></figure></div>`;
+  h += `<div class="dn-grid g2 dn-phs"><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ham.jpg" width="160" height="263" alt=""><figcaption>${t3("Ham (raw) denim pantolon", "Raw denim jean", "بنطلون دنيم خام (Raw)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Yıkanmış denim pantolon", "Washed denim jean", "بنطلون دنيم مغسول")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ceket.jpg" width="240" height="270" alt=""><figcaption>${t3("Denim ceket", "Denim jacket", "جاكيت دنيم")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/mont.jpg" width="322" height="270" alt=""><figcaption>${t3("Denim mont (gri, yıkanmış)", "Denim chore coat (grey, washed)", "معطف دنيم (رمادي، مغسول)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/sort.jpg" width="273" height="270" alt=""><figcaption>${t3("Denim şort", "Denim shorts", "شورت دنيم")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/sort_cocuk.jpg" width="330" height="270" alt=""><figcaption>${t3("Çocuk denim şort (arka)", "Kids denim shorts (back)", "شورت دنيم للأطفال (من الخلف)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/etek.jpg" width="142" height="270" alt=""><figcaption>${t3("Denim etek", "Denim skirt", "تنورة دنيم")}</figcaption></figure></div>`;
   return h;
 }
 
@@ -91293,7 +91295,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 23:04";
+const EMS_BUILD = "2026-12-15 23:12";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
