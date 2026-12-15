@@ -85064,6 +85064,15 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-res b { display: block; font-size: 26px; font-weight: 900; color: #c2410c; }
 #denim-modal .dn-res span { font-size: 12px; color: #9a3412; }
 #denim-modal .dn-grow td { background: var(--c) !important; color: #fff; font-weight: 900; letter-spacing: .04em; }
+#denim-modal .dn-fl { border-top: 4px solid var(--c); }
+#denim-modal .dn-fltop { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+#denim-modal .dn-fltop h3 { margin: 0; }
+#denim-modal .dn-flno { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; }
+#denim-modal .dn-flstat { display: flex; gap: 8px 16px; flex-wrap: wrap; margin: 10px 0 6px; font-size: 12.5px; color: #475569; }
+#denim-modal .dn-flstat b { color: var(--c); font-size: 15px; }
+#denim-modal .dn-mchips { display: flex; gap: 6px; flex-wrap: wrap; }
+#denim-modal .dn-mchips i { font-style: normal; font-size: 11.5px; font-weight: 700; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 99px; padding: 3px 9px; color: #334155; }
+#denim-modal .dn-odesc { font-size: 12px; color: #64748b; margin-top: 2px; font-weight: 400; }
 #denim-modal .dn-btn { border: 1.5px solid var(--dnn); background: #fff; color: var(--dnn); font: inherit; font-weight: 800; border-radius: 99px; padding: 9px 16px; cursor: pointer; }
 #denim-modal .dn-actions { display: flex; justify-content: flex-end; }
 #denim-modal .dn-h3 { font-size: 16px; font-weight: 900; color: var(--dnn); margin-top: 6px; }
@@ -85078,8 +85087,9 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 #denim-modal .dn-fig { margin: 0; background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 14px; box-shadow: 0 8px 22px -14px rgba(15,23,42,.35); display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 #denim-modal .dn-fig svg { width: 100%; height: auto; max-height: 360px; }
 #denim-modal .dn-fig figcaption { font-weight: 800; font-size: 13px; color: var(--dnn); text-align: center; }
-#denim-modal .dn-fig1 { max-width: 260px; }
-#denim-modal .dn-ph { width: 150px; height: 287px; border-radius: 10px; object-fit: contain; }
+#denim-modal .dn-fig1 { max-width: 260px; width: 100%; }
+#denim-modal .dn-phs { grid-template-columns: repeat(2, minmax(0, 260px)); }
+#denim-modal .dn-ph { width: auto; max-width: 100%; height: 270px; border-radius: 10px; object-fit: contain; }
 @media (max-width: 860px) {
   #denim-modal .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #denim-modal .dn-hero { grid-template-columns: 1fr; text-align: center; padding: 20px 16px; }
@@ -85217,7 +85227,7 @@ const DN_STEPS = [
    ["Pastal planı, kat sayısı ve yönü (nap/twill yönü) belirlenir; kumaş serilir ve kesilir.", "Marker plan, ply count and direction (twill direction) are set; fabric is spread and cut.", "تُحدد خطة القص وعدد الطبقات والاتجاه؛ ثم يُفرد القماش ويُقص."],
    ["Pastal verimi, kat hizası, parça ölçüsü", "Marker efficiency, ply alignment, part size", "كفاءة الماركر ومحاذاة الطبقات ومقاس القطعة"]],
   [["Dikim hattı", "Sewing line", "خط الخياطة"],
-   ["Arka takım, ön takım ve montaj operasyonları hat dengesine göre dikilir (bkz. Operasyonlar sekmesi).", "Back, front and assembly operations are sewn according to line balance (see Operations tab).", "تُخاط عمليات الخلف والأمام والتجميع حسب توازن الخط (راجع تبويب العمليات)."],
+   ["Küçük parça, ön beden, arka beden ve montaj operasyonları hat dengesine göre dikilir (bkz. Operasyonlar sekmesi).", "Small parts, front, back and assembly operations are sewn according to line balance (see Operations tab).", "تُخاط عمليات القطع الصغيرة والأمام والخلف والتجميع حسب توازن الخط (راجع تبويب العمليات)."],
    ["Dikiş sıklığı, ağız payı, ölçü, ip rengi", "Stitch density, seam allowance, size, thread colour", "كثافة الغرز وهامش الخياطة والمقاس ولون الخيط"]],
   [["Perçin, düğme, etiket", "Rivets, buttons, labels", "البرشام والأزرار والبطاقات"],
    ["Pres makinelerinde perçin ve düğmeler takılır; etiketler yerleştirilir.", "Rivets and buttons are attached on press machines; labels are positioned.", "يُثبَّت البرشام والأزرار على ماكينات الضغط وتوضع البطاقات."],
@@ -85383,49 +85393,57 @@ const DN_TODO = [
 
 // 5 cepli pantolon operasyonları: [grup, ad, makine, SAM dk]  (sektör referans değerleri)
 const DN_OPS_G = [
-  ["back", ["Arka takım", "Back parts", "الجزء الخلفي"], "#1e3a8a"],
-  ["front", ["Ön takım", "Front parts", "الجزء الأمامي"], "#0f766e"],
-  ["asm", ["Montaj", "Assembly", "التجميع"], "#b45309"],
-  ["fin", ["Bitim", "Finishing", "التشطيب"], "#7c3aed"]
+  ["small", ["Küçük parça hazırlık", "Small parts preparation", "تحضير القطع الصغيرة"], "#1e3a8a", "8–10", [["Düz makine", "Çift iğne", "Otomatik cep kıvırma", "Köprü makinesi"], ["Lockstitch", "Double needle", "Automatic pocket hemmer", "Belt loop machine"], ["غرزة مستقيمة", "إبرتان", "ثني الجيب الأوتوماتيكي", "ماكينة العراوي"]], ["Ana beden parçaları birleşmeden önce yan bileşenlerin dikildiği bölüm.", "Where the side components are sewn before the main body parts are joined.", "القسم الذي تُخاط فيه المكوّنات الجانبية قبل تجميع أجزاء الجسم الرئيسية."]],
+  ["front", ["Ön beden hazırlık", "Front assembly", "تجميع الجزء الأمامي"], "#0f766e", "10–12", [["Overlok", "Düz makine", "Çift iğne", "Punteriz"], ["Overlock", "Lockstitch", "Double needle", "Bartack"], ["أوفرلوك", "غرزة مستقيمة", "إبرتان", "بارتاك"]], ["Pantolonun ön iki parçasının (sağ ve sol) birleşime hazır hale getirildiği aşama.", "The stage where the two front pieces (right and left) are made ready to be joined.", "المرحلة التي يُجهَّز فيها الجزآن الأماميان (الأيمن والأيسر) للتجميع."]],
+  ["back", ["Arka beden hazırlık", "Back assembly", "تجميع الجزء الخلفي"], "#b45309", "5–6", [["Kollu makine (feed-off-the-arm)", "Otomatik cep takma", "Punteriz"], ["Feed-off-the-arm machine", "Automatic pocket setter", "Bartack"], ["ماكينة الذراع (feed-off-the-arm)", "ماكينة تركيب الجيب الأوتوماتيكية", "بارتاك"]], ["Arka beden, roba ve arka ceplerin birleştirildiği bölüm.", "Where the back body, yoke and back pockets are joined.", "القسم الذي يُجمع فيه الجسم الخلفي واليوك والجيوب الخلفية."]],
+  ["asm", ["Montaj ve bitim", "Assembly and finishing", "التجميع والتشطيب"], "#7c3aed", "12–15", [["5 iplik overlok", "Kemer makinesi", "Punteriz", "Gözlü ilik", "Zincir dikiş"], ["5-thread overlock", "Waistband machine", "Bartack", "Eyelet buttonhole", "Chainstitch"], ["أوفرلوك 5 خيوط", "ماكينة الحزام", "بارتاك", "عروة بعين", "غرزة سلسلة"]], ["Ön ve arka bedenlerin birleşip pantolon formunu aldığı son aşama.", "The final stage where front and back bodies are joined and the trousers take shape.", "المرحلة الأخيرة التي يُجمع فيها الجزآن الأمامي والخلفي ويأخذ البنطلون شكله."]]
 ];
+const _M = {
+  lock: ["Düz makine", "Lockstitch", "غرزة مستقيمة"], dbl: ["Çift iğne", "Double needle", "إبرتان"], arm: ["Kollu makine", "Feed-off-the-arm", "ماكينة الذراع"],
+  ovl: ["Overlok", "Overlock", "أوفرلوك"], ovl5: ["5 iplik overlok", "5-thread overlock", "أوفرلوك 5 خيوط"], bar: ["Punteriz", "Bartack", "بارتاك"], chain: ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"],
+  zip: ["Fermuar ayağı", "Zip foot", "قدم السحّاب"], pat: ["Desenli makine", "Pattern machine", "ماكينة نمطية"], press: ["Pres / kalıp", "Press / template", "مكبس / قالب"],
+  loop: ["Köprü makinesi", "Belt loop machine", "ماكينة العراوي"], apk: ["Otomatik cep takma", "Automatic pocket setter", "تركيب الجيب الأوتوماتيكي"], wb: ["Kemer makinesi", "Waistband machine", "ماكينة الحزام"],
+  bh: ["Gözlü ilik", "Eyelet buttonhole", "عروة بعين"], hand: ["El", "Hand", "يدوي"], mech: ["Pres (mekanik)", "Press (mechanical)", "مكبس (ميكانيكي)"]
+};
+// [grup, ad, makine, SAM (dk, sektör referansı), açıklama]
 const DN_OPS = [
-  ["back", ["Arka cep ağzı kıvırma", "Back pocket hemming", "ثني فم الجيب الخلفي"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.35],
-  ["back", ["Arka cep ağzı dikişi", "Back pocket mouth stitch", "خياطة فم الجيب الخلفي"], ["Çift iğne", "Double needle", "إبرتان"], 0.45],
-  ["back", ["Arka cep katlama (pres)", "Back pocket folding (press)", "طي الجيب الخلفي"], ["Katlama", "Folder", "طاوية"], 0.40],
-  ["back", ["Arka cep süsleme dikişi", "Back pocket decorative stitch", "غرزة زخرفية للجيب الخلفي"], ["Desenli", "Pattern", "نمطية"], 0.55],
-  ["back", ["Arka cep takma (sağ ve sol)", "Back pocket attach (left and right)", "تثبيت الجيب الخلفي"], ["Çift iğne", "Double needle", "إبرتان"], 1.10],
-  ["back", ["Yoke birleştirme", "Yoke joining", "ربط اليوك"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.80],
-  ["back", ["Yoke üst dikiş", "Yoke topstitch", "الغرزة العلوية لليوك"], ["Çift iğne", "Double needle", "إبرتان"], 0.65],
-  ["back", ["Arka cep bartack", "Back pocket bartack", "بارتاك الجيب الخلفي"], ["Bartack", "Bartack", "بارتاك"], 0.35],
-  ["front", ["Ön cep torbası hazırlık", "Front pocket bag preparation", "تحضير كيس الجيب الأمامي"], ["Overlok", "Overlock", "أوفرلوك"], 0.60],
-  ["front", ["Ön cep ağzı kaplama", "Front pocket facing", "تبطين فم الجيب الأمامي"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.90],
-  ["front", ["Ön cep ağzı üst dikiş", "Front pocket topstitch", "الغرزة العلوية للجيب الأمامي"], ["Çift iğne", "Double needle", "إبرتان"], 0.80],
-  ["front", ["Cep torbası kapama", "Pocket bag closing", "إغلاق كيس الجيب"], ["Overlok", "Overlock", "أوفرلوك"], 0.75],
-  ["front", ["Coin pocket (saat cebi)", "Coin pocket", "جيب العملات"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.50],
-  ["front", ["Fermuar takma", "Zip attach", "تركيب السحّاب"], ["Fermuar", "Zip foot", "قدم السحّاب"], 0.70],
-  ["front", ["Fly (patlet) hazırlık", "Fly preparation", "تحضير الفلاي"], ["Overlok", "Overlock", "أوفرلوك"], 0.45],
-  ["front", ["Fly kapama (J dikişi)", "Fly closing (J-stitch)", "إغلاق الفلاي (غرزة J)"], ["Çift iğne", "Double needle", "إبرتان"], 1.00],
-  ["front", ["Fermuar altı bartack", "Fly bartack", "بارتاك أسفل السحّاب"], ["Bartack", "Bartack", "بارتاك"], 0.25],
-  ["front", ["Ön orta dikişi", "Front rise seam", "خياطة الوسط الأمامي"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.50],
-  ["asm", ["Arka orta kapama", "Back rise closing", "إغلاق الوسط الخلفي"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.80],
-  ["asm", ["Yan dikiş kapama", "Outseam closing", "إغلاق الجانب"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.60],
-  ["asm", ["Yan dikiş üst dikişi", "Outseam topstitch", "الغرزة العلوية للجانب"], ["Çift iğne", "Double needle", "إبرتان"], 1.20],
-  ["asm", ["İç bacak kapama", "Inseam closing", "إغلاق الداخل"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.10],
-  ["asm", ["Bel bandı hazırlık", "Waistband preparation", "تحضير حزام الخصر"], ["Katlama", "Folder", "طاوية"], 0.90],
-  ["asm", ["Bel bandı takma", "Waistband attach", "تثبيت حزام الخصر"], ["Bel bandı", "Waistband", "حزام الخصر"], 1.50],
-  ["asm", ["Bel bandı uç kapama", "Waistband end closing", "إغلاق طرف الحزام"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.55],
-  ["asm", ["Bel bandı üst dikiş", "Waistband topstitch", "الغرزة العلوية للحزام"], ["Çift iğne", "Double needle", "إبرتان"], 0.85],
-  ["asm", ["Kemer ilmeği hazırlık", "Belt loop preparation", "تحضير عراوي الحزام"], ["Kemer ilmeği", "Loop maker", "ماكينة العراوي"], 0.60],
-  ["asm", ["Kemer ilmeği takma", "Belt loop attach", "تثبيت عراوي الحزام"], ["Bartack", "Bartack", "بارتاك"], 0.90],
-  ["asm", ["Paça katlama ve dikme", "Hemming", "ثني وخياطة الأسفل"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.00],
-  ["fin", ["Perçin takma", "Rivet attaching", "تركيب البرشام"], ["Pres", "Press", "مكبس"], 0.60],
-  ["fin", ["İlik açma", "Buttonhole", "فتح العروة"], ["İlik", "Buttonhole", "عروة"], 0.30],
-  ["fin", ["Düğme takma", "Button attach", "تركيب الزر"], ["Pres", "Press", "مكبس"], 0.25],
-  ["fin", ["Etiket takma (bakım, beden, marka)", "Label attach (care, size, brand)", "تثبيت البطاقات"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.65],
-  ["fin", ["Deri etiket takma", "Leather patch attach", "تثبيت البطاقة الجلدية"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.45],
-  ["fin", ["İp temizleme", "Thread trimming", "قص الخيوط"], ["El", "Hand", "يدوي"], 1.10],
-  ["fin", ["Ara ütü", "Intermediate pressing", "كي وسيط"], ["Ütü", "Iron", "مكواة"], 0.60],
-  ["fin", ["Final kontrol", "Final inspection", "الفحص النهائي"], ["El", "Hand", "يدوي"], 0.80]
+  ["small", ["Çakmak cebi hazırlığı", "Watch (coin) pocket preparation", "تحضير جيب العملات"], _M.dbl, 0.40, ["Ağız kıvırma (çift iğne veya kollu makine) ve kenar kırma/ütü.", "Mouth hemming (double needle or arm machine) and edge folding/pressing.", "ثني الفم (إبرتان أو ماكينة الذراع) وطي الحواف/الكي."]],
+  ["small", ["Arka cep hazırlığı", "Back pocket preparation", "تحضير الجيب الخلفي"], _M.dbl, 0.45, ["Cep ağzı kıvırma (otomatik cep ağzı makinesi veya çift iğne).", "Pocket mouth hemming (automatic pocket hemmer or double needle).", "ثني فم الجيب (ماكينة أوتوماتيكية أو إبرتان)."]],
+  ["small", ["Arka cep nakışı (süsleme dikişi)", "Back pocket decorative stitch", "غرزة زخرفية للجيب الخلفي"], _M.pat, 0.55, ["Marka logosu veya klasik martı/dalga dikişi.", "Brand logo or the classic arcuate/wave stitch.", "شعار العلامة أو غرزة النورس/الموجة الكلاسيكية."]],
+  ["small", ["Arka cep ütüsü", "Back pocket creasing", "كي الجيب الخلفي"], _M.press, 0.40, ["Cep kenarlarının kalıpla kırılması.", "Pocket edges are folded with a template.", "طي حواف الجيب بالقالب."]],
+  ["small", ["Köprü (belt loop) hazırlığı", "Belt loop preparation", "تحضير عراوي الحزام"], _M.loop, 0.60, ["Köprü şeridinin çekilmesi ve boylarına göre kesilmesi (genellikle 5 veya 7 adet).", "Loop tape is made and cut to length (usually 5 or 7 pieces).", "سحب شريط العراوي وقصه بالطول (عادةً 5 أو 7 قطع)."]],
+  ["small", ["Patlet (fly) hazırlığı", "Fly preparation", "تحضير الفلاي"], _M.ovl, 0.90, ["Sol patlet (J-stitch alt parçası) overlok ve fermuar dikimi; sağ patlet (karşılığı) overlok ve katlama dikişi.", "Left fly (J-stitch underlay) overlock and zip sewing; right fly (facing) overlock and folding stitch.", "أوفرلوك الفلاي الأيسر وخياطة السحّاب؛ وأوفرلوك الفلاي الأيمن وغرزة الطي."]],
+  ["small", ["Cep torbası hazırlığı", "Pocket bag preparation", "تحضير كيس الجيب"], _M.ovl, 0.75, ["Ön cep torbalarının overlok veya Fransız dikişi (tulum dikiş) ile kapatılması.", "Front pocket bags are closed with overlock or a French seam.", "إغلاق أكياس الجيوب الأمامية بالأوفرلوك أو الدرز الفرنسي."]],
+
+  ["front", ["Çakmak cebi takma", "Watch pocket attach", "تركيب جيب العملات"], _M.lock, 0.50, ["Sağ ön cep karşılığına (facing) çakmak cebinin monte edilmesi.", "The watch pocket is mounted on the right front pocket facing.", "تركيب جيب العملات على بطانة الجيب الأمامي الأيمن."]],
+  ["front", ["Cep karşılığı (facing) montajı", "Pocket facing assembly", "تركيب بطانة الجيب"], _M.lock, 0.55, ["Ön cep torbasının üzerine cep karşılığının dikilmesi.", "The facing is sewn onto the front pocket bag.", "خياطة البطانة على كيس الجيب الأمامي."]],
+  ["front", ["Ön cep ağzı dikişi", "Front pocket mouth seam", "خياطة فم الجيب الأمامي"], _M.lock, 0.90, ["Ön bedenin cep ağzına cep torbasının dikilmesi ve çevrilmesi.", "The pocket bag is sewn to the front pocket mouth and turned.", "خياطة كيس الجيب بفم الجيب الأمامي وقلبه."]],
+  ["front", ["Ön cep ağzı gazi (üst) dikişi", "Front pocket topstitch", "الغرزة العلوية للجيب الأمامي"], _M.dbl, 0.80, ["Cep ağzına çift iğne veya tek iğne ile üst dikiş (topstitch) atılması.", "Topstitch on the pocket mouth with double or single needle.", "غرزة علوية على فم الجيب بإبرتين أو إبرة واحدة."]],
+  ["front", ["Cep torbası sabitleme (punteriz)", "Pocket bag tacking", "تثبيت كيس الجيب"], _M.bar, 0.45, ["Cep torbasının yan ve bel kısmından ön bedene sabitlenmesi.", "The pocket bag is tacked to the front at the side and waist.", "تثبيت كيس الجيب بالجسم الأمامي من الجانب والخصر."]],
+  ["front", ["Ön ağ overloğu", "Front rise overlock", "أوفرلوك الوسط الأمامي"], _M.ovl, 0.50, ["Sağ ve sol ön ağ kenarlarının overloğu.", "Overlock of the right and left front rise edges.", "أوفرلوك حواف الوسط الأمامي الأيمن والأيسر."]],
+  ["front", ["Fermuar ve sol patlet montajı", "Zip and left fly attach", "تركيب السحّاب والفلاي الأيسر"], _M.zip, 0.90, ["Fermuarın ve sol patletin ön bedene takılması.", "The zip and left fly are attached to the front body.", "تركيب السحّاب والفلاي الأيسر بالجسم الأمامي."]],
+  ["front", ["Ön ağ birleştirme", "Front rise joining", "ربط الوسط الأمامي"], _M.chain, 0.50, ["Sağ ve sol ön bedenin ağ kısmından birleştirilmesi.", "The right and left front bodies are joined at the rise.", "ربط الجسمين الأمامي الأيمن والأيسر عند الوسط."]],
+  ["front", ["Sağ patlet (karşılık) dikimi", "Right fly (facing) sewing", "خياطة الفلاي الأيمن"], _M.lock, 0.60, ["Sağ patletin ön ağa sabitlenmesi.", "The right fly is fixed to the front rise.", "تثبيت الفلاي الأيمن بالوسط الأمامي."]],
+  ["front", ["Patlet gazi dikişi (J-stitch)", "Fly topstitch (J-stitch)", "الغرزة العلوية للفلاي (J)"], _M.dbl, 1.00, ["Ön patletin karakteristik \"J\" şeklindeki üst dikişinin atılması.", "The characteristic \"J\"-shaped topstitch of the front fly.", "غرزة الفلاي العلوية المميزة على شكل \"J\"."]],
+  ["front", ["Patlet altı punterizi", "Fly bartack", "بارتاك أسفل الفلاي"], _M.bar, 0.25, ["Fermuar bitiş noktasına sağlamlaştırma (punteriz) dikişi atılması.", "A reinforcing bartack at the end of the zip.", "غرزة تقوية (بارتاك) عند نهاية السحّاب."]],
+
+  ["back", ["Roba (yoke) birleştirme", "Yoke joining", "ربط اليوك"], _M.arm, 0.80, ["Arka beden ile arka robanın birleştirilmesi (genellikle kollu makine, çift iğne zincir dikiş).", "Back body and yoke are joined (usually arm machine, double-needle chainstitch).", "ربط الجسم الخلفي باليوك (عادةً ماكينة الذراع بغرزة سلسلة بإبرتين)."]],
+  ["back", ["Arka ağ birleştirme", "Back rise joining", "ربط الوسط الخلفي"], _M.arm, 0.85, ["Sağ ve sol arka bedenin arka ağdan birleştirilmesi (kollu makine, çift iğne yatırma dikişi).", "Right and left back bodies are joined at the back rise (arm machine, double-needle felling stitch).", "ربط الجسمين الخلفيين عند الوسط الخلفي (ماكينة الذراع بدرز مطوي بإبرتين)."]],
+  ["back", ["Arka cep yerleştirme ve dikimi", "Back pocket setting and sewing", "تركيب وخياطة الجيوب الخلفية"], _M.apk, 1.10, ["Hazırlanan arka ceplerin şablonla işaretlenen yerlere dikilmesi (otomatik cep takma veya tek iğne).", "Prepared back pockets are sewn at template-marked places (automatic setter or single needle).", "خياطة الجيوب الخلفية المحضّرة في الأماكن المعلّمة بالقالب."]],
+  ["back", ["Arka cep üst köşe punterizleri", "Back pocket corner bartacks", "بارتاك زوايا الجيب الخلفي"], _M.bar, 0.35, ["Cebin sökülmemesi için iki üst köşeye punteriz atılması (bazı modellerde gizli perçin).", "Bartacks at both top corners so the pocket does not tear off (hidden rivets on some models).", "بارتاك في الزاويتين العلويتين لمنع انفصال الجيب (برشام مخفي في بعض الموديلات)."]],
+
+  ["asm", ["İç bacak (inseam) birleştirme", "Inseam joining", "ربط الداخل (inseam)"], _M.ovl5, 1.10, ["Ön ve arka bedenin iç bacak dikişlerinin birleştirilmesi (5 iplik overlok veya kollu makine).", "Inseams of front and back bodies are joined (5-thread overlock or arm machine).", "ربط درزي الداخل للجسمين الأمامي والخلفي (أوفرلوك 5 خيوط أو ماكينة الذراع)."]],
+  ["asm", ["İç bacak üst dikişi (varsa)", "Inseam topstitch (if any)", "الغرزة العلوية للداخل (إن وُجدت)"], _M.dbl, 0.80, ["Model özelliğine göre iç bacak gazi dikişi.", "Inseam topstitch depending on the style.", "غرزة علوية للداخل حسب الموديل."]],
+  ["asm", ["Yan dikiş (outseam) birleştirme", "Outseam joining", "ربط الجانب (outseam)"], _M.ovl5, 1.40, ["Ön ve arka bedenin yan dikişlerden birleştirilmesi (5 iplik overlok; açık dikiş için 3 iplik).", "Front and back bodies are joined at the side seams (5-thread overlock; 3-thread for open seam).", "ربط الجسمين من الدرزين الجانبيين (أوفرلوك 5 خيوط؛ 3 خيوط للدرز المفتوح)."]],
+  ["asm", ["Yan dikiş üst gazisi", "Side seam topstitch", "الغرزة العلوية للجانب"], _M.dbl, 0.90, ["Belden aşağı cep hizasına kadar (yaklaşık 15–20 cm) sağlamlaştırma gazi dikişi.", "Reinforcing topstitch from the waist down to the pocket level (about 15–20 cm).", "غرزة علوية تقوية من الخصر حتى مستوى الجيب (حوالي 15–20 سم)."]],
+  ["asm", ["Kemer takma", "Waistband attachment", "تركيب حزام الخصر"], _M.wb, 1.50, ["Kemer aparatlı zincir dikiş makinesiyle kemerin bele takılması.", "The waistband is attached with a chainstitch machine with waistband attachment.", "تركيب حزام الخصر بماكينة غرزة سلسلة مزودة بملحق الحزام."]],
+  ["asm", ["Kemer uçlarını kapama", "Waistband end finishing", "إغلاق طرفي الحزام"], _M.lock, 0.55, ["Kemerin sağ ve sol uçlarının katlanıp dikilmesi.", "The right and left waistband ends are folded and sewn.", "طي وخياطة طرفي الحزام الأيمن والأيسر."]],
+  ["asm", ["Köprü takma", "Belt loop attachment", "تثبيت عراوي الحزام"], _M.bar, 0.90, ["Hazırlanan 5 veya 7 adet köprünün kemere alt ve üstten punteriz makinesiyle çakılması.", "The prepared 5 or 7 loops are bartacked to the waistband at bottom and top.", "تثبيت 5 أو 7 عراوي محضّرة بالحزام من الأسفل والأعلى بالبارتاك."]],
+  ["asm", ["Paça kıvırma", "Hemming", "ثني الأسفل"], _M.chain, 1.00, ["Paçaların katlanarak dikilmesi (klasik denimde zincir dikiş tercih edilir).", "Leg openings are folded and sewn (chainstitch is preferred for classic denim).", "ثني وخياطة الأسفل (تُفضَّل غرزة السلسلة في الدنيم الكلاسيكي)."]],
+  ["asm", ["İlik açma", "Buttonhole", "فتح العروة"], _M.bh, 0.30, ["Kemer ucuna gözlü ilik makinesiyle düğme iliği açılması.", "A buttonhole is made at the waistband end with an eyelet buttonhole machine.", "فتح عروة الزر في طرف الحزام بماكينة العروة."]],
+  ["asm", ["Etiket dikimi", "Labeling", "خياطة البطاقات"], _M.lock, 0.65, ["Ana beden etiketi, yıkama talimatı ve varsa arka kemer deri/jakron etiketinin dikilmesi.", "Main label, care label and, if any, the back waist leather/jacron patch are sewn.", "خياطة بطاقة المقاس وبطاقة الغسيل وبطاقة الجلد/الجاكرون إن وُجدت."]],
+  ["asm", ["Perçin ve düğme çakma", "Rivet and button setting", "تركيب البرشام والزر"], _M.mech, 0.85, ["Ön cep köşelerine ve çakmak cebine metal perçinlerin (genellikle 6 adet) ve kemere metal düğmenin çakılması.", "Metal rivets (usually 6) on front pocket corners and watch pocket, and a metal button on the waistband.", "تركيب برشام معدني (عادةً 6) على زوايا الجيوب الأمامية وجيب العملات، وزر معدني بالحزام."]],
+  ["asm", ["İplik temizleme ve kontrol", "Thread trimming and check", "قص الخيوط والفحص"], _M.hand, 1.10, ["Dikim sonrası fazla ipliklerin kesilmesi ve yıkama öncesi ara kontrol.", "Excess threads are trimmed after sewing; intermediate check before washing.", "قص الخيوط الزائدة بعد الخياطة وفحص وسيط قبل الغسيل."]]
 ];
 
 // ───────── GÖRÜNÜM ─────────
@@ -85581,16 +85599,22 @@ function _dnOpsCalc() {
   <div class="dn-res"><div><b>${out}</b><span>${t3("adet/gün (operatör sayısıyla)", "pcs/day (with the operators)", "قطعة/يوم (بعدد العمال)")}</span></div><div><b>${need}</b><span>${t3("hedef için gereken operatör", "operators needed for target", "عدد العمال اللازم للهدف")}</span></div></div></div></div>`;
 }
 function _dnOps() {
-  let h = _dnSec(t3("Operasyonlar ve time study", "Operations and time study", "العمليات ودراسة الوقت"), t3("5 cepli klasik jean'in operasyon listesi; SAM sektör referansıdır, kendi etüdünüzle değiştirebilirsiniz (bu cihazda saklanır).", "Operation list of a classic 5-pocket jean; SAM is an industry reference, you can change it with your own study (kept on this device).", "قائمة عمليات الجينز الكلاسيكي بخمسة جيوب؛ SAM قيمة مرجعية ويمكنك تغييرها بدراستك (تُحفظ على هذا الجهاز)."));
+  const tot0 = DN_OPS.length;
+  let h = _dnSec(t3("Operasyonlar ve time study", "Operations and time study", "العمليات ودراسة الوقت"), t3("5 cepli klasik jean ortalama 35–45 ana dikim operasyonundan oluşur; makine parkuruna, yıkama tipine ve model detaylarına göre ufak farklar olur. Operasyonlar dört bölümde, üretim bandı mantığıyla sıralanmıştır.", "A classic 5-pocket jean consists of about 35–45 main sewing operations; small differences depend on the machine park, wash type and model details. Operations are listed in four sections, in production-line logic.", "يتكوّن الجينز الكلاسيكي بخمسة جيوب من حوالي 35–45 عملية خياطة رئيسية؛ وتختلف قليلًا حسب الماكينات ونوع الغسيل وتفاصيل الموديل. رُتّبت العمليات في أربعة أقسام بمنطق خط الإنتاج."));
+  h += `<div class="dn-grid g2 dn-opsflow">${DN_OPS_G.map((g, gi) => { const n = DN_OPS.filter(o => o[0] === g[0]).length; const sm = DN_OPS.reduce((a, o, i) => a + (o[0] === g[0] ? _dnSam[i] : 0), 0); return `<div class="dn-card dn-fl" style="--c:${g[2]}"><div class="dn-fltop"><span class="dn-flno">${gi + 1}</span><h3>${_dnT(g[1])}</h3></div><p>${_dnT(g[5])}</p><div class="dn-flstat"><span><b>${g[3]}</b> ${t3("ortalama operasyon", "average operations", "متوسط العمليات")}</span><span><b>${n}</b> ${t3("bu listede", "in this list", "في هذه القائمة")}</span><span><b>${sm.toFixed(2)}</b> SAM</span></div><div class="dn-mchips">${g[4][_dnLi()].map(m => `<i>${m}</i>`).join("")}</div></div>`; }).join("")}</div>`;
   h += `<div id="dn-ops-sum">${_dnOpsCalc()}</div>`;
   h += `<div class="dn-tw"><table class="dn-tb dn-ops"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>SAM (dk)</th></tr></thead><tbody>`;
   DN_OPS_G.forEach(g => {
-    h += `<tr class="dn-grow" style="--c:${g[2]}"><td colspan="4">${_dnT(g[1])}</td></tr>`;
-    DN_OPS.forEach((o, i) => { if (o[0] === g[0]) h += `<tr><td>${i + 1}</td><td>${_dnT(o[1])}</td><td>${_dnT(o[2])}</td><td><input class="dn-sam" type="number" step="0.05" min="0.05" value="${_dnSam[i]}" onchange="dnSam(${i},this.value)"></td></tr>`; });
+    h += `<tr class="dn-grow" style="--c:${g[2]}"><td colspan="4">${_dnT(g[1])} · ${g[3]} ${t3("operasyon", "operations", "عملية")}</td></tr>`;
+    DN_OPS.forEach((o, i) => { if (o[0] === g[0]) h += `<tr><td>${i + 1}</td><td><b>${_dnT(o[1])}</b><div class="dn-odesc">${_dnT(o[4])}</div></td><td>${_dnT(o[2])}</td><td><input class="dn-sam" type="number" step="0.05" min="0.05" value="${_dnSam[i]}" onchange="dnSam(${i},this.value)"></td></tr>`; });
   });
   h += `</tbody></table></div><div class="dn-actions"><button type="button" class="dn-btn" onclick="dnSamReset()">↺ ${t3("Referans değerlere dön", "Reset to reference values", "العودة للقيم المرجعية")}</button></div>`;
+  h += _dnCard(t3("Bant dengeleme özeti", "Line balancing summary", "ملخص توازن الخط"), `<div class="dn-tw"><table class="dn-tb"><thead><tr><th>${t3("Bölüm", "Section", "القسم")}</th><th>${t3("Ortalama operasyon", "Average operations", "متوسط العمليات")}</th><th>${t3("Kullanılan temel makineler", "Main machines", "الماكينات الرئيسية")}</th></tr></thead><tbody>${DN_OPS_G.map(g => `<tr><td><b>${_dnT(g[1])}</b></td><td>${g[3]}</td><td>${g[4][_dnLi()].join(", ")}</td></tr>`).join("")}<tr><td><b>${t3("TOPLAM", "TOTAL", "الإجمالي")}</b></td><td><b>35–43</b></td><td></td></tr></tbody></table></div>`);
+  h += `<div class="dn-note">💡 ${t3("Otomatik cep takma, otomatik kemer takma veya otomatik köprü çakma gibi tam otomasyon makineleri kullanıldığında insan eliyle yapılan operasyon sayısı 28–30 bandına kadar düşebilir; tamamen klasik/manuel makinelerle çalışıldığında 45 operasyona kadar çıkabilir.", "With fully automatic machines (automatic pocket setting, waistband attaching or belt-loop setting) the number of manual operations can drop to the 28–30 range; with fully classic/manual machines it can rise to 45.", "عند استخدام ماكينات أوتوماتيكية بالكامل (تركيب الجيب أو الحزام أو العراوي) قد ينخفض عدد العمليات اليدوية إلى 28–30؛ وعند العمل بماكينات تقليدية بالكامل قد يصل إلى 45.")}</div>`;
+  h += `<div class="dn-note" style="margin-top:10px">⏱️ ${t3("SAM değerleri sektör referansıdır; kendi time study sonuçlarınızı yukarıdaki kutulara girebilirsiniz (bu cihazda saklanır). Operasyon listesinde " + tot0 + " ana operasyon vardır.", "SAM values are an industry reference; enter your own time-study results in the boxes above (kept on this device). The list has " + tot0 + " main operations.", "قيم SAM مرجعية؛ يمكنك إدخال نتائج دراسة الوقت الخاصة بك في الخانات أعلاه (تُحفظ على هذا الجهاز). تضم القائمة " + tot0 + " عملية رئيسية.")}</div>`;
   return h;
 }
+const _dnLi = () => t3(0, 1, 2);
 function _dnDocs() {
   const grp = [["TL", ["Talimatlar", "Instructions", "التعليمات"]], ["FRM", ["Formlar", "Forms", "النماذج"]], ["RPR", ["Günlük raporlar", "Daily reports", "التقارير اليومية"]]];
   let h = _dnSec(t3("Prosedür, talimat, form ve SOP", "Procedures, instructions, forms and SOP", "الإجراءات والتعليمات والنماذج والـ SOP"), t3("Yıkama ve denimle ilgili mevcut resmî belgeler (indirilebilir) ve henüz yazılmamış önerilen belgeler.", "Existing official washing and denim documents (downloadable) and suggested documents not yet written.", "المستندات الرسمية الحالية للغسيل والدنيم (قابلة للتنزيل) والمستندات المقترحة التي لم تُكتب بعد."));
@@ -85611,7 +85635,7 @@ function _dnVisual() {
   ${fig(_dnSvgDye(), t3("Indigo boyama döngüsü", "Indigo dyeing cycle", "دورة صباغة الإنديجو"))}
   ${fig(_dnSvgFade(), t3("Yıkama ile solma ölçeği", "Fade scale with washing", "مقياس البهتان بالغسيل"))}
   ${fig(_dnSvgLaser(), t3("Lazer işlemi akışı", "Laser process flow", "تدفق معالجة الليزر"))}</div>`;
-  h += `<figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Örnek ham denim pantolon (fotoğraf)", "Sample raw denim jean (photo)", "بنطلون دنيم خام كمثال (صورة)")}</figcaption></figure>`;
+  h += `<div class="dn-grid g2 dn-phs"><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ham.jpg" width="160" height="263" alt=""><figcaption>${t3("Ham (raw) denim pantolon", "Raw denim jean", "بنطلون دنيم خام (Raw)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Yıkanmış denim pantolon", "Washed denim jean", "بنطلون دنيم مغسول")}</figcaption></figure></div>`;
   return h;
 }
 
@@ -91253,7 +91277,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 22:38";
+const EMS_BUILD = "2026-12-15 22:43";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
