@@ -55862,7 +55862,7 @@ function _applySavedView(saved) {
       openVisitor(p.tab);
       break;
      case "denim":
-      openDenim();
+      openDenim(p.tab);
       break;
      case "eder":
       openEder(p.g);
@@ -84967,13 +84967,137 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 @media (max-width: 480px) { html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *) { font-size: 16px !important; } }
 </style>
 <style id="denim-css">
-#denim-modal .qa-dept-overlay-inner { max-width: 1100px; padding-top: 28px; }
-#denim-modal { font-size: 14px; line-height: 1.5; }
-#denim-modal .dn-empty { background: #fff; border: 1.5px dashed var(--border-h, #cbd5e1); border-radius: 18px; padding: 56px 24px; text-align: center; }
-#denim-modal .dn-empty .dn-ic { font-size: 54px; line-height: 1; margin-bottom: 14px; }
-#denim-modal .dn-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; color: var(--text, #0f172a); }
-#denim-modal .dn-empty p { margin: 0 auto; max-width: 520px; color: var(--muted, #64748b); font-size: 14px; }
-@media (max-width: 720px) { #denim-modal .qa-dept-overlay-inner { padding: 18px 12px 80px; } #denim-modal .dn-empty { padding: 36px 16px; } }
+#denim-modal .qa-dept-overlay-inner { max-width: 1180px; padding-top: 20px; }
+#denim-modal { font-size: 14px; line-height: 1.55; --dnb: #1e3a8a; --dnn: #0f172a; --dno: #FF8000; }
+#denim-modal * { box-sizing: border-box; }
+#denim-modal h1, #denim-modal h2, #denim-modal h3, #denim-modal p, #denim-modal ul, #denim-modal ol, #denim-modal dl { margin: 0; }
+#denim-modal .dn-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; position: sticky; top: 0; z-index: 3; background: var(--bg, #f1f5f9); scrollbar-width: thin; }
+#denim-modal .dn-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--border-h, #cbd5e1); background: #fff; color: var(--dnn); font: inherit; font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+#denim-modal .dn-tab:hover { border-color: var(--dnb); }
+#denim-modal .dn-tab.on { background: var(--dnn); border-color: var(--dnn); color: #fff; box-shadow: 0 6px 16px -6px rgba(15,23,42,.6); }
+#denim-modal .dn-tab.on span { filter: none; }
+#denim-modal .dn-body { display: flex; flex-direction: column; gap: 18px; }
+#denim-modal .dn-hero { display: grid; grid-template-columns: 200px 1fr; gap: 26px; align-items: center; padding: 26px; border-radius: 22px; color: #fff; background: radial-gradient(900px 300px at 80% -20%, #2f4fa8 0%, transparent 60%), linear-gradient(135deg, #0f172a 0%, #172554 100%); box-shadow: 0 18px 40px -18px rgba(15,23,42,.7); }
+#denim-modal .dn-photo { background: #fff; padding: 7px; border-radius: 14px; box-shadow: 0 14px 30px -10px rgba(0,0,0,.6); transform: rotate(-2deg); width: fit-content; }
+#denim-modal .dn-photo img { display: block; border-radius: 8px; width: 192px; height: 256px; object-fit: cover; }
+#denim-modal .dn-kick { font-size: 11.5px; font-weight: 900; letter-spacing: .12em; color: var(--dno); margin-bottom: 8px; }
+#denim-modal .dn-hero h1 { font-size: 30px; line-height: 1.15; font-weight: 900; margin-bottom: 12px; }
+#denim-modal .dn-hero p { color: #cbd5e1; font-size: 14.5px; max-width: 720px; }
+#denim-modal .dn-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+#denim-modal .dn-fact { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 11px 12px; }
+#denim-modal .dn-fact b { display: block; font-size: 21px; font-weight: 900; color: #fff; }
+#denim-modal .dn-fact span { font-size: 12px; color: #cbd5e1; }
+#denim-modal .dn-grid { display: grid; gap: 14px; }
+#denim-modal .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#denim-modal .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#denim-modal .dn-card { background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 18px 20px; box-shadow: 0 8px 22px -14px rgba(15,23,42,.35); min-width: 0; }
+#denim-modal .dn-card h3 { font-size: 15.5px; font-weight: 900; color: var(--dnn); margin-bottom: 8px; }
+#denim-modal .dn-card p { color: #334155; }
+#denim-modal .dn-card.sm { padding: 14px 16px; border-left: 4px solid var(--dnb); }
+#denim-modal .dn-card.sm h3 { color: var(--dnb); }
+#denim-modal .dn-sech { margin-top: 4px; }
+#denim-modal .dn-sech h2 { font-size: 22px; font-weight: 900; color: var(--dnn); }
+#denim-modal .dn-sech p { color: #64748b; margin-top: 3px; max-width: 820px; }
+#denim-modal .dn-note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 12px; padding: 11px 14px; font-size: 13px; }
+#denim-modal .dn-small { font-size: 12px; color: #64748b; margin-top: 8px; }
+#denim-modal .dn-lane { background: #fff; border: 1px solid var(--border, #e2e8f0); border-top: 5px solid var(--c); border-radius: 18px; padding: 14px 16px 16px; box-shadow: 0 8px 22px -14px rgba(15,23,42,.35); }
+#denim-modal .dn-lane-h { font-size: 12px; font-weight: 900; letter-spacing: .1em; color: var(--c); margin-bottom: 10px; }
+#denim-modal .dn-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 4px; }
+#denim-modal .dn-node { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 112px; text-align: center; padding: 10px 6px; border-radius: 14px; background: color-mix(in srgb, var(--c) 9%, #fff); border: 1.5px solid color-mix(in srgb, var(--c) 35%, #fff); }
+#denim-modal .dn-node .dn-ic { font-size: 24px; line-height: 1; }
+#denim-modal .dn-node b { font-size: 12px; font-weight: 800; color: var(--dnn); line-height: 1.25; }
+#denim-modal .dn-arr { align-self: center; color: var(--c); font-size: 26px; font-weight: 900; line-height: 1; }
+#denim-modal .dn-down { text-align: center; color: #94a3b8; font-size: 18px; line-height: 1; margin: -6px 0; }
+#denim-modal .dn-steps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
+#denim-modal .dn-steps li { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 22px -16px rgba(15,23,42,.35); }
+#denim-modal .dn-no { flex: none; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; }
+#denim-modal .dn-stb { min-width: 0; }
+#denim-modal .dn-stb h3 { font-size: 15.5px; font-weight: 900; color: var(--dnn); margin-bottom: 4px; }
+#denim-modal .dn-stb p { color: #334155; }
+#denim-modal .dn-chip { display: inline-block; margin-top: 8px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 700; }
+#denim-modal .dn-chip.warn { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+#denim-modal .dn-tw { overflow-x: auto; }
+#denim-modal .dn-tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+#denim-modal .dn-tb th { text-align: start; background: #0f172a; color: #fff; padding: 8px 10px; font-weight: 800; font-size: 12px; }
+#denim-modal .dn-tb td { padding: 8px 10px; border-bottom: 1px solid var(--border, #e2e8f0); vertical-align: middle; }
+#denim-modal .dn-tb tr:nth-child(even) td { background: #f8fafc; }
+#denim-modal .dn-ul { padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; }
+#denim-modal .dn-pc { display: flex; gap: 14px; }
+#denim-modal .dn-pic, #denim-modal .dn-ic2 { flex: none; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #eff6ff, #dbeafe); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; }
+#denim-modal .dn-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+#denim-modal .dn-fb { border: 1.5px solid var(--border-h, #cbd5e1); background: #fff; color: var(--dnn); font: inherit; font-weight: 800; font-size: 12.5px; padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+#denim-modal .dn-fb.on { background: var(--dno); border-color: var(--dno); color: #fff; }
+#denim-modal .dn-three { text-align: center; }
+#denim-modal .dn-three .dn-ic2 { margin: 0 auto 8px; width: 54px; height: 54px; font-size: 28px; }
+#denim-modal .dn-codes { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+#denim-modal .dn-codes span, #denim-modal .dn-dc { font-size: 11px; font-weight: 800; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+#denim-modal .dn-wh { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+#denim-modal .dn-wh h3 { margin-bottom: 3px; }
+#denim-modal .dn-tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 2px 10px; background: #e2e8f0; color: #334155; }
+#denim-modal .dn-tag.t-wet { background: #dbeafe; color: #1d4ed8; }
+#denim-modal .dn-tag.t-dry { background: #fef3c7; color: #92400e; }
+#denim-modal .dn-tag.t-spray { background: #fce7f3; color: #9d174d; }
+#denim-modal .dn-tag.t-laser { background: #dcfce7; color: #166534; }
+#denim-modal .dn-tag.t-fin { background: #ede9fe; color: #5b21b6; }
+#denim-modal dl { display: grid; grid-template-columns: 70px 1fr; gap: 6px 10px; }
+#denim-modal dt { font-weight: 900; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+#denim-modal dd { margin: 0; color: #334155; }
+#denim-modal .dn-meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-h, #cbd5e1); }
+#denim-modal .dn-meters > div > span:first-child { display: block; font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 3px; }
+#denim-modal .dn-dots { display: inline-flex; gap: 3px; }
+#denim-modal .dn-dots i { width: 9px; height: 9px; border-radius: 50%; background: #e2e8f0; }
+#denim-modal .dn-dots i.on { background: var(--dnb); }
+#denim-modal .dn-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+#denim-modal .dn-kpi { background: linear-gradient(135deg, #0f172a, #172554); color: #fff; border-radius: 16px; padding: 16px 18px; }
+#denim-modal .dn-kpi b { display: block; font-size: 30px; font-weight: 900; }
+#denim-modal .dn-kpi span { font-size: 12.5px; color: #cbd5e1; }
+#denim-modal .dn-bar { display: grid; grid-template-columns: 130px 1fr 52px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12.5px; }
+#denim-modal .dn-bar > div { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+#denim-modal .dn-bar i { display: block; height: 100%; border-radius: 99px; }
+#denim-modal .dn-bar b { text-align: end; }
+#denim-modal .dn-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#denim-modal .dn-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: #475569; }
+#denim-modal .dn-form input, #denim-modal .dn-sam { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border-h, #cbd5e1); border-radius: 10px; font: inherit; font-size: 14px; min-height: 40px; background: #fff; }
+#denim-modal .dn-sam { max-width: 92px; min-height: 34px; padding: 4px 8px; }
+#denim-modal .dn-res { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+#denim-modal .dn-res > div { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 12px; text-align: center; }
+#denim-modal .dn-res b { display: block; font-size: 26px; font-weight: 900; color: #c2410c; }
+#denim-modal .dn-res span { font-size: 12px; color: #9a3412; }
+#denim-modal .dn-grow td { background: var(--c) !important; color: #fff; font-weight: 900; letter-spacing: .04em; }
+#denim-modal .dn-btn { border: 1.5px solid var(--dnn); background: #fff; color: var(--dnn); font: inherit; font-weight: 800; border-radius: 99px; padding: 9px 16px; cursor: pointer; }
+#denim-modal .dn-actions { display: flex; justify-content: flex-end; }
+#denim-modal .dn-h3 { font-size: 16px; font-weight: 900; color: var(--dnn); margin-top: 6px; }
+#denim-modal .dn-h3 small { color: #64748b; font-weight: 700; }
+#denim-modal .dn-doclist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#denim-modal .dn-doc { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 10px 12px; text-decoration: none; color: var(--dnn); min-width: 0; }
+#denim-modal .dn-doc:hover { border-color: var(--dnb); box-shadow: 0 8px 18px -12px rgba(30,58,138,.6); }
+#denim-modal .dn-dn { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; }
+#denim-modal .dn-dl { color: var(--dnb); font-weight: 900; }
+#denim-modal .dn-todo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#denim-modal .dn-todo > div { background: #f8fafc; border: 1px dashed var(--border-h, #cbd5e1); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+#denim-modal .dn-fig { margin: 0; background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 14px; box-shadow: 0 8px 22px -14px rgba(15,23,42,.35); display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+#denim-modal .dn-fig svg { width: 100%; height: auto; max-height: 360px; }
+#denim-modal .dn-fig figcaption { font-weight: 800; font-size: 13px; color: var(--dnn); text-align: center; }
+#denim-modal .dn-fig1 { max-width: 260px; }
+#denim-modal .dn-ph { width: 192px; height: 256px; border-radius: 10px; object-fit: cover; }
+@media (max-width: 860px) {
+  #denim-modal .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #denim-modal .dn-hero { grid-template-columns: 1fr; text-align: center; padding: 20px 16px; }
+  #denim-modal .dn-photo { margin: 0 auto; }
+  #denim-modal .dn-herotx p { margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  #denim-modal .qa-dept-overlay-inner { padding: 14px 10px 80px; }
+  #denim-modal .g2, #denim-modal .g3, #denim-modal .dn-doclist, #denim-modal .dn-todo { grid-template-columns: 1fr; }
+  #denim-modal .dn-hero h1 { font-size: 23px; }
+  #denim-modal .dn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #denim-modal .dn-kpis { grid-template-columns: 1fr; }
+  #denim-modal .dn-bar { grid-template-columns: 96px 1fr 44px; }
+  #denim-modal .dn-node { width: 96px; }
+  #denim-modal .dn-meters { grid-template-columns: repeat(2, 1fr); }
+  #denim-modal dl { grid-template-columns: 1fr; gap: 2px; }
+  #denim-modal dd { margin-bottom: 6px; }
+}
 </style>
 <div id="denim-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
@@ -84988,18 +85112,532 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
   <div class="qa-dept-overlay-body" id="denim-body"><div class="qa-dept-overlay-inner" id="denim-inner"></div></div>
 </div>
 <script id="denim-module">
-// ═══ DENIM & YIKAMA — sol menüde yeni bölüm; şimdilik boş sayfa, içerik kullanıcıdan gelince doldurulur (15.12.2026) ═══
-// Left-menu section "Denim & Washing": an empty page for now; content will be added when the user specifies it.
-function openDenim() {
+// ═══ DENIM & YIKAMA — bağımsız bilgi kütüphanesi (15.12.2026): tanıtım, şema, adımlar, teknik, prosesler, yıkama, operasyon/time study, belgeler, görseller ═══
+// Standalone knowledge library: intro, flow, steps, technical data, processes, washing, operations/time study, documents, visuals. All text is [TR, EN, AR].
+// ───────── VERİ (tüm metinler [TR, EN, AR]) ─────────
+const DN_TABS = [
+  ["intro", "🏷️", ["Tanıtım", "Introduction", "نبذة"]],
+  ["schema", "🧭", ["Üretim Şeması", "Production Flow", "مخطط الإنتاج"]],
+  ["steps", "🪜", ["Üretim Adımları", "Production Steps", "خطوات الإنتاج"]],
+  ["tech", "📐", ["Teknik Bilgiler", "Technical Data", "معلومات فنية"]],
+  ["proc", "🧵", ["Denim Prosesleri", "Denim Processes", "عمليات الدنيم"]],
+  ["wash", "💧", ["Yıkama Prosesleri", "Washing Processes", "عمليات الغسيل"]],
+  ["ops", "⏱️", ["Operasyonlar ve Time Study", "Operations and Time Study", "العمليات ودراسة الوقت"]],
+  ["docs", "📚", ["Prosedür, Talimat, Form, SOP", "Procedures, Instructions, Forms, SOP", "الإجراءات والتعليمات والنماذج"]],
+  ["visual", "🎨", ["Görsel Kütüphane", "Visual Library", "مكتبة الصور"]]
+];
+
+const DN_FACTS = [
+  ["3/1 Z", ["Dimi dokuma", "Twill weave", "نسيج مائل"]],
+  ["Indigo", ["Çözgü boyası", "Warp dye", "صبغة السداة"]],
+  ["8–16 oz", ["Tipik ağırlık", "Typical weight", "الوزن المعتاد"]],
+  ["5", ["Cepli klasik kalıp", "Pocket classic cut", "جيوب القَصّة الكلاسيكية"]]
+];
+
+const DN_INTRO = [
+  [["Denim nedir?", "What is denim?", "ما هو الدنيم؟"],
+   ["Denim; çözgüsü indigo ile boyanmış, atkısı ham (ekru) bırakılmış, çoğunlukla 3/1 Z dimi dokumalı pamuklu kumaştır. Bu yüzden kumaşın bir yüzü mavi, diğer yüzü açık renk görünür.",
+    "Denim is a cotton fabric whose warp is dyed with indigo and whose weft is left raw (ecru), usually in a 3/1 Z twill weave. That is why one face of the fabric looks blue and the other looks light.",
+    "الدنيم قماش قطني تُصبغ سداته بالإنديجو وتبقى لحمته خام، وغالبًا بنسيج مائل 3/1 Z. لذلك يظهر أحد وجهي القماش أزرق والآخر فاتحًا."]],
+  [["Neden özel?", "Why is it special?", "ما الذي يميّزه؟"],
+   ["Indigo boyası lifin yalnız dış yüzeyine tutunur (halka boyama). Kullanım ve yıkamayla dış tabaka aşınır, kumaş kendine özgü soluk bir görünüm kazanır. Yıkama bölümünün işi bu görünümü kontrollü üretmektir.",
+    "Indigo clings only to the outer surface of the fibre (ring dyeing). With wear and washing the outer layer wears off and the fabric gets its own faded look. The washing department's job is to produce that look in a controlled way.",
+    "يلتصق الإنديجو بسطح الليف الخارجي فقط (صباغة حلقية). مع الاستعمال والغسيل تتآكل الطبقة الخارجية ويكتسب القماش مظهره الباهت المميز. وعمل قسم الغسيل هو إنتاج هذا المظهر بشكل مضبوط."]],
+  [["Kısa tarih", "Brief history", "لمحة تاريخية"],
+   ["Adı Fransa'daki Nîmes kentinden gelir (de Nîmes). 1873'te Levi Strauss ve Jacob Davis, cep köşelerini perçinle güçlendiren iş pantolonunun patentini aldı; modern jean böyle doğdu.",
+    "The name comes from Nîmes in France (de Nîmes). In 1873 Levi Strauss and Jacob Davis patented work trousers with riveted pocket corners; the modern jean was born.",
+    "يأتي الاسم من مدينة نيم الفرنسية. وفي عام 1873 حصل ليفي شتراوس وجاكوب ديفيس على براءة اختراع بنطلون العمل ذي الزوايا المثبتة بالبرشام، فولد الجينز الحديث."]]
+];
+
+const DN_TYPES = [
+  ["Raw / Rigid", ["Yıkanmamış, sert, haşıllı kumaş; ilk yıkamada çeker.", "Unwashed, stiff, sized fabric; shrinks on first wash.", "قماش غير مغسول وصلب ومنشّى؛ ينكمش عند أول غسلة."]],
+  ["Sanforized", ["Sanfor işleminden geçmiş; kalan çekme düşüktür.", "Pre-shrunk by compressive shrinkage; low residual shrinkage.", "مُعالج بالسنفرة؛ الانكماش المتبقي منخفض."]],
+  ["Stretch", ["%1–3 elastan içerir; rahatlık ve geri toparlama sağlar.", "Contains 1–3% elastane; comfort and recovery.", "يحتوي على 1–3% إيلاستين؛ راحة وعودة للشكل."]],
+  ["Selvedge", ["Mekikli tezgâhta dokunan, kenarı kendinden bitmiş dar kumaş.", "Narrow fabric woven on shuttle looms with a self-finished edge.", "قماش ضيق منسوج على نول مكوكي بحافة ذاتية."]],
+  ["Slub", ["Düzensiz kalınlıkta iplikle dokunur; yüzey dokulu görünür.", "Woven with uneven-thickness yarn; a textured surface.", "منسوج بخيط متفاوت السماكة؛ سطح ذو ملمس."]],
+  ["Colored / Coated", ["Siyah, gri veya kaplamalı denim; farklı boya sistemleri.", "Black, grey or coated denim; different dye systems.", "دنيم أسود أو رمادي أو مطلي؛ أنظمة صباغة مختلفة."]]
+];
+
+// Üretim şeması: [şerit, [adımlar]]
+const DN_LANES = [
+  [["KUMAŞ ÜRETİMİ", "FABRIC PRODUCTION", "إنتاج القماش"], "#1e3a8a", [
+    ["🌱", ["Pamuk ve iplik", "Cotton and yarn", "القطن والغزل"]],
+    ["🪢", ["Çözgü hazırlık", "Warp preparation", "تحضير السداة"]],
+    ["🫧", ["Indigo boyama", "Indigo dyeing", "صباغة الإنديجو"]],
+    ["🧴", ["Haşıllama", "Sizing", "التنشية"]],
+    ["🧶", ["Dokuma", "Weaving", "النسيج"]],
+    ["♨️", ["Terbiye", "Finishing", "التجهيز"]],
+    ["🔎", ["Kumaş kontrol", "Fabric inspection", "فحص القماش"]]
+  ]],
+  [["KONFEKSİYON", "GARMENT MAKING", "تصنيع الملابس"], "#0f766e", [
+    ["📥", ["Kumaş kabul", "Fabric receiving", "استلام القماش"]],
+    ["📏", ["Serim ve kesim", "Spreading and cutting", "الفرد والقص"]],
+    ["🪡", ["Dikim hattı", "Sewing line", "خط الخياطة"]],
+    ["🔩", ["Perçin ve düğme", "Rivets and buttons", "البرشام والأزرار"]],
+    ["✅", ["Ara kontrol", "In-line check", "فحص أثناء الإنتاج"]]
+  ]],
+  [["YIKAMA VE BİTİM", "WASHING AND FINISHING", "الغسيل والتشطيب"], "#b45309", [
+    ["🧪", ["Reçete ve numune", "Recipe and sample", "الوصفة والعينة"]],
+    ["🔦", ["Kuru işlem", "Dry process", "المعالجة الجافة"]],
+    ["🌊", ["Islak işlem", "Wet process", "المعالجة الرطبة"]],
+    ["🌫️", ["Sprey ve lazer", "Spray and laser", "الرش والليزر"]],
+    ["🌀", ["Kurutma", "Drying", "التجفيف"]],
+    ["♨️", ["Ütü ve final", "Pressing and final", "الكي والفحص النهائي"]],
+    ["📦", ["Paket ve sevkiyat", "Packing and shipping", "التعبئة والشحن"]]
+  ]]
+];
+
+// Üretim adımları: [ad, ne yapılır, kritik kontrol]
+const DN_STEPS = [
+  [["Pamuk ve iplik", "Cotton and yarn", "القطن والغزل"],
+   ["Elyaf uzunluğu ve inceliğine göre pamuk seçilir; çözgü için halka (ring) ya da open-end iplik, atkı için gerekirse slub iplik hazırlanır.", "Cotton is chosen by fibre length and fineness; ring or open-end yarn is prepared for the warp and slub yarn for the weft if needed.", "يُختار القطن حسب طول الليف ونعومته؛ ويُجهَّز خيط حلقي أو مفتوح الطرف للسداة وخيط متقطع السماكة للحمة عند الحاجة."],
+   ["İplik numarası, burulma, düzgünlük (CV%)", "Yarn count, twist, evenness (CV%)", "نمرة الخيط والبرم والانتظام"]],
+  [["Çözgü hazırlık", "Warp preparation", "تحضير السداة"],
+   ["İplikler halat (rope) ya da levent (slasher) boyamaya uygun şekilde bobinlenir ve toplanır.", "Yarns are wound and gathered for rope or slasher dyeing.", "تُلَفّ الخيوط وتُجمَع لتناسب الصباغة بالحبل أو بالمجموعة."],
+   ["Tel sayısı, gerginlik, kopuş", "End count, tension, breaks", "عدد الخيوط والشد والقطوع"]],
+  [["Indigo boyama", "Indigo dyeing", "صباغة الإنديجو"],
+   ["İplik indigo banyosuna daldırılıp havada yükseltgenir; 4–8 tur tekrarlanır, her turda renk katmanı artar.", "Yarn is dipped in the indigo bath and oxidised in air; repeated 4–8 times, each pass adding colour.", "يُغمر الخيط في حمّام الإنديجو ثم يتأكسد في الهواء؛ يتكرر 4–8 مرات وكل مرة تزيد الطبقة اللونية."],
+   ["Renk tonu (ΔE), indigo derişimi, pH, redüksiyon", "Shade (ΔE), indigo concentration, pH, reduction", "درجة اللون والتركيز والـ pH والاختزال"]],
+  [["Haşıllama", "Sizing", "التنشية"],
+   ["Çözgü iplikleri dokuma sırasında kopmasın diye nişasta ya da PVA bazlı haşılla kaplanır.", "Warp yarns are coated with starch or PVA based size so they do not break during weaving.", "تُغطّى خيوط السداة بنشا أو PVA حتى لا تتقطع أثناء النسيج."],
+   ["Haşıl oranı, kurutma, uzama", "Size pick-up, drying, elongation", "نسبة التنشية والتجفيف والاستطالة"]],
+  [["Dokuma", "Weaving", "النسيج"],
+   ["Boyalı çözgü ve ham atkı, tezgâhta 3/1 dimi (veya istenen) örgüyle dokunur.", "Dyed warp and raw weft are woven into 3/1 twill (or the required weave).", "تُنسج السداة المصبوغة واللحمة الخام بنسيج مائل 3/1 أو بالنسيج المطلوب."],
+   ["Sıklık, en, kusur (kaçık atkı, kopuk çözgü)", "Density, width, defects (missing weft, broken warp)", "الكثافة والعرض والعيوب"]],
+  [["Terbiye", "Finishing", "التجهيز"],
+   ["Yakma, haşıl sökme, yıkama, sanforlama ve gerekirse kaplama; kumaşın en, boy ve çekme değeri ayarlanır.", "Singeing, desizing, washing, sanforizing and coating if required; width, length and shrinkage are set.", "حرق الوبر وإزالة النشا والغسيل والسنفرة والطلاء عند الحاجة؛ ويُضبط العرض والطول والانكماش."],
+   ["Çekme %, en, ağırlık, çarpıklık", "Shrinkage %, width, weight, skew", "الانكماش والعرض والوزن والانحراف"]],
+  [["Kumaş kontrol", "Fabric inspection", "فحص القماش"],
+   ["Toplar 4 puan sistemiyle kontrol edilir; renk kontrolü ve lot ayrımı yapılır.", "Rolls are inspected with the 4-point system; colour is checked and lots are separated.", "تُفحص الأتواب بنظام 4 نقاط؛ ويُراجع اللون وتُفصل الدفعات."],
+   ["100 yd² başına puan, shade band", "Points per 100 yd², shade band", "النقاط لكل 100 ياردة مربعة"]],
+  [["Kumaş kabul ve depolama", "Fabric receiving and storage", "استلام القماش وتخزينه"],
+   ["Gelen toplar belge, lot ve ölçülerle doğrulanır; çekme için dinlendirilir.", "Incoming rolls are verified against documents, lots and measurements; relaxed for shrinkage.", "تُطابق الأتواب الواردة مع المستندات والدفعات والمقاسات وتُترك لترتاح."],
+   ["Lot, en, çekme testi, shade", "Lot, width, shrinkage test, shade", "الدفعة والعرض واختبار الانكماش"]],
+  [["Serim ve kesim", "Spreading and cutting", "الفرد والقص"],
+   ["Pastal planı, kat sayısı ve yönü (nap/twill yönü) belirlenir; kumaş serilir ve kesilir.", "Marker plan, ply count and direction (twill direction) are set; fabric is spread and cut.", "تُحدد خطة القص وعدد الطبقات والاتجاه؛ ثم يُفرد القماش ويُقص."],
+   ["Pastal verimi, kat hizası, parça ölçüsü", "Marker efficiency, ply alignment, part size", "كفاءة الماركر ومحاذاة الطبقات ومقاس القطعة"]],
+  [["Dikim hattı", "Sewing line", "خط الخياطة"],
+   ["Arka takım, ön takım ve montaj operasyonları hat dengesine göre dikilir (bkz. Operasyonlar sekmesi).", "Back, front and assembly operations are sewn according to line balance (see Operations tab).", "تُخاط عمليات الخلف والأمام والتجميع حسب توازن الخط (راجع تبويب العمليات)."],
+   ["Dikiş sıklığı, ağız payı, ölçü, ip rengi", "Stitch density, seam allowance, size, thread colour", "كثافة الغرز وهامش الخياطة والمقاس ولون الخيط"]],
+  [["Perçin, düğme, etiket", "Rivets, buttons, labels", "البرشام والأزرار والبطاقات"],
+   ["Pres makinelerinde perçin ve düğmeler takılır; etiketler yerleştirilir.", "Rivets and buttons are attached on press machines; labels are positioned.", "يُثبَّت البرشام والأزرار على ماكينات الضغط وتوضع البطاقات."],
+   ["Çekme gücü, iğne kırığı, metal dedektör", "Pull strength, needle breakage, metal detector", "قوة الشد وكسر الإبر وكاشف المعادن"]],
+  [["Yıkama öncesi mal kabul", "Pre-wash receiving", "استلام ما قبل الغسيل"],
+   ["Dikilmiş ürün yıkama bölümüne sayım, beden ve kusur kontrolüyle teslim edilir.", "Sewn garments are handed to washing with count, size and defect checks.", "تُسلَّم القطع المخاطة لقسم الغسيل مع مراجعة العدد والمقاس والعيوب."],
+   ["Adet, beden, kusur, ölçü (önce)", "Quantity, size, defects, measurement (before)", "العدد والمقاس والعيوب والقياس قبل الغسيل"]],
+  [["Yıkama ve bitim", "Washing and finishing", "الغسيل والتشطيب"],
+   ["Onaylı reçeteyle kuru, ıslak, sprey ve lazer işlemleri uygulanır; ilk kazan onaylanır, kurutulur.", "Dry, wet, spray and laser processes are applied with the approved recipe; the first load is approved, then dried.", "تُطبَّق المعالجات الجافة والرطبة والرش والليزر بالوصفة المعتمدة؛ وتُعتمد أول دفعة ثم تُجفَّف."],
+   ["Golden sample uyumu, reçete, su ve kimyasal kayıtları", "Match to golden sample, recipe, water and chemical records", "مطابقة العينة الذهبية والوصفة وسجلات المياه والكيماويات"]],
+  [["Final kontrol ve paket", "Final inspection and packing", "الفحص النهائي والتعبئة"],
+   ["Ütü, ölçü sonrası kontrol, AQL muayenesi, katlama, etiketleme ve paketleme yapılır.", "Pressing, post-wash measurement, AQL inspection, folding, labelling and packing are done.", "الكي والقياس بعد الغسيل وفحص AQL والطي والبطاقات والتعبئة."],
+   ["AQL, ölçü toleransı, çarpıklık (spirality)", "AQL, measurement tolerance, spirality", "AQL وسماحية القياس والانحراف"]]
+];
+
+// Ağırlık tablosu (oz/yd² → g/m²) JS ile hesaplanır
+const DN_OZ = [[6, ["Çok hafif (gömlek)", "Very light (shirt)", "خفيف جدًا (قميص)"]], [8, ["Hafif", "Light", "خفيف"]], [10, ["Orta-hafif", "Light-mid", "متوسط خفيف"]], [12, ["Orta (klasik pantolon)", "Mid (classic jeans)", "متوسط (جينز كلاسيكي)"]], [14, ["Orta-ağır", "Mid-heavy", "متوسط ثقيل"]], [16, ["Ağır", "Heavy", "ثقيل"]]];
+
+const DN_WEAVES = [
+  ["3/1 Z (RHT)", ["Standart sağ dimi; üç çözgü üstte, bir atkı altta. En yaygın denim örgüsü.", "Standard right-hand twill; three warps over, one weft under. The most common denim weave.", "مائل أيمن قياسي؛ ثلاث سداة فوق ولحمة تحت. أشيع نسيج للدنيم."]],
+  ["3/1 S (LHT)", ["Sol dimi; yüzey daha yumuşak, çarpıklık yönü farklı.", "Left-hand twill; softer surface, opposite skew direction.", "مائل أيسر؛ سطح أنعم واتجاه انحراف معاكس."]],
+  ["2/1 Z", ["Hafif denim ve gömleklik kumaşlar.", "Light denim and shirting fabrics.", "دنيم خفيف وأقمشة القمصان."]],
+  ["Broken twill", ["Kırık dimi; çarpıklığı azaltır, yüzey çapraz çizgisi kırılır.", "Broken twill; reduces skew and breaks the diagonal line.", "مائل مكسور؛ يقلل الانحراف ويكسر الخط القطري."]],
+  ["Selvedge", ["Dar mekikli tezgâh; kenar çözülmez, genelde 80 cm civarı en.", "Narrow shuttle loom; self-edge does not unravel, roughly 80 cm width.", "نول مكوكي ضيق؛ الحافة لا تنفرط وعرضه نحو 80 سم."]]
+];
+
+// Test standartları [standart, ne için]
+const DN_STD = [
+  ["ISO 5077 · ISO 6330", ["Yıkama ve kurutma sonrası boyutsal değişim", "Dimensional change after washing and drying", "التغير في الأبعاد بعد الغسيل والتجفيف"]],
+  ["ISO 16322", ["Çarpıklık (spirality) ölçümü", "Spirality measurement", "قياس الانحراف الحلزوني"]],
+  ["ISO 105-X12", ["Sürtme haslığı (kuru ve yaş)", "Colour fastness to rubbing (dry and wet)", "ثبات اللون للاحتكاك (جاف ورطب)"]],
+  ["ISO 105-C06", ["Yıkama haslığı", "Colour fastness to washing", "ثبات اللون للغسيل"]],
+  ["ISO 13934-1", ["Kopma mukavemeti", "Tensile strength", "قوة الشد"]],
+  ["ISO 13937-2", ["Yırtılma mukavemeti", "Tear strength", "قوة التمزق"]],
+  ["ISO 13936-2", ["Dikiş kayması", "Seam slippage", "انزلاق الخياطة"]],
+  ["ISO 12945-2", ["Boncuklanma (Martindale)", "Pilling (Martindale)", "التوبير (مارتينديل)"]],
+  ["ASTM D5430", ["Kumaş 4 puan kontrol", "Fabric 4-point inspection", "فحص القماش بنظام 4 نقاط"]]
+];
+
+// Denim prosesleri (kumaş seviyesi)
+const DN_PROC = [
+  ["🪢", ["Halat (rope) boyama", "Rope dyeing", "الصباغة بالحبل"], ["Yüzlerce çözgü ipliği halat hâlinde sıra sıra indigo küplerine girer; her çıkışta havada yükseltgenir. Yüksek renk derinliği ve en klasik denim görünümü verir.", "Hundreds of warp yarns enter the indigo vats as a rope and oxidise in air after each dip. Gives deep colour and the classic denim look.", "تدخل مئات خيوط السداة كحبل إلى أحواض الإنديجو وتتأكسد في الهواء بعد كل غمر. تعطي عمق لون ومظهر الدنيم الكلاسيكي."], ["Halat sonrası levent ve haşıllama gerekir", "Needs re-beaming and sizing after the rope", "تحتاج إلى إعادة اللف والتنشية بعد الحبل"]],
+  ["🎞️", ["Levent (slasher) boyama", "Slasher dyeing", "الصباغة بالمجموعة"], ["Çözgü tek hat üzerinde yan yana boyanır ve aynı hatta haşıllanır; daha az aşama, daha az ıskarta.", "Warp is dyed side by side on a single line and sized on the same line; fewer steps, less waste.", "تُصبغ السداة جنبًا إلى جنب على خط واحد وتُنشّى على الخط نفسه؛ مراحل أقل وهدر أقل."], ["Renk sürekliliği iyi, derinlik halat kadar yüksek olmayabilir", "Good colour consistency; depth may be lower than rope", "اتساق لون جيد وقد يكون العمق أقل من الحبل"]],
+  ["⚫", ["Kükürt (sulfur) ve ön boya", "Sulfur and bottom dye", "الكبريت وصبغة الأساس"], ["Siyah ve gri denimde indigo öncesi veya yerine kükürt boyası kullanılır; tabaka sağlamlığı ve yaş haslık kontrol edilir.", "Sulfur dye is used before or instead of indigo for black and grey denim; layer strength and wet fastness are controlled.", "تُستخدم صبغة الكبريت قبل الإنديجو أو بدلًا منه للدنيم الأسود والرمادي؛ وتُراقب متانة الطبقة وثبات الرطوبة."], ["Kimyasal ve atık su yönetimi kritik", "Chemical and wastewater management is critical", "إدارة الكيماويات والمياه العادمة حرجة"]],
+  ["🧴", ["Haşıllama ve haşıl sökme", "Sizing and desizing", "التنشية وإزالة النشا"], ["Haşıl dokumada ipliği korur, terbiyede enzim (amilaz) ya da sıcak yıkamayla sökülür.", "Size protects yarn in weaving and is removed in finishing with enzyme (amylase) or hot wash.", "تحمي النشا الخيط أثناء النسيج وتُزال في التجهيز بإنزيم الأميليز أو بالغسيل الساخن."], ["Sökülmeyen haşıl yıkamada leke ve sertlik yapar", "Unremoved size causes stains and stiffness in washing", "النشا غير المُزال يسبب بقعًا وصلابة"]],
+  ["🧶", ["Dokuma tezgâhları", "Weaving machines", "ماكينات النسيج"], ["Hava jetli ve rapier tezgâhlar yaygındır; mekikli tezgâh selvedge denim üretir. Tezgâh tipi hız, en ve kumaş hissini belirler.", "Air-jet and rapier looms are common; shuttle looms make selvedge denim. Loom type sets speed, width and hand-feel.", "نول الهواء والرابير شائعان؛ والنول المكوكي ينتج الدنيم ذا الحافة. نوع النول يحدد السرعة والعرض وملمس القماش."], ["Atkı yoğunluğu ve en kontrolü sürekli yapılır", "Weft density and width are checked continuously", "تُراقب كثافة اللحمة والعرض باستمرار"]],
+  ["♨️", ["Yakma ve sanforlama", "Singeing and sanforizing", "الحرق والسنفرة"], ["Yüzey tüyleri yakılır; sanfor makinesinde kumaş yaş ve ısıyla sıkıştırılarak çekme önceden alınır.", "Surface fibres are singed; in the sanforizing machine fabric is compressed with moisture and heat to pre-shrink it.", "يُحرق الوبر السطحي؛ وفي ماكينة السنفرة يُضغط القماش بالرطوبة والحرارة لسحب الانكماش مسبقًا."], ["Çekme sonrası en ve boy değerleri kayıt altına alınır", "Width and length after shrinkage are recorded", "تُسجَّل قيم العرض والطول بعد الانكماش"]],
+  ["🔬", ["Laboratuvar onayı", "Laboratory approval", "اعتماد المختبر"], ["Her lotta çekme, haslık, mukavemet ve renk testi yapılır; sonuç üretim onayına girer.", "Shrinkage, fastness, strength and colour tests are done on every lot; results feed production approval.", "تُجرى اختبارات الانكماش والثبات والمتانة واللون لكل دفعة وتدخل نتائجها في اعتماد الإنتاج."], ["Onaysız kumaş kesime verilmez", "Unapproved fabric is not released to cutting", "لا يُسلَّم القماش غير المعتمد للقص"]]
+];
+
+// Yıkama prosesleri: [id, ikon, grup, ad, amaç, yöntem, dikkat, [su, kimyasal, enerji, işçilik]]
+const DN_WASH_GROUPS = [
+  ["all", ["Tümü", "All", "الكل"]],
+  ["wet", ["Islak işlem", "Wet process", "معالجة رطبة"]],
+  ["dry", ["Kuru işlem", "Dry process", "معالجة جافة"]],
+  ["spray", ["Sprey", "Spray", "رش"]],
+  ["laser", ["Lazer ve ekolojik", "Laser and eco", "ليزر وصديق للبيئة"]],
+  ["fin", ["Bitim", "Finishing", "تشطيب"]]
+];
+const DN_WASH = [
+  ["rinse", "🌊", "wet", ["Rinse (ham yıkama)", "Rinse wash", "غسيل خفيف (رنس)"],
+   ["Haşılı sökmek, kumaşı yumuşatmak ve çekmeyi almak.", "Remove size, soften the fabric and pull out shrinkage.", "إزالة النشا وتنعيم القماش وسحب الانكماش."],
+   ["Kazanda ılık suyla kısa yıkama; deterjan ve az enzim.", "Short wash in warm water in the machine; detergent and a little enzyme.", "غسلة قصيرة بماء دافئ في الماكينة مع منظف وقليل من الإنزيم."],
+   ["Renk kaybı en düşük düzeydedir; diğer işlemlerin ilk adımıdır.", "Lowest colour loss; the first step of other processes.", "أقل فقدان للون؛ وهي الخطوة الأولى لمعظم العمليات."], [2, 1, 2, 1]],
+  ["desize", "🧴", "wet", ["Haşıl sökme (desize)", "Desizing", "إزالة النشا"],
+   ["Dokumada kullanılan haşılı tamamen çıkarmak.", "Remove all sizing used in weaving.", "إزالة كل النشا المستخدم في النسيج."],
+   ["Amilaz enzimi, 50–70 °C, uygun pH ve süre.", "Amylase enzyme, 50–70 °C, suitable pH and time.", "إنزيم الأميليز عند 50–70 درجة مع pH ومدة مناسبين."],
+   ["Eksik sökülen haşıl sonraki işlemlerde lekelenme yapar.", "Under-desized fabric stains in later processes.", "النشا غير المُزال بالكامل يسبب بقعًا لاحقًا."], [3, 2, 2, 1]],
+  ["enzyme", "🧬", "wet", ["Enzim yıkama (selülaz)", "Enzyme wash (cellulase)", "غسيل بالإنزيم (سيليلاز)"],
+   ["Yüzey tüylerini ve indigo yüzeyini kontrollü aşındırmak.", "Controlled wearing of surface fibres and the indigo surface.", "تآكل مضبوط للوبر السطحي وسطح الإنديجو."],
+   ["Asit veya nötr selülaz; sıcaklık, pH, devir ve süre ayarlanır.", "Acid or neutral cellulase; temperature, pH, rpm and time are adjusted.", "سيليلاز حمضي أو متعادل؛ تُضبط الحرارة والـ pH والدوران والمدة."],
+   ["Aşırı işlem mukavemeti düşürür; geri boyanma (backstaining) riski vardır.", "Over-processing lowers strength; risk of backstaining.", "الإفراط يخفض المتانة وهناك خطر الصبغ الخلفي."], [3, 2, 3, 1]],
+  ["stone", "🪨", "wet", ["Taş yıkama (stone wash)", "Stone wash", "غسيل بالحجر"],
+   ["Mekanik sürtünmeyle belirgin solma ve kontrast.", "Strong fading and contrast by mechanical abrasion.", "بهتان وتباين واضحان بالاحتكاك الميكانيكي."],
+   ["Pomza taşıyla kazanda dönüş; taş boyutu ve süre etkiyi belirler.", "Tumbling with pumice stones in the machine; stone size and time set the effect.", "دوران بحجر الخفاف في الماكينة؛ يحدد حجم الحجر والمدة التأثير."],
+   ["Taş tozu atık yükü ve makine aşınması oluşturur; ürün hasarı riski.", "Stone dust adds waste load and machine wear; garment damage risk.", "غبار الحجر يزيد الحمل ويسبب تآكل الماكينة وخطر تلف المنتج."], [4, 1, 3, 2]],
+  ["bleach", "🧪", "wet", ["Ağartma (hipoklorit veya peroksit)", "Bleaching (hypochlorite or peroxide)", "التبييض (هيبوكلوريت أو بيروكسيد)"],
+   ["İndigoyu açmak, daha açık mavi tonlar elde etmek.", "Lighten indigo to get lighter blue shades.", "تفتيح الإنديجو للحصول على درجات أزرق أفتح."],
+   ["Kazanda ağartıcı, ardından nötrleştirme (antiklor) ve durulama.", "Bleach in the machine, then neutralisation (anti-chlorine) and rinsing.", "مبيّض في الماكينة ثم معادلة (مضاد الكلور) وشطف."],
+   ["Hipoklorit sarılaşma ve lif hasarı yapabilir; birçok müşteri kullanımını kısıtlar.", "Hypochlorite can yellow and damage fibres; many customers restrict it.", "الهيبوكلوريت قد يسبب اصفرارًا وتلف الألياف؛ ويقيّده كثير من العملاء."], [3, 4, 2, 1]],
+  ["pp", "🌫️", "spray", ["Potasyum permanganat (PP) sprey", "Potassium permanganate (PP) spray", "رش برمنجنات البوتاسيوم"],
+   ["Belirli bölgelerde (diz, kalça) yerel açıklık ve kontrast.", "Local lightening and contrast at chosen areas (knee, hip).", "تفتيح وتباين موضعي في مناطق مختارة (الركبة، الورك)."],
+   ["Sprey tabancayla uygulanır, sonra nötrleştirme ve yıkama.", "Applied with a spray gun, then neutralisation and washing.", "يُطبَّق بمسدس رش ثم معادلة وغسيل."],
+   ["İşçi sağlığı riski nedeniyle birçok marka yasaklar veya sıkı kısıtlar; müşteri MRSL'sine bakılmalıdır.", "Many brands ban or restrict it for worker health; check the customer MRSL.", "تحظره علامات كثيرة أو تقيده لسلامة العمال؛ راجع قائمة المواد المقيّدة للعميل."], [2, 4, 1, 3]],
+  ["hand", "🖐️", "dry", ["El sıyırma ve whiskers", "Hand scraping and whiskers", "الكشط اليدوي والشوارب"],
+   ["Kıvrım çizgileri (bıyık), dizde ve kalçada doğal aşınma görünümü.", "Crease lines (whiskers) and natural wear on knees and hips.", "خطوط الثنيات (الشوارب) ومظهر البلى الطبيعي."],
+   ["Zımpara, kâğıt veya fırça; şablon ve manken kalıpla uygulanır.", "Sandpaper or brush, applied over templates and a mannequin form.", "ورق صنفرة أو فرشاة على قوالب ودمية."],
+   ["Her ürün farklı çıkabilir; standart için çizim ve örnek şarttır.", "Each piece can differ; drawings and a sample are needed for consistency.", "قد تختلف كل قطعة؛ تلزم رسومات وعينة لتوحيد النتيجة."], [1, 1, 1, 5]],
+  ["destroy", "🪓", "dry", ["Destroy ve yıpratma", "Destroy and distressing", "التمزيق والبلى"],
+   ["Yırtık, delik ve parçalı yıpranmış görünüm.", "Rips, holes and patchy worn look.", "تمزقات وثقوب ومظهر بالٍ."],
+   ["Bıçak, rende, taş ve el aletleriyle kontrollü yıpratma.", "Controlled distressing with blades, graters, stones and hand tools.", "بلى مضبوط بالسكاكين والمبارد والحجارة والأدوات اليدوية."],
+   ["Delik yerleri müşteri çiziminde sınırlanmalı; iş güvenliği önlemleri şart.", "Hole locations must be set in the customer drawing; safety measures are required.", "يجب تحديد مواضع الثقوب في رسم العميل؛ وتلزم إجراءات السلامة."], [1, 1, 1, 5]],
+  ["crinkle", "🌀", "dry", ["3D buruşturma", "3D crinkle", "التجعيد ثلاثي الأبعاد"],
+   ["Kalıcı kalıplı kırışıklık ve hacim efekti.", "Permanent shaped creases and volume effect.", "تجعيدات مشكّلة دائمة وتأثير حجم."],
+   ["Ip, sargı veya reçine ile şekillendirme, ısı ile sabitleme.", "Shaping with thread, wraps or resin, fixed with heat.", "تشكيل بخيط أو لفّ أو راتنج وتثبيت بالحرارة."],
+   ["Reçine kullanımı ve fırın süresi kayda alınmalıdır.", "Resin use and oven time should be recorded.", "يجب تسجيل استخدام الراتنج ومدة الفرن."], [1, 3, 3, 4]],
+  ["laser", "🔦", "laser", ["Lazer işlemi", "Laser finishing", "المعالجة بالليزر"],
+   ["Kimyasal ve su kullanmadan solma, bıyık, desen ve aşınma.", "Fading, whiskers, patterns and wear without chemicals or water.", "بهتان وشوارب ونقوش وبلى دون كيماويات أو ماء."],
+   ["CO₂ veya fiber lazer, dijital dosyadan indigo yüzeyi ışınla açar; sonra hafif yıkama.", "CO₂ or fibre laser lightens the indigo surface from a digital file; then a light wash.", "يفتّح ليزر CO₂ أو الألياف سطح الإنديجو من ملف رقمي ثم غسلة خفيفة."],
+   ["Çok tekrarlanabilir; yatırım pahalı, makine koruması ve duman emişi şart.", "Highly repeatable; costly investment; machine guarding and fume extraction required.", "قابل للتكرار بدرجة عالية؛ استثمار مكلف وتلزم حماية الماكينة وشفط الدخان."], [1, 1, 2, 2]],
+  ["ozone", "🫧", "laser", ["Ozon işlemi", "Ozone process", "معالجة الأوزون"],
+   ["Gaz ozonla ağartma; suyu ve kimyasalı azaltır.", "Bleach with ozone gas; reduces water and chemicals.", "تبييض بغاز الأوزون؛ يقلل الماء والكيماويات."],
+   ["Kapalı kabinde nemli ürüne ozon verilir; sonra kısa durulama.", "Ozone is applied to damp garments in a closed cabinet; short rinse after.", "يُعطى الأوزون للقطع الرطبة في كابينة مغلقة ثم شطف قصير."],
+   ["Ozon gazı zehirlidir; sızdırmaz kabin ve gaz sensörü gerekir.", "Ozone gas is toxic; a sealed cabinet and gas sensor are required.", "غاز الأوزون سام؛ تلزم كابينة محكمة ومستشعر غاز."], [1, 1, 2, 1]],
+  ["nano", "🫧", "laser", ["Nano köpük ve düşük sıvı", "Nano-bubble and low liquor", "فقاعات نانوية وسائل منخفض"],
+   ["Çok az suyla kontrollü solma ve ağartma.", "Controlled fading and bleaching with very little water.", "بهتان وتبييض مضبوط بمياه قليلة جدًا."],
+   ["Mikro baloncuklarla kimyasalı ürüne taşıyan, sıvı oranı çok düşük sistemler.", "Systems with a very low liquor ratio carrying chemistry to the garment with micro-bubbles.", "أنظمة بنسبة سائل منخفضة جدًا تنقل المادة الكيميائية بفقاعات دقيقة."],
+   ["Yatırım ve reçete geliştirme gerektirir; müşteri onayı alınmalıdır.", "Needs investment and recipe development; customer approval is required.", "يحتاج استثمارًا وتطوير وصفة؛ ويلزم اعتماد العميل."], [1, 2, 2, 1]],
+  ["overdye", "🎨", "wet", ["Overdye ve garment dye", "Overdye and garment dye", "الصباغة فوق القطعة"],
+   ["Ürüne yeni renk veya ton katmak (siyah, haki, gri).", "Add new colour or tone to the garment (black, khaki, grey).", "إضافة لون أو درجة جديدة للقطعة (أسود، كاكي، رمادي)."],
+   ["Reaktif, kükürt veya doğrudan boya; fiksaj ve yumuşatıcı ile bitirilir.", "Reactive, sulfur or direct dye; finished with fixing agent and softener.", "صبغة تفاعلية أو كبريتية أو مباشرة وتنتهي بمثبّت وملين."],
+   ["Renk haslığı ve tekrar üretilebilirlik zordur; lab dip şart.", "Fastness and repeatability are hard; lab dip is a must.", "الثبات وإمكانية التكرار صعبان؛ ويلزم lab dip."], [3, 3, 3, 1]],
+  ["resin", "✨", "fin", ["Reçine, kaplama ve foil", "Resin, coating and foil", "الراتنج والطلاء والرقائق"],
+   ["Kalıcı kırışıklık, sert his, parlak veya mat yüzey.", "Permanent creases, stiff hand, glossy or matt surface.", "تجعيد دائم وملمس صلب وسطح لامع أو مطفي."],
+   ["PU veya reçine püskürtme/emdirme, fırında sabitleme.", "PU or resin spray or padding, fixed in an oven.", "رش أو إشباع بالبولي يوريثان أو الراتنج وتثبيت في الفرن."],
+   ["Formaldehit ve VOC sınırlarına uyum belgelenmelidir.", "Compliance with formaldehyde and VOC limits must be documented.", "يجب توثيق الامتثال لحدود الفورمالديهايد والمركبات العضوية المتطايرة."], [1, 4, 3, 2]],
+  ["soft", "🧼", "fin", ["Yumuşatıcı ve silikon", "Softener and silicone", "الملين والسيليكون"],
+   ["Son tutum (hand-feel) ve kayganlık sağlamak.", "Give the final hand-feel and slip.", "إعطاء الملمس النهائي والانسيابية."],
+   ["Son banyoda katyonik veya silikon yumuşatıcı uygulanır.", "Cationic or silicone softener is applied in the final bath.", "يُطبَّق ملين كاتيوني أو سيليكوني في الحمام الأخير."],
+   ["Aşırı silikon dikiş ve baskıyı olumsuz etkiler; leke riski.", "Too much silicone harms sewing and printing; stain risk.", "الإفراط في السيليكون يضر الخياطة والطباعة ويسبب بقعًا."], [2, 2, 2, 1]],
+  ["dry", "🌀", "fin", ["Kurutma ve şekillendirme", "Drying and shaping", "التجفيف والتشكيل"],
+   ["Nemi almak, ölçüyü sabitlemek, tutumu tamamlamak.", "Remove moisture, set measurements and complete hand-feel.", "إزالة الرطوبة وتثبيت المقاس وإكمال الملمس."],
+   ["Tambur kurutma, buharlı şekillendirme, kabin veya tünel kurutma.", "Tumble drying, steam forming, cabinet or tunnel drying.", "تجفيف بالطبل وتشكيل بالبخار وتجفيف بالكابينة أو النفق."],
+   ["Aşırı sıcaklık çekme ve sararmaya yol açar.", "Excess heat causes shrinkage and yellowing.", "الحرارة الزائدة تسبب انكماشًا واصفرارًا."], [1, 1, 4, 1]]
+];
+
+// EMS yıkama bölümü: kuru / ıslak / sprey ayrımı (mevcut formlarla)
+const DN_THREE = [
+  ["dry", "🔦", ["Kuru işlem", "Dry process", "المعالجة الجافة"], ["El sıyırma, whiskers, destroy, lazer ve zımpara.", "Hand scraping, whiskers, destroy, laser and sanding.", "الكشط والشوارب والتمزيق والليزر والصنفرة."], ["NQP.QA.FRM.04.03", "NQP.WS.RPR.04.01"]],
+  ["wet", "🌊", ["Islak işlem", "Wet process", "المعالجة الرطبة"], ["Rinse, enzim, taş, ağartma, overdye ve durulama.", "Rinse, enzyme, stone, bleach, overdye and rinsing.", "الرنس والإنزيم والحجر والتبييض والصباغة والشطف."], ["NQP.QA.FRM.04.04", "NQP.WS.RPR.04.02"]],
+  ["spray", "🌫️", ["Sprey işlem", "Spray process", "معالجة الرش"], ["PP ve diğer yerel sprey uygulamaları, nötrleştirme.", "PP and other local spray applications, neutralisation.", "رش البرمنجنات وغيرها موضعيًا والمعادلة."], ["NQP.QA.FRM.04.05", "NQP.WS.RPR.04.03"]]
+];
+
+// Yıkama ve denim belge kütüphanesi (mevcut resmî belgeler)
+const DN_DOCS = [
+  ["TL", "prosedurler/EMS.ÜR.TL.05.12. Garment Washing Control Instruction.docx", "EMS.ÜR.TL.05.12.", ["Giysi Yıkama Kontrol Talimatı", "Garment Washing Control Instruction", "تعليمات مراقبة غسيل الملابس"]],
+  ["TL", "prosedurler/EMS.LB.TL.09.03. Spirality and Appearance after Washing Test Instruction.docx", "EMS.LB.TL.09.03.", ["Yıkama Sonrası Çarpıklık ve Görünüm Test Talimatı", "Spirality and Appearance after Washing Test Instruction", "تعليمات اختبار الانحراف والمظهر بعد الغسيل"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.01. Yıkama Öncesi Mal Kabul Kontrol Formu.xlsx", "EMS.QA.FRM.04.01.", ["Yıkama Öncesi Mal Kabul Kontrol Formu", "Pre-wash Receiving Check Form", "نموذج فحص الاستلام قبل الغسيل"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.02. İlk Kazan Kontrol Formu.xlsx", "EMS.QA.FRM.04.02.", ["İlk Kazan Kontrol Formu", "First Machine Check Form", "نموذج فحص أول دفعة"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.03. Kuru İşlem Kontrol Formu.xlsx", "EMS.QA.FRM.04.03.", ["Kuru İşlem Kontrol Formu", "Dry Process Check Form", "نموذج فحص المعالجة الجافة"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.04. Islak İşlem Kontrol Formu.xlsx", "EMS.QA.FRM.04.04.", ["Islak İşlem Kontrol Formu", "Wet Process Check Form", "نموذج فحص المعالجة الرطبة"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.05. Sprey İşlem Kontrol Formu.xlsx", "EMS.QA.FRM.04.05.", ["Sprey İşlem Kontrol Formu", "Spray Process Check Form", "نموذج فحص معالجة الرش"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.QA.FRM.04.06. Paketleme Mal Kabul Kontrol Formu.xlsx", "EMS.QA.FRM.04.06.", ["Paketleme Mal Kabul Kontrol Formu", "Packing Receiving Check Form", "نموذج فحص استلام التعبئة"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/NSCS.QA.FRM.04.07. Yıkama Sonrası Kalite Kontrol Formu (N10).xlsx", "NSCS.QA.FRM.04.07.", ["Yıkama Sonrası Kalite Kontrol Formu", "Post-wash Quality Control Form", "نموذج مراقبة الجودة بعد الغسيل"]],
+  ["FRM", "formlar/4. Yıkama Bölümü (ERTELENDİ)/NSCS.QA.FRM.04.08. Yıkama Öncesi ve Sonrası Ölçü Kontrol Formu.xlsx", "NSCS.QA.FRM.04.08.", ["Yıkama Öncesi ve Sonrası Ölçü Kontrol Formu", "Pre and Post-wash Measurement Check Form", "نموذج قياس قبل وبعد الغسيل"]],
+  ["RPR", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.WS.RPR.04.01. Kuru işlem Günlük Üretim Raporu.xlsx", "EMS.WS.RPR.04.01.", ["Kuru İşlem Günlük Üretim Raporu", "Dry Process Daily Production Report", "تقرير الإنتاج اليومي للمعالجة الجافة"]],
+  ["RPR", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.WS.RPR.04.02. Islak İşlem Günlük Üretim Raporu.xlsx", "EMS.WS.RPR.04.02.", ["Islak İşlem Günlük Üretim Raporu", "Wet Process Daily Production Report", "تقرير الإنتاج اليومي للمعالجة الرطبة"]],
+  ["RPR", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.WS.RPR.04.03. Sprey İşlem Günlük Üretim Raporu.xlsx", "EMS.WS.RPR.04.03.", ["Sprey İşlem Günlük Üretim Raporu", "Spray Process Daily Production Report", "تقرير الإنتاج اليومي لمعالجة الرش"]],
+  ["RPR", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.WS.RPR.04.04. Yıkama Bölümü Genel Günlük Üretim Raporu.xlsx", "EMS.WS.RPR.04.04.", ["Yıkama Bölümü Genel Günlük Üretim Raporu", "Washing Department General Daily Report", "التقرير اليومي العام لقسم الغسيل"]],
+  ["RPR", "formlar/4. Yıkama Bölümü (ERTELENDİ)/EMS.WS.RPR.04.05 Boyama Laboratuvarı Daldırma Formu.xlsx", "EMS.WS.RPR.04.05", ["Boyama Laboratuvarı Daldırma Formu", "Dye Laboratory Dipping Form", "نموذج الغمر بمختبر الصباغة"]]
+];
+// Henüz yazılmamış, önerilen belgeler (taslak liste)
+const DN_TODO = [
+  [["SOP", "SOP", "SOP"], ["Denim kumaş kabul ve shade band kontrolü", "Denim fabric receiving and shade band control", "استلام قماش الدنيم ومراقبة شريط الدرجات"]],
+  [["SOP", "SOP", "SOP"], ["Yıkama reçete yönetimi ve golden sample onayı", "Wash recipe management and golden sample approval", "إدارة وصفات الغسيل واعتماد العينة الذهبية"]],
+  [["SOP", "SOP", "SOP"], ["Lazer makinesi güvenliği ve işletimi", "Laser machine safety and operation", "سلامة وتشغيل ماكينة الليزر"]],
+  [["SOP", "SOP", "SOP"], ["PP sprey ve ağartma güvenliği (KKD, havalandırma)", "PP spray and bleaching safety (PPE, ventilation)", "سلامة رش البرمنجنات والتبييض"]],
+  [["Talimat", "Instruction", "تعليمات"], ["El sıyırma ve whiskers uygulama talimatı (şablonlar)", "Hand scraping and whiskers instruction (templates)", "تعليمات الكشط اليدوي والشوارب"]],
+  [["Talimat", "Instruction", "تعليمات"], ["Yıkama atık su ve kimyasal yönetimi talimatı", "Wash wastewater and chemical management instruction", "تعليمات إدارة مياه الغسيل والكيماويات"]],
+  [["Form", "Form", "نموذج"], ["Yıkama reçete kartı ve kazan kayıt formu", "Wash recipe card and machine log form", "بطاقة وصفة الغسيل وسجل الماكينة"]],
+  [["Form", "Form", "نموذج"], ["Denim operasyon analizi ve time study formu", "Denim operation analysis and time study form", "نموذج تحليل عمليات الدنيم ودراسة الوقت"]]
+];
+
+// 5 cepli pantolon operasyonları: [grup, ad, makine, SAM dk]  (sektör referans değerleri)
+const DN_OPS_G = [
+  ["back", ["Arka takım", "Back parts", "الجزء الخلفي"], "#1e3a8a"],
+  ["front", ["Ön takım", "Front parts", "الجزء الأمامي"], "#0f766e"],
+  ["asm", ["Montaj", "Assembly", "التجميع"], "#b45309"],
+  ["fin", ["Bitim", "Finishing", "التشطيب"], "#7c3aed"]
+];
+const DN_OPS = [
+  ["back", ["Arka cep ağzı kıvırma", "Back pocket hemming", "ثني فم الجيب الخلفي"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.35],
+  ["back", ["Arka cep ağzı dikişi", "Back pocket mouth stitch", "خياطة فم الجيب الخلفي"], ["Çift iğne", "Double needle", "إبرتان"], 0.45],
+  ["back", ["Arka cep katlama (pres)", "Back pocket folding (press)", "طي الجيب الخلفي"], ["Katlama", "Folder", "طاوية"], 0.40],
+  ["back", ["Arka cep süsleme dikişi", "Back pocket decorative stitch", "غرزة زخرفية للجيب الخلفي"], ["Desenli", "Pattern", "نمطية"], 0.55],
+  ["back", ["Arka cep takma (sağ ve sol)", "Back pocket attach (left and right)", "تثبيت الجيب الخلفي"], ["Çift iğne", "Double needle", "إبرتان"], 1.10],
+  ["back", ["Yoke birleştirme", "Yoke joining", "ربط اليوك"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.80],
+  ["back", ["Yoke üst dikiş", "Yoke topstitch", "الغرزة العلوية لليوك"], ["Çift iğne", "Double needle", "إبرتان"], 0.65],
+  ["back", ["Arka cep bartack", "Back pocket bartack", "بارتاك الجيب الخلفي"], ["Bartack", "Bartack", "بارتاك"], 0.35],
+  ["front", ["Ön cep torbası hazırlık", "Front pocket bag preparation", "تحضير كيس الجيب الأمامي"], ["Overlok", "Overlock", "أوفرلوك"], 0.60],
+  ["front", ["Ön cep ağzı kaplama", "Front pocket facing", "تبطين فم الجيب الأمامي"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.90],
+  ["front", ["Ön cep ağzı üst dikiş", "Front pocket topstitch", "الغرزة العلوية للجيب الأمامي"], ["Çift iğne", "Double needle", "إبرتان"], 0.80],
+  ["front", ["Cep torbası kapama", "Pocket bag closing", "إغلاق كيس الجيب"], ["Overlok", "Overlock", "أوفرلوك"], 0.75],
+  ["front", ["Coin pocket (saat cebi)", "Coin pocket", "جيب العملات"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.50],
+  ["front", ["Fermuar takma", "Zip attach", "تركيب السحّاب"], ["Fermuar", "Zip foot", "قدم السحّاب"], 0.70],
+  ["front", ["Fly (patlet) hazırlık", "Fly preparation", "تحضير الفلاي"], ["Overlok", "Overlock", "أوفرلوك"], 0.45],
+  ["front", ["Fly kapama (J dikişi)", "Fly closing (J-stitch)", "إغلاق الفلاي (غرزة J)"], ["Çift iğne", "Double needle", "إبرتان"], 1.00],
+  ["front", ["Fermuar altı bartack", "Fly bartack", "بارتاك أسفل السحّاب"], ["Bartack", "Bartack", "بارتاك"], 0.25],
+  ["front", ["Ön orta dikişi", "Front rise seam", "خياطة الوسط الأمامي"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.50],
+  ["asm", ["Arka orta kapama", "Back rise closing", "إغلاق الوسط الخلفي"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 0.80],
+  ["asm", ["Yan dikiş kapama", "Outseam closing", "إغلاق الجانب"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.60],
+  ["asm", ["Yan dikiş üst dikişi", "Outseam topstitch", "الغرزة العلوية للجانب"], ["Çift iğne", "Double needle", "إبرتان"], 1.20],
+  ["asm", ["İç bacak kapama", "Inseam closing", "إغلاق الداخل"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.10],
+  ["asm", ["Bel bandı hazırlık", "Waistband preparation", "تحضير حزام الخصر"], ["Katlama", "Folder", "طاوية"], 0.90],
+  ["asm", ["Bel bandı takma", "Waistband attach", "تثبيت حزام الخصر"], ["Bel bandı", "Waistband", "حزام الخصر"], 1.50],
+  ["asm", ["Bel bandı uç kapama", "Waistband end closing", "إغلاق طرف الحزام"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.55],
+  ["asm", ["Bel bandı üst dikiş", "Waistband topstitch", "الغرزة العلوية للحزام"], ["Çift iğne", "Double needle", "إبرتان"], 0.85],
+  ["asm", ["Kemer ilmeği hazırlık", "Belt loop preparation", "تحضير عراوي الحزام"], ["Kemer ilmeği", "Loop maker", "ماكينة العراوي"], 0.60],
+  ["asm", ["Kemer ilmeği takma", "Belt loop attach", "تثبيت عراوي الحزام"], ["Bartack", "Bartack", "بارتاك"], 0.90],
+  ["asm", ["Paça katlama ve dikme", "Hemming", "ثني وخياطة الأسفل"], ["Zincir dikiş", "Chainstitch", "غرزة سلسلة"], 1.00],
+  ["fin", ["Perçin takma", "Rivet attaching", "تركيب البرشام"], ["Pres", "Press", "مكبس"], 0.60],
+  ["fin", ["İlik açma", "Buttonhole", "فتح العروة"], ["İlik", "Buttonhole", "عروة"], 0.30],
+  ["fin", ["Düğme takma", "Button attach", "تركيب الزر"], ["Pres", "Press", "مكبس"], 0.25],
+  ["fin", ["Etiket takma (bakım, beden, marka)", "Label attach (care, size, brand)", "تثبيت البطاقات"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.65],
+  ["fin", ["Deri etiket takma", "Leather patch attach", "تثبيت البطاقة الجلدية"], ["Tek iğne", "Single needle", "إبرة واحدة"], 0.45],
+  ["fin", ["İp temizleme", "Thread trimming", "قص الخيوط"], ["El", "Hand", "يدوي"], 1.10],
+  ["fin", ["Ara ütü", "Intermediate pressing", "كي وسيط"], ["Ütü", "Iron", "مكواة"], 0.60],
+  ["fin", ["Final kontrol", "Final inspection", "الفحص النهائي"], ["El", "Hand", "يدوي"], 0.80]
+];
+
+// ───────── GÖRÜNÜM ─────────
+const _dn = { tab: "intro", wash: "all", shift: 480, eff: 60, ops: 40, target: 500 };
+const _dnT = a => t3(a[0], a[1], a[2]);
+const _dnLoad = () => { try { const v = JSON.parse(localStorage.getItem("ems_denim_sam") || "null"); return Array.isArray(v) && v.length === DN_OPS.length ? v : null; } catch (e) { return null; } };
+let _dnSam = _dnLoad() || DN_OPS.map(o => o[3]);
+const _dnSamSave = () => { try { localStorage.setItem("ems_denim_sam", JSON.stringify(_dnSam)); } catch (e) {} };
+const _dnNum = (v, d) => { v = Number(v); return isFinite(v) && v > 0 ? v : d; };
+const _dnCode = c => String(c).replace(/^(EMS|NSCS)\./, "NQP.");
+
+// ── SVG görseller ──
+function _dnSvgJean() {
+  const L = (x1, y1, x2, y2, tx, ty, txt, anchor) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FF8000" stroke-width="1.4"/><circle cx="${x1}" cy="${y1}" r="3" fill="#FF8000"/><text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="#0f172a">${txt}</text>`;
+  return `<svg viewBox="0 0 520 440" role="img" aria-label="${t3("5 cepli pantolon anatomisi", "5-pocket jeans anatomy", "تشريح بنطلون الجينز بخمسة جيوب")}">
+  <defs><linearGradient id="dnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27428a"/><stop offset="1" stop-color="#14264f"/></linearGradient></defs>
+  <path d="M170 40 H350 L368 420 H270 L260 190 L250 190 L240 420 H142 Z" fill="url(#dnG)" stroke="#0b1736" stroke-width="2"/>
+  <rect x="170" y="40" width="180" height="22" fill="#1d3470" stroke="#0b1736" stroke-width="1.5"/>
+  ${[185, 232, 260, 288, 335].map(x => `<rect x="${x - 3}" y="38" width="6" height="28" rx="2" fill="#2e4a96" stroke="#0b1736" stroke-width=".8"/>`).join("")}
+  <circle cx="260" cy="51" r="5" fill="#d9a441" stroke="#7a5a12"/>
+  <path d="M260 62 V190 M260 62 Q272 130 256 168" stroke="#e7c36a" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+  <path d="M172 64 Q215 70 224 130" stroke="#e7c36a" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+  <path d="M348 64 Q305 70 296 130" stroke="#e7c36a" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+  <rect x="283" y="68" width="22" height="18" rx="2" fill="none" stroke="#e7c36a" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <path d="M150 200 L152 410 M368 200 L366 410" stroke="#e7c36a" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+  <path d="M242 410 H142 M370 410 H270" stroke="#e7c36a" stroke-width="1.5" stroke-dasharray="4 3"/>
+  ${L(190, 51, 60, 30, 60, 26, t3("Kemer ilmeği", "Belt loop", "عروة الحزام"), "start")}
+  ${L(172, 52, 60, 56, 60, 54, t3("Bel bandı", "Waistband", "حزام الخصر"), "start")}
+  ${L(204, 100, 60, 112, 60, 110, t3("Ön cep", "Front pocket", "الجيب الأمامي"), "start")}
+  ${L(294, 77, 460, 70, 460, 68, t3("Coin pocket", "Coin pocket", "جيب العملات"), "start")}
+  ${L(258, 150, 60, 170, 60, 168, t3("Fly ve fermuar", "Fly and zip", "الفلاي والسحّاب"), "start")}
+  ${L(152, 300, 60, 300, 60, 298, t3("Yan dikiş", "Outseam", "خياطة الجانب"), "start")}
+  ${L(364, 300, 470, 300, 470, 298, t3("İç bacak", "Inseam", "خياطة الداخل"), "start")}
+  ${L(190, 410, 60, 428, 60, 430, t3("Paça", "Hem", "الأسفل"), "start")}
+  ${L(300, 120, 430, 130, 430, 128, t3("Perçin", "Rivet", "برشام"), "start")}
+  </svg>`;
+}
+function _dnSvgWeave() {
+  let c = "";
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) {
+    const weftOver = ((k + r) % 4) === 0;
+    c += `<rect x="${20 + k * 30}" y="${20 + r * 30}" width="28" height="28" rx="3" fill="${weftOver ? "#f1e8d3" : "#1e3a8a"}" stroke="#0b1736" stroke-width=".8"/>`;
+  }
+  return `<svg viewBox="0 0 280 300" role="img" aria-label="3/1 Z twill">${c}
+  <text x="140" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${t3("Mavi: çözgü (indigo) üstte · Açık: ham atkı", "Blue: warp (indigo) on top · Light: raw weft", "أزرق: سداة (إنديجو) فوق · فاتح: لحمة خام")}</text></svg>`;
+}
+function _dnSvgRing() {
+  const ring = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e3a8a" stroke="#0b1736" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r * .55}" fill="#f1e8d3"/>`;
+  return `<svg viewBox="0 0 280 200" role="img" aria-label="ring dyeing">${ring(70, 70, 42)}${ring(150, 70, 42)}${ring(230, 70, 42)}
+  <line x1="70" y1="70" x2="70" y2="150" stroke="#FF8000"/><text x="70" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${t3("Indigo halkası", "Indigo ring", "حلقة الإنديجو")}</text>
+  <text x="70" y="184" text-anchor="middle" font-size="10.5" fill="#475569">${t3("(dış yüzey)", "(outer surface)", "(السطح الخارجي)")}</text>
+  <line x1="230" y1="70" x2="230" y2="150" stroke="#FF8000"/><text x="230" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${t3("Beyaz öz", "White core", "اللب الأبيض")}</text>
+  <text x="230" y="184" text-anchor="middle" font-size="10.5" fill="#475569">${t3("(solunca görünür)", "(shows when it fades)", "(يظهر عند البهتان)")}</text></svg>`;
+}
+function _dnSvgDye() {
+  let s = "";
+  const cols = ["#6e8fc9", "#4d6fb0", "#34559a", "#244283", "#1b3470", "#12265a"];
+  cols.forEach((c, i) => { const x = 14 + i * 44; s += `<rect x="${x}" y="40" width="34" height="70" rx="5" fill="${c}"/><text x="${x + 17}" y="128" text-anchor="middle" font-size="10.5" fill="#475569">${i + 1}</text>`; if (i < 5) s += `<text x="${x + 39}" y="78" text-anchor="middle" font-size="12" fill="#b45309">→</text>`; });
+  s += `<text x="140" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${t3("Daldır · havada yükseltgen · tekrarla", "Dip · oxidise in air · repeat", "اغمر · تأكسد في الهواء · كرر")}</text>
+  <text x="140" y="152" text-anchor="middle" font-size="11.5" fill="#475569">${t3("Her turda renk katmanı koyulaşır", "Colour deepens with every pass", "يزداد اللون عمقًا في كل مرة")}</text>`;
+  return `<svg viewBox="0 0 280 170" role="img" aria-label="rope dyeing cycle">${s}</svg>`;
+}
+function _dnSvgFade() {
+  const sw = [["#0b1e45", ["Raw", "Raw", "خام"]], ["#14306b", ["Rinse", "Rinse", "رنس"]], ["#2c4f93", ["Hafif", "Light", "خفيف"]], ["#4f77b4", ["Orta", "Medium", "متوسط"]], ["#7fa2cf", ["Açık", "Heavy", "فاتح"]], ["#b4c9e2", ["Ağartma", "Bleached", "مبيّض"]]];
+  return `<svg viewBox="0 0 280 150" role="img" aria-label="fade scale">${sw.map((x, i) => `<rect x="${12 + i * 43}" y="30" width="38" height="70" rx="5" fill="${x[0]}" stroke="#0b1736" stroke-width=".8"/><text x="${31 + i * 43}" y="116" text-anchor="middle" font-size="10" fill="#334155">${_dnT(x[1])}</text>`).join("")}
+  <text x="140" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${t3("Solma ölçeği", "Fade scale", "مقياس البهتان")}</text>
+  <text x="140" y="140" text-anchor="middle" font-size="11" fill="#475569">${t3("Koyudan açığa: işlem şiddeti artar", "Dark to light: process intensity rises", "من الداكن للفاتح: تزداد شدة المعالجة")}</text></svg>`;
+}
+function _dnSvgLaser() {
+  return `<svg viewBox="0 0 280 200" role="img" aria-label="laser">
+  <rect x="104" y="14" width="72" height="30" rx="6" fill="#0f172a"/><circle cx="140" cy="44" r="5" fill="#ef4444"/>
+  <path d="M140 49 L70 130 M140 49 L210 130 M140 49 L140 130" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="3 2" opacity=".85"/>
+  <rect x="50" y="130" width="180" height="40" rx="5" fill="#1e3a8a" stroke="#0b1736"/>
+  <path d="M70 150 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0" stroke="#9db7d4" stroke-width="3" fill="none"/>
+  <text x="140" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">${t3("Dijital desen → lazer → hafif yıkama", "Digital pattern → laser → light wash", "نقش رقمي ← ليزر ← غسلة خفيفة")}</text></svg>`;
+}
+
+// ── yardımcılar ──
+const _dnDots = n => `<span class="dn-dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const _dnCard = (h, inner, cls) => `<div class="dn-card ${cls || ""}">${h ? `<h3>${h}</h3>` : ""}${inner}</div>`;
+const _dnSec = (title, sub) => `<div class="dn-sech"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div>`;
+
+// ── sekmeler ──
+function _dnIntro() {
+  let h = `<section class="dn-hero"><div class="dn-photo"><img src="denim/kot.jpg" width="192" height="256" alt="${t3("Denim pantolon", "Denim jeans", "بنطلون جينز")}"></div>
+  <div class="dn-herotx"><div class="dn-kick">${t3("DENİM VE YIKAMA BİLGİ MERKEZİ", "DENIM AND WASHING KNOWLEDGE CENTRE", "مركز معرفة الدنيم والغسيل")}</div>
+  <h1>${t3("Denim: kumaştan yıkamaya her adım", "Denim: every step from fabric to washing", "الدنيم: كل خطوة من القماش إلى الغسيل")}</h1>
+  <p>${t3("Bu bölüm diğer bölümlerden bağımsız bir kütüphanedir: denim tanıtımı, üretim şeması, teknik bilgiler, yıkama prosesleri, operasyonlar ve time study, belgeler ve görseller.", "This section is a standalone library, independent of the other sections: denim introduction, production flow, technical data, washing processes, operations and time study, documents and visuals.", "هذا القسم مكتبة مستقلة عن بقية الأقسام: نبذة عن الدنيم ومخطط الإنتاج والمعلومات الفنية وعمليات الغسيل والعمليات ودراسة الوقت والمستندات والصور.")}</p>
+  <div class="dn-facts">${DN_FACTS.map(f => `<div class="dn-fact"><b>${f[0]}</b><span>${_dnT(f[1])}</span></div>`).join("")}</div></div></section>`;
+  h += `<div class="dn-grid g3">${DN_INTRO.map(c => _dnCard(_dnT(c[0]), `<p>${_dnT(c[1])}</p>`)).join("")}</div>`;
+  h += _dnSec(t3("Denim türleri", "Denim types", "أنواع الدنيم")) + `<div class="dn-grid g3">${DN_TYPES.map(c => _dnCard(c[0], `<p>${_dnT(c[1])}</p>`, "sm")).join("")}</div>`;
+  h += `<div class="dn-note">💡 ${t3("Fotoğraf örnek bir ham denim pantolondur; daha net bir fotoğraf eklenince güncellenir.", "The photo is a sample raw denim jean; it will be updated when a sharper photo is added.", "الصورة بنطلون دنيم خام كمثال؛ وستُحدَّث عند إضافة صورة أوضح.")}</div>`;
+  return h;
+}
+function _dnSchema() {
+  let h = _dnSec(t3("Denim üretim şeması", "Denim production flow", "مخطط إنتاج الدنيم"), t3("Pamuktan sevkiyata üç ana şerit: kumaş üretimi, konfeksiyon, yıkama ve bitim.", "Three main lanes from cotton to shipping: fabric production, garment making, washing and finishing.", "ثلاثة مسارات رئيسية من القطن إلى الشحن: إنتاج القماش وتصنيع الملابس والغسيل والتشطيب."));
+  DN_LANES.forEach((ln, li) => {
+    h += `<div class="dn-lane" style="--c:${ln[1]}"><div class="dn-lane-h">${_dnT(ln[0])}</div><div class="dn-flow">${ln[2].map((s, i) => `<div class="dn-node"><span class="dn-ic">${s[0]}</span><b>${_dnT(s[1])}</b></div>${i < ln[2].length - 1 ? '<span class="dn-arr">›</span>' : ""}`).join("")}</div></div>`;
+    if (li < 2) h += `<div class="dn-down">▼</div>`;
+  });
+  h += `<div class="dn-note">🔎 ${t3("Her adımın ayrıntısı için Üretim Adımları sekmesine bakın.", "See the Production Steps tab for the detail of each step.", "راجع تبويب خطوات الإنتاج لتفاصيل كل خطوة.")}</div>`;
+  return h;
+}
+function _dnSteps() {
+  let h = _dnSec(t3("Üretim adımları", "Production steps", "خطوات الإنتاج"), t3("Her adım için ne yapıldığı ve kritik kontrol noktaları.", "What is done in each step and the critical checkpoints.", "ما يُنفَّذ في كل خطوة ونقاط التحكم الحرجة."));
+  h += `<ol class="dn-steps">${DN_STEPS.map((s, i) => `<li><span class="dn-no">${i + 1}</span><div class="dn-stb"><h3>${_dnT(s[0])}</h3><p>${_dnT(s[1])}</p><div class="dn-chip">✔ ${t3("Kritik kontrol", "Critical check", "تحكم حرج")}: ${_dnT(s[2])}</div></div></li>`).join("")}</ol>`;
+  return h;
+}
+function _dnTech() {
+  const meas = [["Bel", "Waist", "الخصر"], ["Basen (kalça)", "Hip", "الورك"], ["Ön boy (rise)", "Front rise", "الارتفاع الأمامي"], ["Arka boy", "Back rise", "الارتفاع الخلفي"], ["Üst bacak (uyluk)", "Thigh", "الفخذ"], ["Diz genişliği", "Knee width", "عرض الركبة"], ["Paça genişliği", "Leg opening", "فتحة الأسفل"], ["İç bacak boyu", "Inseam length", "طول الداخل"]];
+  let h = _dnSec(t3("Teknik bilgiler", "Technical data", "معلومات فنية"), t3("Aralıklar sektördeki tipik değerlerdir; geçerli sınır her zaman müşterinin teknik föyündedir.", "Ranges are typical industry values; the valid limit is always in the customer's tech pack.", "النطاقات قيم نموذجية في القطاع؛ والحد المعتمد دائمًا في ورقة العميل الفنية."));
+  h += `<div class="dn-grid g2">`;
+  h += _dnCard(t3("Ağırlık sınıfları", "Weight classes", "فئات الوزن"), `<div class="dn-tw"><table class="dn-tb"><thead><tr><th>oz/yd²</th><th>g/m²</th><th>${t3("Sınıf", "Class", "الفئة")}</th></tr></thead><tbody>${DN_OZ.map(o => `<tr><td><b>${o[0]}</b></td><td>${Math.round(o[0] * 33.906)}</td><td>${_dnT(o[1])}</td></tr>`).join("")}</tbody></table></div><p class="dn-small">1 oz/yd² ≈ 33,9 g/m²</p>`);
+  h += _dnCard(t3("Ölçü noktaları", "Measurement points", "نقاط القياس"), `<ul class="dn-ul">${meas.map(m => `<li>${t3(m[0], m[1], m[2])}</li>`).join("")}</ul><p class="dn-small">${t3("Yıkama öncesi ve sonrası aynı noktalardan ölçülür.", "Measured at the same points before and after washing.", "تُقاس من النقاط نفسها قبل الغسيل وبعده.")}</p>`);
+  h += `</div>`;
+  h += _dnSec(t3("Dokuma yapıları", "Weave structures", "تراكيب النسيج")) + `<div class="dn-grid g3">${DN_WEAVES.map(w => _dnCard(w[0], `<p>${_dnT(w[1])}</p>`, "sm")).join("")}</div>`;
+  h += `<div class="dn-grid g2">`;
+  h += _dnCard(t3("Tipik değer aralıkları", "Typical value ranges", "نطاقات القيم النموذجية"), `<ul class="dn-ul">
+    <li><b>${t3("Elastan", "Elastane", "الإيلاستين")}:</b> ${t3("%1–3 (streç denim)", "1–3% (stretch denim)", "1–3% (دنيم مرن)")}</li>
+    <li><b>${t3("Sanforlu kumaş kalan çekme", "Residual shrinkage of sanforized fabric", "الانكماش المتبقي للقماش المسنفر")}:</b> ${t3("yaklaşık %3 ve altı", "about 3% or less", "نحو 3% أو أقل")}</li>
+    <li><b>${t3("Ham (sanforsuz) kumaş çekme", "Raw (unsanforized) fabric shrinkage", "انكماش القماش الخام")}:</b> ${t3("%8–10'a kadar çıkabilir", "can reach 8–10%", "قد يصل إلى 8–10%")}</li>
+    <li><b>${t3("Yaş sürtme haslığı", "Wet rubbing fastness", "ثبات الاحتكاك الرطب")}:</b> ${t3("indigo yapısı gereği düşüktür (tipik 1–2/3)", "low by nature of indigo (typically 1–2/3)", "منخفض بطبيعة الإنديجو (عادة 1–2/3)")}</li></ul>`);
+  h += _dnCard(t3("Test standartları", "Test standards", "معايير الاختبار"), `<div class="dn-tw"><table class="dn-tb"><tbody>${DN_STD.map(s => `<tr><td><b>${s[0]}</b></td><td>${_dnT(s[1])}</td></tr>`).join("")}</tbody></table></div>`);
+  h += `</div>`;
+  return h;
+}
+function _dnProc() {
+  let h = _dnSec(t3("Denim prosesleri", "Denim processes", "عمليات الدنيم"), t3("Kumaşın doğduğu yer: boyama, haşıllama, dokuma ve terbiye.", "Where the fabric is born: dyeing, sizing, weaving and finishing.", "حيث يولد القماش: الصباغة والتنشية والنسيج والتجهيز."));
+  h += `<div class="dn-grid g2">${DN_PROC.map(p => `<div class="dn-card dn-pc"><div class="dn-pic">${p[0]}</div><div><h3>${_dnT(p[1])}</h3><p>${_dnT(p[2])}</p><div class="dn-chip warn">⚠ ${_dnT(p[3])}</div></div></div>`).join("")}</div>`;
+  return h;
+}
+function _dnWash() {
+  let h = _dnSec(t3("Yıkama prosesleri", "Washing processes", "عمليات الغسيل"), t3("Yıkama bölümü üç kol üzerinden çalışır: kuru, ıslak ve sprey işlem; lazer ve ekolojik teknikler bunları tamamlar.", "The washing department works through three arms: dry, wet and spray; laser and eco techniques complement them.", "يعمل قسم الغسيل عبر ثلاثة أذرع: جاف ورطب ورش؛ وتكمّلها تقنيات الليزر والبيئة."));
+  h += `<div class="dn-grid g3">${DN_THREE.map(x => `<div class="dn-card dn-three"><div class="dn-ic2">${x[1]}</div><h3>${_dnT(x[2])}</h3><p>${_dnT(x[3])}</p><div class="dn-codes">${x[4].map(c => `<span>${c}</span>`).join("")}</div></div>`).join("")}</div>`;
+  h += `<div class="dn-chips">${DN_WASH_GROUPS.map(g => `<button type="button" class="dn-fb ${_dn.wash === g[0] ? "on" : ""}" onclick="dnWash('${g[0]}')">${_dnT(g[1])}</button>`).join("")}</div>`;
+  const rows = DN_WASH.filter(w => _dn.wash === "all" || w[2] === _dn.wash);
+  const lab = [t3("Su", "Water", "الماء"), t3("Kimyasal", "Chemical", "كيماويات"), t3("Enerji", "Energy", "طاقة"), t3("İşçilik", "Labour", "عمالة")];
+  h += `<div class="dn-grid g2">${rows.map(w => `<div class="dn-card dn-wc"><div class="dn-wh"><span class="dn-ic2">${w[1]}</span><div><h3>${_dnT(w[3])}</h3><span class="dn-tag t-${w[2]}">${_dnT(DN_WASH_GROUPS.find(g => g[0] === w[2])[1])}</span></div></div>
+    <dl><dt>${t3("Amaç", "Purpose", "الهدف")}</dt><dd>${_dnT(w[4])}</dd><dt>${t3("Yöntem", "Method", "الطريقة")}</dt><dd>${_dnT(w[5])}</dd><dt>${t3("Dikkat", "Watch out", "انتبه")}</dt><dd>${_dnT(w[6])}</dd></dl>
+    <div class="dn-meters">${w[7].map((n, i) => `<div><span>${lab[i]}</span>${_dnDots(n)}</div>`).join("")}</div></div>`).join("")}</div>`;
+  h += `<div class="dn-note">ℹ️ ${t3("Su, kimyasal, enerji ve işçilik noktaları göreli kıyaslama içindir (1 düşük, 5 yüksek); gerçek değer makineye ve reçeteye göre değişir.", "The water, chemical, energy and labour dots are for relative comparison (1 low, 5 high); actual values depend on machine and recipe.", "نقاط الماء والكيماويات والطاقة والعمالة للمقارنة النسبية (1 منخفض، 5 مرتفع)؛ والقيم الفعلية تتغير حسب الماكينة والوصفة.")}</div>`;
+  return h;
+}
+function _dnOpsCalc() {
+  const tot = _dnSam.reduce((a, b) => a + b, 0);
+  const grp = DN_OPS_G.map(g => [g, DN_OPS.reduce((a, o, i) => a + (o[0] === g[0] ? _dnSam[i] : 0), 0), DN_OPS.filter(o => o[0] === g[0]).length]);
+  const out = Math.floor(_dn.shift * _dn.ops * (_dn.eff / 100) / tot);
+  const need = Math.ceil(_dn.target * tot / (_dn.shift * (_dn.eff / 100)));
+  return `<div class="dn-kpis"><div class="dn-kpi"><b>${DN_OPS.length}</b><span>${t3("Operasyon", "Operations", "عملية")}</span></div><div class="dn-kpi"><b>${tot.toFixed(2)}</b><span>${t3("Toplam SAM (dk)", "Total SAM (min)", "إجمالي SAM (دقيقة)")}</span></div><div class="dn-kpi"><b>${(60 / tot * 1).toFixed(1)}</b><span>${t3("Tam verimle adet/saat/operatör", "Pcs per hour per operator at 100%", "قطعة/ساعة/عامل عند 100%")}</span></div></div>
+  <div class="dn-grid g2"><div class="dn-card"><h3>${t3("Grup dağılımı", "Group split", "توزيع المجموعات")}</h3>${grp.map(x => `<div class="dn-bar"><span>${_dnT(x[0][1])} · ${x[2]}</span><div><i style="width:${(x[1] / tot * 100).toFixed(1)}%;background:${x[0][2]}"></i></div><b>${x[1].toFixed(2)}</b></div>`).join("")}</div>
+  <div class="dn-card"><h3>${t3("Hesap makinesi", "Calculator", "الحاسبة")}</h3>
+  <div class="dn-form"><label>${t3("Vardiya (dk)", "Shift (min)", "الوردية (دقيقة)")}<input type="number" min="60" value="${_dn.shift}" oninput="dnCalc('shift',this.value)"></label><label>${t3("Verimlilik %", "Efficiency %", "الكفاءة %")}<input type="number" min="1" max="100" value="${_dn.eff}" oninput="dnCalc('eff',this.value)"></label><label>${t3("Operatör sayısı", "Operators", "عدد العمال")}<input type="number" min="1" value="${_dn.ops}" oninput="dnCalc('ops',this.value)"></label><label>${t3("Günlük hedef (adet)", "Daily target (pcs)", "الهدف اليومي (قطعة)")}<input type="number" min="1" value="${_dn.target}" oninput="dnCalc('target',this.value)"></label></div>
+  <div class="dn-res"><div><b>${out}</b><span>${t3("adet/gün (operatör sayısıyla)", "pcs/day (with the operators)", "قطعة/يوم (بعدد العمال)")}</span></div><div><b>${need}</b><span>${t3("hedef için gereken operatör", "operators needed for target", "عدد العمال اللازم للهدف")}</span></div></div></div></div>`;
+}
+function _dnOps() {
+  let h = _dnSec(t3("Operasyonlar ve time study", "Operations and time study", "العمليات ودراسة الوقت"), t3("5 cepli klasik jean'in operasyon listesi; SAM sektör referansıdır, kendi etüdünüzle değiştirebilirsiniz (bu cihazda saklanır).", "Operation list of a classic 5-pocket jean; SAM is an industry reference, you can change it with your own study (kept on this device).", "قائمة عمليات الجينز الكلاسيكي بخمسة جيوب؛ SAM قيمة مرجعية ويمكنك تغييرها بدراستك (تُحفظ على هذا الجهاز)."));
+  h += `<div id="dn-ops-sum">${_dnOpsCalc()}</div>`;
+  h += `<div class="dn-tw"><table class="dn-tb dn-ops"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>SAM (dk)</th></tr></thead><tbody>`;
+  DN_OPS_G.forEach(g => {
+    h += `<tr class="dn-grow" style="--c:${g[2]}"><td colspan="4">${_dnT(g[1])}</td></tr>`;
+    DN_OPS.forEach((o, i) => { if (o[0] === g[0]) h += `<tr><td>${i + 1}</td><td>${_dnT(o[1])}</td><td>${_dnT(o[2])}</td><td><input class="dn-sam" type="number" step="0.05" min="0.05" value="${_dnSam[i]}" onchange="dnSam(${i},this.value)"></td></tr>`; });
+  });
+  h += `</tbody></table></div><div class="dn-actions"><button type="button" class="dn-btn" onclick="dnSamReset()">↺ ${t3("Referans değerlere dön", "Reset to reference values", "العودة للقيم المرجعية")}</button></div>`;
+  return h;
+}
+function _dnDocs() {
+  const grp = [["TL", ["Talimatlar", "Instructions", "التعليمات"]], ["FRM", ["Formlar", "Forms", "النماذج"]], ["RPR", ["Günlük raporlar", "Daily reports", "التقارير اليومية"]]];
+  let h = _dnSec(t3("Prosedür, talimat, form ve SOP", "Procedures, instructions, forms and SOP", "الإجراءات والتعليمات والنماذج والـ SOP"), t3("Yıkama ve denimle ilgili mevcut resmî belgeler (indirilebilir) ve henüz yazılmamış önerilen belgeler.", "Existing official washing and denim documents (downloadable) and suggested documents not yet written.", "المستندات الرسمية الحالية للغسيل والدنيم (قابلة للتنزيل) والمستندات المقترحة التي لم تُكتب بعد."));
+  grp.forEach(g => {
+    const L = DN_DOCS.filter(d => d[0] === g[0]);
+    h += `<h3 class="dn-h3">${_dnT(g[1])} <small>(${L.length})</small></h3><div class="dn-doclist">${L.map(d => `<a class="dn-doc" href="${encodeURI(d[1])}" download><span class="dn-dc">${_dnCode(d[2])}</span><span class="dn-dn">${_dnT(d[3])}</span><span class="dn-dl">⬇</span></a>`).join("")}</div>`;
+  });
+  h += `<h3 class="dn-h3">📝 ${t3("Yazılması önerilen belgeler", "Suggested documents to be written", "مستندات مقترح كتابتها")} <small>(${DN_TODO.length})</small></h3><div class="dn-todo">${DN_TODO.map(d => `<div><span class="dn-tag">${_dnT(d[0])}</span> ${_dnT(d[1])}</div>`).join("")}</div>
+  <div class="dn-note">ℹ️ ${t3("Önerilen belgeler taslak listedir, henüz yazılmamıştır. Yazılınca resmî belge numarasıyla Prosedür ve Form kütüphanesine eklenir.", "Suggested documents are a draft list and have not been written yet. Once written they are added to the Procedure and Form library with an official number.", "المستندات المقترحة قائمة مسودة ولم تُكتب بعد. بعد كتابتها تُضاف إلى مكتبة الإجراءات والنماذج برقم رسمي.")}</div>`;
+  return h;
+}
+function _dnVisual() {
+  const fig = (svg, cap) => `<figure class="dn-fig">${svg}<figcaption>${cap}</figcaption></figure>`;
+  let h = _dnSec(t3("Görsel kütüphane", "Visual library", "مكتبة الصور"), t3("Her bölümün çizilmiş görselleri.", "Drawn visuals for each section.", "رسومات لكل قسم."));
+  h += `<div class="dn-grid g2">${fig(_dnSvgJean(), t3("5 cepli pantolon anatomisi", "5-pocket jeans anatomy", "تشريح بنطلون الجينز بخمسة جيوب"))}
+  ${fig(_dnSvgWeave(), t3("3/1 Z dimi dokuma örgüsü", "3/1 Z twill weave", "نسيج مائل 3/1 Z"))}
+  ${fig(_dnSvgRing(), t3("Halka boyama: indigo yalnız dış yüzeyde", "Ring dyeing: indigo only on the outer surface", "الصباغة الحلقية: الإنديجو على السطح الخارجي فقط"))}
+  ${fig(_dnSvgDye(), t3("Indigo boyama döngüsü", "Indigo dyeing cycle", "دورة صباغة الإنديجو"))}
+  ${fig(_dnSvgFade(), t3("Yıkama ile solma ölçeği", "Fade scale with washing", "مقياس البهتان بالغسيل"))}
+  ${fig(_dnSvgLaser(), t3("Lazer işlemi akışı", "Laser process flow", "تدفق معالجة الليزر"))}</div>`;
+  h += `<figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="192" height="256" alt=""><figcaption>${t3("Örnek ham denim pantolon (fotoğraf)", "Sample raw denim jean (photo)", "بنطلون دنيم خام كمثال (صورة)")}</figcaption></figure>`;
+  return h;
+}
+
+const _DN_RENDER = { intro: _dnIntro, schema: _dnSchema, steps: _dnSteps, tech: _dnTech, proc: _dnProc, wash: _dnWash, ops: _dnOps, docs: _dnDocs, visual: _dnVisual };
+
+function _dnRender() {
+  const inner = document.getElementById("denim-inner"); if (!inner) return;
+  const ti = document.getElementById("denim-title"); if (ti) ti.textContent = t3("DENİM & YIKAMA", "DENIM & WASHING", "الدنيم والغسيل");
+  if (!_DN_RENDER[_dn.tab]) _dn.tab = "intro";
+  inner.innerHTML = `<nav class="dn-tabs" role="tablist">${DN_TABS.map(t => `<button type="button" role="tab" class="dn-tab ${_dn.tab === t[0] ? "on" : ""}" onclick="dnTab('${t[0]}')"><span>${t[1]}</span>${_dnT(t[2])}</button>`).join("")}</nav><div class="dn-body">${_DN_RENDER[_dn.tab]()}</div>`;
+}
+function dnTab(t) { _dn.tab = t; try { saveLastView("denim", { tab: t }); } catch (e) {} _dnRender(); const b = document.getElementById("denim-body"); if (b) b.scrollTop = 0; }
+function dnWash(g) { _dn.wash = g; _dnRender(); }
+function dnCalc(k, v) { _dn[k] = _dnNum(v, _dn[k]); if (k === "eff" && _dn.eff > 100) _dn.eff = 100; const el = document.getElementById("dn-ops-sum"); if (!el) return; const act = document.activeElement; const idx = act && act.closest ? [...el.querySelectorAll("input")].indexOf(act) : -1; el.innerHTML = _dnOpsCalc(); if (idx >= 0) { const n = el.querySelectorAll("input")[idx]; if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } } }
+function dnSam(i, v) { _dnSam[i] = _dnNum(v, DN_OPS[i][3]); _dnSamSave(); const el = document.getElementById("dn-ops-sum"); if (el) el.innerHTML = _dnOpsCalc(); }
+function dnSamReset() { _dnSam = DN_OPS.map(o => o[3]); _dnSamSave(); _dnRender(); }
+
+function openDenim(tab) {
   if (!currentUserIsNamedAccount) {
     try { showEmsToast(t3("🔒 Denim & Yıkama için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Denim & Washing.", "🔒 لازم تسجل دخول عشان تفتح الدنيم والغسيل.")); showAdminLogin(); } catch (e) {}
     return;
   }
-  saveLastView("denim", {});
-  const ti = document.getElementById("denim-title"); if (ti) ti.textContent = t3("DENİM & YIKAMA", "DENIM & WASHING", "الدنيم والغسيل");
-  const inner = document.getElementById("denim-inner");
-  if (inner) inner.innerHTML = `<div class="dn-empty"><div class="dn-ic">👖</div><h2>${t3("Denim & Yıkama", "Denim & Washing", "الدنيم والغسيل")}</h2><p>${t3("Bu bölüm hazırlanıyor. İçerik eklendiğinde burada görünecek.", "This section is being prepared. Content will appear here once added.", "القسم ده قيد التجهيز. المحتوى هيظهر هنا بعد ما يتضاف.")}</p></div>`;
+  if (tab && _DN_RENDER[tab]) _dn.tab = tab;
+  try { saveLastView("denim", { tab: _dn.tab }); } catch (e) {}
   document.getElementById("denim-modal").classList.add("open");
+  _dnRender();
 }
 function closeDenim() {
   const m = document.getElementById("denim-modal");
@@ -90615,7 +91253,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 22:00";
+const EMS_BUILD = "2026-12-15 22:17";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
