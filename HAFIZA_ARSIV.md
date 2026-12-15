@@ -982,3 +982,4 @@ Yöntem: Playwright tarayıcısı (scratchpad `audit/crawl.js`): 38 ekran × TR/
 - 11.12.2026: Portaldaki Firma Rehberi başlığından "Dosya yükle" düğmesi kaldırıldı (kullanıcı isteği).
 - 11.12.2026: Rehber üyesi 'Özellikleri aç' isteği: r_users bloğuna yalnız `istek` alanı için izin eklendi (konsolda yayında); açma kararı yöneticide.
 - 14.12.2026: Eder Maliyet yeni ekran (kullanıcı onaylı): hesap = kişi×480×verim÷SAM (SAM = yazılan süre, ek bölme yok); üstte 4 soruluk ders (_ederDers), ürüne özel iş akışı (EDER_FLOW/_ederFlow), diğer bölümler "Ayrıntılar" altında. Akışa giysi adımı koyma (ayakkabı/çorap farklı).
+- 14.12.2026 (son hal): Eder Maliyet ekranı 3 adım, otomatik: 1) süreler tablosu (iş | süre | 1 kişi günde/saatte) 2) elimdeki kişi → adet 3) günlük hedef → kişi + takt. SAM/takt/verim yanında parantez içinde anlamı; kalan her şey "Ayrıntılar" altında. Kullanıcı sade anlatım istiyor.
