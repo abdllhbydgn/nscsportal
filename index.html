@@ -4447,6 +4447,11 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <span data-i18n="nav_urge">Ür-Ge - Ar-Ge Departmanı</span>
 
       </button>
+      <button class="side-nav-item" onclick="try{ openDenim(); }catch(e){ console.error('Denim &amp; Yıkama açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
+        <span class="nav-emoji">👖</span>
+        <span data-i18n="nav_denim">Denim &amp; Yıkama</span>
+        <svg class="nav-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      </button>
       <button class="side-nav-item" onclick="try{ openDocumentLibrary('training_videos'); }catch(e){ console.error('Eğitim Videoları açma hatası:', e); alert(t3('Hata: ', 'Error: ', 'خطأ: ') + e.message); }">
         <span class="nav-emoji">🎓</span>
         <span data-i18n="nav_training_videos">NSCS Akademi / NSCS Academy</span>
@@ -8229,6 +8234,11 @@ const UI_TRANSLATIONS = {
     en: "Eder Costing",
     ar: "إيدر للتكلفة"
   },
+  nav_denim: {
+    tr: "Denim & Yıkama",
+    en: "Denim & Washing",
+    ar: "الدنيم والغسيل"
+  },
   nav_visitor: {
     tr: "Ziyaretçi Kayıt",
     en: "Visitor Log",
@@ -10924,7 +10934,7 @@ function _teamRerenderForLanguage() {
   const ss = document.getElementById("team-self-service-modal");
   if (ss && ss.classList.contains("open") && typeof renderTeamSelfServiceView === "function") renderTeamSelfServiceView();
 }
-const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "eder-modal", "openEder" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "hb-modal", "openHandbook" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
+const _LANG_RERENDER_SCREENS = [ [ "about-hub-modal", "openAboutHub" ], [ "cert-hub-modal", "openCertHub" ], [ "urge-modal", "openUrge" ], [ "visitor-modal", "openVisitor" ], [ "denim-modal", "openDenim" ], [ "eder-modal", "openEder" ], [ "qc-modal", "openQc" ], [ "avans-modal", "openAvans" ], [ "defs-modal", "openDefs" ], [ "hb-modal", "openHandbook" ], [ "meeting-modal", "openMeetings" ], [ "cert-fullpage-overlay", "openCertDetail" ], [ "chemical-consumption-hub-modal", "openChemicalConsumptionHub" ], [ "chemical-dept-report-modal", "openChemicalDeptReport" ], [ "chemical-material-detail-modal", "openChemicalMaterialDetail" ], [ "daily-audit-reports-modal", "openDailyAuditReports" ], [ "daily-audit-dept-report-modal", "renderDailyAuditDeptReport" ], [ "departments-reports-modal", "openDepartmentsReports" ], [ "dept-compliance-chart-modal", "openDeptComplianceChart" ], [ "section-report-picker-modal", "openSectionReportPicker" ], [ "backup-history-modal", "openBackupHistory" ], [ "prod-category-detail-modal", "openProdCategoryDetail" ], [ "qa-dept-info-overlay", "openQADeptInfo" ], [ "privacy-policy-modal", "openPrivacyPolicyModal" ], [ "cookie-policy-modal", "openCookiePolicyModal" ], [ "factory-location-modal", "openFactoryLocationModal" ], [ "production-reports-modal", "openProductionReports" ], [ "mgmt-summary-modal", "openMgmtSummary" ], [ "certx-viewer", "openCertViewer" ], [ "finance-modal", "openFinance" ] ];
 const _langLastOpenArgs = {};
 function _langInstallOpenTrackers() {
   _LANG_RERENDER_SCREENS.forEach(([, fn]) => {
@@ -55851,6 +55861,9 @@ function _applySavedView(saved) {
      case "visitor":
       openVisitor(p.tab);
       break;
+     case "denim":
+      openDenim();
+      break;
      case "eder":
       openEder(p.g);
       break;
@@ -55956,6 +55969,9 @@ function goHome() {
   } catch (e) {}
   try {
     closeVisitor();
+  } catch (e) {}
+  try {
+    closeDenim();
   } catch (e) {}
   try {
     closeEder();
@@ -70876,7 +70892,7 @@ function _ahubAttachTool(key, tries) {
     // panel bölümü ve merkez sessizce kapanır, açılan sayfa temiz görünür /
     // If the admin opened another page (footer link, menu…), the tool pane must not stay stuck on top of it: the tool and the hub close quietly
     try {
-      const _pageIds = /^(global-filter-modal|customer-dashboard-modal|customer-picker-modal|audit-findings-modal|departments-hub-modal|department-checklist-modal|daily-audit-[a-z-]+-modal|production-reports-modal|document-library-modal|procedures-modal|cert-hub-modal|about-hub-modal|urge-modal|visitor-modal|qc-modal|avans-modal|defs-modal|meeting-modal|advisor-meeting-modal|chemical-[a-z-]+-modal|company-profile-overlay|dept-audit-modal|mgmt-summary-modal)$/;
+      const _pageIds = /^(global-filter-modal|customer-dashboard-modal|customer-picker-modal|audit-findings-modal|departments-hub-modal|department-checklist-modal|daily-audit-[a-z-]+-modal|production-reports-modal|document-library-modal|procedures-modal|cert-hub-modal|about-hub-modal|urge-modal|visitor-modal|denim-modal|qc-modal|avans-modal|defs-modal|meeting-modal|advisor-meeting-modal|chemical-[a-z-]+-modal|company-profile-overlay|dept-audit-modal|mgmt-summary-modal)$/;
       const _other = Array.from(document.querySelectorAll(".modal-overlay.open, .qa-dept-overlay.open")).find(e => e !== still && _pageIds.test(e.id) && (e._emsOpenedAt || 0) > _ahubAt + 300);
       if (_other) {
         _ahubCloseToolSilent();
@@ -81023,7 +81039,8 @@ function _fxInit() {
       "📌": "pin",
       "🖼": "camera",
       "⚠": "alert",
-      "🛂": "idcard"
+      "🛂": "idcard",
+      "👖": "shirt"
     };
     const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>";
     const iconOf = e => EMO[(e || "").replace(/\uFE0F/g, "").trim()] || null;
@@ -81389,6 +81406,7 @@ function _fxInit() {
           "cert-hub-modal": T("Sertifikalar", "Certificates", "الشهادات"),
           "urge-modal": T("Ür-Ge - Ar-Ge Departmanı", "Ür-Ge - Ar-Ge Department", "قسم Ür-Ge - Ar-Ge"),
           "visitor-modal": T("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار"),
+          "denim-modal": T("Denim & Yıkama", "Denim & Washing", "الدنيم والغسيل"),
           "eder-modal": T("Eder Maliyet", "Eder Costing", "إيدر للتكلفة"),
           "avans-modal": T("Avans Talebi", "Advance Request", "طلب سلفة"),
           "defs-modal": T("Tanımlamalar", "Definitions", "التعريفات"),
@@ -84888,6 +84906,7 @@ function _ederCalc() {
 #visitor-modal .qa-dept-overlay-inner { max-width: 1100px; padding-top: 28px; }
 #visitor-modal { font-size: 14px; line-height: 1.5; }
 #side-nav .side-nav-item [data-i18n="nav_visitor"] { white-space: normal !important; line-height: 1.2; }
+#side-nav .side-nav-item [data-i18n="nav_denim"] { white-space: normal !important; line-height: 1.2; }
 .vz-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .vz-hero { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .vz-new { border: 0; background: linear-gradient(135deg, #16A34A, #15803D); color: #fff; font: inherit; font-weight: 900; font-size: 16px; padding: 14px 24px; border-radius: 14px; cursor: pointer; box-shadow: 0 8px 20px rgba(22,163,74,.32); }
@@ -84947,6 +84966,46 @@ html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-
 html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *) > span { display: inline !important; }
 @media (max-width: 480px) { html:not(.zz) body .page-section-title:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *) { font-size: 16px !important; } }
 </style>
+<style id="denim-css">
+#denim-modal .qa-dept-overlay-inner { max-width: 1100px; padding-top: 28px; }
+#denim-modal { font-size: 14px; line-height: 1.5; }
+#denim-modal .dn-empty { background: #fff; border: 1.5px dashed var(--border-h, #cbd5e1); border-radius: 18px; padding: 56px 24px; text-align: center; }
+#denim-modal .dn-empty .dn-ic { font-size: 54px; line-height: 1; margin-bottom: 14px; }
+#denim-modal .dn-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; color: var(--text, #0f172a); }
+#denim-modal .dn-empty p { margin: 0 auto; max-width: 520px; color: var(--muted, #64748b); font-size: 14px; }
+@media (max-width: 720px) { #denim-modal .qa-dept-overlay-inner { padding: 18px 12px 80px; } #denim-modal .dn-empty { padding: 36px 16px; } }
+</style>
+<div id="denim-modal" class="qa-dept-overlay">
+  <div class="qa-dept-overlay-header">
+    <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS Quality Assurance Portal" class="qa-dept-overlay-logo" onclick="closeDenim(); goHome();" role="button" tabindex="0">
+    <div class="qa-dept-overlay-header-title" id="denim-title">DENIM &amp; YIKAMA</div>
+    <div style="display:flex; align-items:center; gap:10px; justify-self:end; position:relative; z-index:1;">
+      <button class="qa-dept-overlay-close" onclick="closeDenim(); goHome();" data-i18n-attr="title:btn_home" title="Anasayfa / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="qa-dept-overlay-body" id="denim-body"><div class="qa-dept-overlay-inner" id="denim-inner"></div></div>
+</div>
+<script id="denim-module">
+// ═══ DENIM & YIKAMA — sol menüde yeni bölüm; şimdilik boş sayfa, içerik kullanıcıdan gelince doldurulur (15.12.2026) ═══
+// Left-menu section "Denim & Washing": an empty page for now; content will be added when the user specifies it.
+function openDenim() {
+  if (!currentUserIsNamedAccount) {
+    try { showEmsToast(t3("🔒 Denim & Yıkama için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Denim & Washing.", "🔒 لازم تسجل دخول عشان تفتح الدنيم والغسيل.")); showAdminLogin(); } catch (e) {}
+    return;
+  }
+  saveLastView("denim", {});
+  const ti = document.getElementById("denim-title"); if (ti) ti.textContent = t3("DENİM & YIKAMA", "DENIM & WASHING", "الدنيم والغسيل");
+  const inner = document.getElementById("denim-inner");
+  if (inner) inner.innerHTML = `<div class="dn-empty"><div class="dn-ic">👖</div><h2>${t3("Denim & Yıkama", "Denim & Washing", "الدنيم والغسيل")}</h2><p>${t3("Bu bölüm hazırlanıyor. İçerik eklendiğinde burada görünecek.", "This section is being prepared. Content will appear here once added.", "القسم ده قيد التجهيز. المحتوى هيظهر هنا بعد ما يتضاف.")}</p></div>`;
+  document.getElementById("denim-modal").classList.add("open");
+}
+function closeDenim() {
+  const m = document.getElementById("denim-modal");
+  if (m) m.classList.remove("open");
+}
+</script>
 <div id="visitor-modal" class="qa-dept-overlay">
   <div class="qa-dept-overlay-header">
     <img data-dup="dup2" loading="lazy" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="NSCS Quality Assurance Portal" class="qa-dept-overlay-logo" onclick="closeVisitor(); goHome();" role="button" tabindex="0">
@@ -90556,7 +90615,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 21:57";
+const EMS_BUILD = "2026-12-15 22:00";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
