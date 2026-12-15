@@ -1056,6 +1056,9 @@
   "EMS.BY.TL.06.03",
   "EMS.DP.TL.08.01",
   "EMS.KS.PRO.22.02",
+  "EMS.KS.PRO.22.06",
+  "EMS.LB.TL.09.03",
+  "EMS.SO.PRO.23.18",
   "EMS.ÜR.TL.05.02"
  ],
  "EMS.SO.PRO.23.05": [
@@ -2483,5 +2486,84 @@
   "EMS.İK.POL.01.01",
   "EMS.İK.POL.01.02",
   "EMS.İK.POL.01.03"
+ ],
+ "EMS.QA.FRM.04.09": [
+  "EMS.SO.PRO.23.18"
+ ],
+ "EMS.SO.PRO.23.18": [
+  "EMS.BY.PRO.06.01",
+  "EMS.BY.TL.06.03",
+  "EMS.KM.PRO.20.01",
+  "EMS.KM.PRO.20.02",
+  "EMS.KS.PRO.22.02",
+  "EMS.KS.PRO.22.03",
+  "EMS.LB.TL.09.03",
+  "EMS.QA.FRM.04.02",
+  "EMS.QA.FRM.04.09",
+  "EMS.SO.PRO.23.04",
+  "EMS.ÜR.TL.05.12",
+  "EMS.İS.PRO.18.03"
+ ],
+ "EMS.SO.PRO.23.19": [
+  "EMS.KS.PRO.22.02",
+  "EMS.QA.FRM.04.09",
+  "EMS.SO.PRO.23.18",
+  "EMS.SS.TL.10.01",
+  "EMS.SS.TL.10.03",
+  "EMS.ÜR.TL.05.12",
+  "EMS.İS.PRO.18.01",
+  "EMS.İS.PRO.18.03",
+  "EMS.İS.PRO.18.05",
+  "EMS.İS.PRO.18.13",
+  "EMS.İS.PRO.18.22",
+  "EMS.İS.TL.18.02",
+  "EMS.İS.TL.18.04"
+ ],
+ "EMS.SO.PRO.23.20": [
+  "EMS.KM.PRO.20.02",
+  "EMS.KM.PRO.20.05",
+  "EMS.KM.PRO.20.07",
+  "EMS.KM.TL.20.01",
+  "EMS.KM.TL.20.02",
+  "EMS.KM.TL.20.03",
+  "EMS.QA.FRM.04.05",
+  "EMS.QA.FRM.04.09",
+  "EMS.SO.PRO.23.18",
+  "EMS.ÇV.PRO.19.02",
+  "EMS.ÇV.PRO.19.05",
+  "EMS.ÜR.TL.05.12",
+  "EMS.İS.PRO.18.03",
+  "EMS.İS.PRO.18.07",
+  "EMS.İS.PRO.18.13",
+  "EMS.İS.PRO.18.22",
+  "EMS.İS.TL.18.04"
+ ],
+ "EMS.ÇV.TL.19.07": [
+  "EMS.KM.PRO.20.03",
+  "EMS.KM.PRO.20.05",
+  "EMS.KM.PRO.20.07",
+  "EMS.KM.TL.20.01",
+  "EMS.KM.TL.20.02",
+  "EMS.KM.TL.20.03",
+  "EMS.KS.PRO.22.03",
+  "EMS.ÇV.PRO.19.02",
+  "EMS.ÇV.PRO.19.05",
+  "EMS.ÇV.TL.19.01",
+  "EMS.ÇV.TL.19.02",
+  "EMS.ÇV.TL.19.03",
+  "EMS.ÇV.TL.19.04",
+  "EMS.ÇV.TL.19.05",
+  "EMS.ÜR.TL.05.12",
+  "EMS.İS.PRO.18.03"
+ ],
+ "EMS.ÜR.TL.05.16": [
+  "EMS.KS.PRO.22.02",
+  "EMS.QA.FRM.04.03",
+  "EMS.QA.FRM.04.09",
+  "EMS.SO.PRO.23.18",
+  "EMS.ÇV.TL.19.01",
+  "EMS.ÜR.TL.05.12",
+  "EMS.İS.PRO.18.03",
+  "EMS.İS.PRO.18.07"
  ]
 }

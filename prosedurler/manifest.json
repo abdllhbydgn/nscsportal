@@ -1012,7 +1012,7 @@
   "createFolder": true,
   "folderEn": "Standard Operating Procedures (SOP)",
   "icon": "📋",
-  "rev": "imza-2026-10-06-nscs2-lg1-nqp3"
+  "rev": "imza-2026-10-06-nscs2-lg1-nqp3-dn1"
  },
  {
   "folder": "Standart Operasyon Prosedürleri (SOP)",
@@ -2330,5 +2330,40 @@
   "name": "NSCS.ÜR.TL.05.15. Fusing (Interlining) Operation Instruction",
   "file": "NSCS.ÜR.TL.05.15. Fusing (Interlining) Operation Instruction.docx",
   "rev": "r1-2026-11-30-nscs2-lg1-nqp3"
+ },
+ {
+  "folder": "Standart Operasyon Prosedürleri (SOP)",
+  "code": "EMS.SO.PRO.23.18.",
+  "name": "EMS.SO.PRO.23.18. SOP – Wash Recipe Management and Golden Sample Approval",
+  "file": "EMS.SO.PRO.23.18. SOP – Wash Recipe Management and Golden Sample Approval.docx",
+  "rev": "yeni-2026-12-15-nscs2-lg1-nqp3"
+ },
+ {
+  "folder": "Standart Operasyon Prosedürleri (SOP)",
+  "code": "EMS.SO.PRO.23.19.",
+  "name": "EMS.SO.PRO.23.19. SOP – Laser Machine Safety and Operation",
+  "file": "EMS.SO.PRO.23.19. SOP – Laser Machine Safety and Operation.docx",
+  "rev": "yeni-2026-12-15-nscs2-lg1-nqp3"
+ },
+ {
+  "folder": "Standart Operasyon Prosedürleri (SOP)",
+  "code": "EMS.SO.PRO.23.20.",
+  "name": "EMS.SO.PRO.23.20. SOP – PP Spray and Bleaching Safety (PPE, Ventilation)",
+  "file": "EMS.SO.PRO.23.20. SOP – PP Spray and Bleaching Safety (PPE, Ventilation).docx",
+  "rev": "yeni-2026-12-15-nscs2-lg1-nqp3"
+ },
+ {
+  "folder": "Üretim & Üretim Planlama",
+  "code": "EMS.ÜR.TL.05.16.",
+  "name": "EMS.ÜR.TL.05.16. Hand Scraping and Whiskers Application Instruction",
+  "file": "EMS.ÜR.TL.05.16. Hand Scraping and Whiskers Application Instruction.docx",
+  "rev": "yeni-2026-12-15-nscs2-lg1-nqp3"
+ },
+ {
+  "folder": "Çevre Yönetimi",
+  "code": "EMS.ÇV.TL.19.07.",
+  "name": "EMS.ÇV.TL.19.07. Wash Wastewater and Chemical Management Instruction",
+  "file": "EMS.ÇV.TL.19.07. Wash Wastewater and Chemical Management Instruction.docx",
+  "rev": "yeni-2026-12-15-nscs2-lg1-nqp3"
  }
 ]

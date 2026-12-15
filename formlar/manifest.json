@@ -1412,5 +1412,23 @@
   "order": 4,
   "ext": "xlsx",
   "rev": "yeni-2026-12-01-nscs2-nqp3"
+ },
+ {
+  "code": "NSCS.QA.FRM.04.09. Yıkama Reçete Kartı ve Kazan Kayıt Formu.xlsx",
+  "file": "4. Yıkama Bölümü (ERTELENDİ)/NSCS.QA.FRM.04.09. Yıkama Reçete Kartı ve Kazan Kayıt Formu.xlsx",
+  "name": "NSCS.QA.FRM.04.09. Yıkama Reçete Kartı ve Kazan Kayıt Formu",
+  "folder": "Yıkama Bölümü (ERTELENDİ)",
+  "order": 9,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-15-nscs2-nqp3"
+ },
+ {
+  "code": "NSCS.QA.FRM.03.17. Denim Operasyon Analizi ve Time Study Formu.xlsx",
+  "file": "4. Dikimhane Bölümü/NSCS.QA.FRM.03.17. Denim Operasyon Analizi ve Time Study Formu.xlsx",
+  "name": "NSCS.QA.FRM.03.17. Denim Operasyon Analizi ve Time Study Formu",
+  "folder": "Dikimhane Bölümü",
+  "order": 4,
+  "ext": "xlsx",
+  "rev": "yeni-2026-12-15-nscs2-nqp3"
  }
 ]

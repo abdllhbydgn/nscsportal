@@ -1,10 +1,11 @@
 {
- "belge_sayisi": 456,
- "yeni_atif": 0,
+ "belge_sayisi": 463,
+ "yeni_atif": 70,
  "aile_baglantisi": 0,
  "sorunlar": [],
  "bulunmayan_atiflar": {},
  "hicbir_belgeyle_bagli_olmayan": [
+  "EMS.QA.FRM.03.17",
   "EMS.SW.FRM.03.02",
   "EMS.WS.RPR.04.01",
   "EMS.WS.RPR.04.02",
