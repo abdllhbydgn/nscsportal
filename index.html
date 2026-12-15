@@ -85635,13 +85635,7 @@ function _dnDocs() {
 }
 function _dnVisual() {
   const fig = (svg, cap) => `<figure class="dn-fig">${svg}<figcaption>${cap}</figcaption></figure>`;
-  let h = _dnSec(t3("Görsel kütüphane", "Visual library", "مكتبة الصور"), t3("Her bölümün çizilmiş görselleri.", "Drawn visuals for each section.", "رسومات لكل قسم."));
-  h += `<div class="dn-grid g2">${fig(_dnSvgJean(), t3("5 cepli pantolon anatomisi", "5-pocket jeans anatomy", "تشريح بنطلون الجينز بخمسة جيوب"))}
-  ${fig(_dnSvgWeave(), t3("3/1 Z dimi dokuma örgüsü", "3/1 Z twill weave", "نسيج مائل 3/1 Z"))}
-  ${fig(_dnSvgRing(), t3("Halka boyama: indigo yalnız dış yüzeyde", "Ring dyeing: indigo only on the outer surface", "الصباغة الحلقية: الإنديجو على السطح الخارجي فقط"))}
-  ${fig(_dnSvgDye(), t3("Indigo boyama döngüsü", "Indigo dyeing cycle", "دورة صباغة الإنديجو"))}
-  ${fig(_dnSvgFade(), t3("Yıkama ile solma ölçeği", "Fade scale with washing", "مقياس البهتان بالغسيل"))}
-  ${fig(_dnSvgLaser(), t3("Lazer işlemi akışı", "Laser process flow", "تدفق معالجة الليزر"))}</div>`;
+  let h = _dnSec(t3("Görsel kütüphane", "Visual library", "مكتبة الصور"), t3("Denim ürün fotoğrafları.", "Denim product photos.", "صور منتجات الدنيم."));
   h += `<div class="dn-grid g2 dn-phs"><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ham.jpg" width="160" height="263" alt=""><figcaption>${t3("Ham (raw) denim pantolon", "Raw denim jean", "بنطلون دنيم خام (Raw)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/kot.jpg" width="150" height="287" alt=""><figcaption>${t3("Yıkanmış denim pantolon", "Washed denim jean", "بنطلون دنيم مغسول")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/ceket.jpg" width="240" height="270" alt=""><figcaption>${t3("Denim ceket", "Denim jacket", "جاكيت دنيم")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/mont.jpg" width="322" height="270" alt=""><figcaption>${t3("Denim mont (gri, yıkanmış)", "Denim chore coat (grey, washed)", "معطف دنيم (رمادي، مغسول)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/sort.jpg" width="273" height="270" alt=""><figcaption>${t3("Denim şort", "Denim shorts", "شورت دنيم")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/sort_cocuk.jpg" width="330" height="270" alt=""><figcaption>${t3("Çocuk denim şort (arka)", "Kids denim shorts (back)", "شورت دنيم للأطفال (من الخلف)")}</figcaption></figure><figure class="dn-fig dn-fig1"><img class="dn-ph" src="denim/etek.jpg" width="142" height="270" alt=""><figcaption>${t3("Denim etek", "Denim skirt", "تنورة دنيم")}</figcaption></figure></div>`;
   return h;
 }
@@ -91290,7 +91284,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 23:23";
+const EMS_BUILD = "2026-12-16 02:09";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
