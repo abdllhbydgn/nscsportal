@@ -80914,6 +80914,7 @@ function _fxInit() {
       forklift: '<path d="M3 17V6h6v11M9 9h4v8M3 17h10"/><circle cx="6" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><path d="M17 4v14M17 8h4M17 12h4"/>',
       broom: '<path d="m14 4 6 6M4 20l4-1 7-7-3-3-7 7z"/>',
       shirt: '<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
+      pants: '<path d="M7 3h10l2 18h-5.2L12 11l-1.8 10H5z"/><path d="M7.4 7h9.2M12 7v4"/>',
       bag: '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
       check: '<path d="m5 12 5 5 9-10"/>',
       clip: '<rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M16 4.5h2a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
@@ -81040,7 +81041,7 @@ function _fxInit() {
       "🖼": "camera",
       "⚠": "alert",
       "🛂": "idcard",
-      "👖": "shirt"
+      "👖": "pants"
     };
     const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>";
     const iconOf = e => EMO[(e || "").replace(/\uFE0F/g, "").trim()] || null;
@@ -85535,7 +85536,6 @@ function _dnIntro() {
   <div class="dn-facts">${DN_FACTS.map(f => `<div class="dn-fact"><b>${f[0]}</b><span>${_dnT(f[1])}</span></div>`).join("")}</div></div></section>`;
   h += `<div class="dn-grid g3">${DN_INTRO.map(c => _dnCard(_dnT(c[0]), `<p>${_dnT(c[1])}</p>`)).join("")}</div>`;
   h += _dnSec(t3("Denim türleri", "Denim types", "أنواع الدنيم")) + `<div class="dn-grid g3">${DN_TYPES.map(c => _dnCard(c[0], `<p>${_dnT(c[1])}</p>`, "sm")).join("")}</div>`;
-  h += `<div class="dn-note">💡 ${t3("Fotoğraf örnek bir denim pantolondur.", "The photo is a sample denim jean.", "الصورة بنطلون دنيم كمثال.")}</div>`;
   return h;
 }
 function _dnSchema() {
@@ -91277,7 +91277,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-15 22:43";
+const EMS_BUILD = "2026-12-15 22:49";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
