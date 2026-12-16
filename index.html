@@ -85809,7 +85809,7 @@ function _dnMCalcHtml() {
     <p class="dn-small">${t3("Kırmızı kesik çizgi takt süresidir; turuncu çubuk darboğaz istasyondur. Operasyonlar sıra bozulmadan istasyonlara dağıtılır.", "The dashed red line is the takt time; the orange bar is the bottleneck station. Operations are distributed to stations without changing their order.", "الخط الأحمر المتقطع هو زمن التاكت والعمود البرتقالي هو المحطة الاختناق. تُوزَّع العمليات على المحطات دون تغيير ترتيبها.")}</p></div>`;
   }
   return `<div class="dn-mres"><div class="o"><b>${c.gun}</b><span>${t3("günlük adet", "pieces per day", "قطعة يوميًا")}</span></div><div><b>${c.saat}</b><span>${t3("saatlik adet", "pieces per hour", "قطعة في الساعة")}</span></div><div><b>${_f2(c.takt)}</b><span>${t3("takt (dk)", "takt (min)", "التاكت (دقيقة)")}</span></div><div><b>%${Math.round(c.deng * 100)}</b><span>${t3("hat dengesi", "line balance", "توازن الخط")}</span></div></div>
-  <div class="dn-card" style="margin-top:14px"><h3>${t3("Hedef adet için kaç operatör gerekir?", "How many operators for the target?", "كم عاملًا نحتاج للهدف؟")}</h3><div class="dn-form"><label>${t3("Günlük hedef adet", "Daily target (pcs)", "الهدف اليومي (قطعة)")}<input type="number" min="1" value="${_dnM.target}" oninput="dnMSet('target',this.value)"></label><div class="dn-res" style="margin:0;grid-template-columns:1fr"><div><b>${c.need}</b><span>${t3("gereken operatör", "operators needed", "العمال المطلوبون")}</span></div></div></div>
+  <div class="dn-card" style="margin-top:14px"><h3>${t3("Hedef adet için kaç operatör gerekir?", "How many operators for the target?", "كم عاملًا نحتاج للهدف؟")}</h3><div class="dn-form"><label>${t3("Günlük hedef adet", "Daily target (pcs)", "الهدف اليومي (قطعة)")}<input type="number" min="1" value="${_dnM.target}" oninput="dnMSet('target',this.value)"></label><div class="dn-res" style="margin:0;grid-template-columns:1fr"><div><b data-need>${c.need}</b><span>${t3("gereken operatör", "operators needed", "العمال المطلوبون")}</span></div></div></div>
   <p class="dn-small">${t3("Günlük adet = operatör × net dakika × verimlilik ÷ toplam süre. Takt = toplam süre ÷ operatör. Hat dengesi = toplam süre ÷ (istasyon × en yüklü istasyon).", "Daily output = operators × net minutes × efficiency ÷ total time. Takt = total time ÷ operators. Line balance = total time ÷ (stations × busiest station).", "الإنتاج اليومي = العمال × الدقائق الصافية × الكفاءة ÷ الزمن الكلي. التاكت = الزمن الكلي ÷ العمال. توازن الخط = الزمن الكلي ÷ (المحطات × أثقل محطة).")}</p></div>`;
 }
 function _dnMFmt(k) { return k === "eff" ? "%" + Math.round(_dnM.eff) : k === "shift" ? Math.round(_dnM.shift) + " " + t3("dk", "min", "دقيقة") : String(Math.round(_dnM.crew)); }
@@ -85857,6 +85857,11 @@ function dnModelBack() { _dn.model = null; try { saveLastView("denim", { tab: _d
 function dnMT(t) { _dnM.mt = t; _dnRender(); const a = document.querySelector('#denim-modal .dn-mtab.on'); if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 function dnMSet(k, v) {
   _dnM[k] = _dnNum(v, _dnM[k]);
+  if (k === "target") {
+    const n = document.querySelector("#dn-mcalc [data-need]"), m = DN_MODELS.find(x => x.id === _dn.model);
+    if (n && m) n.textContent = _dnMCalc(m).need;
+    return;
+  }
   const e = document.getElementById("dn-mcalc"); if (e) e.innerHTML = _dnMCalcHtml();
   const l = document.querySelector('#denim-modal [data-mv="' + k + '"]'); if (l) l.textContent = _dnMFmt(k);
 }
@@ -85877,7 +85882,14 @@ function _dnRender() {
 }
 function dnTab(t) { _dn.tab = t; _dn.model = null; try { saveLastView("denim", { tab: t }); } catch (e) {} _dnRender(); const b = document.getElementById("denim-body"); if (b) b.scrollTop = 0; }
 function dnWash(g) { _dn.wash = g; _dnRender(); }
-function dnCalc(k, v) { _dn[k] = _dnNum(v, _dn[k]); if (k === "eff" && _dn.eff > 100) _dn.eff = 100; const el = document.getElementById("dn-ops-sum"); if (!el) return; const act = document.activeElement; const idx = act && act.closest ? [...el.querySelectorAll("input")].indexOf(act) : -1; el.innerHTML = _dnOpsCalc(); if (idx >= 0) { const n = el.querySelectorAll("input")[idx]; if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } } }
+function dnCalc(k, v) {
+  // kutular yeniden çizilmez (imleç kayar); yalnız sonuçlar güncellenir
+  const x = Number(v); if (!(isFinite(x) && x > 0)) return;
+  _dn[k] = k === "eff" ? Math.min(100, x) : x;
+  const a = document.querySelector("#dn-ops-sum .dn-res"); if (!a) return;
+  const t = document.createElement("div"); t.innerHTML = _dnOpsCalc();
+  const b = t.querySelector(".dn-res"); if (b) a.innerHTML = b.innerHTML;
+}
 function dnSam(i, v) { _dnSam[i] = _dnNum(v, DN_OPS[i][3]); _dnSamSave(); const el = document.getElementById("dn-ops-sum"); if (el) el.innerHTML = _dnOpsCalc(); }
 function dnSamReset() { _dnSam = DN_OPS.map(o => o[3]); _dnSamSave(); _dnRender(); }
 
@@ -91507,7 +91519,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 02:50";
+const EMS_BUILD = "2026-12-16 11:43";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
