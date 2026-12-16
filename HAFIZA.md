@@ -71,3 +71,5 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - 16.12.2026: Denim Görsel Kütüphane'den çizilmiş 6 şekil (pantolon anatomisi, dokuma, halka boyama, boyama döngüsü, solma ölçeği, lazer) kullanıcı isteğiyle kaldırıldı; yalnız fotoğraflar kaldı. Yelek fotoğrafı dosya olarak gelmedi; tekrar istenecek.
 - 16.12.2026: Denim Görsel Kütüphane'ye denim yelek fotoğrafı eklendi (denim/yelek.jpg). Gömlek, ikinci yelek, koyu ceket ve şort hâlâ dosya olarak gelmedi.
 - 16.12.2026: Denim modelleri: Tanıtım ve Görsel Kütüphane'de 8 şeffaf fotoğraf kartı; karta basınca model sayfası (iş akışı, kesilen parçalar, dikim operasyonları, time study + hat dengeleme grafiği, günlük/saatlik adet + hedef için operatör). Veri DN_MODELS/DN_PARTS/DN_OPSX; kot tipi modeller DN_OPS'u (_dnSam) kullanır, rakamlar örnek. Fotoğraflar denim/t/*.webp (kesim: numpy/PIL, çocuk şort elle çizilmiş kontur; pip kurulumu engellendi). Yenilemede aynı yer: saveLastView('denim',{tab,model}).
+
+- 16.12: Denim kot modeline gerçek bant planından örnek time study (45 op, DN_TS; müşteri/model adı yok). Hesap makinesi kutularında imleç hatası giderildi (kutular yeniden çizilmez).
