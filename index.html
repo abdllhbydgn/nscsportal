@@ -46337,7 +46337,7 @@ function _umDetailHtml(u) {
     <span style="margin-left:auto;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:${pend ? "var(--warning-bg)" : "var(--success-bg)"};color:${pend ? "var(--warning)" : "var(--success)"};">${pend ? "⏳ " + t3("Onay Bekliyor", "Awaiting Approval", "مستني الموافقة") : "✅ " + t3("Onaylı", "Approved", "اتوافق عليه")}</span>
     <button type="button" class="um-q" style="padding:6px 11px;font-size:12px;" onclick="_umSetOff(['${u.uid}'],${_umIsOff(u) ? "false" : "true"})">${_umIsOff(u) ? "▶ " + t3("Aktif et", "Activate", "تفعيل") : "⏸ " + t3("Pasif yap", "Deactivate", "إيقاف")}</button>
     <button type="button" class="um-q" style="padding:6px 11px;font-size:12px;" onclick="resetUserPassword('${u.uid}', '${(u.email || "").replace(/'/g, "\\'")}')" title="${escHtml(t3("Kullanıcının e-postasına şifre sıfırlama bağlantısı gönderir; yeni şifreyi kullanıcı kendisi belirler", "Sends a password reset link to the user's e-mail; the user sets the new password", "بيبعت رابط إعادة تعيين كلمة المرور على بريد المستخدم؛ المستخدم بيختار الكلمة الجديدة"))}">🔑 ${t3("Şifre sıfırla", "Reset password", "إعادة تعيين كلمة المرور")}</button>
-    <button type="button" onclick="deleteUserAccount('${u.uid}', '${(u.email || "").replace(/'/g, "\\'")}')" style="font-size:12px;font-weight:700;background:none;border:1.5px solid var(--danger);color:var(--danger);border-radius:8px;padding:6px 11px;cursor:pointer;">${t3("Kullanıcıyı Sil", "Delete User", "مسح المستخدم")}</button></div>
+    <button type="button" onclick="deleteUserAccount('${u.uid}', '${(u.email || "").replace(/'/g, "\\'")}')" style="font-size:12px;font-weight:700;background:none;border:1.5px solid var(--danger);color:var(--danger);border-radius:8px;padding:6px 11px;cursor:pointer;">🗑 ${t3("Üyeliği sil", "Delete membership", "حذف العضوية")}</button></div>
   <div class="um-bd" data-uid="${u.uid}">
     ${_umOffNoteHtml(u)}${_umQuickBarHtml(u)}${_umHistoryHtml(u)}
     ${head("🏭", t3("ÜRETİM BÖLÜMLERİ — DEPARTMAN DENETİMİ", "PRODUCTION DEPARTMENTS — DEPARTMENT AUDITS", "أقسام الإنتاج — تدقيق الأقسام"), "prod")}
@@ -46424,14 +46424,33 @@ function resetUserPassword(uid, email) {
 }
 function deleteUserAccount(uid, email) {
   if (!roleGuard()) return;
-  if (!confirm(t3(`"${email}" kullanıcısının erişimini tamamen kaldırmak istediğinizden emin misiniz? Bu kullanıcı bir sonraki girişinde yeniden "onay bekliyor" durumuna düşecek ve siz tekrar onaylamadan içeri giremeyecek.`, `Are you sure you want to fully remove access for "${email}"? This user will fall back to "awaiting approval" on their next login attempt and cannot get in again until you re-approve them.`, `متأكد إنك عايز تشيل وصول "${email}" بالكامل؟ المستخدم ده هيرجع لحالة "مستني الموافقة" عند محاولة تسجيل الدخول الجاية ومش هيقدر يدخل تاني غير لما توافق عليه من جديد.`))) return;
+  if (!confirm(t3(`"${email}" kişisinin üyeliği silinsin mi?\n\nSiteye giremez ve listeden kalkar. Kayıtları ve fotoğrafları silinmez.`, `Delete the membership of "${email}"?\n\nThey lose access and leave the list. Their records and photos are not deleted.`, `تحذف عضوية "${email}"؟\n\nمش هيقدر يدخل وهيتشال من القائمة. سجلاته وصوره مش هتتمسح.`))) return;
   fbDb.collection("users").doc(uid).delete().then(() => {
     _userMgmtCache = _userMgmtCache.filter(x => x.uid !== uid);
     renderUserManagementList();
+    _umDeletedDialog(email);
   }).catch(e => {
     console.error("Kullanıcı silme hatası / User delete error:", e);
     alert(t3("Silme sırasında bir hata oluştu.", "An error occurred while deleting.", "حصل خطأ أثناء المسح."));
   });
+}
+// Üyelik kaydı silinir; e-posta ve şifreyi tutan giriş kaydını tarayıcıdan başkası adına silmek mümkün değildir (Firebase). Son adım için konsol bağlantısı verilir. /
+// The profile is deleted here; the Firebase login record of another person cannot be deleted from the browser, so the last step links to the console.
+function _umDeletedDialog(email) {
+  document.getElementById("um-del-dlg")?.remove();
+  const o = document.createElement("div"); o.id = "um-del-dlg";
+  o.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(10,18,34,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;color:#0f2a5c;border-radius:16px;width:420px;max-width:100%;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.3);text-align:start">
+    <div style="font-size:17px;font-weight:900;margin-bottom:6px">✅ ${t3("Üyelik silindi", "Membership deleted", "العضوية اتحذفت")}</div>
+    <div style="font-weight:700;overflow-wrap:anywhere;margin-bottom:10px" dir="ltr">${escHtml(email)}</div>
+    <p style="font-size:13.5px;line-height:1.55;margin:0 0 14px;color:#334155">${t3("Bu kişi aynı e-postayla sıfırdan kayıt olacaksa son bir adım var: Firebase'de giriş kaydını da silin. Aşağıdaki düğme sayfayı açar ve e-postayı kopyalar; arama kutusuna yapıştırın, satırın sonundaki üç noktadan “Delete account” deyin.", "If this person will sign up again with the same e-mail, one last step: delete the login record in Firebase too. The button below opens the page and copies the e-mail; paste it in the search box and choose “Delete account” from the three dots.", "لو الشخص ده هيسجل تاني بنفس الإيميل فاضل خطوة: امسح حساب الدخول من Firebase. الزر ده بيفتح الصفحة وينسخ الإيميل؛ الصقه في البحث واختار “Delete account” من الثلاث نقط.")}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a id="um-del-fb" href="https://console.firebase.google.com/project/ems-csr-dashboard-3f420/authentication/users" target="_blank" rel="noopener noreferrer" style="flex:1 1 200px;text-align:center;background:#DC2626;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;font-size:13px;text-decoration:none">🗑 ${t3("Giriş kaydını da sil", "Delete the login record too", "امسح حساب الدخول كمان")}</a>
+      <button type="button" id="um-del-x" style="flex:1 1 110px;background:#fff;color:#0f2a5c;border:1.5px solid #cbd5e1;border-radius:10px;padding:11px 14px;font-weight:800;font-size:13px;cursor:pointer">${t3("Kapat", "Close", "إغلاق")}</button>
+    </div></div>`;
+  document.body.appendChild(o);
+  o.querySelector("#um-del-fb").onclick = () => { try { navigator.clipboard.writeText(email).catch(() => {}); } catch (e) {} };
+  o.querySelector("#um-del-x").onclick = () => o.remove();
 }
 let forcePasswordChangeIsMandatory = true;
 function openForcePasswordChangeModal(mandatory) {
@@ -91596,7 +91615,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 12:11";
+const EMS_BUILD = "2026-12-16 12:26";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
