@@ -79445,7 +79445,7 @@ function _firmDirMerged() {
 function _firmDirStatus(tr, en, ar, warn) { _firmDirMsg = [tr, en, ar, warn]; _firmDirPaint(); }
 function _firmDirPaint() {
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set("firmdir-title", "🏢 " + t3("Firma Rehberi", "Company Directory", "دليل الشركات"));
+  { const el = document.getElementById("firmdir-title"); if (el) { el.textContent = t3("Firma Rehberi", "Company Directory", "دليل الشركات"); const im = document.createElement("img"); im.src = "img/nscs-r-koyu.png"; im.alt = "NSCS-R"; im.style.cssText = "height:26px; vertical-align:middle; margin-inline-end:10px;"; el.prepend(im); } }
   set("firmdir-close", "✕ " + t3("Kapat", "Close", "إغلاق"));
   const n = Object.values(_firmDirEditMap).filter(e => e.del).length;
   set("firmdir-trash", "🗑 " + t3("Silinenler", "Deleted", "المحذوفات") + " (" + n + ")");
@@ -91613,7 +91613,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 21:37";
+const EMS_BUILD = "2026-12-16 21:48";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
