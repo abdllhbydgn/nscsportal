@@ -85664,6 +85664,7 @@ function _dnOps() {
   const tot0 = DN_OPS.length;
   let h = _dnSec(t3("Operasyonlar ve time study", "Operations and time study", "العمليات ودراسة الوقت"), t3("5 cepli klasik jean ortalama 35–45 ana dikim operasyonundan oluşur; makine parkuruna, yıkama tipine ve model detaylarına göre ufak farklar olur. Operasyonlar dört bölümde, üretim bandı mantığıyla sıralanmıştır.", "A classic 5-pocket jean consists of about 35–45 main sewing operations; small differences depend on the machine park, wash type and model details. Operations are listed in four sections, in production-line logic.", "يتكوّن الجينز الكلاسيكي بخمسة جيوب من حوالي 35–45 عملية خياطة رئيسية؛ وتختلف قليلًا حسب الماكينات ونوع الغسيل وتفاصيل الموديل. رُتّبت العمليات في أربعة أقسام بمنطق خط الإنتاج."));
   h += `<div class="dn-grid g2 dn-opsflow">${DN_OPS_G.map((g, gi) => { const n = DN_OPS.filter(o => o[0] === g[0]).length; const sm = DN_OPS.reduce((a, o, i) => a + (o[0] === g[0] ? _dnSam[i] : 0), 0); return `<div class="dn-card dn-fl" style="--c:${g[2]}"><div class="dn-fltop"><span class="dn-flno">${gi + 1}</span><h3>${_dnT(g[1])}</h3></div><p>${_dnT(g[5])}</p><div class="dn-flstat"><span><b>${g[3]}</b> ${t3("ortalama operasyon", "average operations", "متوسط العمليات")}</span><span><b>${n}</b> ${t3("bu listede", "in this list", "في هذه القائمة")}</span><span><b>${sm.toFixed(2)}</b> SAM</span></div><div class="dn-mchips">${g[4][_dnLi()].map(m => `<i>${m}</i>`).join("")}</div></div>`; }).join("")}</div>`;
+  h += `<div class="dn-card" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px"><div><b>${t3("Örnek time study", "Sample time study", "مثال دراسة وقت")}</b><br><span class="dn-small">${t3("5 cep denim pantolon, gerçek bant planından 45 operasyon: ölçülen süre, standart süre, makine, gereken kişi.", "5-pocket denim jeans, 45 operations from a real line plan: measured time, standard time, machine, people needed.", "جينز 5 جيوب، 45 عملية من خطة خط حقيقية: الزمن المقاس والقياسي والماكينة والعدد المطلوب.")}</span></div><button type="button" class="dn-mtab on" onclick="dnTsGo()">${t3("Aç", "Open", "افتح")}</button></div>`;
   h += `<div id="dn-ops-sum">${_dnOpsCalc()}</div>`;
   h += `<div class="dn-tw"><table class="dn-tb dn-ops"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>SAM (dk)</th></tr></thead><tbody>`;
   DN_OPS_G.forEach(g => {
@@ -85762,7 +85763,7 @@ const DN_MODELS = [
   { id: "ceket", n: ["Denim ceket", "Denim jacket", "جاكيت دنيم"], d: ["Klasik trucker ceket; kapaklı göğüs cepleri, düğmeli ön, manşetli kol.", "Classic trucker jacket; flap chest pockets, button front, cuffed sleeves.", "جاكيت تراكر كلاسيكي؛ جيوب صدر بغطاء ومقدمة بأزرار وأكمام بأساور."],
     p: [["onBeden", 2], ["arkaOrta", 1], ["arkaYan", 2], ["onYoke", 2], ["arkaYoke", 1], ["kol", 2], ["manset", 2], ["kolPat", 2], ["yakaUst", 1], ["yakaAlt", 1], ["kapakUst", 2], ["kapakAlt", 2], ["gogusTorba", 2], ["cepAgzKars", 2], ["dugmePat", 2], ["patAstar", 2], ["belSeridi", 2], ["icCep", 2], ["askilik", 1], ["etiketYama", 1]], ox: _DN_JKT },
   { id: "kot", n: ["Denim pantolon (5 cep)", "Denim jeans (5-pocket)", "بنطلون جينز (5 جيوب)"], d: ["Klasik 5 cepli pantolon: fermuarlı patlet, 2 ön cep, 2 arka cep, çakmak cebi, kemer ve köprüler.", "Classic 5-pocket jeans: zip fly, 2 front pockets, 2 back pockets, coin pocket, waistband and loops.", "جينز كلاسيكي 5 جيوب: سحّاب وجيبان أماميان وجيبان خلفيان وجيب عملات وحزام وعراوي."],
-    p: [["onBeden", 2], ["arkaBeden", 2], ["arkaYoke", 2], ["onCepTorba", 2], ["cepKarsilik", 2], ["cakmak", 1], ["arkaCep", 2], ["solPatlet", 1], ["sagPatlet", 1], ["kemer", 1], ["kemerAstar", 1], ["kopru", 1]], jeans: 1 },
+    p: [["onBeden", 2], ["arkaBeden", 2], ["arkaYoke", 2], ["onCepTorba", 2], ["cepKarsilik", 2], ["cakmak", 1], ["arkaCep", 2], ["solPatlet", 1], ["sagPatlet", 1], ["kemer", 1], ["kemerAstar", 1], ["kopru", 1]], ts: 1 },
   { id: "sort", n: ["Denim şort", "Denim shorts", "شورت دنيم"], d: ["5 cepli denim şort; pantolon operasyonları, daha kısa bacak (süreler kısaltıldı).", "5-pocket denim shorts; same operations as jeans with shorter legs (times reduced).", "شورت دنيم 5 جيوب؛ نفس عمليات الجينز بساق أقصر (الأزمنة مخفضة)."],
     p: [["onBeden", 2], ["arkaBeden", 2], ["arkaYoke", 2], ["onCepTorba", 2], ["cepKarsilik", 2], ["cakmak", 1], ["arkaCep", 2], ["solPatlet", 1], ["sagPatlet", 1], ["kemer", 1], ["kemerAstar", 1], ["kopru", 1]], jeans: .75 },
   { id: "mont", n: ["Gri denim mont", "Grey denim chore jacket", "جاكيت دنيم رمادي"], d: ["Gri denim mont; büyük yama ceplerli, düğmeli ön, yakalı.", "Grey denim chore jacket; large patch pockets, button front, collared.", "جاكيت دنيم رمادي؛ جيوب ملصقة كبيرة ومقدمة بأزرار وياقة."],
@@ -85774,15 +85775,91 @@ const DN_MODELS = [
   { id: "ham", n: ["Ham (raw) denim pantolon", "Raw denim jeans", "بنطلون دنيم خام (Raw)"], d: ["Ham (raw) denim pantolon; yıkamasız veya hafif yıkama, geniş paça.", "Raw denim trousers; unwashed or light wash, wide leg.", "بنطلون دنيم خام؛ بدون غسيل أو غسيل خفيف وساق واسعة."],
     p: [["onBeden", 2], ["arkaBeden", 2], ["arkaYoke", 2], ["onCepTorba", 2], ["cepKarsilik", 2], ["cakmak", 1], ["arkaCep", 2], ["solPatlet", 1], ["sagPatlet", 1], ["kemer", 1], ["kemerAstar", 1], ["kopru", 1]], jeans: 1 }
 ];
+// Örnek time study: gerçek bir 5 cep denim bant planı (müşteri ve model adı yok). [bölüm, ad, makine, makine kodu, ölçülen dk]
+const DN_TS_SEC = [["Hazırlık","Preparation","التحضير"],["Arka hazırlık","Back preparation","تحضير الخلف"],["Ön hazırlık","Front preparation","تحضير الأمام"],["Montaj","Assembly","التجميع"]];
+const DN_TS_M = [["Reçme","Coverstitch","ريشمة"],["Tela presi","Fusing press","مكبس الحشوة"],["El işçiliği","Manual","عمل يدوي"],["Cep ağzı katlama otomatı","Automatic pocket hemmer","أوتوماتيك ثني فم الجيب"],["Arka cep takma otomatı","Automatic pocket setter","أوتوماتيك تركيب الجيب"],["5 iplik overlok","5-thread overlock","أوفرلوك 5 خيوط"],["4 iplik overlok","4-thread overlock","أوفرلوك 4 خيوط"],["Overlok","Overlock","أوفرلوك"],["Kollu makine","Feed-off-the-arm","ماكينة الذراع"],["Kalite kontrol","Quality control","مراقبة الجودة"],["Çift iğne","Double needle","إبرتان"],["Düz makine","Lockstitch","ماكينة عادية"],["Kemer takma makinesi","Waistband machine","ماكينة تركيب الحزام"],["Köprü takma otomatı","Automatic loop attacher","أوتوماتيك تركيب العراوي"],["Gözlü ilik makinesi","Eyelet buttonhole","ماكينة العروة بعين"],["İplik temizleme makinesi","Thread trimmer","ماكينة تنظيف الخيوط"],["Ponteriz makinesi","Bartack machine","ماكينة بارتاك"]];
+const DN_TS = [
+  [0,["Köprü hazırlama","Belt loop preparation","تحضير العراوي"],0,"VX-8842-1 KANSAI",0.1],
+  [0,["Kemer tela yapıştırma","Waistband interlining fusing","لصق حشوة الحزام"],1,"",0.2],
+  [0,["Kemer çizim","Waistband marking","تعليم الحزام"],2,"",0.2],
+  [0,["Kemer birleştirme","Waistband joining","وصل الحزام"],11,"JUKI DDL-9000",0.07],
+  [0,["Etiket hazırlama","Label preparation","تحضير البطاقة"],2,"",0.35],
+  [0,["Ön sağ sol sufle","Front left/right facing overlock","أوفرلوك سفيفة أمامية يمين ويسار"],7,"JUKI MO6916",0.26],
+  [1,["Arka cep ağzı kıvırma","Back pocket mouth hemming","ثني فم الجيب الخلفي"],3,"(MH 380) MHA-P100M",0.06],
+  [1,["Arka cep takma","Back pocket attaching","تركيب الجيب الخلفي"],4,"JUKI AVP-875",0.12],
+  [1,["Arka conta takma","Back yoke attaching","تركيب السفرة الخلفية"],5,"JUKI MO6916",0.207],
+  [1,["Arka conta çift iğne baskı","Back yoke double-needle topstitch","درزة السفرة الخلفية بإبرتين"],8,"JUKI MS-1261",0.207],
+  [1,["Arka ağ çatımı","Back rise joining","وصل الحجر الخلفي"],5,"JUKI MO6916",0.275],
+  [1,["Arka ağ çift iğne baskı","Back rise double-needle topstitch","درزة الحجر الخلفي بإبرتين"],8,"JUKI MS-1261",0.229],
+  [1,["Arka panel kontrolü","Back panel check","فحص البانل الخلفي"],9,"",0.1],
+  [2,["Açık ve kapalı patlet overlok","Open and closed fly overlock","أوفرلوك المرد المفتوح والمقفول"],6,"JUKI MO6916",0.26],
+  [2,["Cep karşılık pens alma","Pocket facing dart","بنسة سفيفة الجيب"],11,"JUKI DDL-9000",0.1],
+  [2,["Cep karşılık pens baskı","Pocket facing dart topstitch","درزة بنسة سفيفة الجيب"],10,"JUKI LH 3588 AGF",0.15],
+  [2,["Cep karşılık takma","Pocket facing attaching","تركيب سفيفة الجيب"],5,"JUKI MO6916",0.18],
+  [2,["Ön cep ağzı baskı","Front pocket mouth topstitch","درزة فم الجيب الأمامي"],10,"JUKI LH 3588 AGF",0.22],
+  [2,["Fermuar takma","Zipper attaching","تركيب السحاب"],10,"JUKI LH 3588 AGF",0.15],
+  [2,["Ön pat takma","Front fly attaching","تركيب المرد الأمامي"],11,"JUKI DDL-9000",0.15],
+  [2,["Ön pat çiması","Front fly edge stitch","درزة حافة المرد الأمامي"],11,"JUKI DDL-9000",0.1],
+  [2,["J dikiş","J stitch","درزة J"],10,"JUKI LH 3588 AGF",0.2],
+  [2,["Alt patlet takma","Under fly attaching","تركيب المرد السفلي"],11,"JUKI DDL-9000",0.25],
+  [2,["Ön ağ bağlama","Front rise joining","وصل الحجر الأمامي"],10,"JUKI LH 3588 AGF",0.15],
+  [2,["Etiket takma","Label attaching","تركيب البطاقة"],11,"JUKI DDL-9000",0.08],
+  [2,["Ön panel kontrol","Front panel check","فحص البانل الأمامي"],2,"",0.1],
+  [3,["Panel eşleme","Panel matching","مطابقة البانلات"],2,"",0.16],
+  [3,["Bacak arası çatma","Inseam joining","وصل الرجل الداخلي"],5,"JUKI MO6916",0.25],
+  [3,["Bacak arası baskı dikişi","Inseam topstitch","درزة الرجل الداخلي"],8,"JUKI MS-1261",0.26],
+  [3,["Bacak arası toplama","Inseam collecting","تجميع الرجل الداخلي"],2,"",0.1],
+  [3,["Yan çatım","Side seam joining","وصل الجنب"],5,"JUKI MO6916",0.2],
+  [3,["Yan çatım toplama","Side seam collecting","تجميع وصل الجنب"],2,"",0.1],
+  [3,["Yan çima","Side seam edge stitch","درزة حافة الجنب"],10,"JUKI LH 3588 AGF",0.29],
+  [3,["Köprü altı destek parçası takma","Loop support piece attaching","تركيب قطعة دعم العراوي"],11,"JUKI DDL-9000",0.15],
+  [3,["Kemer takma","Waistband attaching","تركيب الحزام"],12,"DLR 1509 KANSAI",0.2],
+  [3,["Kalite kontrol","Quality check","فحص الجودة"],2,"",0.1],
+  [3,["Sağ kemer ucu kapama","Right waistband end closing","قفل طرف الحزام الأيمن"],11,"JUKI DDL-9000",0.35],
+  [3,["Sol kemer ucu kapama","Left waistband end closing","قفل طرف الحزام الأيسر"],11,"JUKI DDL-9000",0.35],
+  [3,["Köprü takma","Belt loop attaching","تركيب العراوي"],13,"JUKI MOL 254",0.3],
+  [3,["Kemer etiketi takma","Waistband label attaching","تركيب بطاقة الحزام"],11,"JUKI DDL-9000",0.15],
+  [3,["Paça kıvırma","Leg hemming","ثني الرجل"],10,"JUKI LH 3588 AGF",0.46],
+  [3,["İlik açma","Buttonhole","فتح العروة"],14,"JUKI MEB-3810 J/M",0.08],
+  [3,["İplik temizleme","Thread trimming","تنظيف الخيوط"],15,"",0.2],
+  [3,["Ponteriz","Bartack","بارتاك"],16,"JUKI LK-1900",0.3],
+  [3,["Son kontrol","Final check","الفحص النهائي"],2,"",0.1]
+];
+const _dnTsStd = o => o[4] / 0.75;
+function _dnTsRows() {
+  const T = _dnM.tsT; let h = "", mt = 0, st = 0, a = 0, b = 0;
+  DN_TS.forEach((o, i) => {
+    if (!i || o[0] !== DN_TS[i - 1][0]) h += `<tr><td colspan="8" style="background:#eef4fc;color:#0b2a5b;font-weight:800">${_dnT(DN_TS_SEC[o[0]])}</td></tr>`;
+    const s = _dnTsStd(o), cap = 540 / s; mt += o[4]; st += s; a += T / cap; b += T / (cap * 0.9);
+    h += `<tr><td>${i + 1}</td><td><b>${_dnT(o[1])}</b></td><td>${_dnT(DN_TS_M[o[2]])}${o[3] ? `<br><small style="color:#64748b" dir="ltr">${o[3]}</small>` : ""}</td><td>${_f2(o[4])}</td><td>${_f2(s)}</td><td>${Math.round(cap)}</td><td>${_f2(T / cap)}</td><td>${_f2(T / (cap * 0.9))}</td></tr>`;
+  });
+  return h + `<tr><td></td><td><b>${t3("Toplam", "Total", "الإجمالي")}</b></td><td></td><td><b>${_f2(mt)}</b></td><td><b>${_f2(st)}</b></td><td></td><td><b>${_f2(a)}</b></td><td><b>${_f2(b)}</b></td></tr>`;
+}
+function _dnTsCard() {
+  return `<div class="dn-card" style="margin-bottom:14px"><h3>${t3("Örnek time study: 5 cep denim pantolon, 45 operasyon", "Sample time study: 5-pocket denim jeans, 45 operations", "مثال دراسة وقت: جينز 5 جيوب، 45 عملية")}</h3>
+  <div class="dn-form" style="margin-bottom:12px"><label>${t3("Günlük hedef adet (540 dk)", "Daily target, pcs (540 min)", "الهدف اليومي، قطعة (540 دقيقة)")}<input type="number" min="1" value="${_dnM.tsT}" oninput="dnTsT(this.value)"></label></div>
+  <div class="dn-tw"><table class="dn-tb" style="min-width:880px"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>${t3("Ölçülen (dk)", "Measured (min)", "المقاس (دقيقة)")}</th><th>${t3("Standart (dk)", "Standard (min)", "القياسي (دقيقة)")}</th><th>${t3("Adet/gün (1 kişi)", "Pcs/day (1 person)", "قطعة/يوم (شخص)")}</th><th>${t3("Kişi/makine %100", "People/machines 100%", "أفراد/ماكينات 100%")}</th><th>${t3("Kişi/makine %90", "People/machines 90%", "أفراد/ماكينات 90%")}</th></tr></thead><tbody id="dn-tsb">${_dnTsRows()}</tbody></table></div>
+  <p class="dn-small">${t3("Standart süre = ölçülen süre ÷ 0,75. Adet/gün = 540 ÷ standart süre. Kişi veya makine = hedef ÷ adet/gün.", "Standard time = measured time ÷ 0.75. Pcs/day = 540 ÷ standard time. People or machines = target ÷ pcs/day.", "الزمن القياسي = الزمن المقاس ÷ 0.75. قطعة/يوم = 540 ÷ الزمن القياسي. الأفراد أو الماكينات = الهدف ÷ قطعة/يوم.")}</p></div>`;
+}
+function dnTsT(v) {
+  // kutu yeniden çizilmez; yalnız tablo güncellenir
+  const x = Number(v); if (!(isFinite(x) && x > 0)) return;
+  _dnM.tsT = x; const b = document.getElementById("dn-tsb"); if (b) b.innerHTML = _dnTsRows();
+}
+function dnTsGo() { _dn.tab = "intro"; dnModel("kot"); dnMT("ts"); }
+function _dnMDef(m) {
+  _dnM.crew = _dnModelStats(m).crew; _dnM.eff = m.ts ? 100 : 75; _dnM.shift = m.ts ? 540 : 480; _dnM.target = m.ts ? 2500 : 500; _dnM.mt = "flow";
+}
 const DN_FLOW_DOCS = [["EMS.SO.PRO.23.04."], [], [], [], ["NSCS.QA.FRM.03.17."], [], ["NSCS.QA.FRM.04.09.", "EMS.SO.PRO.23.18."], ["EMS.ÜR.TL.05.16.", "EMS.SO.PRO.23.19."], ["EMS.ÇV.TL.19.07."], ["NSCS.QA.FRM.04.07."]];
-const _dnM = { crew: 0, eff: 75, shift: 480, target: 500, mt: "flow" };
+const _dnM = { crew: 0, eff: 75, shift: 480, target: 500, mt: "flow", tsT: 2500 };
 function _dnModelOps(m) {
+  if (m.ts) return DN_TS.map(o => ({ n: o[1], m: DN_TS_M[o[2]], s: _dnTsStd(o) }));
   if (m.jeans) return DN_OPS.map((o, i) => ({ n: o[1], m: o[2], s: _dnSam[i] * m.jeans }));
   return m.ox.map(k => { const o = DN_OPSX[k]; return { n: o[0], m: _M[o[1]] || _MX[o[1]], s: o[2] }; });
 }
 function _dnModelStats(m) {
   const ops = _dnModelOps(m), sam = ops.reduce((a, o) => a + o.s, 0), parts = m.p.reduce((a, x) => a + x[1], 0);
-  return { ops: ops.length, sam, parts, crew: Math.max(6, Math.round(sam / 0.95)) };
+  return { ops: ops.length, sam, parts, crew: m.ts ? Math.ceil(2500 * sam / 540) : Math.max(6, Math.round(sam / 0.95)) };
 }
 const _f2 = v => (Math.round(v * 100) / 100).toFixed(2);
 function _dnModelGrid() {
@@ -85815,7 +85892,7 @@ function _dnMCalcHtml() {
 function _dnMFmt(k) { return k === "eff" ? "%" + Math.round(_dnM.eff) : k === "shift" ? Math.round(_dnM.shift) + " " + t3("dk", "min", "دقيقة") : String(Math.round(_dnM.crew)); }
 function _dnMCtl() {
   const L = (k, lab, mn, mx, st) => `<label>${lab}: <b data-mv="${k}">${_dnMFmt(k)}</b><input type="range" min="${mn}" max="${mx}" step="${st}" value="${_dnM[k]}" oninput="dnMSet('${k}',this.value)"></label>`;
-  return `<div class="dn-mctl">${L("crew", t3("Operatör sayısı", "Operators", "عدد العمال"), 4, 60, 1)}${L("eff", t3("Verimlilik", "Efficiency", "الكفاءة"), 40, 95, 1)}${L("shift", t3("Net çalışma", "Net working time", "وقت العمل الصافي"), 360, 600, 30)}</div>`;
+  return `<div class="dn-mctl">${L("crew", t3("Operatör sayısı", "Operators", "عدد العمال"), 4, 60, 1)}${L("eff", t3("Verimlilik", "Efficiency", "الكفاءة"), 40, 100, 1)}${L("shift", t3("Net çalışma", "Net working time", "وقت العمل الصافي"), 360, 600, 30)}</div>`;
 }
 function _dnModel() {
   const m = DN_MODELS.find(x => x.id === _dn.model); if (!m) return "";
@@ -85841,15 +85918,15 @@ function _dnModel() {
   } else if (_dnM.mt === "parts") {
     h += `<div class="dn-card"><h3>${t3("Parça listesi", "Piece list", "قائمة القطع")} — ${s.parts} ${t3("parça", "pieces", "قطعة")}</h3><div class="dn-mpcs">${m.p.map((p, i) => `<div class="dn-mpc"><b>${i + 1}</b>${_dnT(DN_PARTS[p[0]])}<em>×${p[1]}</em></div>`).join("")}</div></div><div class="dn-note">${t3("Parça listesi örnektir; gerçek liste kalıpçının teknik föyünden kontrol edilir.", "The piece list is an example; the real list is checked against the pattern maker's tech pack.", "قائمة القطع مثال؛ تُراجع القائمة الفعلية مع ورقة المواصفات.")}</div>`;
   } else if (_dnM.mt === "ops") {
-    h += `<div class="dn-tw"><table class="dn-tb"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>SAM (${t3("dk", "min", "دقيقة")})</th></tr></thead><tbody>${ops.map((o, i) => `<tr><td>${i + 1}</td><td><b>${_dnT(o.n)}</b></td><td>${_dnT(o.m)}</td><td>${_f2(o.s)}</td></tr>`).join("")}<tr><td></td><td><b>${t3("Toplam", "Total", "الإجمالي")}</b></td><td></td><td><b>${_f2(s.sam)}</b></td></tr></tbody></table></div><div class="dn-note">${m.jeans ? t3("Süreler 'Operasyonlar ve Time Study' sekmesindeki 5 cepli klasik jean referansından alınmıştır" + (m.jeans !== 1 ? " (bu modelde bacak kısa olduğu için × " + m.jeans + ")." : "."), "Times come from the 5-pocket classic jeans reference in the 'Operations and Time Study' tab" + (m.jeans !== 1 ? " (× " + m.jeans + " here because the legs are shorter)." : "."), "الأزمنة مأخوذة من مرجع الجينز الكلاسيكي في تبويب العمليات ودراسة الوقت" + (m.jeans !== 1 ? " (× " + m.jeans + " لأن الساق أقصر)." : ".")) : t3("SAM değerleri sektör referansıdır; gerçek değerler NQP.QA.FRM.03.17 formundan girilir.", "SAM values are an industry reference; real values are entered from form NQP.QA.FRM.03.17.", "قيم SAM مرجعية؛ تُدخل القيم الفعلية من النموذج NQP.QA.FRM.03.17.")}</div>`;
+    h += `<div class="dn-tw"><table class="dn-tb"><thead><tr><th>#</th><th>${t3("Operasyon", "Operation", "العملية")}</th><th>${t3("Makine", "Machine", "الماكينة")}</th><th>SAM (${t3("dk", "min", "دقيقة")})</th></tr></thead><tbody>${ops.map((o, i) => `<tr><td>${i + 1}</td><td><b>${_dnT(o.n)}</b></td><td>${_dnT(o.m)}</td><td>${_f2(o.s)}</td></tr>`).join("")}<tr><td></td><td><b>${t3("Toplam", "Total", "الإجمالي")}</b></td><td></td><td><b>${_f2(s.sam)}</b></td></tr></tbody></table></div><div class="dn-note">${m.ts ? t3("Süreler gerçek bir bant planındaki time study'den örnektir (standart süre = ölçülen ÷ 0,75).", "Times are a sample from a real line-plan time study (standard = measured ÷ 0.75).", "الأزمنة مثال من دراسة وقت لخطة خط حقيقية (القياسي = المقاس ÷ 0.75).") : m.jeans ? t3("Süreler 'Operasyonlar ve Time Study' sekmesindeki 5 cepli klasik jean referansından alınmıştır" + (m.jeans !== 1 ? " (bu modelde bacak kısa olduğu için × " + m.jeans + ")." : "."), "Times come from the 5-pocket classic jeans reference in the 'Operations and Time Study' tab" + (m.jeans !== 1 ? " (× " + m.jeans + " here because the legs are shorter)." : "."), "الأزمنة مأخوذة من مرجع الجينز الكلاسيكي في تبويب العمليات ودراسة الوقت" + (m.jeans !== 1 ? " (× " + m.jeans + " لأن الساق أقصر)." : ".")) : t3("SAM değerleri sektör referansıdır; gerçek değerler NQP.QA.FRM.03.17 formundan girilir.", "SAM values are an industry reference; real values are entered from form NQP.QA.FRM.03.17.", "قيم SAM مرجعية؛ تُدخل القيم الفعلية من النموذج NQP.QA.FRM.03.17.")}</div>`;
   } else {
-    h += _dnMCtl() + `<div id="dn-mcalc">${_dnMCalcHtml()}</div><div class="dn-note">${t3("Rakamlar örnektir; gerçek değerler time study formuyla (NQP.QA.FRM.03.17) ölçüldüğünde güncellenir.", "Figures are examples; they are updated when measured with the time study form (NQP.QA.FRM.03.17).", "الأرقام أمثلة؛ تُحدَّث عند القياس بنموذج دراسة الوقت (NQP.QA.FRM.03.17).")}</div>`;
+    h += (m.ts && _dnM.mt === "ts" ? _dnTsCard() : "") + _dnMCtl() + `<div id="dn-mcalc">${_dnMCalcHtml()}</div><div class="dn-note">${t3("Rakamlar örnektir; gerçek değerler time study formuyla (NQP.QA.FRM.03.17) ölçüldüğünde güncellenir.", "Figures are examples; they are updated when measured with the time study form (NQP.QA.FRM.03.17).", "الأرقام أمثلة؛ تُحدَّث عند القياس بنموذج دراسة الوقت (NQP.QA.FRM.03.17).")}</div>`;
   }
   return h;
 }
 function dnModel(id) {
   const m = DN_MODELS.find(x => x.id === id); if (!m) return;
-  _dn.model = id; _dnM.crew = _dnModelStats(m).crew; _dnM.eff = 75; _dnM.shift = 480; _dnM.target = 500; _dnM.mt = "flow";
+  _dn.model = id; _dnMDef(m);
   try { saveLastView("denim", { tab: _dn.tab, model: id }); } catch (e) {}
   _dnRender(); const b = document.getElementById("denim-body"); if (b) b.scrollTop = 0;
 }
@@ -85900,7 +85977,7 @@ function openDenim(tab, model) {
   }
   if (tab && _DN_RENDER[tab]) _dn.tab = tab;
   _dn.model = null;
-  if (model && DN_MODELS.some(x => x.id === model) && (_dn.tab === "intro" || _dn.tab === "visual")) { _dn.model = model; _dnM.crew = _dnModelStats(DN_MODELS.find(x => x.id === model)).crew; _dnM.mt = "flow"; }
+  if (model && DN_MODELS.some(x => x.id === model) && (_dn.tab === "intro" || _dn.tab === "visual")) { _dn.model = model; _dnMDef(DN_MODELS.find(x => x.id === model)); }
   try { saveLastView("denim", _dn.model ? { tab: _dn.tab, model: _dn.model } : { tab: _dn.tab }); } catch (e) {}
   document.getElementById("denim-modal").classList.add("open");
   _dnRender();
@@ -91519,7 +91596,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 11:43";
+const EMS_BUILD = "2026-12-16 12:11";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
