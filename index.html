@@ -4358,8 +4358,8 @@ html.ems-sade .ring-card.sec-donut-card:not(#site-announcement-popup *):not(#ann
         <a href="javascript:void(0)" onclick="backToEntryChoices()" class="login-back-link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-i18n="entry_back">Geri</span></a>
         <div class="login-card-title" data-i18n="ent_signup">Yeni Hesap Talebi</div>
         <input type="text" id="signup-name" class="login-input" data-i18n-attr="placeholder:signup_name_ph" placeholder="Ad Soyad" autocomplete="name">
-        <input type="email" id="signup-email" class="login-input" data-i18n-attr="placeholder:signup_email_ph" placeholder="ornek@nscstr.com" autocomplete="email">
-        <div class="ent-hint" data-i18n="signup_email_hint">Yalnızca nscstr.com şirket e-postaları kabul edilir.</div>
+        <input type="email" id="signup-email" class="login-input" data-i18n-attr="placeholder:signup_email_ph" placeholder="ornek@eposta.com" autocomplete="email">
+        <div class="ent-hint" data-i18n="signup_email_hint">İstediğiniz e-posta adresiyle kayıt olabilirsiniz. Adresinize doğrulama bağlantısı gönderilir.</div>
         <div class="login-pw-wrap">
           <input type="password" id="signup-password" class="login-input" data-i18n-attr="placeholder:login_password_ph" placeholder="Şifre" autocomplete="new-password">
         </div>
@@ -9341,14 +9341,14 @@ const UI_TRANSLATIONS = {
     ar: "تأكيد كلمة المرور"
   },
   signup_email_ph: {
-    tr: "ornek@nscstr.com",
-    en: "example@nscstr.com",
-    ar: "example@nscstr.com"
+    tr: "ornek@eposta.com",
+    en: "example@email.com",
+    ar: "example@email.com"
   },
   signup_email_hint: {
-    tr: "Yalnızca nscstr.com şirket e-postaları kabul edilir.",
-    en: "Only nscstr.com company email addresses are accepted.",
-    ar: "بنقبل إيميلات الشركة (nscstr.com) بس."
+    tr: "İstediğiniz e-posta adresiyle kayıt olabilirsiniz. Adresinize doğrulama bağlantısı gönderilir.",
+    en: "You can sign up with any e-mail address. A verification link will be sent to it.",
+    ar: "تقدر تسجل بأي بريد إلكتروني. هيتبعتلك عليه رابط تحقق."
   },
   signup_note: {
     tr: "Kaydınız yönetici onayına düşer; onaylanana kadar site içinde düzenleme yetkiniz olmaz.",
@@ -55627,10 +55627,6 @@ function submitSignup() {
     errEl.innerText = t3("Lütfen geçerli bir e-posta girin.", "Please enter a valid email address.", "من فضلك اكتب بريد إلكتروني صحيح.");
     return;
   }
-  if (!/@(eroglums|nscstr)\.com$/.test(email)) {
-    errEl.innerText = t3("Mail adresiniz eroglums.com veya nscstr.com ile bitmeli.", "Your email address must end with eroglums.com or nscstr.com.", "لازم بريدك الإلكتروني ينتهي بـ eroglums.com أو nscstr.com.");
-    return;
-  }
   if (pw.length < 6) {
     errEl.innerText = t3("Şifre en az 6 karakter olmalıdır.", "Password must be at least 6 characters.", "كلمة المرور لازم تكون 6 حروف على الأقل.");
     return;
@@ -55667,7 +55663,7 @@ function submitSignup() {
       submitBtn.style.opacity = "1";
     }
     if (e.code === "auth/email-already-in-use") {
-      errEl.innerText = t3("Bu e-posta zaten kayıtlı. Giriş yapmayı deneyin.", "This email is already registered. Try logging in instead.", "البريد الإلكتروني ده مسجل قبل كده. جرّب تسجل دخول بدل كده.");
+      errEl.innerText = t3("Bu e-posta zaten kayıtlı. Giriş yapın; şifrenizi bilmiyorsanız giriş ekranında “Şifremi unuttum”a basın.", "This email is already registered. Log in; if you don't know your password, press “Forgot password” on the login screen.", "البريد الإلكتروني ده مسجل قبل كده. سجل دخول؛ ولو مش فاكر كلمة المرور اضغط “نسيت كلمة المرور” في شاشة الدخول.");
     } else {
       errEl.innerText = t3("Kayıt başarısız: ", "Sign-up failed: ", "فشل التسجيل: ") + e.message;
       console.error("Kayıt hatası / Sign-up error:", e);
@@ -91615,7 +91611,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-16 12:26";
+const EMS_BUILD = "2026-12-16 12:33";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
