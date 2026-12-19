@@ -33,9 +33,8 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 - Arapça (arapca) ve nscstr özetleri: arşivde "17.11.2026" ve "Arapça" kayıtları.
 
 ## Son notlar (en yeni üstte)
+- 19.12.2026: NSCS logo yazımı "SÜRDÜRÜLEBİLİRLİK" düzeltildi (TR logolar; eski alt yazılı NSCS LOGO*.png, og-image-v6, tanitim arac logosu, e-posta imzaları). Yeni main logoları (NQP) zaten temizdi. Commit yok (depo logolar hariç). Yedek: Documents\NSCS_logo_yedek_eski_yazim. Outlook: eposta-imza\Outlook_imza_duzelt.cmd çalıştırılacak.
 - 19.12.2026: İLETİŞİM KURALI (kullanıcı): her sitede ve portalda iki adres `info@nscstr.com` + `abdullah.baydogan@nscstr.com`, iki numara `+20 120 640 37 42` + `+90 542 417 77 14`. Eski +90 533 ve hotmail kaldırıldı. Admin/giriş e-postaları değişmez.
-- 2026-12-03: RAPOR KONTROLÜ aracı `node araclar/rapor_kontrol/kontrol.js` (skill `rapor-kontrol`). Chrome görünmez modda açılmıyorsa Edge'i dener. Raporlarda kalan çevirisiz yazılar düzeltildi; yeni Arapça kapsam adı `_DYN_DICT`'e eklenir.
-- 2026-12-03: HIZ: büyük gömülü resimler `img/` klasörüne alındı (göreli yol `img/...`, başında / yok). Rapor logoları/imza ve Performans fotoğrafları gömülü kaldı. Danışman tohum fotoğrafları `img/toplanti-*.jpg` (`_amSeedPhoto`). Yayında `git add img/` unutma.
 - 2026-12-03: Çeviri anahtarı DENENDİ: başka siteden ve adressiz 403, siteden 200 → kısıtlama zaten var, tekrar önerme. Açık kalan tek ek önlem: Google'da günlük karakter sınırı (isteğe bağlı).
 - 2026-12-03: NQMS: 20 yeni NSCS form taslağı + tela talimatı bölüm adımlarına bağlandı (`QMS_YENI_TASLAK`; yeni taslak eklemek = bu listeye satır). El Kitabı belge no NSCS.QA.EK.01.01. El Kitabı PDF: komut satırı yazdırması çalışmıyor, CDP `Page.printToPDF` ile üret.
 - 2026-12-03: Yeni NSCS form taslaklarına Taslak → Onayda → Onaylı düğmeleri (bölüm sayfası + Doküman Dizini); toplu onay formları kapsamaz. İş Akış Şeması Formu Yönetimin Gözden Geçirmesi'nde kalacak (kullanıcı kararı).
