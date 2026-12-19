@@ -2080,6 +2080,9 @@ body.visitor-mode #view-visitor-home > div { max-width: 100% !important; }
 .hv-title { margin: 0 0 12px; font-size: 19px; font-weight: 850; color: var(--text, #0F172A); letter-spacing: -.01em; }
 .hv-box { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 12px 32px rgba(20,25,40,0.16); }
 .hv-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hv-box { position: relative; }
+.hv-box video, .vh-box video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.vid-ses { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; border: 0; border-radius: 999px; background: #ff7f00; color: #fff; font: inherit; font-size: 13px; font-weight: 800; padding: 7px 14px; cursor: pointer; }
 .vh-media { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
 .vh-box { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 12px 32px rgba(20,25,40,0.16); position: relative; min-width: 0; }
 @media (max-width: 760px) { .vh-media { grid-template-columns: 1fr; gap: 14px; } }
@@ -4746,14 +4749,7 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
       <div style="max-width:1100px; margin:0 auto; padding:8px 4px 32px;">
         <div id="visitor-home-media" class="vh-media">
           <div id="visitor-home-video-slot" class="vh-box">
-            <iframe
-              class="ems-bg-yt" data-src="https://www.youtube.com/embed/xtnfclCbmkk?autoplay=1&mute=1&loop=1&playlist=xtnfclCbmkk&controls=1&rel=0"
-              title="NSCS"
-              style="width:100%; height:100%; border:none; display:block;"
-              allow="autoplay; encrypted-media; fullscreen"
-              allowfullscreen
-              loading="lazy"
-            ></iframe>
+            <video class="ems-bg-vid" data-src="tanitim/nscs_tanitim.mp4" poster="tanitim/nscs_tanitim_kapak.jpg" controls playsinline preload="none" title="NSCS"></video><button type="button" class="vid-ses"></button>
           </div>
           <div id="visitor-home-deck-slot" class="vh-box">
             <iframe
@@ -4961,7 +4957,7 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
       </div>
       <section id="home-video-section" class="hv-sec" aria-label="NSCS">
         <h2 class="hv-title" data-i18n="home_video_title">NSCS Tanıtım Videosu</h2>
-        <div class="hv-box"><iframe id="home-video-frame" class="ems-bg-yt" data-src="https://www.youtube.com/embed/xtnfclCbmkk?autoplay=1&mute=1&loop=1&playlist=xtnfclCbmkk&rel=0&modestbranding=1&playsinline=1" title="NSCS" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <div class="hv-box"><video class="ems-bg-vid" data-src="tanitim/nscs_tanitim.mp4" poster="tanitim/nscs_tanitim_kapak.jpg" controls playsinline preload="none" title="NSCS"></video><button type="button" class="vid-ses"></button></div>
       </section>
     </div>
 <footer class="site-footer">
@@ -91603,9 +91599,42 @@ function mtWeekMail() {
 // Arka plandaki tanıtım videosu (anasayfa/alt bilgi) yalnızca GÖRÜNÜRKEN ve üstünde pencere yokken yüklenir; bir eğitim videosu açılınca ikinci bir video akıp internet hattını yemesin /
 // The background promo video (home/footer) loads only while VISIBLE and with no window on top, so it never competes with a training video for bandwidth
 (function () {
+  // Tanıtım videosu (site içindeki dosya): görününce kendiliğinden başlar, tarayıcı sesli başlatmaya izin vermezse sessiz başlar.
+  // Promo video served by the site: plays when visible; falls back to muted if the browser blocks sound.
+  const SES = { tr: ["Sesi aç", "Sesi kapat"], en: ["Sound on", "Sound off"], ar: ["تشغيل الصوت", "كتم الصوت"] };
+  function vidYaz(v) {
+    const b = v.parentElement.querySelector(".vid-ses"); if (!b) return;
+    const t = SES[document.documentElement.lang] || SES.tr, y = v.muted ? "🔇 " + t[0] : "🔊 " + t[1];
+    if (b.textContent !== y) b.textContent = y;
+  }
+  // yalnız ekranda gerçekten görünüyorsa (üstünde giriş ekranı, pencere vb. yoksa) oynar: sesi görünmeden duyulmasın
+  function gorunuyor(v) {
+    const r = v.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!r.height || x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    const e = document.elementFromPoint(x, y);
+    return !!e && v.parentElement.contains(e);
+  }
+  function vid(v, visible) {
+    if (!v._kurulu) {
+      v._kurulu = true; v._biz = true;
+      v.addEventListener("volumechange", () => vidYaz(v));
+      const b = v.parentElement.querySelector(".vid-ses");
+      if (b) b.addEventListener("click", () => { v.muted = !v.muted; v.loop = v.muted; vidYaz(v); v.play().catch(() => {}); });
+    }
+    vidYaz(v);
+    if (!visible) { if (!v.paused) { v._biz = true; v.pause(); } return; }   // kullanıcı kendisi durdurduysa yeniden başlatılmaz
+    if (!v._biz) return;
+    v._biz = false;
+    if (!v.getAttribute("src")) v.src = v.dataset.src;
+    v.play().catch(err => {
+      if (!err || err.name !== "NotAllowedError") return;
+      v.muted = true; v.loop = true; vidYaz(v); v.play().catch(() => {});
+    });
+  }
   function sync() {
     try {
       const covered = !!document.querySelector(".modal-overlay.open, .qa-dept-overlay.open, #qms-page.open, [id$='-fullpage'].open, #training-video-player.open");
+      document.querySelectorAll("video.ems-bg-vid").forEach(v => vid(v, !document.hidden && !covered && gorunuyor(v)));
       document.querySelectorAll("iframe.ems-bg-yt").forEach(f => {
         const visible = !document.hidden && !covered && f.getClientRects().length > 0 && f.getBoundingClientRect().height > 0;
         const want = visible ? f.getAttribute("data-src") : "";
@@ -91623,10 +91652,11 @@ function mtWeekMail() {
     } catch (e) {}
   }
   setInterval(sync, 1200);
+  document.addEventListener("scroll", () => { clearTimeout(sync._t); sync._t = setTimeout(sync, 250); }, { passive: true, capture: true });
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-19 23:48";
+const EMS_BUILD = "2026-12-20 01:51";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
