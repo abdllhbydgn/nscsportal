@@ -91618,6 +91618,8 @@ function mtWeekMail() {
     if (!v._kurulu) {
       v._kurulu = true; v._biz = true;
       v.addEventListener("volumechange", () => vidYaz(v));
+      // hizli adres (nscstr.com) yanit vermezse (gecici mesgul / baglanti hatasi) sitedeki kopyadan oynatir
+      v.addEventListener("error", () => { if (v._yedek || /nscs_tanitim_qp\.mp4/.test(v.currentSrc || "")) return; v._yedek = true; v.src = "tanitim/nscs_tanitim_qp.mp4"; v.load(); v.play().catch(() => {}); });
       const b = v.parentElement.querySelector(".vid-ses");
       if (b) b.addEventListener("click", () => { v.muted = !v.muted; v.loop = v.muted; vidYaz(v); v.play().catch(() => {}); });
     }
@@ -91656,7 +91658,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-21 01:06";
+const EMS_BUILD = "2026-12-21 01:15";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
