@@ -2109,9 +2109,11 @@ html[lang="ar"] .i18n-tr, html[lang="ar"] .i18n-en { display: none !important; }
   .main-dept-row .main-dept-body svg { max-width: 64px; }
   .main-dept-row .main-dept-icon-title { font-size: 11px; gap:3px; flex-wrap:wrap; justify-content:center; }
   .main-dept-row .main-dept-count { font-size: 9px; }
+  .main-dept-row .main-dept-photo-btn span { display:none; }
+}
+@media (max-width: 430px) {
   .main-dept-row .main-dept-body > div:last-child { width: 100%; }
   .main-dept-row .main-dept-body > div:last-child > div { font-size: 8.5px !important; padding: 3px 0 !important; border-width: 0 !important; letter-spacing: -.1px; }
-  .main-dept-row .main-dept-photo-btn span { display:none; }
 }
 .modal-close-group:has(.modal-close-download) { gap: 8px; }
 .modal-close-download + .modal-close-download { margin-inline-start: 22px; }
@@ -51531,6 +51533,7 @@ function _runLiveRefresh() {
 // Açık Performans ekranı, ekip verisi başka yerden değişince yeniden çizilir; yazı yazılıyorsa beklenir /
 // The open Performance screen redraws when team data changes elsewhere; waits while the user is typing
 let _teamLiveSig = null;
+let _teamLiveTimer = null;
 function _teamLiveRefresh() {
   const open = [ "team-hub-modal", "team-self-service-modal" ].map(id => document.getElementById(id)).filter(m => m && m.classList.contains("open"));
   const sig = JSON.stringify([ teamDb, teamKpiBoard, teamActiveQuarter, teamClosedQuarters, teamKpiActuals, teamOkrStatus, teamPersonKpiActuals, teamPersonKpiTargetOverride, teamPersonOkrStatus, teamPendingChanges ]);
@@ -51542,9 +51545,13 @@ function _teamLiveRefresh() {
   const busy = open.some(m => {
     const ae = document.activeElement;
     if (ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return true;
-    return Array.from(m.querySelectorAll("textarea, #team-detail-content input, .modal-body input")).some(t => (t.tagName === "TEXTAREA" || t.type === "text" || t.type === "number") && t.value !== t.defaultValue);
+    return Array.from(m.querySelectorAll("textarea, #team-detail-content input, .modal-body input")).some(t => t.id !== "team-search-box" && (t.tagName === "TEXTAREA" || t.type === "text" || t.type === "number") && t.value !== t.defaultValue);
   });
-  if (busy) return;
+  clearTimeout(_teamLiveTimer);
+  if (busy) {
+    _teamLiveTimer = setTimeout(_teamLiveRefresh, 3000); // yazı bitince yeniden dener / retry after typing
+    return;
+  }
   _teamLiveSig = sig;
   const boxes = open.flatMap(m => [ m, ...m.querySelectorAll("*") ]).filter(el => el.scrollTop > 0).map(el => [ el, el.scrollTop ]);
   _teamRerenderForLanguage();
@@ -90747,6 +90754,15 @@ const _mtSecL = s => currentLang === "en" ? s.en : currentLang === "ar" ? s.ar :
 const _mtSec = k => MT_SECS.find(s => s.k === k) || MT_OTHER;
 const _mtLoc = () => currentLang === "ar" ? "ar-EG" : currentLang === "en" ? "en-GB" : "tr-TR";
 const _mtToday = () => _localISODate();
+// Eski kayıtlarda "Kaydeden" alanına e-posta yazılmış; gösterirken ad bulunur / old records stored the e-mail, resolve the name on display
+function _mtByName(r) {
+  if (r.byName && r.byName.indexOf("@") < 0) return r.byName;
+  const by = String(r.by || "").toLowerCase();
+  const me = (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || "";
+  if (me && me.toLowerCase() === by && currentUserName) return currentUserName;
+  const c = (dailyAuditEmailPool || []).find(x => String(x.email || "").toLowerCase() === by);
+  return (c && c.name) || r.byName || r.by;
+}
 const _mtId = () => "mt" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const _mtIid = () => "it" + Math.random().toString(36).slice(2, 8);
 const _mtCan = () => { try { return currentUserRole === "admin" || canEditScope("top_mgmt"); } catch (e) { return false; } };
@@ -91177,7 +91193,7 @@ function openMeetingForm(id, fromDraft) {
       <div class="ug-sec"><h4>${t3("KATILIMCILAR VE KATILMA DURUMU", "ATTENDEES AND ATTENDANCE", "الحاضرون وحالة الحضور")}</h4><div id="mt-rows-att">${attRows}</div><div class="ug-muted">${t3("İmzalar basılı formda atılır.", "Signatures are added on the printed form.", "التوقيعات بتتحط على النموذج المطبوع.")}</div></div>
       <div class="ug-sec"><h4>${t3("GÖRÜŞÜLEN KONULAR VE ALINAN KARARLAR, AKSİYON, SORUMLU, TERMİN", "TOPICS DISCUSSED AND DECISIONS, ACTION, OWNER, DUE", "الأقسام: الموضوع والإجراء والمسؤول والموعد")}</h4>${secs}</div>
       ${!isNew && r.hasNotes ? `<div class="ug-muted" style="margin-top:10px;">📎 ${escHtml(r.notesName || "")} <button type="button" class="ug-btn sm" onclick="mtDownloadNotes('${r.id}')">⬇️ ${t3("İndir", "Download", "تنزيل")}</button></div>` : ""}
-      ${!isNew && r.by ? `<div class="ug-muted" style="margin-top:6px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(r.byName || r.by)}</div>` : ""}
+      ${!isNew && r.by ? `<div class="ug-muted" style="margin-top:6px;">${t3("Kaydeden", "Recorded by", "سجّله")}: ${escHtml(_mtByName(r))}</div>` : ""}
     </div>
     <div class="ug-dlg-f"><button type="button" class="ug-btn pri" onclick="mtSaveForm('${isNew ? "" : r.id}')">💾 ${t3("Kaydet", "Save", "حفظ")}</button><button type="button" class="ug-btn" onclick="mtPrintForm('${isNew ? "" : r.id}')">📄 PDF</button><button type="button" class="ug-btn" onclick="mtDownloadDocx('${isNew ? "" : r.id}')">📘 Word</button><button type="button" class="ug-btn" onclick="mtMailForm('${isNew ? "" : r.id}')">✉️ ${t3("Katılımcılara Mail", "Mail Attendees", "إيميل للحاضرين")}</button>${!isNew && currentUserRole === "admin" ? `<button type="button" class="ug-btn danger" onclick="mtDelete('${r.id}')">🗑️ ${t3("Sil", "Delete", "حذف")}</button>` : ""}<button type="button" class="ug-btn" onclick="_mtDlgClose()" style="margin-inline-start:auto;">${t3("Kapat", "Close", "إغلاق")}</button></div>`);
 }
