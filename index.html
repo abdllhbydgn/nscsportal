@@ -2109,6 +2109,8 @@ html[lang="ar"] .i18n-tr, html[lang="ar"] .i18n-en { display: none !important; }
   .main-dept-row .main-dept-body svg { max-width: 64px; }
   .main-dept-row .main-dept-icon-title { font-size: 11px; gap:3px; flex-wrap:wrap; justify-content:center; }
   .main-dept-row .main-dept-count { font-size: 9px; }
+  .main-dept-row .main-dept-body > div:last-child { width: 100%; }
+  .main-dept-row .main-dept-body > div:last-child > div { font-size: 8.5px !important; padding: 3px 0 !important; border-width: 0 !important; letter-spacing: -.1px; }
   .main-dept-row .main-dept-photo-btn span { display:none; }
 }
 .modal-close-group:has(.modal-close-download) { gap: 8px; }
@@ -51507,8 +51509,7 @@ function _runLiveRefresh() {
     if (drm && drm.classList.contains("open") && typeof renderDepartmentsHub === "function") renderDepartmentsHub();
     const dcm = document.getElementById("department-checklist-modal");
     if (dcm && dcm.classList.contains("open") && currentDeptKey && typeof renderDepartmentChecklist === "function") renderDepartmentChecklist(currentDeptKey);
-    const thm = document.getElementById("team-hub-modal");
-    if (thm && thm.classList.contains("open") && typeof renderTeamModal === "function") renderTeamModal();
+    _teamLiveRefresh();
     // Yeni ekranlar da canlı veriyle güncellenir; içinde yazı yazılıyorsa (odak bir kutudaysa) dokunulmaz /
     // New screens also refresh with live data; skipped while the user is typing in one of their fields
     const _safeRe = (id, fn) => {
@@ -51526,6 +51527,30 @@ function _runLiveRefresh() {
   } catch (e) {
     console.error("Canlı senkronizasyon hatası / Live sync refresh error:", e);
   }
+}
+// Açık Performans ekranı, ekip verisi başka yerden değişince yeniden çizilir; yazı yazılıyorsa beklenir /
+// The open Performance screen redraws when team data changes elsewhere; waits while the user is typing
+let _teamLiveSig = null;
+function _teamLiveRefresh() {
+  const open = [ "team-hub-modal", "team-self-service-modal" ].map(id => document.getElementById(id)).filter(m => m && m.classList.contains("open"));
+  const sig = JSON.stringify([ teamDb, teamKpiBoard, teamActiveQuarter, teamClosedQuarters, teamKpiActuals, teamOkrStatus, teamPersonKpiActuals, teamPersonKpiTargetOverride, teamPersonOkrStatus, teamPendingChanges ]);
+  if (!open.length) {
+    _teamLiveSig = sig;
+    return;
+  }
+  if (sig === _teamLiveSig) return;
+  const busy = open.some(m => {
+    const ae = document.activeElement;
+    if (ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return true;
+    return Array.from(m.querySelectorAll("textarea, #team-detail-content input, .modal-body input")).some(t => (t.tagName === "TEXTAREA" || t.type === "text" || t.type === "number") && t.value !== t.defaultValue);
+  });
+  if (busy) return;
+  _teamLiveSig = sig;
+  const boxes = open.flatMap(m => [ m, ...m.querySelectorAll("*") ]).filter(el => el.scrollTop > 0).map(el => [ el, el.scrollTop ]);
+  _teamRerenderForLanguage();
+  boxes.forEach(([ el, top ]) => {
+    el.scrollTop = top;
+  });
 }
 function load(onReady) {
   if (FIREBASE_ENABLED && fbDb) {
@@ -91175,7 +91200,7 @@ async function mtSaveForm(id) {
   let rec = id ? _mtFind(id) : null;
   if (rec) { Object.assign(rec, c, { updatedAt: new Date().toISOString() }); delete rec.topics; delete rec.actions; }
   else {
-    rec = Object.assign({ id: _mtId(), createdAt: new Date().toISOString(), by: me, byName: (typeof currentUserDisplayName !== "undefined" && currentUserDisplayName) || me }, c);
+    rec = Object.assign({ id: _mtId(), createdAt: new Date().toISOString(), by: me, byName: currentUserName || me }, c);
     if (_mtDraft && _mtDraft.rec && _mtDraft.rec.raw) rec.raw = _mtDraft.rec.raw;
     const f = _mtDraft && _mtDraft.file;
     meetingRecords.push(rec);
