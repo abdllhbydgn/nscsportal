@@ -3408,6 +3408,8 @@ body.ent-open #header-date-badge{display:none}
 html[dir=rtl] body.ent-open #lang-switcher{left:64px;right:auto}
 @media (max-width:900px){
   #view-welcome.welcome-screen{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+  /* Telefonda süs ışıkları sayfa boyunu uzatıp kaydırmayı yukarı itmesin / decorative glows must not resize the scroll area */
+  #view-welcome .ent-glow{position:fixed}
   .ent-hero{flex:0 0 378px}
   .ent-edge{display:none}
   .ent-scrim{background:linear-gradient(180deg,rgba(8,14,28,.5),rgba(8,14,28,.05) 34%,rgba(8,14,28,.55) 66%,#0E1526)}
@@ -91658,7 +91660,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-21 01:15";
+const EMS_BUILD = "2026-12-23 13:39";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
