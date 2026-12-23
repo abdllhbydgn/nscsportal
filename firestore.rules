@@ -109,7 +109,7 @@ service cloud.firestore {
 
     match /ems_csr_snapshots/{document=**} {
       // Günlük yedekler: ziyaretçi okuyamaz
-      allow read: if isAdmin() || isApprovedNonAdmin();
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 
