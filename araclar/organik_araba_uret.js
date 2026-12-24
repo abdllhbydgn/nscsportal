@@ -1,7 +1,7 @@
 // Organik taşıma arabası seti (A4 tabela, A5 askı etiketi, plakalar 01-30, refakat kartı) — TR / EN / Mısır lehçesi Arapça.
 // Kullanım: node araclar/organik_araba_uret.js  → organik/tabelalar/araba/*.pdf  (sonra araclar/organik_zip.py)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'); const src = fs.readFileSync(ROOT + '/index.html', 'utf8');
+const ROOT = path.join(__dirname, '..'); const src = ['index.html', ...fs.readdirSync(__dirname+'/../app').map(n=>'app/'+n)].map(n=>fs.readFileSync(__dirname+'/../'+n,'utf8')).join('\n');
 const ems = /const EMS_REPORT_LOGO = "([^"]+)"/.exec(src)[1];
 const gm = 'data:image/png;base64,' + fs.readFileSync(__dirname + '/gots_hd_kare.png').toString('base64');
 const OUT = process.env.OUT || ROOT + '/organik/tabelalar/araba/';
