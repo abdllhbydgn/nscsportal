@@ -42,6 +42,17 @@ service cloud.firestore {
         && resource.data.get('hak', 1) >= 1
         && request.resource.data.hak == resource.data.get('hak', 1) - 1
         && request.resource.data.sonIndirme == request.time;
+      // odemis uye: her bolumden her indirme 1 kez (yalniz listeye 1 yeni kayit ekler); haklari yonetici yeniler
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && resource.data.status == 'approved'
+        && resource.data.ozellik == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inen', 'sonIndirme'])
+        && request.resource.data.inen is list
+        && request.resource.data.inen.size() == resource.data.get('inen', []).size() + 1
+        && request.resource.data.inen.size() <= 500
+        && request.resource.data.inen.hasAll(resource.data.get('inen', []))
+        && request.resource.data.sonIndirme == request.time;
       allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
       allow list: if isAdmin();
       allow create: if isAdmin() || (request.auth != null && request.auth.uid == uid
@@ -65,6 +76,20 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['oturum', 'girisler'])
         && request.resource.data.oturum.id is string && request.resource.data.oturum.id.size() <= 40
         && request.resource.data.girisler is list && request.resource.data.girisler.size() <= 20;
+    }
+    // odemis uyenin duzenleme / silme istegi: yalniz olusturur; okuma ve onay yoneticide
+    match /fr_oneri/{id} {
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/fr_users/$(request.auth.uid)).data.status == 'approved'
+        && get(/databases/$(database)/documents/fr_users/$(request.auth.uid)).data.ozellik == true
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'tur', 'firma', 'veri', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.tur in ['duzenle', 'sil']
+        && request.resource.data.firma is string && request.resource.data.firma.size() <= 200
+        && request.resource.data.veri is map && request.resource.data.veri.size() <= 30
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if isAdmin();
     }
     match /fr_config/anahtar {
       allow get: if isAdmin() || (request.auth != null && request.auth.token.email_verified == true
