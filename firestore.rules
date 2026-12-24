@@ -125,6 +125,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /ems_team_self/{email} {
+      // Personelin yalnız kendi performans kaydı; yazma ve listeleme yalnız yönetici
+      allow get: if isAdmin() || (isApprovedNonAdmin() && request.auth.token.email.lower() == email);
+      allow list, write: if isAdmin();
+    }
+
     match /ems_private/{document=**} {
       // Gelir & Gider: yalnızca yönetici okuyup yazabilir
       allow read, write: if isAdmin();
