@@ -84631,6 +84631,41 @@ function _ederSwitch(g) {
   EDER_STAGES = Ls ? Ls.stages.concat([EDER_CUSTOM_STAGE]) : EDER_STAGES_T;
 }
 function _ederSave() { try { localStorage.setItem(_ederKey(_ederCur), JSON.stringify(_ederS)); localStorage.setItem("ems_eder_cfg_v2", JSON.stringify({ tgt: _ederUI.tgt, min: _ederUI.min, eff: _ederUI.eff, ppl: _ederUI.ppl, unit: _ederUI.unit, std: _ederUI.std })); } catch (e) {} }
+// Yalnız tarayıcıda duran yönetici kayıtları (Eder Maliyet, Denim süreleri) buluta kopyalanır; yeni adreste/bilgisayarda eksikse geri yüklenir /
+// Admin-only browser data is copied to the admin-only cloud document and restored where it is missing
+let _ykSig = "", _ykBusy = false;
+const _ykKeys = () => Object.keys(localStorage).filter(k => /^ems_eder_(ts_v2|cfg_v2)|^ems_denim_sam$/.test(k)).sort();
+async function _ykSync() {
+  if (_ykBusy || typeof currentUserRole === "undefined" || currentUserRole !== "admin" || typeof fbDb === "undefined" || !fbDb) return;
+  _ykBusy = true;
+  try {
+    const ref = fbDb.collection("ems_private").doc("tarayiciKayitlari");
+    let local = {};
+    _ykKeys().forEach(k => { local[k] = localStorage.getItem(k); });
+    if (!_ykSig) {
+      const snap = await ref.get({ source: "server" });
+      const cloud = (snap.exists && snap.data().items) || {};
+      let restored = false;
+      Object.keys(cloud).forEach(k => {
+        if (localStorage.getItem(k) === null) { localStorage.setItem(k, cloud[k]); restored = true; }
+      });
+      if (restored) {
+        _ederCur = "";
+        _dnSam = _dnLoad() || _dnSam;
+        try { Object.assign(_ederUI, JSON.parse(localStorage.getItem("ems_eder_cfg_v2") || "{}")); } catch (e) {}
+        local = {};
+        _ykKeys().forEach(k => { local[k] = localStorage.getItem(k); });
+      }
+    }
+    const sig = JSON.stringify(local);
+    if (sig !== _ykSig && Object.keys(local).length) await ref.set({ items: local, at: Date.now() }, { merge: true });
+    _ykSig = sig;
+  } catch (e) {
+    console.warn("tarayiciKayitlari:", e && e.code);
+  }
+  _ykBusy = false;
+}
+setInterval(_ykSync, 5000);
 function _ederItems() {
   const base = EDER_TS.map((o, i) => { const k = "b" + i; const t = _ederS.t[k] != null ? _ederS.t[k] : o[5]; return { k, name: [o[0], o[1], o[2]], m: _ederS.m[k] || o[3], ref: o[5], t, on: _ederS.on[k] != null ? !!_ederS.on[k] : o[7] !== 0, custom: false, stage: o[6], mc: _ederS.mc[k] != null ? _ederS.mc[k] : (o[8] || "") }; });
   const cu = _ederS.custom.map(c => ({ k: "c" + c.id, name: [c.n, c.n, c.n], m: c.m, ref: null, t: c.t, on: c.on !== false, custom: true, stage: EDER_STAGES.length - 1, id: c.id, mc: c.mc || "" }));
@@ -91802,7 +91837,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 13:38";
+const EMS_BUILD = "2026-12-24 21:06";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
