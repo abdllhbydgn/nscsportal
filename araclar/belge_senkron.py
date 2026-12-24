@@ -57,7 +57,7 @@ def main(write=False):
         if not os.path.exists(os.path.join(ROOT, "prosedurler_tr", x["file"])): problems.append(["dosya yok (TR)", x["file"]])
         if norm(x["code"]) not in inv: problems.append(["TR belgenin resmî karşılığı yok", x["code"]])
     # Site (QMS) eşleme tabloları: eski kod → resmî kod; hedefler var mı
-    site = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(); mapped = set()
+    site = "\n".join(open(f, encoding="utf-8").read() for f in [os.path.join(ROOT, "index.html")] + [os.path.join(ROOT, "app", n) for n in sorted(os.listdir(os.path.join(ROOT, "app"))) if n.endswith(".js")]); mapped = set()
     for nm in ("QMS_PRS_OFFICIAL", "QMS_TLM_OFFICIAL", "QMS_FRM_NEW"):
         i = site.index("const " + nm + " ="); j = site.index("};", i)
         for k, v in re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', site[i:j + 2]):

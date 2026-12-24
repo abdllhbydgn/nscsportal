@@ -2,7 +2,7 @@
 
 > **Her sohbette önce `HAFIZA.md`'yi oku (kısa, ≤70 satır); sohbet sonunda oraya kısa not ekle. Eski kayıtlar `HAFIZA_ARSIV.md`'de: baştan OKUMA, yalnız `grep` ile ara. HAFIZA.md 70 satırı aşınca eski notları arşive taşı.**
 
-Site tek dosyadır: `index.html` (GitHub Pages + Firebase/Firestore). Bu kurallar her oturumda geçerlidir.
+Site: `index.html` + `app/` (program kodu `app/ana.js` ve modüller, biçimler `app/*.css`; GitHub Pages + Firebase/Firestore). `index.html` küçük kalmalı (WhatsApp önizlemesi için): büyük kod/biçimi içine gömme. Bu kurallar her oturumda geçerlidir.
 
 ## SÜRÜM HER CEVAPTA (kullanıcı kuralı, 03.12.2026, HER ZAMAN)
 - **Her cevapta** yayındaki sürümü yaz: "Sürüm: GG.AA.YYYY SS:DD" (Kahire saati). Ara mesajlar dahil.
@@ -46,14 +46,14 @@ Site tek dosyadır: `index.html` (GitHub Pages + Firebase/Firestore). Bu kuralla
 ## İş akışı
 - Geliştirme dalı: `claude/selam-pwr5q1`. Her değişiklikte commit → push → main'e PR → PR'ı birleştir.
 - **SÜRÜM (her değişiklikte ZORUNLU):** commit'ten hemen önce `index.html` sonundaki `EMS_BUILD` ve `version.json` aynı değere (İstanbul saati `YYYY-AA-GG SS:DD`) güncellenir. Komut:
-  `B=$(TZ=Europe/Istanbul date +"%Y-%m-%d %H:%M"); sed -i "s/^const EMS_BUILD = \".*\";/const EMS_BUILD = \"$B\";/" index.html; printf '{"build": "%s"}\n' "$B" > version.json`
+  `node araclar/surum.js` (EMS_BUILD, `app/` dosya adreslerindeki `?v=` ve `version.json` birlikte yazılır; elle yazma).
   **Saat gösterimi (01.11.2026):** EMS_BUILD İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; site bunu izleyenin YEREL saatine çevirip gösterir (Mısır kış saatinde UTC+2 → ekranda 1 saat geri). Kullanıcıya cevapta sürüm saatini KAHİRE saatiyle yaz (kış saatinde İstanbul − 1 saat; yazın aynı) ve gerekirse "İstanbul saatiyle …" ekle.
   Site en alttaki telif satırında ("© … Designer by Abdullah Baydogan" yanında) "Sürüm / Build: GG.AA.YYYY SS:DD" gösterir; yayındaki `version.json` daha yeniyse üstte "Yeni sürüm — Yenile" şeridi çıkar. Kullanıcıya cevapta yeni sürüm saatini yaz ("en altta Sürüm / Build: … görünce yeni hâldesiniz").
 - Kullanıcıya Türkçe açıkla; 2–3 dakika sonra Ctrl+F5 yapmasını söyle.
 - Commit/PR metinlerine model adı yazma.
 
 ## Dosya haritası (TOKEN TASARRUFU — tüm dosyayı okuma)
-`index.html` ≈ 5,5 MB / ~86.000 satır. **Asla tamamını okuma.** Sembolü `grep -n` ile bul, yalnız o aralığı `sed -n 'A,Bp'` ya da Read offset/limit ile oku. (Eski satır numaraları artık yanlış; hiç kullanma, hep grep.)
+`index.html` ≈ 5,5 MB / ~86.000 satır. **Asla tamamını okuma.** Kodun çoğu artık `app/` altında (`grep -n X index.html app/*`). Sembolü `grep -n` ile bul, yalnız o aralığı `sed -n 'A,Bp'` ya da Read offset/limit ile oku. (Eski satır numaraları artık yanlış; hiç kullanma, hep grep.)
 Başlıca semboller: `UI_TRANSLATIONS`/`setLanguage`/`BI_STATIC_TEXT`/`_DYN_DICT` (3 dil metinleri) · `defaultAuditQuestions`, `CUSTOMER_DOC_QUESTIONS`, `OEKOTEX_QUESTIONS`, `HR_QUESTIONS`, `AR_Q_TEXT` (sorular) · `_qMergeDefs`, `_uniqueQuestions`, `_syncMergedGroup`, `_linkFindingsToQuestions` (birleştirme/bulgu) · `DAILY_AUDIT_*` (günlük iç denetim) · `_pdfHeadHtml`, `_pdfAddCanvasA4`, `REPORT_SIGNATURE` (raporlar) · `save()`, `load()`, `_transactionalMergeSave` (bulut) · `TEAM_*`, `openTeamHub` (Performans Sistemi, DOKUNMA) · `requestApproval`, `openUserManagement`, `DEPARTMENT_SCOPES` (yetki) · `openDeptAudit*`, `openDepartmentsHub` (departman denetimi) · `openAboutHub`, `CERT_STATUS_META` (Hakkımızda/sertifika) · `openCustomerDashboard`, `openAddFindingForm` (müşteri) · `_chemicalDeptStats`, `openChemicalDeptReport` (kimyasal) · `EMSShell` (kabuk/menü). Modül notları (Ür-Ge, Kimyasal Excel, Ziyaretçi Kayıt): `docs/MODULLER.md`.
 
 Bulut: Firestore belgeleri (`questions` tek belge, 1 MB sınırı) `save()` → `_transactionalMergeSave(docId, …)` ile yazılır.

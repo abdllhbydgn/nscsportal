@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');const fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync(__dirname+'/../index.html','utf8');
+const src=['index.html', ...fs.readdirSync(__dirname+'/../app').map(n=>'app/'+n)].map(n=>fs.readFileSync(__dirname+'/../'+n,'utf8')).join('\n');
 const a=src.indexOf('const ORG_STEPS = [');const b=src.indexOf('\nORG_STEPS.forEach',a);
 const ctx={};vm.createContext(ctx);vm.runInContext(src.slice(a,b).replace('const ORG_STEPS','var ORG_STEPS'),ctx);const ST=ctx.ORG_STEPS;
 const gm='data:image/png;base64,'+fs.readFileSync(__dirname+'/gots_hd_1400.png').toString('base64');
