@@ -41434,8 +41434,8 @@ function _teamKpiOpenActionCount(quarter) {
   return count;
 }
 function _teamSaveKpiOkr() {
-  if (!_canSaveNow()) return;
-  if (_defaultedDocs.has("teamMembers")) return;
+  if (!_canSaveNow()) return false;
+  if (_defaultedDocs.has("teamMembers") || !_teamMayWrite("teamMembers")) return false;
   try {
     localStorage.setItem("ems_team_kpi_actuals", JSON.stringify(teamKpiActuals));
     localStorage.setItem("ems_team_okr_status", JSON.stringify(teamOkrStatus));
@@ -41445,7 +41445,7 @@ function _teamSaveKpiOkr() {
   } catch (e) {}
   if (!FIREBASE_ENABLED || !fbDb) return;
   const meta = _saveMeta();
-  _transactionalMergeSave("teamMembers", () => ({
+  return _transactionalMergeSave("teamMembers", () => ({
     teamKpiActuals: teamKpiActuals,
     teamOkrStatus: teamOkrStatus,
     teamPersonKpiActuals: teamPersonKpiActuals,
@@ -41818,8 +41818,12 @@ function _teamApproveChange(changeId) {
   }
   c.status = "approved";
   c.reviewedAt = Date.now();
-  _teamSaveKpiOkr();
-  if (c._prop) _teamReviewProposal(c);
+  const saved = _teamSaveKpiOkr();
+  if (c._prop) Promise.resolve(saved).then(ok => {
+    if (ok !== false) return _teamReviewProposal(c);
+    _teamAfterPendingChange();
+    _teamRenderPendingApprovals();
+  });
   _teamSavePendingChanges();
   _teamRenderPendingApprovals();
   _teamUpdatePendingBadge();
@@ -51145,7 +51149,7 @@ function initCloudData(onReady) {
       }
       _defaultedDocs.delete("teamMembers");
       _snapshotBaseline("teamMembers", Array.isArray(data.teamDb) ? data.teamDb : []);
-      _teamFullLoaded = currentUserRole === "admin";
+      _teamFullLoaded = _teamAdminSession();
       if (_teamFullLoaded && !_teamPropsStarted) {
         _teamPropsStarted = true;
         _teamListenProposals(fbDb.collection("ems_team_proposals"));
@@ -51427,6 +51431,14 @@ let _teamPropsStarted = false;
 function _teamMayWrite(docId) {
   return docId !== "teamMembers" || currentUserRole === "admin" && _teamFullLoaded;
 }
+// Rol henüz atanmadan da doğru belge seçilsin diye oturumdaki e-postaya bakılır / decided by the signed-in e-mail, even before the role is set
+function _teamSessionEmail() {
+  return String(typeof fbAuth !== "undefined" && fbAuth && fbAuth.currentUser && fbAuth.currentUser.email || "").toLowerCase();
+}
+function _teamAdminSession() {
+  const e = _teamSessionEmail();
+  return !!e && _isAdminEmail(e);
+}
 function _teamCleanProposal(id, d) {
   if (!/^[A-Za-z0-9_-]+$/.test(id) || !d) return null;
   const person = teamDb.find(p => String(p.id) === String(d.personId));
@@ -51525,7 +51537,7 @@ function _teamApplySelfDoc(d) {
 }
 // Personel için "teamMembers" yerine geçen kaynak / what a staff client listens to instead of "teamMembers"
 function _teamMembersSource(col, onReady) {
-  if (currentUserRole === "admin" || _cloudLoadMode === "visitor") return col.doc("teamMembers");
+  if (_teamAdminSession() || _cloudLoadMode === "visitor") return col.doc("teamMembers");
   return {
     onSnapshot: () => {
       _defaultedDocs.add("teamMembers");
@@ -51536,7 +51548,8 @@ function _teamMembersSource(col, onReady) {
         _cloudDocsLoaded.teamMembers = true;
         _onCloudDocChange(onReady);
       };
-      const email = String(currentUserEmail || "").toLowerCase();
+      const email = _teamSessionEmail();
+      if (email) currentUserEmail = currentUserEmail || email;
       const uid = fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid;
       if (!email || email.includes("/") || !uid) return setTimeout(done, 0);
       fbDb.collection("ems_team_self").doc(email).onSnapshot(snap => {
