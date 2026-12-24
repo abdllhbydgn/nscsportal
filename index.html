@@ -42621,7 +42621,7 @@ function _teamRerenderCurrentTab() {
   }
 }
 let _teamAccessGranted = false;
-function openTeamHub() {
+function openTeamHub(startTab) {
   if (currentUserRole !== "admin") {
     openTeamSelfServiceView();
     return;
@@ -42633,7 +42633,8 @@ function openTeamHub() {
     const fy = document.getElementById("team-footer-year-full");
     if (fy) fy.textContent = (new Date).getFullYear();
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      teamSwitchTab("dashboard", document.getElementById("team-tab-dashboard"));
+      const tab = startTab === "pendingApprovals" ? startTab : "dashboard";
+      teamSwitchTab(tab, tab === "dashboard" ? document.getElementById("team-tab-dashboard") : document.querySelector("[onclick*=\"teamSwitchTab('pendingApprovals'\"]"));
       _teamUpdateActiveBadges();
     }));
   };
@@ -42691,7 +42692,25 @@ function _teamRenderPendingApprovals() {
   const rowHtml = (c, showActions) => `<div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin-bottom:8px;">\n    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">\n      <div style="flex:1; min-width:220px;">\n        <div style="font-size:11px; font-weight:800; color:var(--navy);">${escHtml(c.personName)} <span style="color:var(--muted); font-weight:600;">· ${typeLabel[c.type] || c.type}</span></div>\n        <div style="font-size:11.5px; color:#334155; margin-top:3px;">${detailOf(c)}</div>\n        <div style="font-size:9.5px; color:var(--muted); margin-top:4px;">${new Date(c.createdAt).toLocaleString(_dLoc())}</div>\n        ${c.status === "rejected" && c.note ? `<div style="font-size:10.5px; color:#B91C1C; margin-top:4px;">${t3("Red notu", "Rejection note", "ملاحظة الرفض")}: ${escHtml(_dyn(c.note))}</div>` : ""}\n      </div>\n      ${showActions ? `<div style="display:flex; gap:6px; flex-shrink:0;"><button class="t-act-btn" style="background:#059669; color:#fff; padding:5px 12px; font-size:11px;" onclick="_teamApproveChange('${c.id}')">✔ ${t3("Onayla", "Approve", "موافقة")}</button><button class="t-act-btn t-danger" style="padding:5px 12px; font-size:11px;" onclick="_teamRejectChange('${c.id}')">✕ ${t3("Reddet", "Reject", "رفض")}</button></div>` : `<span class="t-pill ${c.status === "approved" ? "t-pill-basarili" : "t-pill-basarisiz"}" style="flex-shrink:0;">${c.status === "approved" ? t3("Onaylandı", "Approved", "اتوافق عليه") : t3("Reddedildi", "Rejected", "مرفوض")}</span>`}\n    </div>\n  </div>`;
   root.innerHTML = `\n    <div class="t-quarter-card-box" style="margin-bottom:16px;">\n      <h3 style="color:var(--navy); font-size:14px; margin-bottom:4px;">📥 ${t3("Bekleyen Öneriler", "Pending Proposals", "الاقتراحات المعلقة")} (${pending.length})</h3>\n      <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">${t3("Personelin gönderdiği her öneri, onaylanana kadar sisteme yansımaz.", "Nothing a staff member submits takes effect until you approve it.", "مفيش اقتراح بيتطبق إلا بعد الموافقة عليه.")}</p>\n      ${pending.length ? pending.map(c => rowHtml(c, true)).join("") : `<div style="text-align:center; color:var(--muted); padding:20px; font-size:12px;">${t3("Bekleyen öneri yok.", "No pending proposals.", "مفيش اقتراحات معلقة.")}</div>`}\n    </div>\n    <div class="t-quarter-card-box">\n      <h3 style="color:var(--navy); font-size:14px; margin-bottom:12px;">🕓 ${t3("Son İncelenenler", "Recently Reviewed", "اتراجعت قريب")}</h3>\n      ${reviewed.length ? reviewed.map(c => rowHtml(c, false)).join("") : `<div style="text-align:center; color:var(--muted); padding:14px; font-size:12px;">${t3("Henüz incelenmiş öneri yok.", "No reviewed proposals yet.", "مفيش اقتراحات اتراجعت لسه.")}</div>`}\n    </div>`;
 }
+// Ana sayfada yöneticiye bekleyen personel önerisi uyarısı / Home notice for pending staff proposals
+function _teamRenderHomeNotice() {
+  const strip = document.getElementById("fx-alert-strip");
+  if (!strip) return;
+  let el = document.getElementById("team-home-notice");
+  const n = currentUserRole === "admin" ? _teamAllPendingCount() : 0;
+  if (!n) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("button");
+    el.type = "button";
+    el.id = "team-home-notice";
+    el.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; gap:10px; width:100%; margin:0 0 12px; padding:14px 16px; border:1.5px solid #F59E0B; border-radius:14px; background:#FFF7ED; color:#7C2D12; font:inherit; font-size:14px; font-weight:800; text-align:start; cursor:pointer;";
+    el.onclick = () => openTeamHub("pendingApprovals");
+    strip.parentNode.insertBefore(el, strip);
+  }
+  el.innerHTML = `<span style="flex:1; min-width:180px;">📥 ${n} ${t3("personel önerisi onayınızı bekliyor", n === 1 ? "staff proposal is waiting for your approval" : "staff proposals are waiting for your approval", "اقتراحات من الموظفين مستنية موافقتك")}</span><span style="background:#EA580C; color:#fff; border-radius:99px; padding:7px 16px; font-size:13px;">${t3("İncele", "Review", "راجع")}</span>`;
+}
 function _teamUpdatePendingBadge() {
+  _teamRenderHomeNotice();
   const el = document.getElementById("team-pending-badge");
   if (!el) return;
   const n = _teamAllPendingCount();
@@ -78554,6 +78573,7 @@ function _fxMinStockCardHtml(m) {
 // ── Ana sayfa uyarı şeridi / Home page alert strip ──
 let _fxStripSig = "";
 function _fxRenderAlertStrip(force) {
+  if (typeof _teamRenderHomeNotice === "function") try { _teamRenderHomeNotice(); } catch (e) {}
   const el = document.getElementById("fx-alert-strip");
   if (!el) return;
   const named = typeof currentUserIsNamedAccount !== "undefined" && currentUserIsNamedAccount;
@@ -91782,7 +91802,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 13:32";
+const EMS_BUILD = "2026-12-24 13:38";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
