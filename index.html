@@ -84362,6 +84362,8 @@ html[dir="rtl"] .ed-g.on { box-shadow: inset -3px 0 0 #FF7F00; }
   #ed-optable .ed-op > :nth-child(3) { grid-column: 2; }
 }
 .ed-vb { font-style: normal; display: inline-block; margin-inline-start: 8px; padding: 2px 10px; border-radius: 99px; background: #FF7F00; color: #fff; font-size: 12px; font-weight: 900; vertical-align: middle; }
+/* Başlıktaki numara yuvarlağı kuralı bu etiketi sıkıştırıyordu / keep the efficiency label from being squeezed into the number circle */
+.ed-sec h3 em.ed-vb { display: inline-block; width: auto; height: auto; flex: none; padding: 5px 14px; border-radius: 99px; font-size: 14px; white-space: nowrap; }
 .ed-tblx > summary, .ed-more > summary { pointer-events: none; list-style: none; }
 .ed-tblx > summary::-webkit-details-marker, .ed-more > summary::-webkit-details-marker { display: none; }
 .ed-tblx > summary { cursor: pointer; font-weight: 800; color: #9A4B00; margin-bottom: 8px; }
@@ -91837,7 +91839,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 21:06";
+const EMS_BUILD = "2026-12-24 22:03";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
