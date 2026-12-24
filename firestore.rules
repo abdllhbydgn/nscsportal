@@ -127,6 +127,14 @@ service cloud.firestore {
 
     match /ems_team_self/{email} { allow get: if isAdmin() || (isApprovedNonAdmin() && request.auth.token.email.lower() == email && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('email', '').lower() == email); allow list, write: if isAdmin(); }
 
+    // Personel önerisi: yalnız kendi adına ve beklemede açar; onay, ret ve silme yalnız yöneticide
+    match /ems_team_proposals/{id} {
+      allow read: if isAdmin() || (isApprovedNonAdmin() && resource.data.byUid == request.auth.uid);
+      allow create: if isAdmin() || (isApprovedNonAdmin() && request.resource.data.byUid == request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.keys().hasOnly(['byUid', 'personId', 'status', 'createdAt', 'type', 'kpiId', 'month', 'proposedValue', 'currentValue', 'okrId', 'krIdx', 'proposedStatus', 'currentStatus', 'text']) && request.resource.data.personId == get(/databases/$(database)/documents/ems_team_self/$(request.auth.token.email.lower())).data.person.id);
+      allow update: if isAdmin() || (isApprovedNonAdmin() && resource.data.byUid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['proposedValue', 'proposedStatus', 'createdAt']));
+      allow delete: if isAdmin();
+    }
+
     match /ems_private/{document=**} {
       // Gelir & Gider: yalnızca yönetici okuyup yazabilir
       allow read, write: if isAdmin();
