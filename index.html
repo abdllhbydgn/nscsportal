@@ -41333,6 +41333,7 @@ function _teamPersonAnnualScore(personId) {
   return Math.round(qs.reduce((a, b) => a + b, 0) / 4);
 }
 function _teamDeptKpiScore(deptKey, quarter) {
+  if (_teamSelfData) return ((_teamSelfData.deptScores || {})[quarter] || {}).kpi || 0;
   const internalDept = TEAM_KPI_DEPT_KEY_REVERSE[deptKey];
   const people = teamDb.filter(p => p.dept === internalDept);
   if (!people.length) return 0;
@@ -41350,12 +41351,14 @@ function _teamOkrObjScore(okr) {
   return done / okr.krs.length * 100;
 }
 function _teamDeptOkrScore(deptKey, quarter) {
+  if (_teamSelfData) return ((_teamSelfData.deptScores || {})[quarter] || {}).okr || 0;
   const internalDept = TEAM_KPI_DEPT_KEY_REVERSE[deptKey];
   const people = teamDb.filter(p => p.dept === internalDept);
   if (!people.length) return 0;
   return Math.round(people.reduce((a, p) => a + _teamPersonOkrScore(p.id, quarter), 0) / people.length);
 }
 function _teamDeptQuarterScore(deptKey, quarter) {
+  if (_teamSelfData) return ((_teamSelfData.deptScores || {})[quarter] || {}).total || 0;
   const kpi = _teamDeptKpiScore(deptKey, quarter);
   const okr = _teamDeptOkrScore(deptKey, quarter);
   return Math.round(kpi * .6 + okr * .4);
@@ -41431,8 +41434,8 @@ function _teamKpiOpenActionCount(quarter) {
   return count;
 }
 function _teamSaveKpiOkr() {
-  if (!_canSaveNow()) return;
-  if (_defaultedDocs.has("teamMembers")) return;
+  if (!_canSaveNow()) return false;
+  if (_defaultedDocs.has("teamMembers") || !_teamMayWrite("teamMembers")) return false;
   try {
     localStorage.setItem("ems_team_kpi_actuals", JSON.stringify(teamKpiActuals));
     localStorage.setItem("ems_team_okr_status", JSON.stringify(teamOkrStatus));
@@ -41442,7 +41445,7 @@ function _teamSaveKpiOkr() {
   } catch (e) {}
   if (!FIREBASE_ENABLED || !fbDb) return;
   const meta = _saveMeta();
-  _transactionalMergeSave("teamMembers", () => ({
+  return _transactionalMergeSave("teamMembers", () => ({
     teamKpiActuals: teamKpiActuals,
     teamOkrStatus: teamOkrStatus,
     teamPersonKpiActuals: teamPersonKpiActuals,
@@ -41725,8 +41728,9 @@ function _teamSavePendingChanges() {
   } catch (e) {}
   if (!FIREBASE_ENABLED || !fbDb) return;
   const meta = _saveMeta();
+  _teamLegacyChanges = teamPendingChanges.filter(c => !c._prop);
   _transactionalMergeSave("teamMembers", () => ({
-    teamPendingChanges: teamPendingChanges,
+    teamPendingChanges: _teamLegacyChanges,
     ...meta
   }));
 }
@@ -41743,6 +41747,7 @@ function _teamPendingFor(personId, matchFn) {
 function _teamProposeKpiActual(personId, kpiId, month, raw) {
   const v = raw === "" || raw === null || raw === undefined ? null : Number(raw);
   const existing = _teamPendingFor(personId, c => c.type === "kpi_actual" && c.kpiId === kpiId && c.month === month);
+  if (currentUserRole !== "admin" && FIREBASE_ENABLED) return _teamStaffSend({ type: "kpi_actual", kpiId: kpiId, month: month, proposedValue: v, currentValue: _teamPersonKpiActual(personId, kpiId, month) }, existing);
   if (existing) {
     existing.proposedValue = v;
     existing.createdAt = Date.now();
@@ -41764,6 +41769,7 @@ function _teamProposeKpiActual(personId, kpiId, month, raw) {
 }
 function _teamProposeOkrStatus(personId, okrId, krIdx, status) {
   const existing = _teamPendingFor(personId, c => c.type === "okr_status" && c.okrId === okrId && c.krIdx === krIdx);
+  if (currentUserRole !== "admin" && FIREBASE_ENABLED) return _teamStaffSend({ type: "okr_status", okrId: okrId, krIdx: krIdx, proposedStatus: status, currentStatus: _teamPersonOkrKrStatus(personId, okrId, krIdx) }, existing);
   if (existing) {
     existing.proposedStatus = status;
     existing.createdAt = Date.now();
@@ -41785,6 +41791,7 @@ function _teamProposeOkrStatus(personId, okrId, krIdx, status) {
 }
 function _teamSubmitFreeformRequest(personId, kind, text) {
   if (!text || !text.trim()) return;
+  if (currentUserRole !== "admin" && FIREBASE_ENABLED) return _teamStaffSend({ type: kind, text: text.trim().slice(0, 1000) });
   teamPendingChanges.push({
     id: _teamNewChangeId(),
     personId: personId,
@@ -41811,7 +41818,12 @@ function _teamApproveChange(changeId) {
   }
   c.status = "approved";
   c.reviewedAt = Date.now();
-  _teamSaveKpiOkr();
+  const saved = _teamSaveKpiOkr();
+  if (c._prop) Promise.resolve(saved).then(ok => {
+    if (ok !== false) return _teamReviewProposal(c);
+    _teamAfterPendingChange();
+    _teamRenderPendingApprovals();
+  });
   _teamSavePendingChanges();
   _teamRenderPendingApprovals();
   _teamUpdatePendingBadge();
@@ -41825,6 +41837,7 @@ function _teamRejectChange(changeId) {
   c.status = "rejected";
   c.reviewedAt = Date.now();
   c.note = note;
+  if (c._prop) _teamReviewProposal(c);
   _teamSavePendingChanges();
   _teamRenderPendingApprovals();
   _teamUpdatePendingBadge();
@@ -41887,7 +41900,7 @@ function _teamRenderDeptHeader(deptKey) {
   const kpiScore = _teamDeptKpiScore(deptKey, q);
   const okrScore = _teamDeptOkrScore(deptKey, q);
   const r = 40, c = 2 * Math.PI * r, off = c - c * score / 100;
-  const peopleCount = teamDb.filter(p => p.dept === TEAM_KPI_DEPT_KEY_REVERSE[deptKey]).length;
+  const peopleCount = _teamSelfData ? _teamSelfData.deptCount || 1 : teamDb.filter(p => p.dept === TEAM_KPI_DEPT_KEY_REVERSE[deptKey]).length;
   const isClosed = teamClosedQuarters.includes(q);
   const isActive = q === (teamActiveQuarter || _teamDefaultQuarterFromDate());
   const statusBadge = isClosed ? `<span style="background:#FEE2E2; color:#B91C1C; padding:3px 10px; border-radius:99px; font-size:10px; font-weight:800;">🔒 ${t3("Dönem Kapandı", "Period Closed", "الفترة مقفولة")}</span>` : isActive ? `<span style="background:#DCFCE7; color:#15803D; padding:3px 10px; border-radius:99px; font-size:10px; font-weight:800;">● ${t3("Aktif Dönem", "Active Period", "الفترة النشطة")}</span>` : `<span style="background:#DBEAFE; color:#1D4ED8; padding:3px 10px; border-radius:99px; font-size:10px; font-weight:800;">🕓 ${t3("Henüz Başlamadı", "Not Started Yet", "لسه مابدأتش")}</span>`;
@@ -50666,6 +50679,7 @@ function _saveRetryArm() {
 }
 window.addEventListener("beforeunload", e => { if (_saveRetryQ.size) { e.preventDefault(); e.returnValue = ""; } });
 function _transactionalMergeSave(docId, buildPayload, onFail) {
+  if (!_teamMayWrite(docId)) return Promise.resolve();
   let _removedN = 0;
   return _runTransactionWithRetry(tx => {
     _removedN = 0;
@@ -51030,7 +51044,7 @@ function initCloudData(onReady) {
     setTimeout(() => { try { _nextArchiveMatchMaybe(0); } catch (e) {} }, 20000);
     _onCloudDocChange(onReady);
   }, err => console.error("Firestore okuma hatası (chemicalConsumption):", err));
-  col.doc("teamMembers").onSnapshot(snap => {
+  _teamMembersSource(col, onReady).onSnapshot(snap => {
     if (snap.exists) {
       const data = snap.data();
       teamDb = Array.isArray(data.teamDb) ? data.teamDb : [];
@@ -51043,7 +51057,8 @@ function initCloudData(onReady) {
       teamPersonKpiActuals = data.teamPersonKpiActuals && typeof data.teamPersonKpiActuals === "object" ? data.teamPersonKpiActuals : {};
       teamPersonKpiTargetOverride = data.teamPersonKpiTargetOverride && typeof data.teamPersonKpiTargetOverride === "object" ? data.teamPersonKpiTargetOverride : {};
       teamPersonOkrStatus = data.teamPersonOkrStatus && typeof data.teamPersonOkrStatus === "object" ? data.teamPersonOkrStatus : {};
-      teamPendingChanges = Array.isArray(data.teamPendingChanges) ? data.teamPendingChanges : [];
+      _teamLegacyChanges = Array.isArray(data.teamPendingChanges) ? data.teamPendingChanges : [];
+      _teamRebuildPending();
       const _cloudHadKpiBoard = Array.isArray(data.teamKpiBoard) && data.teamKpiBoard.length > 0;
       _snapshotBaseline("teamKpiBoard", _cloudHadKpiBoard ? data.teamKpiBoard : []);
       if (teamKpiBoard.length === 0 && !_teamKpiBoardMigrated) {
@@ -51134,6 +51149,11 @@ function initCloudData(onReady) {
       }
       _defaultedDocs.delete("teamMembers");
       _snapshotBaseline("teamMembers", Array.isArray(data.teamDb) ? data.teamDb : []);
+      _teamFullLoaded = _teamAdminSession();
+      if (_teamFullLoaded && !_teamPropsStarted) {
+        _teamPropsStarted = true;
+        _teamListenProposals(fbDb.collection("ems_team_proposals"));
+      }
       _teamPublishSelfSoon();
     } else {
       teamDb = [];
@@ -51401,6 +51421,148 @@ function _teamLiveRefresh() {
 }
 // Her personel için yalnız kendi performans kaydı (ems_team_self/{e-posta}). Asıl kayıt teamMembers'tır; bu kopyayı yalnız yönetici yazar /
 // One self-only copy per staff member; teamMembers stays the source, only the admin writes the copies
+// Personel yalnız kendi kaydını okur, önerilerini ayrı belge olarak gönderir; puanlara yalnız yönetici yazar /
+// Staff read only their own record and send proposals as separate documents; only the admin writes scores
+let _teamFullLoaded = false; // tam ekip kaydı yalnız yönetici oturumunda yüklenir / the full team document was loaded
+let _teamSelfData = null;
+let _teamLegacyChanges = [];
+let _teamPropDocs = [];
+let _teamPropsStarted = false;
+function _teamMayWrite(docId) {
+  return docId !== "teamMembers" || currentUserRole === "admin" && _teamFullLoaded;
+}
+// Rol henüz atanmadan da doğru belge seçilsin diye oturumdaki e-postaya bakılır / decided by the signed-in e-mail, even before the role is set
+function _teamSessionEmail() {
+  return String(typeof fbAuth !== "undefined" && fbAuth && fbAuth.currentUser && fbAuth.currentUser.email || "").toLowerCase();
+}
+function _teamAdminSession() {
+  const e = _teamSessionEmail();
+  return !!e && _isAdminEmail(e);
+}
+function _teamCleanProposal(id, d) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id) || !d) return null;
+  const person = teamDb.find(p => String(p.id) === String(d.personId));
+  if (!person) return null;
+  const c = {
+    id: id,
+    _prop: true,
+    personId: person.id,
+    personName: person.ad || "",
+    type: String(d.type),
+    status: [ "pending", "approved", "rejected" ].includes(d.status) ? d.status : "pending",
+    createdAt: Number(d.createdAt) || 0,
+    reviewedAt: Number(d.reviewedAt) || 0,
+    note: String(d.note || "").slice(0, 500)
+  };
+  const num = v => v === null || v === undefined || v === "" || !isFinite(Number(v)) ? null : Number(v);
+  const st = [ "todo", "doing", "done" ];
+  if (c.type === "kpi_actual") {
+    if (!TEAM_KPI_DEFS.some(k => k.id === d.kpiId) || !TEAM_KPI_MONTHS.includes(d.month)) return null;
+    c.kpiId = d.kpiId;
+    c.month = d.month;
+    c.proposedValue = num(d.proposedValue);
+    c.currentValue = c.status === "pending" ? _teamPersonKpiActual(person.id, d.kpiId, d.month) : num(d.currentValue);
+  } else if (c.type === "okr_status") {
+    const o = TEAM_OKR_DEFS.find(x => x.id === d.okrId);
+    if (!o || !Number.isInteger(d.krIdx) || !o.krs[d.krIdx] || !st.includes(d.proposedStatus)) return null;
+    c.okrId = d.okrId;
+    c.krIdx = d.krIdx;
+    c.proposedStatus = d.proposedStatus;
+    c.currentStatus = c.status !== "pending" && st.includes(d.currentStatus) ? d.currentStatus : _teamPersonOkrKrStatus(person.id, d.okrId, d.krIdx);
+  } else if ([ "message", "correction_request", "kpi_add_request", "kpi_remove_request", "okr_add_request", "okr_remove_request" ].includes(c.type)) {
+    c.text = String(d.text || "").slice(0, 1000);
+  } else return null;
+  return c;
+}
+function _teamRebuildPending() {
+  const props = _teamPropDocs.map(x => _teamCleanProposal(x.id, x.data)).filter(Boolean);
+  teamPendingChanges = props.concat(_teamLegacyChanges);
+}
+function _teamAfterPendingChange() {
+  _teamRebuildPending();
+  _teamUpdatePendingBadge();
+  _teamLiveRefresh();
+}
+function _teamListenProposals(query) {
+  query.onSnapshot(qs => {
+    const list = [];
+    qs.forEach(d => list.push({ id: d.id, data: d.data() }));
+    _teamPropDocs = list;
+    _teamAfterPendingChange();
+    if (currentUserRole === "admin") _teamPublishSelfSoon();
+  }, err => console.warn("ems_team_proposals:", err && err.code));
+}
+function _teamReviewProposal(c) {
+  const patch = { status: c.status, reviewedAt: c.reviewedAt || Date.now(), note: c.note || "" };
+  if (c.type === "kpi_actual") patch.currentValue = c.currentValue;
+  if (c.type === "okr_status") patch.currentStatus = c.currentStatus;
+  const doc = _teamPropDocs.find(x => x.id === c.id);
+  if (doc) Object.assign(doc.data, patch);
+  fbDb.collection("ems_team_proposals").doc(c.id).update(patch).catch(e => _teamProposalFailed(e));
+}
+function _teamProposalFailed(e) {
+  console.warn("ems_team_proposals:", e && (e.code || e.message));
+  if (typeof showEmsToast === "function") showEmsToast(t3("⚠️ Gönderilemedi. Sayfayı yenileyip tekrar deneyin.", "⚠️ Could not send. Reload the page and try again.", "⚠️ ما اتبعتش. حدّث الصفحة وجرّب تاني."), 6e3, "var(--danger, #DC2626)");
+}
+function _teamStaffSend(fields, existing) {
+  const uid = fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid;
+  const person = teamDb.find(p => p.id === _teamSelfServiceMemberId);
+  if (!uid || !person) return;
+  const col = fbDb.collection("ems_team_proposals");
+  if (existing && existing._prop) {
+    const patch = { createdAt: Date.now() };
+    if (fields.type === "kpi_actual") patch.proposedValue = fields.proposedValue; else patch.proposedStatus = fields.proposedStatus;
+    col.doc(existing.id).update(patch).catch(_teamProposalFailed);
+  } else {
+    col.add(Object.assign({}, fields, { byUid: uid, personId: person.id, status: "pending", createdAt: Date.now() })).catch(_teamProposalFailed);
+  }
+}
+function _teamApplySelfDoc(d) {
+  const email = String(currentUserEmail || "").toLowerCase();
+  _teamSelfData = d;
+  const person = d && d.person ? Object.assign({}, d.person, { email: email, linkedEmail: email }) : null;
+  teamDb = person ? [ person ] : [];
+  const map = v => person ? { [person.id]: v || {} } : {};
+  teamKpiBoard = [];
+  teamKpiActuals = {};
+  teamOkrStatus = {};
+  teamPersonKpiActuals = map(d && d.kpiActuals);
+  teamPersonKpiTargetOverride = map(d && d.kpiTargets);
+  teamPersonOkrStatus = map(d && d.okrStatus);
+  teamActiveQuarter = d && d.activeQuarter || null;
+  teamClosedQuarters = d && d.closedQuarters || [];
+  _teamLegacyChanges = d && d.proposals || [];
+  _teamRecheckSelfServiceStatus();
+  _teamAfterPendingChange();
+}
+// Personel için "teamMembers" yerine geçen kaynak / what a staff client listens to instead of "teamMembers"
+function _teamMembersSource(col, onReady) {
+  if (_teamAdminSession() || _cloudLoadMode === "visitor") return col.doc("teamMembers");
+  return {
+    onSnapshot: () => {
+      _defaultedDocs.add("teamMembers");
+      try {
+        Object.keys(localStorage).filter(k => k.startsWith("ems_team_")).forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+      const done = () => {
+        _cloudDocsLoaded.teamMembers = true;
+        _onCloudDocChange(onReady);
+      };
+      const email = _teamSessionEmail();
+      if (email) currentUserEmail = currentUserEmail || email;
+      const uid = fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid;
+      if (!email || email.includes("/") || !uid) return setTimeout(done, 0);
+      fbDb.collection("ems_team_self").doc(email).onSnapshot(snap => {
+        _teamApplySelfDoc(snap.exists ? snap.data() : null);
+        done();
+      }, err => {
+        console.warn("ems_team_self:", err && err.code);
+        done();
+      });
+      _teamListenProposals(fbDb.collection("ems_team_proposals").where("byUid", "==", uid));
+    }
+  };
+}
 function _teamSelfDocs() {
   const docs = {};
   teamDb.forEach(p => {
@@ -51416,7 +51578,7 @@ function _teamSelfDocs() {
       kpiActuals: teamPersonKpiActuals[p.id] || {},
       kpiTargets: teamPersonKpiTargetOverride[p.id] || {},
       okrStatus: teamPersonOkrStatus[p.id] || {},
-      proposals: teamPendingChanges.filter(c => c.personId === p.id),
+      proposals: _teamLegacyChanges.filter(c => c.personId === p.id),
       deptScores: dept,
       deptCount: teamDb.filter(x => x.dept === p.dept).length,
       activeQuarter: teamActiveQuarter || null,
@@ -51437,7 +51599,7 @@ function _teamPublishSelfSoon() {
   _teamSelfTimer = setTimeout(_teamPublishSelf, 4000);
 }
 async function _teamPublishSelf() {
-  if (currentUserRole !== "admin" || !FIREBASE_ENABLED || !fbDb || _defaultedDocs.has("teamMembers") || !teamDb.length) return;
+  if (currentUserRole !== "admin" || !FIREBASE_ENABLED || !fbDb || !_teamFullLoaded || _defaultedDocs.has("teamMembers") || !teamDb.length) return;
   if (_teamSelfBusy) return _teamPublishSelfSoon();
   _teamSelfBusy = true;
   try {
@@ -54668,6 +54830,7 @@ function _sanitizeForFirestore(obj) {
   }
 }
 function _safeArrayRemoveById(docRef, fieldName, idField, idValue, notifyLabel) {
+  if (docRef && !_teamMayWrite(docRef.id)) return;
   // Personelin silmesi doğrudan uygulanmaz; yönetici onayına gider (Performans Sistemi hariç) /
   // A staff deletion is not applied directly; it goes to admin approval (Performance System excepted)
   const _pk = currentUserRole !== "admin" && docRef && docRef.id ? _recFieldPolicyKey(docRef.id, fieldName) : null;
@@ -54750,6 +54913,7 @@ function _safeDeleteDefaultProductionChecklistItem(docRef, id, notifyLabel) {
   })).catch(e => _notifySaveWriteFailure(notifyLabel, e));
 }
 function _safeArrayItemUpdate(docRef, fieldName, idField, itemId, updaterFn, onDone) {
+  if (docRef && !_teamMayWrite(docRef.id)) return;
   if (!FIREBASE_ENABLED || !fbDb) {
     onDone && onDone(true);
     return;
@@ -54774,6 +54938,7 @@ function _safeArrayItemUpdate(docRef, fieldName, idField, itemId, updaterFn, onD
   });
 }
 function _safeArrayMutate(docRef, fieldName, item, mode, notifyLabel) {
+  if (docRef && !_teamMayWrite(docRef.id)) return;
   const _pk = currentUserRole !== "admin" && docRef && docRef.id ? _recFieldPolicyKey(docRef.id, fieldName) : null;
   if (_pk && !_userHasScope(_recItemScope(_pk, item))) { _recNotice("denied"); return; }
   if (_pk && mode === "remove") { _requestRecordChange(_pk, "delete", item && item[_REC_POLICY[_pk].idField || "id"], null); return; }
@@ -55150,6 +55315,10 @@ if (FIREBASE_ENABLED && fbAuth) {
   // After the admin e-mail is verified, an old (unverified) session token is not treated as admin by Firestore rules: reload the user and force-refresh the token on every start.
   let _adminTokenRefreshed = false;
   const _onAuthUser = user => {
+    if (user && user.email && _cloudLoadUser && user.email !== _cloudLoadUser) {
+      location.reload();
+      return;
+    }
     if (user && !user.isAnonymous && _cloudDataLoadStarted && _cloudLoadMode === "visitor") {
       location.reload();
       return;
@@ -55394,10 +55563,12 @@ function emailVerifyCheck() {
 }
 let _cloudDataLoadStarted = false;
 let _cloudLoadMode = null;
+let _cloudLoadUser = null;
 const VISITOR_PUBLIC_DOCS = [ "aboutCardPhotos", "certificates", "companyProfile", "qualityHandbooks", "siteContent" ];
 function startCloudDataLoadOnce() {
   if (_cloudDataLoadStarted) return;
   _cloudDataLoadStarted = true;
+  _cloudLoadUser = typeof fbAuth !== "undefined" && fbAuth && fbAuth.currentUser && fbAuth.currentUser.email || null;
   try {
     const _u = typeof fbAuth !== "undefined" && fbAuth ? fbAuth.currentUser : null;
     _cloudLoadMode = _u && !_u.isAnonymous ? "full" : "visitor";
@@ -91607,7 +91778,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 05:18";
+const EMS_BUILD = "2026-12-24 13:17";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
