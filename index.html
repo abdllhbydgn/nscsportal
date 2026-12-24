@@ -51504,6 +51504,10 @@ function _teamProposalFailed(e) {
   console.warn("ems_team_proposals:", e && (e.code || e.message));
   if (typeof showEmsToast === "function") showEmsToast(t3("⚠️ Gönderilemedi. Sayfayı yenileyip tekrar deneyin.", "⚠️ Could not send. Reload the page and try again.", "⚠️ ما اتبعتش. حدّث الصفحة وجرّب تاني."), 6e3, "var(--danger, #DC2626)");
 }
+// Sunucu kaydı aldığında personele bildirilir / tell the staff member once the server has it
+function _teamProposalSent() {
+  if (typeof showEmsToast === "function") showEmsToast(t3("✅ Gönderildi. Yöneticinizin onayını bekliyor.", "✅ Sent. Waiting for your manager’s approval.", "✅ اتبعتت. مستنية موافقة مديرك."), 5e3, "#15803D");
+}
 function _teamStaffSend(fields, existing) {
   const uid = fbAuth && fbAuth.currentUser && fbAuth.currentUser.uid;
   const person = teamDb.find(p => p.id === _teamSelfServiceMemberId);
@@ -51512,9 +51516,9 @@ function _teamStaffSend(fields, existing) {
   if (existing && existing._prop) {
     const patch = { createdAt: Date.now() };
     if (fields.type === "kpi_actual") patch.proposedValue = fields.proposedValue; else patch.proposedStatus = fields.proposedStatus;
-    col.doc(existing.id).update(patch).catch(_teamProposalFailed);
+    col.doc(existing.id).update(patch).then(_teamProposalSent, _teamProposalFailed);
   } else {
-    col.add(Object.assign({}, fields, { byUid: uid, personId: person.id, status: "pending", createdAt: Date.now() })).catch(_teamProposalFailed);
+    col.add(Object.assign({}, fields, { byUid: uid, personId: person.id, status: "pending", createdAt: Date.now() })).then(_teamProposalSent, _teamProposalFailed);
   }
 }
 function _teamApplySelfDoc(d) {
@@ -91778,7 +91782,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 13:24";
+const EMS_BUILD = "2026-12-24 13:28";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
