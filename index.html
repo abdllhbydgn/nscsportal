@@ -51296,7 +51296,7 @@ function initCloudData(onReady) {
       }
       _defaultedDocs.delete("teamMembers");
       _snapshotBaseline("teamMembers", Array.isArray(data.teamDb) ? data.teamDb : []);
-      if (!(snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites))) _teamPublishSelfSoon();
+      _teamPublishSelfSoon();
     } else {
       teamDb = [];
       console.warn('BİLGİ: "teamMembers" belgesi henüz yok — ilk kayıtta otomatik oluşturulacak. / INFO: "teamMembers" document does not exist yet — it will be created automatically on first save.');
@@ -51580,6 +51580,7 @@ function _teamSelfDocs() {
       okrStatus: teamPersonOkrStatus[p.id] || {},
       proposals: teamPendingChanges.filter(c => c.personId === p.id),
       deptScores: dept,
+      deptCount: teamDb.filter(x => x.dept === p.dept).length,
       activeQuarter: teamActiveQuarter || null,
       closedQuarters: teamClosedQuarters || []
     }));
@@ -51592,7 +51593,6 @@ function _teamStableJson(v) {
   return JSON.stringify(v);
 }
 let _teamSelfTimer = null;
-let _teamSelfSent = null; // bulutta duran kopyaların imzaları / signatures of the copies already in the cloud
 let _teamSelfBusy = false;
 function _teamPublishSelfSoon() {
   clearTimeout(_teamSelfTimer);
@@ -51604,25 +51604,22 @@ async function _teamPublishSelf() {
   _teamSelfBusy = true;
   try {
     const col = fbDb.collection("ems_team_self");
-    if (!_teamSelfSent) {
-      const have = await col.get();
-      _teamSelfSent = {};
-      have.forEach(d => {
-        _teamSelfSent[d.id] = d.data().sig || "";
-      });
-    }
+    // her seferinde sunucudan okunur; çevrimdışıyken hata verir ve hiçbir şey yazılmaz / server read; fails offline, so nothing is written
+    const have = await col.get({ source: "server" });
+    const sent = {};
+    have.forEach(d => {
+      sent[d.id] = d.data().sig || "";
+    });
     const docs = _teamSelfDocs();
     for (const email of Object.keys(docs)) {
       const sig = _teamStableJson(docs[email]);
-      if (_teamSelfSent[email] === sig) continue;
+      if (sent[email] === sig) continue;
       await col.doc(email).set({ ...docs[email], sig: sig, updatedAt: Date.now() });
-      _teamSelfSent[email] = sig;
     }
     // bağlantısı kaldırılan hesabın kopyası silinir (asıl kayıt durur) / drop the copy of an unlinked account
-    for (const email of Object.keys(_teamSelfSent)) {
+    for (const email of Object.keys(sent)) {
       if (docs[email]) continue;
       await col.doc(email).delete();
-      delete _teamSelfSent[email];
     }
   } catch (e) {
     console.warn("_teamPublishSelf:", e && (e.code || e.message));

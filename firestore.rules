@@ -127,7 +127,8 @@ service cloud.firestore {
 
     match /ems_team_self/{email} {
       // Personelin yalnız kendi performans kaydı; yazma ve listeleme yalnız yönetici
-      allow get: if isAdmin() || (isApprovedNonAdmin() && request.auth.token.email.lower() == email);
+      allow get: if isAdmin() || (isApprovedNonAdmin() && request.auth.token.email.lower() == email
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('email', '').lower() == email);
       allow list, write: if isAdmin();
     }
 
