@@ -42615,6 +42615,7 @@ function openTeamHub() {
   }
   const proceed = () => {
     saveLastView("teamHub");
+    _teamPublishSelfSoon();
     document.getElementById("team-hub-modal").classList.add("open");
     const fy = document.getElementById("team-footer-year-full");
     if (fy) fy.textContent = (new Date).getFullYear();
@@ -51133,6 +51134,7 @@ function initCloudData(onReady) {
       }
       _defaultedDocs.delete("teamMembers");
       _snapshotBaseline("teamMembers", Array.isArray(data.teamDb) ? data.teamDb : []);
+      _teamPublishSelfSoon();
     } else {
       teamDb = [];
       console.warn('BİLGİ: "teamMembers" belgesi henüz yok — ilk kayıtta otomatik oluşturulacak. / INFO: "teamMembers" document does not exist yet — it will be created automatically on first save.');
@@ -51396,6 +51398,72 @@ function _teamLiveRefresh() {
   boxes.forEach(([ el, top ]) => {
     el.scrollTop = top;
   });
+}
+// Her personel için yalnız kendi performans kaydı (ems_team_self/{e-posta}). Asıl kayıt teamMembers'tır; bu kopyayı yalnız yönetici yazar /
+// One self-only copy per staff member; teamMembers stays the source, only the admin writes the copies
+function _teamSelfDocs() {
+  const docs = {};
+  teamDb.forEach(p => {
+    const email = String(p.linkedEmail || "").trim().toLowerCase();
+    if (!email || email.includes("/")) return;
+    const dk = TEAM_KPI_DEPT_KEY_MAP[p.dept];
+    const dept = {};
+    if (dk) TEAM_KPI_QUARTERS.forEach(q => {
+      dept[q] = { kpi: _teamDeptKpiScore(dk, q), okr: _teamDeptOkrScore(dk, q), total: _teamDeptQuarterScore(dk, q) };
+    });
+    docs[email] = JSON.parse(JSON.stringify({
+      person: { id: p.id, ad: p.ad || "", rol: p.rol || "", dept: p.dept || "", hasPhoto: !!p.hasPhoto, assignedItems: p.assignedItems || [], completedItems: p.completedItems || [] },
+      kpiActuals: teamPersonKpiActuals[p.id] || {},
+      kpiTargets: teamPersonKpiTargetOverride[p.id] || {},
+      okrStatus: teamPersonOkrStatus[p.id] || {},
+      proposals: teamPendingChanges.filter(c => c.personId === p.id),
+      deptScores: dept,
+      deptCount: teamDb.filter(x => x.dept === p.dept).length,
+      activeQuarter: teamActiveQuarter || null,
+      closedQuarters: teamClosedQuarters || []
+    }));
+  });
+  return docs;
+}
+function _teamStableJson(v) {
+  if (Array.isArray(v)) return "[" + v.map(_teamStableJson).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + _teamStableJson(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+let _teamSelfTimer = null;
+let _teamSelfBusy = false;
+function _teamPublishSelfSoon() {
+  clearTimeout(_teamSelfTimer);
+  _teamSelfTimer = setTimeout(_teamPublishSelf, 4000);
+}
+async function _teamPublishSelf() {
+  if (currentUserRole !== "admin" || !FIREBASE_ENABLED || !fbDb || _defaultedDocs.has("teamMembers") || !teamDb.length) return;
+  if (_teamSelfBusy) return _teamPublishSelfSoon();
+  _teamSelfBusy = true;
+  try {
+    const col = fbDb.collection("ems_team_self");
+    // her seferinde sunucudan okunur; çevrimdışıyken hata verir ve hiçbir şey yazılmaz / server read; fails offline, so nothing is written
+    const have = await col.get({ source: "server" });
+    const sent = {};
+    have.forEach(d => {
+      sent[d.id] = d.data().sig || "";
+    });
+    const docs = _teamSelfDocs();
+    for (const email of Object.keys(docs)) {
+      const sig = _teamStableJson(docs[email]);
+      if (sent[email] === sig) continue;
+      await col.doc(email).set({ ...docs[email], sig: sig, updatedAt: Date.now() });
+    }
+    // bağlantısı kaldırılan hesabın kopyası silinir (asıl kayıt durur) / drop the copy of an unlinked account
+    for (const email of Object.keys(sent)) {
+      if (docs[email]) continue;
+      await col.doc(email).delete();
+    }
+  } catch (e) {
+    console.warn("_teamPublishSelf:", e && (e.code || e.message));
+  } finally {
+    _teamSelfBusy = false;
+  }
 }
 function load(onReady) {
   if (FIREBASE_ENABLED && fbDb) {
@@ -91539,7 +91607,7 @@ function mtWeekMail() {
   document.addEventListener("visibilitychange", sync);
   setTimeout(sync, 800);
 })();
-const EMS_BUILD = "2026-12-24 05:11";
+const EMS_BUILD = "2026-12-24 05:18";
 (function () {
   const t = (tr, en, ar) => typeof t3 === "function" ? t3(tr, en, ar) : tr;
   // Sürüm saati İstanbul saatiyle (UTC+3, yaz/kış saati yok) yazılır; ekranda izleyenin yerel saatine çevrilir (Mısır'da kış saati UTC+2 olunca 1 saat fark oluşuyordu) /
