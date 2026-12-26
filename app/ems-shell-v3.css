@@ -345,3 +345,12 @@ body.ems-team-page #ems-topbar .etb-burger { display: none !important; }
 @media (max-width: 900px) {
   body.ems-team-page #ems-topbar .etb-burger { display: none !important; }
 }
+/* Dar bilgisayar ve yatay tablet: saatler sıkışır (saniye gizlenir), dil düğmeleri taşmaz
+   Narrow desktop and landscape tablet: compact clocks so the language buttons stay on screen */
+@media (min-width: 901px) and (max-width: 1300px) {
+  #ems-topbar .etb-clocks .hp-cl { gap: 6px !important; padding: 4px 6px !important; }
+  #ems-topbar .etb-clocks .hp-fl { width: 22px !important; height: auto !important; }
+  #ems-topbar .etb-clocks .hp-tm { font-size: 16px !important; }
+  #ems-topbar .etb-clocks .hp-s, #ems-topbar .etb-clocks .hp-c:nth-last-of-type(1), #ems-topbar .etb-clocks .hp-tm .hp-c ~ .hp-c { display: none !important; }
+  #ems-topbar #header-date-badge { display: none !important; }
+}
