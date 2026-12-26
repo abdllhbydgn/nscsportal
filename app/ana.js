@@ -3304,6 +3304,8 @@ function setLanguage(lang) {
     _langRerendering = false;
     // Dil değişince "Online: N" yazısı yeniden çizilir (yoksa eski dilde kalıyordu) / re-draw the "Online: N" chip on language change (it used to keep the old language)
     try { _onlineRender(); } catch (e) {}
+    // Aylık rapor kartı açıksa yeni dilde yeniden yazılır / redraw the monthly report card in the new language
+    try { const mc = document.getElementById("cust-monthly-card"); if (mc) { mc.remove(); _custMonthlyReportMaybe(); } } catch (e) {}
     try { if (window._deptFit) setTimeout(_deptFit, 60); } catch (e) {}
     if (snap) {
       const restore = () => {
