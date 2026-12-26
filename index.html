@@ -2108,18 +2108,17 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
 <div id="am-zoom" onclick="amCloseZoom()"><img id="am-zoomimg" alt=""></div>
 <style id="nscs-cert-css">
 #cert-hub-modal #certx-hero, #cert-hub-modal .certx-toolbar, #cert-hub-modal .qa-dept-overlay-inner > .admin-only-el { display:none !important; }
-#cert-hub-body { background:#0f172a; }
-.nsc-head { text-align:center; margin:6px 0 26px; } .nsc-head small { color:#ff8000; font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase; } .nsc-head h2 { margin:8px 0 4px; font-size:30px; font-weight:900; color:#fff; } #cert-hub-body .nsc-head p { margin:0; font-size:12px; color:#94a3b8; text-align:center; width:100%; max-width:none; }
+.nsc-head { text-align:center; margin:6px 0 26px; } .nsc-head small { color:#ff8000; font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase; } .nsc-head h2 { margin:8px 0 4px; font-size:30px; font-weight:900; color:var(--navy); } #cert-hub-body .nsc-head p { margin:0; font-size:12px; color:var(--muted); text-align:center; width:100%; max-width:none; }
 .nsc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
-.nsc-grup { grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:12px 0 0; font-size:16px; font-weight:800; color:#fff; } .nsc-grup::before { content:""; width:5px; height:20px; border-radius:3px; background:#ff8000; }
-.nsc-card { background:#020617; border:1px solid #1e293b; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px; transition:border-color .2s; min-width:0; } .nsc-card:hover { border-color:#ff8000; }
-.nsc-fr { all:unset; box-sizing:border-box; cursor:pointer; aspect-ratio:10/7; border-radius:12px; background:linear-gradient(135deg,#1e293b,#0f172a); padding:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.nsc-grup { grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:12px 0 0; font-size:16px; font-weight:800; color:var(--navy); } .nsc-grup::before { content:""; width:5px; height:20px; border-radius:3px; background:#ff8000; }
+.nsc-card { background:#fff; border:1.5px solid var(--border); box-shadow:0 2px 10px rgba(15,27,51,.08); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px; transition:border-color .2s; min-width:0; } .nsc-card:hover { border-color:#ff8000; }
+.nsc-fr { all:unset; box-sizing:border-box; cursor:pointer; aspect-ratio:10/7; border-radius:12px; background:#f4f6fa; border:1px solid #d9deea; padding:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .nsc-fr:focus-visible { outline:2px solid #ff8000; } .nsc-fr img { width:100%; height:100%; object-fit:contain; }
-.nsc-nm { margin:0; font-size:14px; font-weight:800; line-height:1.35; color:#fff; min-height:2.7em; } #cert-hub-body .nsc-alt { margin:0; font-size:12px; font-weight:700; color:#ff8000; }
+.nsc-nm { margin:0; font-size:14px; font-weight:800; line-height:1.35; color:var(--navy); min-height:2.7em; } #cert-hub-body .nsc-alt { margin:0; font-size:12px; font-weight:700; color:#ff8000; }
 .nsc-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
-.nsc-pill { all:unset; cursor:pointer; padding:5px 11px; border-radius:99px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; } .nsc-pill[aria-pressed="true"] { background:#e56f00; border-color:#e56f00; color:#fff; }
+.nsc-pill { all:unset; cursor:pointer; padding:5px 11px; border-radius:99px; border:1px solid #cbd3e1; background:#fff; color:var(--navy); font-size:11px; font-weight:700; } .nsc-pill[aria-pressed="true"] { background:#ff8000; border-color:#ff8000; color:#fff; }
 #nsc-v-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:10px; } #nsc-v-pills:empty { display:none; } #nsc-v-pills .nsc-pill[aria-pressed="false"] { background:#fff; color:#334155; }
-.nsc-pb { position:relative; } .nsc-ok { all:unset; cursor:pointer; position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; background:rgba(15,23,42,.72); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; } .nsc-ok:hover { background:#e56f00; }
+.nsc-pb { position:relative; } .nsc-ok { all:unset; cursor:pointer; position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; background:rgba(15,23,42,.72); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; } .nsc-ok:hover { background:#ff8000; }
 #nsc-viewer { position:fixed; inset:0; z-index:21500; display:none; align-items:center; justify-content:center; background:rgba(8,15,30,.7); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
 #nsc-viewer.open { display:flex; }
 .nsc-panel { width:min(80vw,1180px); height:88vh; background:#fff; border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
@@ -3549,7 +3548,7 @@ textarea.ug-in { width: 100%; resize: vertical; }
 </div>
 <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" onclick="closeMobileSidebar()"></div>
 <script>
-const EMS_BUILD = "2026-12-27 02:05";
+const EMS_BUILD = "2026-12-27 02:11";
 </script>
 <script src="app/ana.js?v=ecaf8761b9"></script>
 <div id="document-library-modal" class="modal-overlay" onclick="closeDocumentLibraryBg(event)">
