@@ -208,7 +208,6 @@ html[dir=rtl] .ent-edge{background:linear-gradient(to right,#0E1526,rgba(14,21,3
 .ent-eyebrow{font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#FF8000}
 .ent-hello{font-size:clamp(16px,calc(1.5 * var(--vw)),22px);font-weight:500;color:rgba(255,255,255,.86)}
 .ent-brand{margin:0;font-size:clamp(28px,calc(3.6 * var(--vw)),52px);font-weight:800;line-height:1.08;letter-spacing:-.01em;color:#fff}
-.ent-opt.ent-off{opacity:.38;filter:grayscale(.85);pointer-events:none;cursor:not-allowed}
 .ent-brand-sub{margin:6px 0 0;font-size:clamp(14px,calc(1.5 * var(--vw)),21px);font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.92);direction:ltr;text-align:start}
 .ent-goldline{width:96px;height:4px;border-radius:4px;background:linear-gradient(90deg,#FFB366,#FF8000);transform-origin:left center;animation:entGrow 1.4s .5s cubic-bezier(.2,.8,.2,1) both}
 html[dir=rtl] .ent-goldline{transform-origin:right center}
@@ -239,7 +238,6 @@ html[dir=rtl] .ent-goldline{transform-origin:right center}
 .ent-opt:hover .ent-tile,.ent-opt:focus-visible .ent-tile{transform:scale(1.08) rotate(-4deg)}
 .ent-staff .ent-tile,.ent-ftile{background:linear-gradient(145deg,#5C9BFF,#1E4FBF);--gl:rgba(40,90,220,.7)}
 .ent-admin .ent-tile{background:linear-gradient(145deg,#FFA640,#E56F00);--gl:rgba(255,128,0,.7);color:#2a1300}
-.ent-vis .ent-tile{background:linear-gradient(145deg,#FFA040,#E56F00);--gl:rgba(255,128,0,.7)}
 .ent-txt{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .ent-t{font-size:19px;font-weight:800;line-height:1.2;color:#fff}
 .ent-s{font-size:14px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.76)}
@@ -446,11 +444,6 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
       <button type="button" class="ent-opt ent-rise ent-admin" onclick="showLoginForm('abdullah.baydogan@nscstr.com')" style="animation-delay:0.56s">
         <span class="ent-tile"><span class="ent-gloss" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg></span>
         <span class="ent-txt"><span class="ent-t" data-i18n="entry_admin_title">Admin Girişi</span><span class="ent-s" data-i18n="entry_admin_sub">Yönetici hesabıyla giriş yapın</span></span>
-        <span class="ent-arr"><span class="ent-flip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="ent-sheen" aria-hidden="true"></span>
-      </button>
-      <button type="button" class="ent-opt ent-rise ent-vis ent-off" onclick="enterAsViewer()" aria-disabled="true" tabindex="-1" style="animation-delay:0.7s">
-        <span class="ent-tile"><span class="ent-gloss" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
-        <span class="ent-txt"><span class="ent-t" data-i18n="entry_visitor_title">Ziyaretçi Girişi</span><span class="ent-s" data-i18n="entry_visitor_closed">Şimdilik kapalı</span></span>
         <span class="ent-arr"><span class="ent-flip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="ent-sheen" aria-hidden="true"></span>
       </button>
       </div>
@@ -2737,20 +2730,6 @@ textarea.ug-in { width: 100%; resize: vertical; }
     <div class="modal-body" id="prod-category-detail-body" style="text-align:center; padding:28px 24px;"></div>
   </div>
 </div>
-<div id="viewer-welcome-modal" class="modal-overlay" onclick="if(event.target===this) closeViewerWelcomeModal();">
-  <div class="modal-container" style="max-width:480px; text-align:center;" onclick="event.stopPropagation()">
-    <div class="modal-body" style="padding:38px 32px 32px;">
-      <img loading="lazy" decoding="async" id="viewer-welcome-logo" src="" alt="NSCS" style="height:64px; width:auto; margin:0 auto 20px; display:block;">
-      <div style="font-size:22px; font-weight:900; color:var(--navy); margin-bottom:10px;" data-i18n="viewer_welcome_title">NSCS CSR Portal'a Hoş Geldiniz! 👋</div>
-      <div style="font-size:14px; font-weight:500; color:var(--muted); line-height:1.7; margin-bottom:26px;" data-i18n="viewer_welcome_body">
-        Bu portal, NSCS'nin sürdürülebilirlik, sosyal uygunluk, iş sağlığı-güvenliği ve kalite süreçlerini şeffaf bir şekilde paylaştığı canlı bilgilendirme platformudur. Ziyaretçi olarak şirket profili, kalite el kitapları, sertifikalar ve departman bilgilerine göz atabilirsiniz. Daha fazla bölüme erişmek için personel girişi yapabilirsiniz.
-      </div>
-      <button type="button" onclick="closeViewerWelcomeModal()" class="btn-save" style="width:100%; justify-content:center; font-size:14px; padding:14px;">
-        <span data-i18n="viewer_welcome_btn">Anladım, Devam Et</span>
-      </button>
-    </div>
-  </div>
-</div>
 <div id="chemical-consumption-hub-modal" class="modal-overlay" onclick="if(event.target===this) closeChemicalConsumptionHub();">
   <div class="modal-container modal-fullscreen" data-default-fullscreen="1" style="max-width:760px; max-height:calc(88 * var(--vh));" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -3574,9 +3553,9 @@ textarea.ug-in { width: 100%; resize: vertical; }
 </div>
 <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" onclick="closeMobileSidebar()"></div>
 <script>
-const EMS_BUILD = "2026-12-27 01:22";
+const EMS_BUILD = "2026-12-27 01:50";
 </script>
-<script src="app/ana.js?v=e02fccb31c"></script>
+<script src="app/ana.js?v=a1dfabc9f8"></script>
 <div id="document-library-modal" class="modal-overlay" onclick="closeDocumentLibraryBg(event)">
   <div class="modal-container modal-fullscreen" data-default-fullscreen="1" onclick="event.stopPropagation()" style="max-width:min(1100px, calc(96 * var(--vw)));">
     <div class="modal-header">
