@@ -53587,88 +53587,88 @@ function addCertFromHub() {
     renderCertHubGrid();
   }
 }
-// ===== Sertifikalar: kurum bazlı zaman çizgisi =====
+// ===== Sertifikalar: tek ekran, kurum listesi + ileri geri =====
 // Kurum ve tarih belgelerin üzerinden okunmuştur; tarihi yazmayan belgeye tarih verilmez. Görüntüler sertifikalar/ klasöründedir.
 const NSCS_ZAMAN = [{"id":"bci","ad":["Better Cotton (BCI)","Better Cotton (BCI)","Better Cotton (BCI)"],"p":[{"ad":["Better Cotton Chain of Custody – Vertically Integrated Mill","Better Cotton Chain of Custody – Vertically Integrated Mill","Better Cotton Chain of Custody – Vertically Integrated Mill"],"saat":0,"t":"2026-03","v":[["bci",["","",""]]]}],"son":"2026-03"},{"id":"ticaret","ad":["İstanbul Ticaret Üniversitesi","Istanbul Commerce University","جامعة إسطنبول للتجارة"],"p":[{"ad":["ISO 14064-1 Kurumsal Karbon Ayak İzi","ISO 14064-1 Corporate Carbon Footprint","البصمة الكربونية المؤسسية ISO 14064-1"],"saat":90,"t":"2025-10","v":[["iso14064-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]]]}],"son":"2025-10"},{"id":"bilginet","ad":["Bilginet Akademi","Bilginet Academy","أكاديمية بيلجينت"],"p":[{"ad":["ISO 14064-1 Kurumsal Karbon Ayak İzi","ISO 14064-1 Corporate Carbon Footprint","البصمة الكربونية المؤسسية ISO 14064-1"],"saat":90,"t":"2025","v":[["iso14064-tr",["Türkçe","Turkish","تركي"]],["iso14064-en",["İngilizce","English","إنجليزي"]]]},{"ad":["ISO 9001:2015 Baş Denetçi (Lead Auditor)","ISO 9001:2015 Lead Auditor","مدقق رئيسي ISO 9001:2015"],"saat":117,"t":"2024-06","v":[["iso9001-tr",["Türkçe","Turkish","تركي"]],["iso9001-en",["İngilizce","English","إنجليزي"]]]},{"ad":["ISO 14001:2015 Baş Denetçi (Lead Auditor)","ISO 14001:2015 Lead Auditor","مدقق رئيسي ISO 14001:2015"],"saat":56,"t":"2024-06","v":[["iso14001-tr",["Türkçe","Turkish","تركي"]],["iso14001-en",["İngilizce","English","إنجليزي"]]]},{"ad":["ISO 45001:2018 Baş Denetçi (Lead Auditor)","ISO 45001:2018 Lead Auditor","مدقق رئيسي ISO 45001:2018"],"saat":87,"t":"2024-06","v":[["iso45001-tr",["Türkçe","Turkish","تركي"]],["iso45001-en",["İngilizce","English","إنجليزي"]]]},{"ad":["ISO 50001:2018 Baş Denetçi (Lead Auditor)","ISO 50001:2018 Lead Auditor","مدقق رئيسي ISO 50001:2018"],"saat":82,"t":"2024-06","v":[["iso50001-tr",["Türkçe","Turkish","تركي"]],["iso50001-en",["İngilizce","English","إنجليزي"]]]},{"ad":["ISO 9001:2015 KYS Kurulumu ve Danışmanlığı","ISO 9001:2015 QMS Implementation & Consultancy","تطبيق واستشارات نظام إدارة الجودة ISO 9001:2015"],"saat":60,"t":"2024-06","v":[["kys-tr",["Türkçe","Turkish","تركي"]],["kys-en",["İngilizce","English","إنجليزي"]]]},{"ad":["Kalite Mühendisliği / Yöneticiliği","Quality Engineering / Management","هندسة وإدارة الجودة"],"saat":82,"t":"2024-06","v":[["kalitemuh-tr",["Türkçe","Turkish","تركي"]],["kalitemuh-en",["İngilizce","English","إنجليزي"]]]}],"son":"2025"},{"id":"ege","ad":["Ege Üniversitesi","Ege University","جامعة إيجه"],"p":[{"ad":["Sıfır Atık ve Uygulamaları Eğitimi","Zero Waste and Its Applications","صفر نفايات وتطبيقاتها"],"saat":16,"t":"2024-09","v":[["ege-sifiratik",["","",""]]]},{"ad":["Çevre Eğiticisinin Eğitimi","Environmental Trainer Training","تدريب المدرب البيئي"],"saat":16,"t":"2024-09","v":[["ege-cevre",["","",""]]]},{"ad":["Temel İlk Yardım Eğitimi","Basic First Aid Training","تدريب الإسعافات الأولية الأساسية"],"saat":16,"t":"2024-09","v":[["ege-ilkyardim",["","",""]]]},{"ad":["Doğada Yaşamda Kalma Teknikleri Eğitimi","Wilderness Survival Techniques","تقنيات البقاء في الطبيعة"],"saat":16,"t":"2024-09","v":[["ege-doga",["","",""]]]},{"ad":["Kariyer Planlama Eğitici Eğitimi","Career Planning Trainer Training","تدريب مدرب التخطيط المهني"],"saat":16,"t":"2024-09","v":[["ege-kariyer",["","",""]]]},{"ad":["Araştırma Teknikleri Eğitimi","Research Techniques Training","تدريب تقنيات البحث"],"saat":16,"t":"2024-09","v":[["ege-arastirma",["","",""]]]},{"ad":["Temel Akademik Yazım Teknikleri Eğitimi","Basic Academic Writing Skills","مهارات الكتابة الأكاديمية الأساسية"],"saat":16,"t":"2024-09","v":[["ege-yazim",["","",""]]]},{"ad":["Çocuk Gelişimi, İletişimi ve Bakımı Eğitimi","Child Development, Communication and Care","تنمية الطفل والتواصل والرعاية"],"saat":16,"t":"2024-09","v":[["ege-cocuk",["","",""]]]},{"ad":["Temel Sivil Havacılık Eğitimi","Basic Civil Aviation Training","أساسيات الطيران المدني"],"saat":16,"t":"2024-09","v":[["ege-havacilik",["","",""]]]},{"ad":["Temel LaTeX Paket Eğitimi (Akademik)","Basic LaTeX Package for Academic Level","حزمة LaTeX الأساسية للمستوى الأكاديمي"],"saat":16,"t":"2024-09","v":[["ege-latex",["","",""]]]}],"son":"2024-09"},{"id":"kent","ad":["İstanbul Kent Üniversitesi","Istanbul Kent University","جامعة إسطنبول كنت"],"p":[{"ad":["ISO 9001:2015 Baş Denetçi (Lead Auditor)","ISO 9001:2015 Lead Auditor","مدقق رئيسي ISO 9001:2015"],"saat":117,"t":"2024-07","v":[["iso9001-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["iso9001-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]},{"ad":["ISO 14001:2015 Baş Denetçi (Lead Auditor)","ISO 14001:2015 Lead Auditor","مدقق رئيسي ISO 14001:2015"],"saat":56,"t":"2024-07","v":[["iso14001-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["iso14001-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]},{"ad":["ISO 45001:2018 Baş Denetçi (Lead Auditor)","ISO 45001:2018 Lead Auditor","مدقق رئيسي ISO 45001:2018"],"saat":87,"t":"2024-07","v":[["iso45001-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["iso45001-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]},{"ad":["ISO 50001:2018 Baş Denetçi (Lead Auditor)","ISO 50001:2018 Lead Auditor","مدقق رئيسي ISO 50001:2018"],"saat":82,"t":"2024-07","v":[["iso50001-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["iso50001-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]},{"ad":["ISO 9001:2015 KYS Kurulumu ve Danışmanlığı","ISO 9001:2015 QMS Implementation & Consultancy","تطبيق واستشارات نظام إدارة الجودة ISO 9001:2015"],"saat":60,"t":"2024-07","v":[["kys-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["kys-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]},{"ad":["Kalite Mühendisliği / Yöneticiliği","Quality Engineering / Management","هندسة وإدارة الجودة"],"saat":82,"t":"2024-07","v":[["kalitemuh-uni",["Başarı Sertifikası","Certificate of Achievement","شهادة نجاح"]],["kalitemuh-kb",["Katılım Belgesi","Attendance Certificate","شهادة حضور"]]]}],"son":"2024-07"},{"id":"passcert","ad":["Passcert Euro","Passcert Euro","Passcert Euro"],"p":[{"ad":["Entegre KYS Kalite Mühendisliği (Passcert Euro)","Integrated QMS Quality Engineering (Passcert Euro)","هندسة الجودة لنظم الإدارة المتكاملة (Passcert Euro)"],"saat":0,"t":"2024-06","v":[["passcert-s",["Sertifika","Certificate","شهادة"]],["passcert-kart",["Kimlik Kartı","ID Card","بطاقة"]]]}],"son":"2024-06"},{"id":"sisli","ad":["İstanbul Şişli Meslek Yüksekokulu","Istanbul Sisli Vocational School","معهد إسطنبول شيشلي المهني"],"p":[{"ad":["Tekstil Teknolojisi – Ön Terbiye İşlemleri Eğitimi","Textile Technology – Pretreatment Processes","تكنولوجيا النسيج – عمليات المعالجة الأولية"],"saat":304,"t":"2024-04","v":[["onterbiye",["","",""]]]},{"ad":["Tekstil Model Makineci Eğitimi","Textile Sample Machinist Training","تدريب مشغّل ماكينة العينات النسيجية"],"saat":352,"t":"2024-04","v":[["modelmakine",["","",""]]]},{"ad":["Tekstil Ön Terbiyecisi Eğitimi","Textile Pretreatment Operator Training","تدريب عامل المعالجة الأولية للنسيج"],"saat":120,"t":"2024-04","v":[["onterbiyeci",["","",""]]]}],"son":"2024-04"},{"id":"itu","ad":["İstanbul Teknik Üniversitesi (İTÜ)","Istanbul Technical University (ITU)","جامعة إسطنبول التقنية"],"p":[{"ad":["Sürdürülebilirlik Yöneticiliği Sertifika Programı (İTÜ)","Sustainability Management Certificate Program (ITU)","برنامج شهادة إدارة الاستدامة (ITU)"],"saat":0,"t":"2023-10","v":[["itu",["","",""]]]}],"son":"2023-10"},{"id":"scrum","ad":["Scrum.org","Scrum.org","Scrum.org"],"p":[{"ad":["Professional Scrum Master I – PSM I (Scrum.org)","Professional Scrum Master I – PSM I (Scrum.org)","Professional Scrum Master I – PSM I (Scrum.org)"],"saat":0,"t":"2023-07","v":[["psm1",["","",""]]]}],"son":"2023-07"},{"id":"lcw","ad":["LC Waikiki","LC Waikiki","LC Waikiki"],"p":[{"ad":["LC Waikiki – Eğitmen Geliştirme Programı Uygulayıcı Sertifikası","LC Waikiki – Trainer Development Program Practitioner","LC Waikiki – شهادة برنامج تطوير المدربين"],"saat":0,"t":"2023-05","v":[["lcw_egitmen",["","",""]]]},{"ad":["LC Waikiki – İş'te Koçluk Programı (ICF)","LC Waikiki – Coaching at Work Program (ICF)","LC Waikiki – برنامج التوجيه في العمل (ICF)"],"saat":0,"t":"2023-01","v":[["lcw_kocluk",["","",""]]]},{"ad":["LC Waikiki Kurumsal Akademi – Teşekkür Belgesi (Eğitmenlik)","LC Waikiki Corporate Academy – Trainer Appreciation","أكاديمية LC Waikiki – شهادة شكر مدرّب"],"saat":0,"t":"2022","v":[["lcw_tesekkur22",["","",""]]]},{"ad":["LC Waikiki Kurumsal Akademi – Teşekkür Belgesi (2021)","LC Waikiki Corporate Academy – Appreciation (2021)","أكاديمية LC Waikiki – شهادة شكر (2021)"],"saat":0,"t":"2021","v":[["lcw_tesekkur21",["","",""]]]},{"ad":["LC Waikiki Kurumsal Akademi – Teşekkür Belgesi (2017)","LC Waikiki Corporate Academy – Appreciation (2017)","أكاديمية LC Waikiki – شهادة شكر (2017)"],"saat":0,"t":"2017","v":[["lcw-tesekkur17",["","",""]]]},{"ad":["LC Waikiki – Yalın Yönetim Bilgi Sertifikası","LC Waikiki – Lean Management Certificate","LC Waikiki – شهادة الإدارة الرشيقة"],"saat":0,"t":"","v":[["lcw_yalin",["","",""]]]},{"ad":["LC Waikiki – Gelişim ve Performans Sistemi (GPS) Eğitimi","LC Waikiki – Development and Performance System (GPS)","LC Waikiki – نظام التطوير والأداء (GPS)"],"saat":0,"t":"","v":[["lcw_gps",["","",""]]]},{"ad":["LC Waikiki – Operasyonel Mükemmellik Teşekkür Belgesi","LC Waikiki – Operational Excellence Appreciation","LC Waikiki – شهادة شكر التميز التشغيلي"],"saat":0,"t":"","v":[["lcw-opmuk",["","",""]]]},{"ad":["LC Waikiki Uzaktan Eğitim Katılım Belgeleri","LC Waikiki E-Learning Certificates","شهادات التعلم عن بُعد من LC Waikiki"],"saat":0,"t":"","v":[["lcw-uzem-office",["","",""]],["lcw-uzem-eep",["","",""]],["lcw-uzem-urun",["","",""]]]},{"ad":["LC Waikiki Kurumsal Akademi – Eğitmenler Günü Teşekkürü","LC Waikiki Corporate Academy – Trainers' Day Thank-You","أكاديمية LC Waikiki – شكر يوم المدربين"],"saat":0,"t":"","v":[["lcw-egitmenler-gunu",["","",""]]]}],"son":"2023-05"},{"id":"udemy","ad":["Udemy","Udemy","Udemy"],"p":[{"ad":["Yalın Değer Akışı Haritalama Eğitimi (Udemy)","Lean Value Stream Mapping (Udemy)","رسم خرائط تدفق القيمة الرشيق (Udemy)"],"saat":6,"t":"2023-02","v":[["yalindeger",["","",""]]]}],"son":"2023-02"},{"id":"kalder","ad":["KalDer (Türkiye Kalite Derneği)","KalDer (Turkish Society for Quality)","الجمعية التركية للجودة"],"p":[{"ad":["Toplam Kalite Yönetimi – Tedarikçi İlişkilerinde Kalite (KalDer)","Total Quality Management – Quality in Supplier Relations (KalDer)","إدارة الجودة الشاملة – الجودة في علاقات الموردين (KalDer)"],"saat":0,"t":"2017-06","v":[["kalder",["","",""]]]}],"son":"2017-06"},{"id":"bmgi","ad":["BMGI Turkey","BMGI Turkey","BMGI Turkey"],"p":[{"ad":["Yalın Altı Sigma – Proje Ekip Üyesi (BMGI)","Lean Six Sigma – Project Team Member (BMGI)","لين ستة سيجما – عضو فريق المشروع (BMGI)"],"saat":0,"t":"2016-01","v":[["yalin6sigma",["","",""]]]}],"son":"2016-01"},{"id":"akut","ad":["AKUT","AKUT","AKUT"],"p":[{"ad":["Acil Durum Müdahale Eğitimi – Tahliye (AKUT)","Emergency Response Training – Evacuation (AKUT)","تدريب الاستجابة للطوارئ – الإخلاء (AKUT)"],"saat":16,"t":"2015-08","v":[["akut",["","",""]]]}],"son":"2015-08"},{"id":"iie","ad":["İstanbul İşletme Enstitüsü","Istanbul Business Institute","معهد إسطنبول للأعمال"],"p":[{"ad":["Üretim Yönetimi (İstanbul İşletme Enstitüsü)","Production Management (Istanbul Business Institute)","إدارة الإنتاج (معهد إسطنبول للأعمال)"],"saat":0,"t":"2015-05","v":[["uretimyon",["","",""]]]},{"ad":["İşletme Yönetimi (İstanbul İşletme Enstitüsü)","Business Management (Istanbul Business Institute)","إدارة الأعمال (معهد إسطنبول للأعمال)"],"saat":0,"t":"2015-05","v":[["isletmeyon",["","",""]]]}],"son":"2015-05"},{"id":"akredite","ad":["Akredite Danışmanlık","Akredite Consulting","Akredite Consulting"],"p":[{"ad":["ISO 9001 Dokümantasyon ve Bilgilendirme Eğitimi","ISO 9001 Documentation and Awareness Training","تدريب التوثيق والتوعية ISO 9001"],"saat":0,"t":"2008-10","v":[["akredite",["","",""]]]}],"son":"2008-10"},{"id":"faruk","ad":["Faruk Çubukçu İnternet Akademi","Faruk Cubukcu Internet Academy","Faruk Cubukcu Internet Academy"],"p":[{"ad":["HTML – Temel Bilgiler","HTML – Basics","أساسيات HTML"],"saat":0,"t":"2008-07","v":[["html",["","",""]]]},{"ad":["Bilgisayar Okuryazarlığı","Computer Literacy","محو الأمية الحاسوبية"],"saat":0,"t":"2008-07","v":[["bilgisayar",["","",""]]]}],"son":"2008-07"},{"id":"chip","ad":["CHIP Online","CHIP Online","CHIP Online"],"p":[{"ad":["CHIP Online – Bilgisayar Başarı Belgesi","CHIP Online – Computer Certificate","CHIP Online – شهادة الحاسوب"],"saat":0,"t":"2008","v":[["chip",["","",""]]]}],"son":"2008"},{"id":"standart","ad":["Standart Kalite","Standart Kalite","Standart Kalite"],"p":[{"ad":["ISO 9001:2000 KYS Temel Eğitimi","ISO 9001:2000 QMS Basic Training","التدريب الأساسي على نظام إدارة الجودة ISO 9001:2000"],"saat":0,"t":"2006-02","v":[["standartkalite",["","",""]]]}],"son":"2006-02"},{"id":"itkib","ad":["İTKİB","ITKIB","ITKIB"],"p":[{"ad":["Tekstilde Haslık ve Boyutsal Test Yöntemleri (İTKİB)","Colour Fastness and Dimensional Test Methods in Textiles (ITKIB)","طرق اختبار الثبات والأبعاد في النسيج (ITKIB)"],"saat":0,"t":"2002-10","v":[["haslik",["","",""]]]}],"son":"2002-10"},{"id":"ms","ad":["Microsoft","Microsoft","Microsoft"],"p":[{"ad":["Microsoft Certified Systems Engineer (Windows Server 2003)","Microsoft Certified Systems Engineer (Windows Server 2003)","Microsoft Certified Systems Engineer (Windows Server 2003)"],"saat":0,"t":"","v":[["mcse",["","",""]]]}],"son":""},{"id":"okul19mayis","ad":["19 Mayıs İlköğretim Okulu (Büyükçekmece)","19 Mayıs Primary School (Büyükçekmece)","مدرسة 19 مايو الابتدائية (بيوك تشكمجه)"],"p":[{"ad":["Teşekkür Belgesi – Gönüllü Veli, Okul Aile Birliği","Appreciation – Volunteer Parent, Parent–Teacher Association","شهادة شكر – ولي أمر متطوع، اتحاد أولياء الأمور"],"saat":0,"t":"2007-06","v":[["okul-tesekkur07",["","",""]]]}],"son":"2007-06"}];
-const _nscsKart = NSCS_ZAMAN.flatMap(k => k.p);
-const _nscsSec = _nscsKart.map(() => 0);
-let _nscsAc = [0, 0], _nscsKurum = "", _nscsYeni = true, _nscsGoz = null;
+let _nscsKurum = "", _nscsYeni = true, _nscsNo = 0, _nscsDizi = [];
 const _nscsT = a => currentLang === "en" ? a[1] : currentLang === "ar" ? a[2] : a[0];
 function _nscsTarih(t) {
   if (!t) return t3("Tarih yazmıyor", "No date on document", "بدون تاريخ");
   const [y, m] = t.split("-");
   return m ? new Date(+y, +m - 1, 1).toLocaleDateString(currentLang === "ar" ? "ar-EG-u-nu-latn" : currentLang === "en" ? "en-GB" : "tr-TR", { month: "long", year: "numeric" }) : y;
 }
-const _nscsPills = (i, sec, fn) => {
-  const l = _nscsKart[i].v;
-  return l.length < 2 ? "" : l.map((v, j) => `<button type="button" class="nsc-pill" aria-pressed="${j === sec}" onclick="${fn}(${i},${j})">${_nscsT(v[1])}</button>`).join("");
-};
 function _nscsCertRender() {
   const grid = document.getElementById("cert-hub-grid");
   if (!grid) return;
   grid.style.display = "block";
+  const eski = grid.querySelector(".nsc-bar"), kaydir = eski ? eski.scrollLeft : 0;
   const say = k => k.p.reduce((t, p) => t + p.v.length, 0);
   const toplam = NSCS_ZAMAN.reduce((t, k) => t + say(k), 0);
-  const yillar = _nscsKart.map(p => p.t.slice(0, 4)).filter(Boolean).sort();
   const liste = (_nscsYeni ? NSCS_ZAMAN : [...NSCS_ZAMAN].reverse()).filter(k => !_nscsKurum || k.id === _nscsKurum);
+  const programlar = liste.flatMap(k => (_nscsYeni ? k.p : [...k.p].reverse()).map(p => ({ k, p })));
+  _nscsDizi = programlar.flatMap(({ k, p }, s) => p.v.map((v, j) => ({ k, p, v, j, s })));
+  if (_nscsNo >= _nscsDizi.length) _nscsNo = 0;
   const chip = (id, ad, n) => `<button type="button" class="nsc-chip" aria-pressed="${_nscsKurum === id}" onclick="nscCertFiltre('${id}')">${ad}<b>${n}</b></button>`;
-  let html = `<div class="nsc-head"><h2>${t3("Sertifika Yolculuğum", "My Certificate Journey", "رحلة الشهادات")}</h2><div class="nsc-stats"><span><b>${toplam}</b>${t3("belge", "documents", "مستند")}</span><span><b>${NSCS_ZAMAN.length}</b>${t3("kurum", "institutions", "جهة")}</span><span><b dir="ltr">${yillar[0]} – ${yillar[yillar.length - 1]}</b>${t3("yıllar", "years", "السنوات")}</span></div></div>`;
-  html += `<div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}<button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولا") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولا")}</button></div><div class="nsc-line">`;
-  html += liste.map(k => {
-    const ks = k.p.map(p => p.t.slice(0, 4)).filter(Boolean).sort();
-    const aralik = !ks.length ? "" : ks[0] === ks[ks.length - 1] ? ks[0] : ks[0] + " – " + ks[ks.length - 1];
-    const kartlar = (_nscsYeni ? k.p : [...k.p].reverse()).map(p => {
-      const i = _nscsKart.indexOf(p), v = p.v[_nscsSec[i]], saat = p.saat ? " · " + p.saat + " " + t3("saat", "hours", "ساعة") : "";
-      return `<article class="nsc-card"><button type="button" class="nsc-fr" onclick="nscCertOpen(${i})"><img loading="lazy" decoding="async" src="sertifikalar/${v[0]}_t.jpg" alt="${_nscsT(p.ad).replace(/"/g, "&quot;")}"></button><p class="nsc-alt">${_nscsTarih(p.t)}${saat}</p><h4 class="nsc-nm">${_nscsT(p.ad)}</h4><div class="nsc-pills">${_nscsPills(i, _nscsSec[i], "nscCertPick")}</div></article>`;
-    }).join("");
-    return `<section class="nsc-dugum"><div class="nsc-yil" dir="ltr">${(k.son || "").slice(0, 4)}</div><div class="nsc-blok"><div class="nsc-kurum"><h3>${_nscsT(k.ad)}</h3><span><bdi>${say(k)}</bdi> ${t3("belge", "documents", "مستند")}${aralik ? ` · <bdi dir="ltr">${aralik}</bdi>` : ""}</span></div><div class="nsc-grid">${kartlar}</div></div></section>`;
-  }).join("") + "</div>";
-  grid.innerHTML = html;
-  if (_nscsGoz) _nscsGoz.disconnect();
-  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    _nscsGoz = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add("gorundu"); _nscsGoz.unobserve(e.target); } }), { threshold: 0.02 });
-    grid.querySelectorAll(".nsc-dugum").forEach(s => { s.classList.add("bekle"); _nscsGoz.observe(s); });
-  }
+  const ok = (d, ad) => `<button type="button" class="nsc-git ${d < 0 ? "once" : "sonra"}" onclick="nscCertGit(${d})" aria-label="${ad}">${(d < 0) !== (currentLang === "ar") ? "‹" : "›"}</button>`;
+  grid.innerHTML = `<div class="nsc-tek">
+    <div class="nsc-ust"><h2>${t3("Sertifikalarım", "My Certificates", "شهاداتي")}</h2><button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولاً") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولاً")}</button></div>
+    <div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}</div>
+    <div class="nsc-serit">${programlar.map(({ p }, s) => `<button type="button" class="nsc-kucuk" onclick="nscCertSec(${s})"><img loading="lazy" decoding="async" src="sertifikalar/${p.v[0][0]}_t.jpg" alt=""><span>${_nscsT(p.ad)}</span></button>`).join("")}</div>
+    <div class="nsc-sahne">${ok(-1, t3("Önceki", "Previous", "السابق"))}<button type="button" class="nsc-buyuk" onclick="nscCertOpen()"><img id="nsc-s-img" alt=""></button>${ok(1, t3("Sonraki", "Next", "التالي"))}</div>
+    <div class="nsc-bilgi"><div><h3 id="nsc-s-ad"></h3><p id="nsc-s-alt"></p></div><div id="nsc-s-pills" class="nsc-pills"></div><span id="nsc-s-say" dir="ltr"></span></div>
+  </div>`;
+  grid.querySelector(".nsc-bar").scrollLeft = kaydir;
+  grid.querySelectorAll(".nsc-bar, .nsc-serit").forEach(el => el.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += currentLang === "ar" ? -e.deltaY : e.deltaY; e.preventDefault(); } }, { passive: false }));
+  let x0 = null;
+  const sahne = grid.querySelector(".nsc-sahne");
+  sahne.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  sahne.addEventListener("touchend", e => {
+    const d = x0 === null ? 0 : e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(d) > 50) nscCertGit((d < 0) !== (currentLang === "ar") ? 1 : -1);
+  }, { passive: true });
+  _nscsGoster();
 }
-function nscCertFiltre(id) { _nscsKurum = id; _nscsCertRender(); }
-function nscCertSira() { _nscsYeni = !_nscsYeni; _nscsCertRender(); }
-function nscCertPick(i, j) {
-  _nscsSec[i] = j;
-  const y = document.getElementById("cert-hub-body"), top = y ? y.scrollTop : 0;
-  _nscsCertRender();
-  document.querySelectorAll("#cert-hub-grid .nsc-dugum").forEach(s => s.classList.remove("bekle"));
-  if (y) y.scrollTop = top;
+function _nscsGoster() {
+  const o = _nscsDizi[_nscsNo], img = document.getElementById("nsc-s-img");
+  if (!o || !img) return;
+  const saat = o.p.saat ? " · " + o.p.saat + " " + t3("saat", "hours", "ساعة") : "";
+  img.src = "sertifikalar/" + o.v[0] + ".jpg";
+  img.alt = _nscsT(o.p.ad);
+  document.getElementById("nsc-s-ad").textContent = _nscsT(o.p.ad);
+  document.getElementById("nsc-s-alt").textContent = _nscsT(o.k.ad) + " · " + _nscsTarih(o.p.t) + saat;
+  document.getElementById("nsc-s-say").textContent = (_nscsNo + 1) + " / " + _nscsDizi.length;
+  document.getElementById("nsc-s-pills").innerHTML = o.p.v.length < 2 ? "" : o.p.v.map((v, j) => `<button type="button" class="nsc-pill" aria-pressed="${j === o.j}" onclick="nscCertGit(${j - o.j})">${_nscsT(v[1])}</button>`).join("");
+  const serit = document.querySelector("#cert-hub-grid .nsc-serit");
+  [...serit.children].forEach((b, s) => b.setAttribute("aria-pressed", s === o.s));
+  const a = serit.children[o.s].getBoundingClientRect(), b = serit.getBoundingClientRect();
+  serit.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2);
+  const v = document.getElementById("nsc-viewer");
+  if (v && v.classList.contains("open")) _nscsTamEkran();
 }
-function nscCertView(i, j) {
-  _nscsAc = [i, j];
-  const p = _nscsKart[i], img = document.getElementById("nsc-v-img"), k = NSCS_ZAMAN.find(x => x.p.includes(p));
-  document.getElementById("nsc-v-title").innerText = _nscsT(p.ad) + " · " + _nscsT(k.ad);
-  img.src = "sertifikalar/" + p.v[j][0] + ".jpg";
-  img.alt = _nscsT(p.ad);
-  document.getElementById("nsc-v-pills").innerHTML = _nscsPills(i, j, "nscCertView");
+function _nscsTamEkran() {
+  const o = _nscsDizi[_nscsNo], img = document.getElementById("nsc-v-img");
+  document.getElementById("nsc-v-title").innerText = _nscsT(o.p.ad) + " · " + _nscsT(o.k.ad);
+  img.src = "sertifikalar/" + o.v[0] + ".jpg";
+  img.alt = _nscsT(o.p.ad);
+  document.getElementById("nsc-v-pills").innerHTML = document.getElementById("nsc-s-pills").innerHTML;
 }
-function nscCertStep(d) {
-  const n = _nscsKart.length;
-  let [i, j] = _nscsAc;
-  j += d;
-  if (j >= _nscsKart[i].v.length) { i = (i + 1) % n; j = 0; }
-  if (j < 0) { i = (i + n - 1) % n; j = _nscsKart[i].v.length - 1; }
-  nscCertView(i, j);
-}
-function nscCertOpen(i) {
-  if (!_nscsKart[i]) return;
-  nscCertView(i, _nscsSec[i]);
-  document.getElementById("nsc-viewer").classList.add("open");
-}
+function nscCertFiltre(id) { _nscsKurum = id; _nscsNo = 0; _nscsCertRender(); }
+function nscCertSira() { _nscsYeni = !_nscsYeni; _nscsNo = 0; _nscsCertRender(); }
+function nscCertSec(s) { _nscsNo = _nscsDizi.findIndex(o => o.s === s); _nscsGoster(); }
+function nscCertGit(d) { const n = _nscsDizi.length; _nscsNo = (_nscsNo + d + n) % n; _nscsGoster(); }
+function nscCertStep(d) { nscCertGit(d); }
+function nscCertOpen() { document.getElementById("nsc-viewer").classList.add("open"); _nscsTamEkran(); }
 function nscCertClose() {
   const v = document.getElementById("nsc-viewer"); if (v) v.classList.remove("open");
 }
 document.addEventListener("keydown", e => {
-  const v = document.getElementById("nsc-viewer");
-  if (!v || !v.classList.contains("open")) return;
-  if (e.key === "Escape") { nscCertClose(); e.stopPropagation(); }
-  if (e.key === "ArrowRight") nscCertStep(1);
-  if (e.key === "ArrowLeft") nscCertStep(-1);
+  const tam = document.getElementById("nsc-viewer"), hub = document.getElementById("cert-hub-modal");
+  const acik = tam && tam.classList.contains("open");
+  if (!acik && !(hub && hub.getClientRects().length && document.getElementById("nsc-s-img"))) return;
+  if (acik && e.key === "Escape") { nscCertClose(); e.stopPropagation(); }
+  const ileri = currentLang === "ar" ? "ArrowLeft" : "ArrowRight", geri = currentLang === "ar" ? "ArrowRight" : "ArrowLeft";
+  if (e.key === ileri) nscCertGit(1);
+  if (e.key === geri) nscCertGit(-1);
 }, true);
 function renderCertHubGrid() {
   const grid = document.getElementById("cert-hub-grid");
