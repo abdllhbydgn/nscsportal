@@ -2108,25 +2108,30 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
 <div id="am-zoom" onclick="amCloseZoom()"><img id="am-zoomimg" alt=""></div>
 <style id="nscs-cert-css">
 #cert-hub-modal #certx-hero, #cert-hub-modal .certx-toolbar, #cert-hub-modal .qa-dept-overlay-inner > .admin-only-el { display:none !important; }
-.nsc-head { margin:6px 0 20px; } .nsc-head h2 { margin:0; font-size:26px; font-weight:900; color:var(--navy); } .nsc-head p { margin:4px 0 0; font-size:13px; color:var(--muted); }
-.nsc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px; }
-.nsc-card { all:unset; box-sizing:border-box; cursor:pointer; background:#fff; border-radius:16px; padding:12px; box-shadow:0 2px 10px rgba(15,27,51,.08); transition:transform .2s, box-shadow .2s, border-color .2s; display:flex; flex-direction:column; gap:10px; border:1.5px solid #e3e7ef; }
-.nsc-card:hover, .nsc-card:focus-visible { transform:translateY(-3px); box-shadow:0 10px 24px rgba(15,27,51,.16); border-color:#ff8000; }
-.nsc-fr { aspect-ratio:4/3; background:#f4f6fa; border-radius:10px; border:1px solid #d9deea; padding:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-.nsc-fr img { max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 3px 10px rgba(0,0,0,.18); border-radius:3px; }
-.nsc-nm { font-weight:800; font-size:13.5px; line-height:1.35; text-align:center; min-height:2.7em; display:flex; align-items:center; justify-content:center; padding:0 4px; color:#0f1b33; }
+#cert-hub-body { background:#0f172a; }
+.nsc-head { text-align:center; margin:6px 0 26px; } .nsc-head small { color:#ff8000; font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase; } .nsc-head h2 { margin:8px 0 4px; font-size:30px; font-weight:900; color:#fff; } #cert-hub-body .nsc-head p { margin:0; font-size:12px; color:#94a3b8; text-align:center; width:100%; max-width:none; }
+.nsc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px; }
+.nsc-grup { grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:12px 0 0; font-size:16px; font-weight:800; color:#fff; } .nsc-grup::before { content:""; width:5px; height:20px; border-radius:3px; background:#ff8000; }
+.nsc-card { background:#020617; border:1px solid #1e293b; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px; transition:border-color .2s; min-width:0; } .nsc-card:hover { border-color:#ff8000; }
+.nsc-fr { all:unset; box-sizing:border-box; cursor:pointer; aspect-ratio:10/7; border-radius:12px; background:linear-gradient(135deg,#1e293b,#0f172a); padding:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.nsc-fr:focus-visible { outline:2px solid #ff8000; } .nsc-fr img { width:100%; height:100%; object-fit:contain; }
+.nsc-nm { margin:0; font-size:14px; font-weight:800; line-height:1.35; color:#fff; min-height:2.7em; } #cert-hub-body .nsc-alt { margin:0; font-size:12px; font-weight:700; color:#ff8000; }
+.nsc-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
+.nsc-pill { all:unset; cursor:pointer; padding:5px 11px; border-radius:99px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; } .nsc-pill[aria-pressed="true"] { background:#e56f00; border-color:#e56f00; color:#fff; }
+#nsc-v-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:10px; } #nsc-v-pills:empty { display:none; } #nsc-v-pills .nsc-pill[aria-pressed="false"] { background:#fff; color:#334155; }
+.nsc-pb { position:relative; } .nsc-ok { all:unset; cursor:pointer; position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; background:rgba(15,23,42,.72); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; } .nsc-ok:hover { background:#e56f00; }
 #nsc-viewer { position:fixed; inset:0; z-index:21500; display:none; align-items:center; justify-content:center; background:rgba(8,15,30,.7); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
 #nsc-viewer.open { display:flex; }
-.nsc-panel { width:min(52vw,900px); height:min(62vh,640px); background:#fff; border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.nsc-panel { width:min(80vw,1180px); height:88vh; background:#fff; border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
 .nsc-ph { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #e3e7ef; font-weight:800; font-size:14px; color:#0f1b33; }
 .nsc-ph span { flex:1; }
 .nsc-x { all:unset; cursor:pointer; width:36px; height:36px; border-radius:50%; background:#0f1b33; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
 .nsc-pb { flex:1; background:#f0f2f7; display:flex; align-items:center; justify-content:center; padding:14px; min-height:0; }
 .nsc-pb img { max-width:100%; max-height:100%; object-fit:contain; border-radius:4px; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 @media (max-width:900px) { .nsc-panel { width:80vw; } }
-@media (max-width:700px) { .nsc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .nsc-nm { font-size:12px; } .nsc-panel { width:94vw; height:70vh; } }
+@media (max-width:700px) { .nsc-grid { grid-template-columns:minmax(0,1fr); gap:12px; } .nsc-head h2 { font-size:22px; } .nsc-panel { width:96vw; height:80vh; } }
 </style>
-<div id="nsc-viewer" onclick="if(event.target===this) nscCertClose()"><div class="nsc-panel" role="dialog" aria-modal="true"><div class="nsc-ph"><span id="nsc-v-title"></span><button type="button" class="nsc-x" onclick="nscCertClose()" aria-label="Kapat / Close">✕</button></div><div class="nsc-pb"><img id="nsc-v-img" alt=""></div></div></div>
+<div id="nsc-viewer" onclick="if(event.target===this) nscCertClose()"><div class="nsc-panel" role="dialog" aria-modal="true"><div class="nsc-ph"><span id="nsc-v-title"></span><button type="button" class="nsc-x" onclick="nscCertClose()" aria-label="Kapat / Close">✕</button></div><div class="nsc-pb"><img id="nsc-v-img" alt=""><button type="button" class="nsc-ok" style="left:8px" aria-label="Önceki / Previous" onclick="nscCertStep(-1)">‹</button><button type="button" class="nsc-ok" style="right:8px" aria-label="Sonraki / Next" onclick="nscCertStep(1)">›</button></div><div id="nsc-v-pills"></div></div></div>
 <div id="certx-viewer" onclick="if(event.target===this) closeCertViewer()">
   <div class="certx-v-panel" role="dialog" aria-modal="true">
     <div class="certx-v-head">
@@ -2298,15 +2303,6 @@ textarea.ug-in { width: 100%; resize: vertical; }
   </div>
   <div class="qa-dept-overlay-body" id="cert-hub-body">
     <div class="qa-dept-overlay-inner">
-      <div id="certx-hero" class="certx-hero"></div>
-      <div class="admin-only-el" style="display:none; background:#fafbfd; padding:12px; border-radius:12px; border:1.5px solid var(--border); margin-bottom:16px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="cert-hub-add-name" placeholder="Sertifika Adı * / Certificate Name *" style="flex:1; min-width:140px; padding:9px 11px; border-radius:8px; border:1px solid var(--border-h); font-size:13px; min-height:40px;">
-          <input type="text" id="cert-hub-add-scope" placeholder="Kapsam / Scope" style="flex:1; min-width:140px; padding:9px 11px; border-radius:8px; border:1px solid var(--border-h); font-size:13px; min-height:40px;">
-          <button onclick="addCertFromHub()" style="background:var(--navy); color:#fff; border:none; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">➕ Yeni Sertifika Ekle / Add Certificate</button>
-        </div>
-      </div>
-      <div class="certx-toolbar"><div class="certx-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="certx-search" autocomplete="off" oninput="renderCertHubGrid()"></div></div>
       <div id="cert-hub-grid" class="cert-hub-grid"></div>
     </div>
   </div>
@@ -3553,9 +3549,9 @@ textarea.ug-in { width: 100%; resize: vertical; }
 </div>
 <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" onclick="closeMobileSidebar()"></div>
 <script>
-const EMS_BUILD = "2026-12-27 01:50";
+const EMS_BUILD = "2026-12-27 02:04";
 </script>
-<script src="app/ana.js?v=a1dfabc9f8"></script>
+<script src="app/ana.js?v=ecaf8761b9"></script>
 <div id="document-library-modal" class="modal-overlay" onclick="closeDocumentLibraryBg(event)">
   <div class="modal-container modal-fullscreen" data-default-fullscreen="1" onclick="event.stopPropagation()" style="max-width:min(1100px, calc(96 * var(--vw)));">
     <div class="modal-header">
