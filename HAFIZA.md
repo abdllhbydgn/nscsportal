@@ -11,7 +11,7 @@ Eski kayıtların TAMAMI `HAFIZA_ARSIV.md`'de (≈250 KB): baştan okuma, yalnı
 
 ## Güncel durum (site)
 - Site artık "NSCS Portal": https://abdllhbydgn.github.io/nscsportal/ (eski /ems/ ve /emsportal/ 404). Bu depo adı hâlâ `ems`. Ayrı depolar: nscstr (nscstr.com), arapca (Arapça Öğren), baydoganailesi (aile sitesi), emsportal klasörü eski adlı bir kopya (güncel çalışma deposu: ems).
-- Yönetici YALNIZ nscstr.com e-postası; ziyaretçi girişi kapalı (`VISITOR_ENTRY_OPEN=false`); renk NSCS turuncusu #FF8000; favicon ince turuncu "n"; Arapça = MISIR lehçesi.
+- Yönetici YALNIZ nscstr.com e-postası; ziyaretçi girişi TAMAMEN KALDIRILDI (27.12.2026, PR #946; kural dosyasındaki 5 belgelik okuma izni duruyor); renk NSCS turuncusu #FF8000; favicon ince turuncu "n"; Arapça = MISIR lehçesi.
 - Belge kodları dosya adı/manifest/refs'te bilerek `EMS.` kalır (metinde NSCS); Performans Sistemi dokunulmaz.
 - WhatsApp: +20 120 640 37 42. Telif: "© 2023 NSCS" (yıl sabit). `eroglums.com` hiçbir yerde kalmasın.
 
