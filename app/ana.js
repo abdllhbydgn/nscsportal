@@ -1313,7 +1313,7 @@ const UI_TRANSLATIONS = {
     tr: "Malzemeyi Sil",
     en: "Delete Material",
     ar: "حذف المادة"
-  },
+  },
   prod_cat_photo_btn: {
     tr: "Fabrika Fotoğrafı Ekle/Değiştir",
     en: "Add/Change Factory Photo",
@@ -1659,12 +1659,12 @@ const UI_TRANSLATIONS = {
     tr: "Kayıtlı hesabınızla giriş yapın",
     en: "Sign in with your account",
     ar: "سجّل الدخول بحسابك"
-  },
+  },
   home_video_title: {
     tr: "NSCS Tanıtım Videosu",
     en: "NSCS Introduction Video",
     ar: "فيديو تعريفي عن NSCS"
-  },
+  },
   entry_admin_title: {
     tr: "Admin Girişi",
     en: "Admin Login",
@@ -53601,24 +53601,22 @@ function _nscsCertRender() {
   const grid = document.getElementById("cert-hub-grid");
   if (!grid) return;
   grid.style.display = "block";
-  const eski = grid.querySelector(".nsc-bar"), kaydir = eski ? eski.scrollLeft : 0;
   const say = k => k.p.reduce((t, p) => t + p.v.length, 0);
   const toplam = NSCS_ZAMAN.reduce((t, k) => t + say(k), 0);
   const liste = (_nscsYeni ? NSCS_ZAMAN : [...NSCS_ZAMAN].reverse()).filter(k => !_nscsKurum || k.id === _nscsKurum);
   const programlar = liste.flatMap(k => (_nscsYeni ? k.p : [...k.p].reverse()).map(p => ({ k, p })));
+  const yillar = NSCS_ZAMAN.flatMap(k => k.p).map(p => p.t.slice(0, 4)).filter(Boolean).sort();
   _nscsDizi = programlar.flatMap(({ k, p }, s) => p.v.map((v, j) => ({ k, p, v, j, s })));
   if (_nscsNo >= _nscsDizi.length) _nscsNo = 0;
   const chip = (id, ad, n) => `<button type="button" class="nsc-chip" aria-pressed="${_nscsKurum === id}" onclick="nscCertFiltre('${id}')">${ad}<b>${n}</b></button>`;
   const ok = (d, ad) => `<button type="button" class="nsc-git ${d < 0 ? "once" : "sonra"}" onclick="nscCertGit(${d})" aria-label="${ad}">${(d < 0) !== (currentLang === "ar") ? "‹" : "›"}</button>`;
-  grid.innerHTML = `<div class="nsc-tek">
-    <div class="nsc-ust"><h2>${t3("Sertifikalarım", "My Certificates", "شهاداتي")}</h2><button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولاً") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولاً")}</button></div>
-    <div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}</div>
-    <div class="nsc-serit">${programlar.map(({ p }, s) => `<button type="button" class="nsc-kucuk" onclick="nscCertSec(${s})"><img loading="lazy" decoding="async" src="sertifikalar/${p.v[0][0]}_t.jpg" alt=""><span>${_nscsT(p.ad)}</span></button>`).join("")}</div>
+  let html = `<div class="nsc-head"><h2>${t3("Sertifika Yolculuğum", "My Certificate Journey", "رحلة الشهادات")}</h2><div class="nsc-stats"><span><b>${toplam}</b>${t3("belge", "documents", "مستند")}</span><span><b>${NSCS_ZAMAN.length}</b>${t3("kurum", "institutions", "جهة")}</span><span><b dir="ltr">${yillar[0]} – ${yillar[yillar.length - 1]}</b>${t3("yıllar", "years", "السنوات")}</span></div></div>`;
+  html += `<div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}<button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولا") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولا")}</button></div><div class="nsc-line">`;
+  html += `<div class="nsc-tek">
     <div class="nsc-sahne">${ok(-1, t3("Önceki", "Previous", "السابق"))}<button type="button" class="nsc-buyuk" onclick="nscCertOpen()"><img id="nsc-s-img" alt=""></button>${ok(1, t3("Sonraki", "Next", "التالي"))}</div>
     <div class="nsc-bilgi"><div><h3 id="nsc-s-ad"></h3><p id="nsc-s-alt"></p></div><div id="nsc-s-pills" class="nsc-pills"></div><span id="nsc-s-say" dir="ltr"></span></div>
   </div>`;
-  grid.querySelector(".nsc-bar").scrollLeft = kaydir;
-  grid.querySelectorAll(".nsc-bar, .nsc-serit").forEach(el => el.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += currentLang === "ar" ? -e.deltaY : e.deltaY; e.preventDefault(); } }, { passive: false }));
+  grid.innerHTML = html;
   let x0 = null;
   const sahne = grid.querySelector(".nsc-sahne");
   sahne.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -53638,10 +53636,6 @@ function _nscsGoster() {
   document.getElementById("nsc-s-alt").textContent = _nscsT(o.k.ad) + " · " + _nscsTarih(o.p.t) + saat;
   document.getElementById("nsc-s-say").textContent = (_nscsNo + 1) + " / " + _nscsDizi.length;
   document.getElementById("nsc-s-pills").innerHTML = o.p.v.length < 2 ? "" : o.p.v.map((v, j) => `<button type="button" class="nsc-pill" aria-pressed="${j === o.j}" onclick="nscCertGit(${j - o.j})">${_nscsT(v[1])}</button>`).join("");
-  const serit = document.querySelector("#cert-hub-grid .nsc-serit");
-  [...serit.children].forEach((b, s) => b.setAttribute("aria-pressed", s === o.s));
-  const a = serit.children[o.s].getBoundingClientRect(), b = serit.getBoundingClientRect();
-  serit.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2);
   const v = document.getElementById("nsc-viewer");
   if (v && v.classList.contains("open")) _nscsTamEkran();
 }
@@ -53652,9 +53646,11 @@ function _nscsTamEkran() {
   img.alt = _nscsT(o.p.ad);
   document.getElementById("nsc-v-pills").innerHTML = document.getElementById("nsc-s-pills").innerHTML;
 }
-function nscCertFiltre(id) { _nscsKurum = id; _nscsNo = 0; _nscsCertRender(); }
+function nscCertFiltre(id) {
+  _nscsKurum = id; _nscsNo = 0; _nscsCertRender();
+  const e = document.querySelector("#cert-hub-grid .nsc-tek"); if (e) requestAnimationFrame(() => e.scrollIntoView({ block: "nearest" }));
+}
 function nscCertSira() { _nscsYeni = !_nscsYeni; _nscsNo = 0; _nscsCertRender(); }
-function nscCertSec(s) { _nscsNo = _nscsDizi.findIndex(o => o.s === s); _nscsGoster(); }
 function nscCertGit(d) { const n = _nscsDizi.length; _nscsNo = (_nscsNo + d + n) % n; _nscsGoster(); }
 function nscCertStep(d) { nscCertGit(d); }
 function nscCertOpen() { document.getElementById("nsc-viewer").classList.add("open"); _nscsTamEkran(); }
