@@ -1313,22 +1313,7 @@ const UI_TRANSLATIONS = {
     tr: "Malzemeyi Sil",
     en: "Delete Material",
     ar: "حذف المادة"
-  },
-  viewer_welcome_title: {
-    tr: "NSCS CSR Portal'a Hoş Geldiniz! 👋",
-    en: "Welcome to the NSCS CSR Portal! 👋",
-    ar: "أهلاً بيكم في بوابة NSCS للمسؤولية الاجتماعية! 👋"
-  },
-  viewer_welcome_body: {
-    tr: "Bu portal, NSCS'nin sürdürülebilirlik, sosyal uygunluk, iş sağlığı-güvenliği ve kalite süreçlerini şeffaf bir şekilde paylaştığı canlı bilgilendirme platformudur. Ziyaretçi olarak şirket profili, kalite el kitapları, sertifikalar ve departman bilgilerine göz atabilirsiniz. Daha fazla bölüme erişmek için personel girişi yapabilirsiniz.",
-    en: "This portal is NSCS's live information platform, transparently sharing its sustainability, social compliance, health & safety, and quality processes. As a visitor, you can browse the company profile, quality handbooks, certificates, and department info. Log in as staff to access more sections.",
-    ar: "البوابة دي منصة معلومات حية لشركة NSCS، بتشارك بشفافية عمليات الاستدامة والامتثال الاجتماعي والصحة والسلامة المهنية والجودة. كزائر، تقدر تتصفح ملف الشركة وأدلة الجودة والشهادات ومعلومات الأقسام. سجّل دخول الموظفين علشان توصل لأقسام أكتر."
-  },
-  viewer_welcome_btn: {
-    tr: "Anladım, Devam Et",
-    en: "Got It, Continue",
-    ar: "تمام، كمّل"
-  },
+  },
   prod_cat_photo_btn: {
     tr: "Fabrika Fotoğrafı Ekle/Değiştir",
     en: "Add/Change Factory Photo",
@@ -1674,27 +1659,12 @@ const UI_TRANSLATIONS = {
     tr: "Kayıtlı hesabınızla giriş yapın",
     en: "Sign in with your account",
     ar: "سجّل الدخول بحسابك"
-  },
-  entry_visitor_title: {
-    tr: "Ziyaretçi Girişi",
-    en: "Visitor Login",
-    ar: "دخول الزوار"
-  },
+  },
   home_video_title: {
     tr: "NSCS Tanıtım Videosu",
     en: "NSCS Introduction Video",
     ar: "فيديو تعريفي عن NSCS"
-  },
-  entry_visitor_closed: {
-    tr: "Şimdilik kapalı",
-    en: "Temporarily closed",
-    ar: "مقفول حاليا"
-  },
-  entry_visitor_sub: {
-    tr: "Verileri görüntüleyin ve indirin",
-    en: "View and download the data",
-    ar: "عرض البيانات وتحميلها"
-  },
+  },
   entry_admin_title: {
     tr: "Admin Girişi",
     en: "Admin Login",
@@ -47535,24 +47505,6 @@ function handleLogin() {
     alert(t3("Beklenmeyen bir hata oluştu: ", "An unexpected error occurred: ", "حصل خطأ مش متوقع: ") + (fatalErr && fatalErr.message ? fatalErr.message : fatalErr) + "\n\n" + t3("Lütfen bu mesajın ekran görüntüsünü paylaşın.", "Please share a screenshot of this message.", "من فضلك ابعت لقطة شاشة للرسالة دي."));
   }
 }
-// Ziyaretçi girişi KAPALI (kullanıcı kararı, 17.11.2026). Açmak için true yapın. / Visitor entry is CLOSED (user decision); set to true to reopen.
-const VISITOR_ENTRY_OPEN = false;
-function enterAsViewer() {
-  if (!VISITOR_ENTRY_OPEN) { try { showEmsToast(t3("Ziyaretçi girişi şimdilik kapalı.", "Visitor entry is temporarily closed.", "دخول الزوار مقفول حاليا."), 4000); } catch (e) {} return; }
-  _setVisitorChosen(true);
-  if (FIREBASE_ENABLED && fbAuth && fbAuth.currentUser) {
-    enterApp();
-    return;
-  }
-  if (FIREBASE_ENABLED && fbAuth) {
-    fbAuth.signInAnonymously().catch(e => console.error("Anonim oturum açma hatası / Anonymous sign-in error:", e));
-    return;
-  }
-  currentUserRole = "user";
-  currentUserName = t3("Ziyaretçi", "Viewer", "مشاهد");
-  applyRolePermissions();
-  enterApp();
-}
 function roleGuard(scopeKey) {
   if (!canEditScope(scopeKey)) {
     alert(t3(scopeKey ? 'Bu işlem için "' + departmentLabel(scopeKey) + '" bölümünde düzenleme yetkiniz olması gerekir.' : "Bu işlem için yönetici yetkisi gereklidir. Standart kullanıcılar yalnızca görüntüleme yapabilir.", scopeKey ? 'You need edit rights in the "' + departmentLabel(scopeKey) + '" section for this action.' : "Administrator privileges required. Standard users have view-only access.", scopeKey ? 'الإجراء ده محتاج صلاحية التعديل في قسم "' + departmentLabel(scopeKey) + '".' : "الإجراء ده محتاج صلاحيات المسؤول. المستخدمين العاديين يقدروا يشوفوا بس."));
@@ -47699,23 +47651,7 @@ function loadUserDepartmentProfile(uid, email) {
   });
 }
 let _fbAuthResolved = false;
-let _visitorChosenMem = false;
 let _langPickedManually = false;
-function _visitorChosenThisTab() {
-  if (typeof VISITOR_ENTRY_OPEN !== "undefined" && !VISITOR_ENTRY_OPEN) return false;
-  if (_visitorChosenMem) return true;
-  try {
-    return sessionStorage.getItem("ems_visitor_chosen") === "1";
-  } catch (e) {
-    return false;
-  }
-}
-function _setVisitorChosen(v) {
-  _visitorChosenMem = !!v;
-  try {
-    if (v) sessionStorage.setItem("ems_visitor_chosen", "1"); else sessionStorage.removeItem("ems_visitor_chosen");
-  } catch (e) {}
-}
 function _showEntryScreen() {
   const loading = document.getElementById("view-auth-loading");
   if (loading) loading.style.display = "none";
@@ -47781,7 +47717,7 @@ if (FIREBASE_ENABLED && fbAuth) {
       return;
     }
     applyRolePermissions();
-    if (user && user.isAnonymous && !_visitorChosenThisTab()) {
+    if (user && user.isAnonymous) {
       _suppressAutoEnter = false;
       _showEntryScreen();
       _fbAuthResolved = true;
@@ -47889,7 +47825,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) _onl
 function logoutUser() {
   if (!confirm(t3("Oturumu kapatmak istediğinizden emin misiniz?", "Are you sure you want to log out?", "متأكد إنك عايز تسجل خروج؟"))) return;
   _suppressAutoEnter = true;
-  _setVisitorChosen(false);
   _teamSelfServiceMemberId = null;
   const selfServiceOverlay = document.getElementById("team-self-service-overlay");
   if (selfServiceOverlay) selfServiceOverlay.style.display = "none";
@@ -48013,7 +47948,7 @@ function enterApp() {
   if (authLoading) authLoading.style.display = "none";
   // Bir hesaplama hatası ekranı boş bırakmasın: hata kaydedilir, site yine de açılır /
   // A calculation error must never leave a blank screen: the error is logged and the site still opens
-  [ startCloudDataLoadOnce, calcMetrics, applyFilter, maybeShowViewerWelcomePopup ].forEach(fn => { try { fn(); } catch (e) { console.error("[Açılış / Boot] " + (fn && fn.name) + ":", e); } });
+  [ startCloudDataLoadOnce, calcMetrics, applyFilter ].forEach(fn => { try { fn(); } catch (e) { console.error("[Açılış / Boot] " + (fn && fn.name) + ":", e); } });
   welcome.classList.add("hidden");
   mainApp.style.display = "block";
   requestAnimationFrame(() => {
@@ -48046,22 +47981,6 @@ function maybeAutoShowAnnouncementPopup() {
   if (siteAnnouncement.autoOpen !== false && !_annAutoShowOff()) {
     setTimeout(() => showSiteAnnouncementPopup(true), 300);
   }
-}
-let _viewerWelcomeShown = false;
-function maybeShowViewerWelcomePopup() {
-  if (_viewerWelcomeShown) return;
-  if (currentUserRole === "admin" || currentUserIsNamedAccount) return;
-  _viewerWelcomeShown = true;
-  setTimeout(() => {
-    const targetLogo = document.getElementById("viewer-welcome-logo");
-    if (targetLogo && typeof EMS_REPORT_LOGO !== "undefined") targetLogo.src = EMS_REPORT_LOGO;
-    const modal = document.getElementById("viewer-welcome-modal");
-    if (modal) modal.classList.add("open");
-  }, 700);
-}
-function closeViewerWelcomeModal() {
-  const modal = document.getElementById("viewer-welcome-modal");
-  if (modal) modal.classList.remove("open");
 }
 function toggleModalScrollTopBtn() {
   const body = document.getElementById("modal-body-scroll");
@@ -48222,9 +48141,6 @@ function showAdminLogin() {
     alert(t3("Zaten yönetici olarak giriş yaptınız.", "You are already logged in as admin.", "إنت مسجل دخول فعلًا كمسؤول."));
     return;
   }
-  try {
-    if (typeof closeViewerWelcomeModal === "function") closeViewerWelcomeModal();
-  } catch (e) {}
   const welcome = document.getElementById("view-welcome");
   const mainApp = document.getElementById("main-app-container");
   mainApp.style.opacity = "0";
@@ -48635,9 +48551,6 @@ function goHome() {
   } catch (e) {}
   try {
     closeSiteAnnouncementPopup();
-  } catch (e) {}
-  try {
-    closeViewerWelcomeModal();
   } catch (e) {}
   try { document.querySelectorAll(".qa-dept-overlay.open").forEach(el => el.classList.remove("open")); } catch (e) {}
   const searchBar = document.getElementById("global-search");
