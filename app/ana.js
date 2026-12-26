@@ -71957,7 +71957,6 @@ const _FIN_COLORS = [ "#1A3660", "#C8A44A", "#FF8000", "#0D9488", "#7C3AED", "#E
 // Liste, github.io'daki rehber sayfasıdır. İç bilgiler yalnız yöneticinin okuyabildiği belgelerden gelir:
 // ems_private/firmDir_* = programdan yüklenen tam liste; ems_private/firmDir_meta/edits/{id} = portalda yapılan ekle, düzelt, sil.
 let _firmDirData = null, _firmDirEditMap = {}, _firmDirMsg = null;
-const _FIRMDIR_URL = "/nscstr/rehber/";
 const _FIRMDIR_LISTS = ["turk", "misir", "acente"];
 function _firmDirDoc(id) { return FIREBASE_ENABLED && fbDb ? fbDb.collection("ems_private").doc(id) : null; }
 function _firmDirEditCol() { return _firmDirDoc("firmDir_meta").collection("edits"); }
@@ -72080,27 +72079,9 @@ function closeFirmDirectory() {
   try { saveLastView("home"); } catch (e) {}
 }
 function openFirmDirectory() {
-  if (currentUserRole !== "admin") return;
-  saveLastView("firmDirectory");
-  if (document.getElementById("firmdir")) return;
-  try { localStorage.setItem("fr_dil", currentLang); } catch (e) {}
-  const btn = "border:1px solid #ffffff44; background:transparent; color:#fff; border-radius:10px; padding:8px 14px; font-weight:800; font-size:13px; cursor:pointer; font-family:inherit;";
-  const m = document.createElement("div");
-  m.id = "firmdir";
-  m.style.cssText = "position:fixed; inset:0; z-index:99990; display:flex; flex-direction:column; background:#0B1228;";
-  m.innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 14px; color:#fff; border-bottom:3px solid #ff7f00;">
-      <b id="firmdir-title" style="font-size:15px;"></b>
-      <span id="firmdir-status" role="status" style="font-size:12px; flex:1; min-width:160px;"></span>
-      <button type="button" id="firmdir-trash" style="${btn}" onclick="_firmDirBin()"></button>
-      <button type="button" id="firmdir-close" style="${btn}" onclick="closeFirmDirectory()"></button>
-    </div>
-    <iframe id="firmdir-frame" title="Firma Rehberi" style="flex:1; width:100%; border:0; background:#fff;"></iframe>`;
-  document.body.appendChild(m);
-  _firmDirPaint();
-  window.addEventListener("storage", _firmDirLang);
-  const f = m.querySelector("#firmdir-frame");
-  f.onload = () => { if (_firmDirData) _firmDirShow(); else _firmDirLoad(); };
-  f.src = _FIRMDIR_URL;
+  // Rehber artik ayri adreste (directory.nscstr.com); portalin icine gomulemez, yeni sekmede acilir.
+  if (currentUserRole === "admin") window.open("https://directory.nscstr.com/", "_blank", "noopener");
+  try { saveLastView("home"); } catch (e) {}
 }
 
 function _finIsAdmin() { return currentUserRole === "admin"; }
