@@ -791,11 +791,13 @@ function dnCalc(k, v) {
 function dnSam(i, v) { _dnSam[i] = _dnNum(v, DN_OPS[i][3]); _dnSamSave(); const el = document.getElementById("dn-ops-sum"); if (el) el.innerHTML = _dnOpsCalc(); }
 function dnSamReset() { _dnSam = DN_OPS.map(o => o[3]); _dnSamSave(); _dnRender(); }
 
+let _dnPinOk = false;
 function openDenim(tab, model) {
   if (!currentUserIsNamedAccount) {
     try { showEmsToast(t3("🔒 Denim & Yıkama için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Denim & Washing.", "🔒 لازم تسجل دخول عشان تفتح الدنيم والغسيل.")); showAdminLogin(); } catch (e) {}
     return;
   }
+  if (currentUserRole !== "admin" && !_dnPinOk) { _avGate(() => { _dnPinOk = true; openDenim(tab, model); }, t3("Denim & Yıkama", "Denim & Washing", "الدنيم والغسيل")); return; }
   if (tab && _DN_RENDER[tab]) _dn.tab = tab;
   _dn.model = null;
   if (model && DN_MODELS.some(x => x.id === model) && (_dn.tab === "intro" || _dn.tab === "visual")) { _dn.model = model; _dnMDef(DN_MODELS.find(x => x.id === model)); }
@@ -806,4 +808,5 @@ function openDenim(tab, model) {
 function closeDenim() {
   const m = document.getElementById("denim-modal");
   if (m) m.classList.remove("open");
+  _dnPinOk = false; // her açılışta şifre
 }

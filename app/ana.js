@@ -35010,14 +35010,7 @@ function openTeamHub(startTab) {
       _teamUpdateActiveBadges();
     }));
   };
-  if (!_teamAdminAccessGranted) {
-    _teamShowPasswordModal(t3("Performans Sistemi’ne girmek için şifre girin:", "Enter the password to open the Performance System:", "اكتب كلمة المرور علشان تدخل نظام الأداء:"), () => {
-      _teamAdminAccessGranted = true;
-      proceed();
-    });
-    return;
-  }
-  proceed();
+  proceed(); // yöneticiden şifre istenmez / no password for the admin
 }
 let _teamAdminAccessGranted = false;
 function closeTeamHub() {
@@ -35400,12 +35393,15 @@ function teamGoBack() {
   document.getElementById("team-detail-view").style.display = "none";
   teamSwitchTab(_teamActiveTab, null);
 }
+let _teamSelfPinOk = false;
 function openTeamSelfServiceView() {
+  if (currentUserRole !== "admin" && !_teamSelfPinOk) { _avGate(() => { _teamSelfPinOk = true; openTeamSelfServiceView(); }, t3("Performans Sistemi", "Performance System", "نظام الأداء")); return; }
   saveLastView("teamSelfService");
   document.getElementById("team-self-service-modal").classList.add("open");
   renderTeamSelfServiceView();
 }
 function closeTeamSelfServiceView() {
+  _teamSelfPinOk = false; // her açılışta şifre
   document.getElementById("team-self-service-modal").classList.remove("open");
 }
 function _teamRenderSelfServiceKpiTable(personId) {
@@ -63474,7 +63470,7 @@ function _ahubOpenEntry(entry) {
 }
 // ---- PIN kilidi (oturum boyunca açık kalır) ----
 let _ahubAfterUnlock = "";
-function _adminHubUnlocked() { try { return sessionStorage.getItem("emsHubUnlocked") === "1"; } catch (e) { return false; } }
+function _adminHubUnlocked() { if (currentUserRole === "admin") return true; try { return sessionStorage.getItem("emsHubUnlocked") === "1"; } catch (e) { return false; } }
 async function _ahubSha256(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
