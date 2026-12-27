@@ -354,3 +354,8 @@ body.ems-team-page #ems-topbar .etb-burger { display: none !important; }
   #ems-topbar .etb-clocks .hp-s, #ems-topbar .etb-clocks .hp-c:nth-last-of-type(1), #ems-topbar .etb-clocks .hp-tm .hp-c ~ .hp-c { display: none !important; }
   #ems-topbar #header-date-badge { display: none !important; }
 }
+/* Dar telefonda Genel Durum saatleri: bayrak üstte, saat altta, karta sığar / narrow phones: flag above the time so both clocks fit the card */
+@media (max-width: 420px) {
+  .hp-clkm .hp-cl { flex-direction: column !important; align-items: center !important; gap: 4px !important; padding-left: 2px !important; padding-right: 2px !important; text-align: center; min-width: 0; }
+  .hp-clkm .hp-cl small { display: block; text-align: center; }
+}
