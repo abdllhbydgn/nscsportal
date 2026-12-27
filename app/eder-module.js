@@ -170,7 +170,7 @@ function ederReset() { _ederS.t = {}; _ederS.on = {}; _ederS.m = {}; _ederSave()
 function ederUnit(u) { _ederUI.unit = u === "sec" ? "sec" : "min"; _ederSave(); _ederBuildTable(); _ederCalc(); const c = document.getElementById("ed-ct"); if (c) c.placeholder = t3("Süre (" + (u === "sec" ? "saniye" : "dakika") + ")", "Time (" + (u === "sec" ? "seconds" : "minutes") + ")", "الزمن (" + (u === "sec" ? "ثانية" : "دقيقة") + ")"); }
 
 function openEder(g) {
-  if (!_ederPinOk) { _avGate(() => { _ederPinOk = true; openEder(g); }, t3("Eder Maliyet", "Eder Costing", "إيدر للتكلفة")); return; }
+  if (currentUserRole !== "admin" && !_ederPinOk) { _avGate(() => { _ederPinOk = true; openEder(g); }, t3("Eder Maliyet", "Eder Costing", "إيدر للتكلفة")); return; }
   if (g && EDER_GROUPS.some(x => x[0] === g)) _ederUI.g = g;
   saveLastView("eder", { g: _ederUI.g });
   const m = document.getElementById("eder-modal");

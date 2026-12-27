@@ -195,7 +195,7 @@ function openAvans(tab) {
     try { showEmsToast(t3("🔒 Avans Talebi için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Advance Requests.", "🔒 لازم تسجل دخول عشان تفتح طلبات السلفة.")); } catch (e) {}
     return;
   }
-  if (_avIsAdmin() && !_avPinOk) { _avGate(() => { _avPinOk = true; openAvans(tab); }); return; }
+  if (!_avIsAdmin() && !_avPinOk) { _avGate(() => { _avPinOk = true; openAvans(tab); }); return; }
   _avWatch();
   _avUI.tab = tab || (_avIsAdmin() ? (_avUI.tab && _avUI.tab !== "mine" ? _avUI.tab : "pending") : "mine");
   saveLastView("avans", { tab: _avUI.tab });

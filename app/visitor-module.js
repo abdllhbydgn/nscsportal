@@ -104,7 +104,7 @@ function openVisitor(tab) {
     try { showEmsToast(t3("🔒 Ziyaretçi Kayıt için giriş yapmanız gerekiyor.", "🔒 You need to sign in to open Visitor Log.", "🔒 لازم تسجل دخول عشان تفتح سجل الزوار.")); showAdminLogin(); } catch (e) {}
     return;
   }
-  if (!_vzPinOk) { _avGate(() => { _vzPinOk = true; openVisitor(tab); }, t3("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار")); return; }
+  if (currentUserRole !== "admin" && !_vzPinOk) { _avGate(() => { _vzPinOk = true; openVisitor(tab); }, t3("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار")); return; }
   if (tab) _vzUI.tab = tab;
   if (!_vzUI.day) _vzUI.day = _vzToday();
   if (!_vzUI.ym) _vzUI.ym = _vzYm(_vzToday());

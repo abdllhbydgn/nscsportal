@@ -261,6 +261,7 @@ html body .login-error.ok, html body #view-welcome .login-error.ok, html body #l
 .side-nav-item .admin-hub-badge { margin-inline-start: auto; }
 .side-nav-item .admin-hub-badge + .nav-lock { margin-inline-start: 8px; }
 .side-nav.collapsed .side-nav-item .nav-lock { display: none; }
+body:not(.viewer-mode) .side-nav-item .nav-lock { display: none; }
 html[dir="rtl"] .side-nav-item:hover { transform: translateX(-6px); }
 .side-nav-item::before {
   content: ''; position: absolute; inset-inline-start: 0; top: 50%; width: 4px; height: 0;
