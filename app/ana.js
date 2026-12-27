@@ -3274,6 +3274,7 @@ function setLanguage(lang) {
     _langRerendering = false;
     // Dil değişince "Online: N" yazısı yeniden çizilir (yoksa eski dilde kalıyordu) / re-draw the "Online: N" chip on language change (it used to keep the old language)
     try { _onlineRender(); } catch (e) {}
+    try { const st = document.querySelector("#ems-slow-toast span"); if (st && _slowToast) st.textContent = t3(..._slowToast); } catch (e) {}
     // Aylık rapor kartı açıksa yeni dilde yeniden yazılır / redraw the monthly report card in the new language
     try { const mc = document.getElementById("cust-monthly-card"); if (mc) { mc.remove(); _custMonthlyReportMaybe(); } } catch (e) {}
     try { if (window._deptFit) setTimeout(_deptFit, 60); } catch (e) {}
@@ -43659,7 +43660,9 @@ function initCloudData(onReady) {
       if (typeof showEmsToast === "function") {
         const _slowMsg = `⚠️ BAĞLANTI SORUNU: Bazı veriler (${stillNotLoaded.join(", ")}) buluttan zamanında yüklenemedi. Veri kaybını önlemek için bu bölümlere kaydetme geçici olarak durduruldu. Lütfen sayfayı yenileyin (Ctrl+Shift+R) ve internet bağlantınızı kontrol edin.`;
         const _slowMsgEn = `⚠️ CONNECTION ISSUE: Some data (${stillNotLoaded.join(", ")}) did not load from the cloud in time. Saving to these sections has been temporarily paused to prevent data loss. Please reload the page (Ctrl+Shift+R) and check your internet connection.`;
-        showEmsToast(t3(_slowMsg, _slowMsgEn, _slowMsgEn), 0, "var(--danger, #DC2626)");
+        const _slowMsgAr = `⚠️ مشكلة في الاتصال: بعض البيانات (${stillNotLoaded.join(", ")}) ما اتحمّلتش من السحابة في الوقت. وقّفنا الحفظ في الأقسام دي مؤقتاً علشان البيانات ما تضيعش. حدّث الصفحة (Ctrl+Shift+R) واتأكد من الإنترنت.`;
+        _slowToast = [ _slowMsg, _slowMsgEn, _slowMsgAr ];
+        showEmsToast(t3(..._slowToast), 0, "var(--danger, #DC2626)", "ems-slow-toast");
       }
       _onCloudDocChange(onReady);
     }
@@ -47163,7 +47166,9 @@ function footerNavGuard(callback) {
   }
   callback();
 }
-function showEmsToast(message, durationMs, bgColor) {
+// Bağlantı uyarısının üç dildeki metni / connection warning texts, redrawn on language change
+let _slowToast = null;
+function showEmsToast(message, durationMs, bgColor, id) {
   let container = document.getElementById("ems-toast-container");
   if (!container) {
     container = document.createElement("div");
@@ -47172,7 +47177,8 @@ function showEmsToast(message, durationMs, bgColor) {
     document.body.appendChild(container);
   }
   const toast = document.createElement("div");
-  toast.style.cssText = `pointer-events:auto; max-width:380px; background:${bgColor || "var(--navy, #1A3660)"}; color:#fff; padding:14px 18px; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.28); font-size:13px; font-weight:700; line-height:1.5; display:flex; align-items:flex-start; gap:10px; animation:emsToastIn 0.35s cubic-bezier(0.16,1,0.3,1);`;
+  if (id) toast.id = id;
+  toast.style.cssText = `pointer-events:auto; max-width:min(380px, calc(100vw - 48px)); box-sizing:border-box; background:${bgColor || "var(--navy, #1A3660)"}; color:#fff; padding:14px 18px; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.28); font-size:13px; font-weight:700; line-height:1.5; display:flex; align-items:flex-start; gap:10px; animation:emsToastIn 0.35s cubic-bezier(0.16,1,0.3,1);`;
   toast.innerHTML = `<span style="flex:1;">${escHtml(String(message))}</span><button onclick="this.parentElement.remove()" style="background:none; border:none; color:rgba(255,255,255,0.6); cursor:pointer; font-size:16px; line-height:1; padding:0;">×</button>`;
   container.appendChild(toast);
   if (durationMs !== 0) {
