@@ -755,7 +755,7 @@
     const clean = s => (s || "").replace(/\s+/g, " ").replace(/^[^\wÇĞİÖŞÜçğıöşüء-ي]+/, "").split(" / ")[0].trim();
     function titleOf(el) {
       if (!el) return "";
-      const cands = Array.from(el.querySelectorAll('.modal-title, .qa-dept-title, h1, h2, [class*="-title"]'));
+      const cands = Array.from(el.querySelectorAll('.modal-title, .qa-dept-title, h1, h2, [class*="-title"]')).filter(e => !e.closest("footer"));
       const visible = e => {
         const r = e.getBoundingClientRect();
         const cs = getComputedStyle(e);
@@ -832,6 +832,7 @@
           "visitor-modal": T("Ziyaretçi Kayıt", "Visitor Log", "سجل الزوار"),
           "denim-modal": T("Denim & Yıkama", "Denim & Washing", "الدنيم والغسيل"),
           "eder-modal": T("Eder Maliyet", "Eder Costing", "إيدر للتكلفة"),
+          "qc-modal": T("Kalite Kontrol", "Quality Control", "مراقبة الجودة"),
           "avans-modal": T("Avans Talebi", "Advance Request", "طلب سلفة"),
           "defs-modal": T("Tanımlamalar", "Definitions", "التعريفات"),
            "hb-modal": T("NQMS El Kitabı", "NQMS Handbook", "كتيب NQMS"),
