@@ -44,9 +44,9 @@
       var sub = k.id === "kpi-all" ? "" : (tot ? Math.round(n / tot * 100) + "%" : "");
       items.push({ old: old, label: txt(".kpi-label", old), val: val, sub: sub, c: k.c, bg: k.bg, ico: svgOf("#" + k.id + " .kpi-card-icon") });
     });
-    var certN = 0, certOk = 0;
-    try { certN = certificatesData.length; certOk = certificatesData.filter(function (c) { return c.status === "compliant"; }).length; } catch (e) {}
-    var cert = { old: null, label: T("Sertifikalar", "Certificates", "الشهادات"), val: String(certN), sub: certN ? certOk + " " + T("uyumlu", "compliant", "مطابقة") : "", c: "#8B5CF6", bg: "#EBE3FB", ico: '<path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8 14l-2 7 6-3 6 3-2-7"/>' };
+    var certN = 0, certOrg = 0; // karta basınca açılan Sertifika Yolculuğu ile aynı sayılar / same figures as the certificate journey it opens
+    try { certN = NSCS_ZAMAN.reduce(function (a, k) { return a + k.p.reduce(function (b, p) { return b + p.v.length; }, 0); }, 0); certOrg = NSCS_ZAMAN.length; } catch (e) {}
+    var cert = { old: null, label: T("Sertifikalar", "Certificates", "الشهادات"), val: String(certN), sub: certN ? certOrg + " " + T("kurum", "organisations", "جهة") : "", c: "#8B5CF6", bg: "#EBE3FB", ico: '<path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM8 14l-2 7 6-3 6 3-2-7"/>' };
     items.push(cert);
     var r = ensureRow("kp", grid, "hpx-kp");
     var html = items.map(function (x, i) { return '<div class="hpx-c hpx-k" role="button" tabindex="0" data-i="' + i + '" style="--c:' + x.c + ';--bg:' + x.bg + '"><div class="i"><svg viewBox="0 0 24 24">' + x.ico + '</svg></div><div><small>' + esc(x.label) + '</small><b>' + esc(x.val) + '</b>' + (x.sub ? '<em>' + esc(x.sub) + '</em>' : "") + '</div></div>'; }).join("");
