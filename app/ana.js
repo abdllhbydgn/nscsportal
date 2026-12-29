@@ -53618,7 +53618,9 @@ function _nscsCertRender() {
   const dilim = kurumlar.slice(0, 5).concat({ id: "", ad: t3("Diğer kurumlar", "Other institutions", "جهات أخرى"), n: kurumlar.slice(5).reduce((t, k) => t + k.n, 0) });
   let bas = 0;
   const halka = dilim.map((k, i) => { const s = bas; bas += k.n / toplam * 100; return renk[i] + " " + s.toFixed(2) + "% " + bas.toFixed(2) + "%"; }).join(",");
-  const son = NSCS_ZAMAN.flatMap(k => k.p.filter(p => p.t).map(p => ({ k, p }))).sort((x, y) => y.p.t.localeCompare(x.p.t)).filter((o, i, d) => d.findIndex(x => x.p.ad[0] === o.p.ad[0]) === i).slice(0, 4);
+  // Kayan şerit: bütün belgeler, yeniden eskiye / scrolling strip: every document, newest first
+  const serit = NSCS_ZAMAN.flatMap(k => k.p.flatMap(p => p.v.map(v => ({ k, p, v })))).sort((x, y) => y.p.t.localeCompare(x.p.t));
+  const oge = (o, ikinci) => `<button type="button" class="nsc-oge" data-b="${o.v[0]}" ${ikinci ? 'tabindex="-1" aria-hidden="true"' : ""} onclick="nscSeritAc('${o.v[0]}')"><img src="sertifikalar/kucuk/${o.v[0]}.jpg" alt="" loading="lazy"><span>${_nscsT(o.p.ad)}</span></button>`;
   let html = `<div class="nsc-vit">
     <div class="nsc-vit-ust">
       <div class="nsc-vit-bas"><h2>${t3("Sertifika Yolculuğum", "My Certificate Journey", "رحلة الشهادات")}</h2>
@@ -53626,8 +53628,9 @@ function _nscsCertRender() {
       <div class="nsc-halka" style="background:conic-gradient(${halka})"><div><b>${toplam}</b>${t3("belge", "documents", "مستند")}</div></div>
       <div class="nsc-anahtar">${dilim.map((k, i) => `<button type="button" ${k.id ? `onclick="nscCertFiltre('${k.id}')"` : "disabled"}><i style="background:${renk[i]}"></i><span>${k.ad}</span><b>${k.n}</b></button>`).join("")}</div>
     </div>
-    <h4>${t3("Son belgeler", "Latest documents", "أحدث المستندات")}</h4>
-    <div class="nsc-son">${son.map(o => `<button type="button" onclick="nscCertBak('${o.p.v[0][0]}')"><img src="sertifikalar/${o.p.v[0][0]}.jpg" alt="" loading="lazy"><span>${_nscsT(o.p.ad)}</span><small>${_nscsTarih(o.p.t)}</small></button>`).join("")}</div>
+    <h4>${t3("Belgelerim", "My documents", "مستنداتي")}</h4>
+    <div class="nsc-serit" dir="ltr"><div class="nsc-ray" style="animation-duration:${serit.length * 4}s">${serit.map(o => oge(o)).join("")}${serit.map(o => oge(o, true)).join("")}</div></div>
+    <div id="nsc-acik" class="nsc-acik" hidden></div>
   </div>`;
   html += `<div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}<button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولا") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولا")}</button></div><div class="nsc-line">`;
   html += `<div class="nsc-tek">
@@ -53669,6 +53672,20 @@ function nscCertFiltre(id) {
   const e = document.querySelector("#cert-hub-grid .nsc-tek"); if (e) requestAnimationFrame(() => e.scrollIntoView({ block: "nearest" }));
 }
 function nscCertBak(ad) { _nscsKurum = ""; _nscsYeni = true; _nscsCertRender(); _nscsNo = Math.max(0, _nscsDizi.findIndex(o => o.v[0] === ad)); _nscsGoster(); nscCertOpen(); }
+// Şeritten seçilen belge hemen altta açılır; açıkken şerit durur / the chosen document opens right below the strip, which stops meanwhile
+function nscSeritAc(ad) {
+  const kutu = document.getElementById("nsc-acik"), o = _nscsDizi.find(x => x.v[0] === ad) || NSCS_ZAMAN.flatMap(k => k.p.flatMap(p => p.v.map(v => ({ k, p, v })))).find(x => x.v[0] === ad);
+  if (!kutu || !o) return;
+  const serit = kutu.previousElementSibling;
+  const kapat = kutu.dataset.b === ad && !kutu.hidden || !ad;
+  serit.querySelectorAll(".nsc-oge").forEach(e => e.classList.toggle("secili", !kapat && e.dataset.b === ad));
+  serit.classList.toggle("dur", !kapat);
+  kutu.hidden = kapat;
+  if (kapat) return;
+  kutu.dataset.b = ad;
+  kutu.innerHTML = `<div class="nsc-acik-ust"><div><b>${_nscsT(o.p.ad)}</b><small>${_nscsT(o.k.ad)} · ${_nscsTarih(o.p.t)} · ${_nscsT(o.v[1])}</small></div><button type="button" onclick="nscSeritAc('${ad}')" aria-label="${t3("Kapat", "Close", "إغلاق")}">✕</button></div><button type="button" class="nsc-acik-img" onclick="nscCertBak('${ad}')"><img src="sertifikalar/${ad}.jpg" alt="" onload="this.closest('.nsc-acik').scrollIntoView({ block: 'nearest', behavior: 'smooth' })"></button>`;
+  kutu.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 function nscCertSira() { _nscsYeni = !_nscsYeni; _nscsNo = 0; _nscsCertRender(); }
 function nscCertGit(d) { const n = _nscsDizi.length; _nscsNo = (_nscsNo + d + n) % n; _nscsGoster(); }
 function nscCertStep(d) { nscCertGit(d); }
