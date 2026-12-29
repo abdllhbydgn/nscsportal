@@ -11747,7 +11747,7 @@ const defaultCustomersList = [ {
   key: "abercrombie",
   name: "Abercrombie",
   init: "AF",
-  color: "#2F3B2E"
+  color: "#2A3B5F"
 }, {
   key: "celio",
   name: "CELIO",
@@ -20227,8 +20227,8 @@ function renderDailyAuditHub() {
       const st = _dailyAuditDeptMonthStat(d.key, ay);
       const pct = st.pct;
       const badge = st.n ? `<div class="ring-card-count" style="color:${d.c1}; white-space:normal; text-align:center;">✓ ${st.n} ${t3("denetim", "audit(s)", "تدقيق")} · ${escHtml(_dailyAuditMonthLabel(ay))}</div>` : `<div class="ring-card-count" style="color:var(--muted); white-space:normal; text-align:center;">⏳ ${t3("Bu ay başlanmadı", "Not started this month", "لسه ما بدأش الشهر ده")}</div>`;
-      const _rows = [ [ "#2b2d31", t3("Denetim", "Audits", "التدقيقات"), st.n ], [ "#9aa1ac", t3("Uyum puanı", "Score", "الدرجة"), st.n ? fmtPct(pct) : "—" ], st.n ? [ "#16A34A", t3("Durum", "Status", "الحالة"), t3("Denetlendi", "Audited", "اتدقق") ] : [ "#E11D2E", t3("Durum", "Status", "الحالة"), t3("Başlanmadı", "Not started", "لسه ما بدأش") ] ];
-      return `\n      <div class="ring-card sec-donut-card" onclick="openDailyAuditList('${d.key}')" style="--ring-c1:${d.c1}; --ring-c2:${d.c2}; --ring-glow:${d.c1};">\n        <div class="ring-card-icon-badge">${d.icon}</div>\n        <div class="ring-card-title">${escHtml(dailyAuditDeptLabel(d))}</div>\n        ${st.n ? _pgDonut(pct) : _donut1Svg(0, 100, "#2b2d31", "—", t3("UYUM", "SCORE", "الالتزام"))}\n        <div class="ring-card-count sec-legend">${_pgLegend(_rows)}</div>\n      </div>`;
+      const _rows = [ [ "#1B2A4A", t3("Denetim", "Audits", "التدقيقات"), st.n ], [ "#9aa1ac", t3("Uyum puanı", "Score", "الدرجة"), st.n ? fmtPct(pct) : "—" ], st.n ? [ "#16A34A", t3("Durum", "Status", "الحالة"), t3("Denetlendi", "Audited", "اتدقق") ] : [ "#E11D2E", t3("Durum", "Status", "الحالة"), t3("Başlanmadı", "Not started", "لسه ما بدأش") ] ];
+      return `\n      <div class="ring-card sec-donut-card" onclick="openDailyAuditList('${d.key}')" style="--ring-c1:${d.c1}; --ring-c2:${d.c2}; --ring-glow:${d.c1};">\n        <div class="ring-card-icon-badge">${d.icon}</div>\n        <div class="ring-card-title">${escHtml(dailyAuditDeptLabel(d))}</div>\n        ${st.n ? _pgDonut(pct) : _donut1Svg(0, 100, "#1B2A4A", "—", t3("UYUM", "SCORE", "الالتزام"))}\n        <div class="ring-card-count sec-legend">${_pgLegend(_rows)}</div>\n      </div>`;
     }).join("");
   } catch (e) {
     console.error("[Günlük Denetim Merkezi] Görüntüleme hatası / Render error:", e);
@@ -38979,7 +38979,7 @@ function renderDeptAuditHubView(body) {
     const recs = _deptAuditRecordsForDept(d.key);
     const latest = latestByDept[d.key];
     const pct = latest ? latest.score : 0;
-    const _rows = [ [ "#2b2d31", t3("Kayıt", "Records", "سجل"), recs.length ], [ "#9aa1ac", t3("Son puan", "Last score", "آخر درجة"), latest ? fmtPct(pct) : "—" ] ];
+    const _rows = [ [ "#1B2A4A", t3("Kayıt", "Records", "سجل"), recs.length ], [ "#9aa1ac", t3("Son puan", "Last score", "آخر درجة"), latest ? fmtPct(pct) : "—" ] ];
     return `\n    <div class="ring-card sec-donut-card" onclick="openDeptAuditList('${d.key}')" style="--ring-c1:${d.c1}; --ring-c2:${d.c2}; --ring-glow:${d.c1};">\n      <div class="ring-card-icon-badge">${d.icon}</div>\n      <div class="ring-card-title">${deptLabel(d)}</div>\n      ${_pgDonut(pct)}\n      <div class="ring-card-count sec-legend">${_pgLegend(_rows)}</div>\n    </div>`;
   }).join("");
   body.innerHTML = `\n    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:18px; flex-wrap:wrap;">\n      <div style="font-size:12.5px; color:var(--muted); line-height:1.5; flex:1; min-width:200px;">\n        ${t3("Her departman için bir denetim oturumu başlatın; denetçi adı, unvanı ve tarih otomatik kaydedilir.", "Start an audit session for a department; the inspector name, title and date are recorded automatically.", "ابدأ جلسة تدقيق لكل قسم؛ اسم المفتش ووظيفته والتاريخ بيتسجلوا أوتوماتيك.")}\n      </div>\n      <div style="display:flex; gap:10px; flex-wrap:wrap;">\n        <button onclick="openDeptAuditReports()" style="display:flex; align-items:center; gap:8px; background:#0f172a; color:#FF8000; border:none; padding:10px 18px; border-radius:99px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📊 ${t3("Raporlar", "Reports", "التقارير")}</button>\n      </div>\n    </div>\n\n    <div style="background:#fafbfd; border:1.5px solid var(--border); border-radius:14px; padding:18px; margin-bottom:24px;">\n      <div style="font-size:13px; font-weight:900; color:var(--text); text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px;">🚀 ${t3("Yeni Denetim Başlat", "Start New Audit", "ابدأ تدقيق جديد")}</div>\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px; margin-bottom:14px;">\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Denetçi Adı Soyadı *", "Inspector Name *", "اسم المفتش *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-name" list="dept-audit-inspector-datalist" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Unvan (ör. Tekniker) *", "Title (e.g. Technician) *", "الوظيفة *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-title" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Sicil Numarası *", "Personnel/Registry No. *", "الرقم الوظيفي *")}</label>\n          <input type="text" id="dept-audit-hub-inspector-sicol" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; box-sizing:border-box;">\n        </div>\n        <div>\n          <label style="display:block; font-size:11px; font-weight:800; color:var(--muted); margin-bottom:4px;">${t3("Denetlenecek Bölüm *", "Department to Audit *", "القسم المطلوب تدقيقه *")}</label>\n          <select id="dept-audit-hub-dept-select" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border-h); font-size:14px; min-height:44px; background:#fff; box-sizing:border-box;">\n            <option value="">${t3("-- Bölüm Seçin --", "-- Select Department --", "-- اختار القسم --")}</option>\n            ${deptOptions}\n          </select>\n        </div>\n      </div>\n      <button class="btn-save" onclick="startDeptAuditFromHub()" style="width:100%; justify-content:center; font-size:13px;">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px; height:15px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>\n        ${t3("Denetimi Başlat", "Start Audit", "ابدأ التدقيق")}\n      </button>\n    </div>\n\n    <div id="dept-audit-hub-capture-area">\n      <div style="font-size:12px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;">🏭 ${t3("BÖLÜM DURUMLARI (SON DENETİM)", "DEPARTMENT STATUS (LATEST AUDIT)", "حالة الأقسام (آخر تدقيق)")}</div>\n      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px;">${gridHtml}</div>\n    </div>`;
@@ -47748,7 +47748,7 @@ function _adminVerifyNotice(u) {
   if (document.getElementById("admin-verify-banner")) return;
   const b = document.createElement("div"); b.id = "admin-verify-banner";
   b.style.cssText = "position:fixed; left:50%; transform:translateX(-50%); top:12px; z-index:99998; max-width:min(680px, calc(calc(100 * var(--vw)) - 24px)); background:#7C2D12; color:#fff; padding:14px 18px; border-radius:14px; box-shadow:0 14px 34px rgba(0,0,0,.35); font-size:13.5px; line-height:1.5;";
-  b.innerHTML = "<b>" + escHtml(t3("Yönetici e-postanız henüz doğrulanmamış görünüyor.", "Your admin e-mail does not look verified yet.", "بريد المسؤول بتاعك لسه شكله مش متأكد منه.")) + "</b><br>" + escHtml(t3("Doğrulanmadan veri kaydedemezsiniz. Doğrulama e-postası gönderip bağlantıya tıklayın, sonra çıkış yapıp tekrar girin.", "You cannot save data until it is verified. Send the verification e-mail, click the link, then sign out and sign in again.", "مش هتقدر تحفظ بيانات قبل التأكيد. ابعت إيميل التأكيد، اضغط على الرابط، وبعدين اخرج وادخل تاني.")) + '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" id="avb-send" style="background:#FF8000; color:#1b1b1b; border:0; border-radius:9px; padding:8px 14px; font-weight:800; cursor:pointer;">' + escHtml(t3("Doğrulama e-postası gönder", "Send verification e-mail", "ابعت إيميل التأكيد")) + '</button><button type="button" id="avb-out" style="background:#fff; color:#7C2D12; border:0; border-radius:9px; padding:8px 14px; font-weight:800; cursor:pointer;">' + escHtml(t3("Çıkış yap", "Sign out", "تسجيل خروج")) + '</button><button type="button" onclick="this.closest(\'#admin-verify-banner\').remove()" style="background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:9px; padding:8px 12px; cursor:pointer;">✕</button></div>';
+  b.innerHTML = "<b>" + escHtml(t3("Yönetici e-postanız henüz doğrulanmamış görünüyor.", "Your admin e-mail does not look verified yet.", "بريد المسؤول بتاعك لسه شكله مش متأكد منه.")) + "</b><br>" + escHtml(t3("Doğrulanmadan veri kaydedemezsiniz. Doğrulama e-postası gönderip bağlantıya tıklayın, sonra çıkış yapıp tekrar girin.", "You cannot save data until it is verified. Send the verification e-mail, click the link, then sign out and sign in again.", "مش هتقدر تحفظ بيانات قبل التأكيد. ابعت إيميل التأكيد، اضغط على الرابط، وبعدين اخرج وادخل تاني.")) + '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><button type="button" id="avb-send" style="background:#FF8000; color:#0F172A; border:0; border-radius:9px; padding:8px 14px; font-weight:800; cursor:pointer;">' + escHtml(t3("Doğrulama e-postası gönder", "Send verification e-mail", "ابعت إيميل التأكيد")) + '</button><button type="button" id="avb-out" style="background:#fff; color:#7C2D12; border:0; border-radius:9px; padding:8px 14px; font-weight:800; cursor:pointer;">' + escHtml(t3("Çıkış yap", "Sign out", "تسجيل خروج")) + '</button><button type="button" onclick="this.closest(\'#admin-verify-banner\').remove()" style="background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:9px; padding:8px 12px; cursor:pointer;">✕</button></div>';
   document.body.appendChild(b);
   b.querySelector("#avb-send").onclick = () => { u.sendEmailVerification().then(() => showEmsToast(t3("📧 Doğrulama e-postası gönderildi; Gelen ve Spam klasörüne bakın.", "📧 Verification e-mail sent; check Inbox and Spam.", "📧 اتبعت إيميل التأكيد؛ بص على الوارد والسبام."), 8000)).catch(e => alert((e && e.message) || e)); };
   b.querySelector("#avb-out").onclick = () => { try { fbAuth.signOut().then(() => location.reload()); } catch (e) { location.reload(); } };
@@ -48941,16 +48941,16 @@ function openDetailModal(type, value, catFilter, statusFilter) {
       const _kpiIc = { all: "📋", compliant: "✅", minor: "⏳", critical: "❌" };
       const _titleOf = k => (k.label || "").toString();
       const _segAll = [ uComp, uMin, uCrit ];
-      const _cardHtml = (k, svg, rows, extraCls) => `<div class="ring-card sec-donut-card ${extraCls || ""} ${statusFilter === k.key ? "active-filter" : ""}" onclick="openDetailModal(currentModalType, currentModalValue, currentModalCatFilter, '${k.key}')" style="cursor:pointer; --ring-c1:#2b2d31; --ring-glow:#2b2d31;${statusFilter === k.key ? " outline:2px solid #2b2d31;" : ""}">\n        <div class="ring-card-icon-badge">${_kpiIc[k.key] || "📋"}</div>\n        <div class="ring-card-title">${_titleOf(k)}</div>\n        ${svg}\n        <div class="ring-card-count sec-legend">${rows}</div>\n      </div>`;
+      const _cardHtml = (k, svg, rows, extraCls) => `<div class="ring-card sec-donut-card ${extraCls || ""} ${statusFilter === k.key ? "active-filter" : ""}" onclick="openDetailModal(currentModalType, currentModalValue, currentModalCatFilter, '${k.key}')" style="cursor:pointer; --ring-c1:#1B2A4A; --ring-glow:#1B2A4A;${statusFilter === k.key ? " outline:2px solid #1B2A4A;" : ""}">\n        <div class="ring-card-icon-badge">${_kpiIc[k.key] || "📋"}</div>\n        <div class="ring-card-title">${_titleOf(k)}</div>\n        ${svg}\n        <div class="ring-card-count sec-legend">${rows}</div>\n      </div>`;
       const _lg = (col, lbl, v, k, inv) => `<div class="sl-row"><small class="dot" style="background:${col}; box-shadow:inset 0 0 0 10px ${col}"></small><span>${lbl}</span><b>${v}</b><em>${fmtPct(inv ? 100 - _uP3[k] : _uP3[k])}</em></div>`;
       const _lC = isCertView ? t3("Alındı", "Received", "تم الاستلام") : t3("Tamamlanan", "Completed", "مكتمل"), _lM = t3("Devam eden", "In progress", "قيد التنفيذ"), _lX = isCertView ? t3("Başvuru yapılmadı", "Not applied", "ماتقدمش") : t3("Başlanmayan", "Not started", "لسه ما بدأش"), _lO = t3("Diğer", "Others", "أخرى");
-      const _byKey = { all: k => _cardHtml(k, _donut3Svg(_segAll, uPct, uTotal, isCertView ? t3("SERTİFİKA", "CERTS", "شهادة") : t3("SORU", "QUESTIONS", "سؤال")), _lg("#2b2d31", _lC, uComp, 0) + _lg("#9aa1ac", _lM, uMin, 1) + _lg("#E11D2E", _lX, uCrit, 2)),
-        compliant: k => _cardHtml(k, _donut1Svg(uComp, uTotal, "#2b2d31", fmtPct(_uP3[0]), t3("TAMAMLANDI", "DONE", "مكتمل")), _lg("#2b2d31", _lC, uComp, 0) + _lg("#d7dbe1", _lO, uTotal - uComp, 0, true)),
+      const _byKey = { all: k => _cardHtml(k, _donut3Svg(_segAll, uPct, uTotal, isCertView ? t3("SERTİFİKA", "CERTS", "شهادة") : t3("SORU", "QUESTIONS", "سؤال")), _lg("#1B2A4A", _lC, uComp, 0) + _lg("#9aa1ac", _lM, uMin, 1) + _lg("#E11D2E", _lX, uCrit, 2)),
+        compliant: k => _cardHtml(k, _donut1Svg(uComp, uTotal, "#1B2A4A", fmtPct(_uP3[0]), t3("TAMAMLANDI", "DONE", "مكتمل")), _lg("#1B2A4A", _lC, uComp, 0) + _lg("#d7dbe1", _lO, uTotal - uComp, 0, true)),
         minor: k => _cardHtml(k, _donut1Svg(uMin, uTotal, "#9aa1ac", fmtPct(_uP3[1]), t3("DEVAM", "ACTIVE", "جارٍ")), _lg("#9aa1ac", _lM, uMin, 1) + _lg("#d7dbe1", _lO, uTotal - uMin, 1, true)),
         critical: k => _cardHtml(k, _donut1Svg(uCrit, uTotal, "#E11D2E", fmtPct(_uP3[2]), t3("BAŞLANMADI", "PENDING", "معلّق")), _lg("#E11D2E", _lX, uCrit, 2) + _lg("#d7dbe1", _lO, uTotal - uCrit, 2, true)) };
       kpiRow.style.cssText = "display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px; margin-bottom:14px;";
       kpiRow.classList.add("modal-donut-row");
-      kpiRow.innerHTML = kpis.map(k => (_byKey[k.key] || _byKey.all)(k)).join("") + `<div class="ring-card sec-donut-card" data-noclick="1" style="cursor:default; --ring-c1:#2b2d31; --ring-glow:#2b2d31;">\n        <div class="ring-card-icon-badge">🎯</div>\n        <div class="ring-card-title">${t3("Uyum Oranı", "Compliance", "نسبة الامتثال")}</div>\n        ${_donut3Svg(_segAll, uPct)}\n        <div class="ring-card-count sec-legend">${_lg("#2b2d31", _lC, uComp, 0) + _lg("#9aa1ac", _lM, uMin, 1) + _lg("#E11D2E", _lX, uCrit, 2)}</div>\n      </div>`;
+      kpiRow.innerHTML = kpis.map(k => (_byKey[k.key] || _byKey.all)(k)).join("") + `<div class="ring-card sec-donut-card" data-noclick="1" style="cursor:default; --ring-c1:#1B2A4A; --ring-glow:#1B2A4A;">\n        <div class="ring-card-icon-badge">🎯</div>\n        <div class="ring-card-title">${t3("Uyum Oranı", "Compliance", "نسبة الامتثال")}</div>\n        ${_donut3Svg(_segAll, uPct)}\n        <div class="ring-card-count sec-legend">${_lg("#1B2A4A", _lC, uComp, 0) + _lg("#9aa1ac", _lM, uMin, 1) + _lg("#E11D2E", _lX, uCrit, 2)}</div>\n      </div>`;
     } else {
       kpiRow.style.display = "none";
       kpiRow.innerHTML = "";
@@ -50730,7 +50730,7 @@ function _qmsDeptHtml(d) {
   const st = _qmsState;
   const tabs = [ [ "flow", t3("Süreç Akışı", "Process Flow", "تدفق العملية") ], [ "sop", "SOP" ], [ "prs", t3("Prosedürler", "Procedures", "الإجراءات") ], [ "tlm", t3("Talimatlar", "Instructions", "التعليمات") ],
     [ "frm", t3("Formlar", "Forms", "النماذج") ], [ "rec", t3("Kayıtlar", "Records", "السجلات") ], [ "dop", "DÖF · CAPA" ] ];
-  let h = '<div class="qms-bgicon"><svg viewBox="0 0 24 24"><defs><linearGradient id="qbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8000"/><stop offset="1" stop-color="#2E3135"/></linearGradient></defs><g stroke="url(#qbg)" fill="url(#qbg)" fill-opacity=".14">' + (QMS_ICONS[d.key] || "") + '</g></svg></div><div class="qms-toprow"><div class="qms-h1">' + _qmsSvg(d.key, "lg") + " " + (typeof d.no === "number" ? d.no + ". " : "") + escHtml(_qmsName(d)) + (d.postponed ? ' <span class="qms-chip">' + escHtml(t3("ertelendi", "postponed", "مؤجل")) + "</span>" : "") + "</div>" + _qmsRepBtn("dept", d.key) + "</div>";
+  let h = '<div class="qms-bgicon"><svg viewBox="0 0 24 24"><defs><linearGradient id="qbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8000"/><stop offset="1" stop-color="#1B2A4A"/></linearGradient></defs><g stroke="url(#qbg)" fill="url(#qbg)" fill-opacity=".14">' + (QMS_ICONS[d.key] || "") + '</g></svg></div><div class="qms-toprow"><div class="qms-h1">' + _qmsSvg(d.key, "lg") + " " + (typeof d.no === "number" ? d.no + ". " : "") + escHtml(_qmsName(d)) + (d.postponed ? ' <span class="qms-chip">' + escHtml(t3("ertelendi", "postponed", "مؤجل")) + "</span>" : "") + "</div>" + _qmsRepBtn("dept", d.key) + "</div>";
   h += '<div class="qms-tabs">' + tabs.map(t => '<button type="button" class="qms-tab' + (st.tab === t[0] ? " on" : "") + '" onclick=\'_qmsGo({tab:"' + t[0] + '",sub:null})\'>' + escHtml(t[1]) + "</button>").join("") + "</div>";
   if (st.tab === "flow") h += _qmsFlowHtml(d);
   else if (st.tab === "sop") h += _qmsSopHtml(d);
@@ -51768,8 +51768,8 @@ function _qmsSopRichHtml(d, forPdf) {
   const mrow = (k, v) => '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:' + fs + 'px;"><span style="color:#667;">' + e(k) + '</span><span style="text-align:right;">' + v + "</span></div>";
   const meta = mrow(t3("Doküman No", "Document No", "رقم الوثيقة"), "<b>" + e(r.no) + "</b>") + mrow(t3("Revizyon", "Revision", "المراجعة"), e(r.rev) + " (" + e(t3("Taslak", "Draft", "مسودة")) + ")") + mrow(t3("Yayın Tarihi", "Issue Date", "تاريخ الإصدار"), e(r.date));
   const lgEl = document.getElementById("ems-official-logo");
-  const logoCell = !forPdf && lgEl && lgEl.src ? '<div style="padding:10px 12px;border-right:1px solid #2E3135;display:flex;align-items:center;"><img src="' + lgEl.src + '" style="height:50px;width:auto;" alt="NSCS"></div>' : "";
-  let h = '<div style="display:grid;grid-template-columns:' + (forPdf ? "1fr" : logoCell ? "160px 1fr 280px" : "1fr 280px") + ';border:2px solid #2E3135;margin-bottom:6px;">' + logoCell + '<div style="padding:12px 14px;text-align:center;font-size:' + (forPdf ? 17 : 15) + 'px;font-weight:800;line-height:1.4;display:flex;align-items:center;justify-content:center;">' + e(r.title) + "</div>" + '<div style="padding:10px 14px;border-' + (forPdf ? "top" : "left") + ':1px solid #2E3135;">' + meta + "</div></div>";
+  const logoCell = !forPdf && lgEl && lgEl.src ? '<div style="padding:10px 12px;border-right:1px solid #1B2A4A;display:flex;align-items:center;"><img src="' + lgEl.src + '" style="height:50px;width:auto;" alt="NSCS"></div>' : "";
+  let h = '<div style="display:grid;grid-template-columns:' + (forPdf ? "1fr" : logoCell ? "160px 1fr 280px" : "1fr 280px") + ';border:2px solid #1B2A4A;margin-bottom:6px;">' + logoCell + '<div style="padding:12px 14px;text-align:center;font-size:' + (forPdf ? 17 : 15) + 'px;font-weight:800;line-height:1.4;display:flex;align-items:center;justify-content:center;">' + e(r.title) + "</div>" + '<div style="padding:10px 14px;border-' + (forPdf ? "top" : "left") + ':1px solid #1B2A4A;">' + meta + "</div></div>";
   if (!forPdf) h = _qmsPaperHead(r.title, "", r.no, r.date, r.rev);
   if (currentLang !== "tr" && !tl) h += '<div style="font-size:11.5px;color:#7A8394;margin:4px 0;">' + e(t3("", "Note: this SOP is currently available in Turkish; English and Arabic versions will follow after approval.", "ملاحظة: الإجراء ده متاح بالتركي حالياً؛ النسختين الإنجليزي والعربي هيتبعوا بعد الاعتماد.")) + "</div>";
   h += H(1, t3("AMAÇ", "PURPOSE", "الغرض")) + P(r.amac) + H(2, t3("KAPSAM", "SCOPE", "النطاق")) + P(r.kapsam) + H(3, t3("REFERANSLAR", "REFERENCES", "المراجع")) + L(r.ref);
@@ -51783,8 +51783,8 @@ function _qmsSopRichHtml(d, forPdf) {
   h += H(10, t3("RİSK VE ÖNLEMLER", "RISKS AND CONTROLS", "المخاطر وإجراءات الضبط")) + T([ t3("Risk", "Risk", "الخطر"), t3("Olası etki", "Potential impact", "التأثير المحتمل"), t3("Önlem", "Control", "الإجراء الوقائي") ], r.risk) + H(11, t3("İSG VE ÇEVRE", "OHS AND ENVIRONMENT", "السلامة والصحة المهنية والبيئة")) + P(r.isg);
   h += H(12, t3("KAYITLAR VE SAKLAMA", "RECORDS AND RETENTION", "السجلات والاحتفاظ")) + T([ t3("Kayıt", "Record", "السجل"), t3("Sorumlu", "Owner", "المسؤول"), t3("Saklama süresi", "Retention", "مدة الاحتفاظ"), t3("Yer", "Location", "المكان") ], r.kayit) + H(13, t3("PERFORMANS GÖSTERGELERİ", "PERFORMANCE INDICATORS", "مؤشرات الأداء")) + L(r.kpi);
   h += H(14, t3("REVİZYON GEÇMİŞİ VE ONAY", "REVISION HISTORY AND APPROVAL", "سجل المراجعات والاعتماد")) + T([ t3("Rev.", "Rev.", "المراجعة"), t3("Tarih", "Date", "التاريخ"), t3("Açıklama", "Description", "الوصف") ], [ [ r.rev, r.date, t3("İlk yayın (taslak)", "First issue (draft)", "الإصدار الأول (مسودة)") ] ], [ 70, 110 ]);
-  const sg = (t, n) => '<div style="padding:10px 12px;border-inline-end:1px solid #2E3135;min-height:74px;font-size:' + fs + 'px;"><div style="font-size:11px;color:#667;font-weight:800;margin-bottom:28px;">' + e(t) + "</div>" + e(n) + "</div>";
-  h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2E3135;margin-top:10px;">' + sg(t3("HAZIRLAYAN", "PREPARED BY", "إعداد"), r.prepared + " · Abdullah Baydoğan") + sg(t3("KONTROL", "CHECKED BY", "مراجعة"), r.checked) + sg(t3("ONAY", "APPROVED BY", "اعتماد"), r.approved) + "</div>";
+  const sg = (t, n) => '<div style="padding:10px 12px;border-inline-end:1px solid #1B2A4A;min-height:74px;font-size:' + fs + 'px;"><div style="font-size:11px;color:#667;font-weight:800;margin-bottom:28px;">' + e(t) + "</div>" + e(n) + "</div>";
+  h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #1B2A4A;margin-top:10px;">' + sg(t3("HAZIRLAYAN", "PREPARED BY", "إعداد"), r.prepared + " · Abdullah Baydoğan") + sg(t3("KONTROL", "CHECKED BY", "مراجعة"), r.checked) + sg(t3("ONAY", "APPROVED BY", "اعتماد"), r.approved) + "</div>";
   return rtl ? '<div dir="rtl" style="text-align:right;">' + h + "</div>" : h;
 }
 
@@ -52371,7 +52371,7 @@ function _qmsFormLayoutBil(F) {
   return en;
 }
 function _qmsLayoutHtml(Ly) {
-  const bd = { m: "2px solid #111", t: "1px solid #333" };
+  const bd = { m: "2px solid #111", t: "1px solid #1B2A4A" };
   let h = '<table class="qms-lay" style="width:100%; border-collapse:collapse; table-layout:fixed; min-width:700px; direction:ltr; font-family:Calibri,Arial,sans-serif;"><colgroup>' + '<col style="width:3.333%">'.repeat(30) + "</colgroup><tbody>";
   const skip = {};
   Ly.rows.forEach((r, ri) => {
@@ -52748,7 +52748,7 @@ function _qmsJrDraw(el, play) {
   const w = el.clientWidth || 900, per = D.home ? (w < 640 ? 1 : Math.max(4, Math.min(D.nodes.length, Math.floor(w / 150)))) : (w >= 980 ? 7 : w >= 640 ? 5 : 1), mode = per === 1 ? "v" : "h";
   el._mode = mode + per; el.className = "jr jr-" + mode + (D.home ? " jr-home" : "");
   el.style.setProperty("--per", per);
-  el.innerHTML = '<svg class="jr-svg" width="100%" height="100%"><path class="jr-base"/><path class="jr-fill"/><path class="jr-flow"/></svg>' + D.nodes.map((n, i) => _qmsJrBuildHtml(el.id, n, mode, per, i)).join("") + '<div class="jr-parcel" aria-hidden="true"><svg class="jr-tee" viewBox="0 0 64 64" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jrTeeG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><path d="M21 7 6 14 1 31l11 4 5-7v31h30V28l5 7 11-4-5-17-15-7c-1.5 4-5 6.5-11 6.5S22.5 11 21 7z" fill="#16181d" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 7 6 14 1 31l11 4 5-7v31h30V28l5 7 11-4-5-17-15-7c-1.5 4-5 6.5-11 6.5S22.5 11 21 7z" fill="url(#jrTeeG)"/><path d="M21.5 7.5c1.5 4 5 6.5 10.5 6.5s9-2.5 10.5-6.5" fill="none" stroke="#FF8000" stroke-width="3" stroke-linecap="round"/><text x="32" y="40.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9.4" letter-spacing="0.2" fill="#FF8000">NSCS</text></svg></div>';
+  el.innerHTML = '<svg class="jr-svg" width="100%" height="100%"><path class="jr-base"/><path class="jr-fill"/><path class="jr-flow"/></svg>' + D.nodes.map((n, i) => _qmsJrBuildHtml(el.id, n, mode, per, i)).join("") + '<div class="jr-parcel" aria-hidden="true"><svg class="jr-tee" viewBox="0 0 64 64" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jrTeeG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><path d="M21 7 6 14 1 31l11 4 5-7v31h30V28l5 7 11-4-5-17-15-7c-1.5 4-5 6.5-11 6.5S22.5 11 21 7z" fill="#0F172A" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 7 6 14 1 31l11 4 5-7v31h30V28l5 7 11-4-5-17-15-7c-1.5 4-5 6.5-11 6.5S22.5 11 21 7z" fill="url(#jrTeeG)"/><path d="M21.5 7.5c1.5 4 5 6.5 10.5 6.5s9-2.5 10.5-6.5" fill="none" stroke="#FF8000" stroke-width="3" stroke-linecap="round"/><text x="32" y="40.5" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9.4" letter-spacing="0.2" fill="#FF8000">NSCS</text></svg></div>';
   requestAnimationFrame(() => requestAnimationFrame(() => _qmsJrRun(el, play)));
 }
 function _qmsJrRun(el, play) {
@@ -52932,7 +52932,7 @@ function _qmsIdxDashHtml(items) {
   const withFile = items.filter(i => i.url).length, noDept = items.filter(i => !i.qms.length).length;
   const by = {}; items.forEach(i => { const c = i.cat || "—"; by[c] = (by[c] || 0) + 1; });
   const keys = Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 14), mx = by[keys[0]] || 1;
-  let h = '<div class="qms-dash"><div class="qms-dgrid">' + card(items.length, T("Toplam belge", "Total documents", "إجمالي المستندات"), "all", "#2E3135") + card(cnt("PRO"), T("Prosedür", "Procedures", "إجراءات"), "PRO", "#1D4ED8") + card(cnt("TL"), T("Talimat", "Instructions", "تعليمات"), "TL", "#0E7490") + card(cnt("FRM"), T("Form", "Forms", "نماذج"), "FRM", "#E11D2E") + card(cnt("SOP"), "SOP", "SOP", "#7C3AED") + card(cnt("POL"), T("Politika", "Policies", "سياسات"), "POL", "#B45309") + "</div>" +
+  let h = '<div class="qms-dash"><div class="qms-dgrid">' + card(items.length, T("Toplam belge", "Total documents", "إجمالي المستندات"), "all", "#1B2A4A") + card(cnt("PRO"), T("Prosedür", "Procedures", "إجراءات"), "PRO", "#1D4ED8") + card(cnt("TL"), T("Talimat", "Instructions", "تعليمات"), "TL", "#0E7490") + card(cnt("FRM"), T("Form", "Forms", "نماذج"), "FRM", "#E11D2E") + card(cnt("SOP"), "SOP", "SOP", "#7C3AED") + card(cnt("POL"), T("Politika", "Policies", "سياسات"), "POL", "#B45309") + "</div>" +
     '<div class="qms-dgrid">' + card(ap, T("Onaylı", "Approved", "معتمد"), "", "#067647") + card(rv, T("Onayda", "In approval", "قيد الاعتماد"), "", "#B45309") + card(dr, T("Taslak", "Draft", "مسودة"), "", "#8a93a3") + card(withFile, T("Resmî dosyası var", "With official file", "بملف رسمي"), "", "#1D4ED8") + card(noDept, T("Bölüme bağlı değil", "Not linked to a department", "مش مربوط بقسم"), "", "#FF8000") + "</div>" +
     '<div class="qms-dbars"><div class="qms-dbt">' + e(T("Bölüm ve klasöre göre belge sayısı", "Documents by department and folder", "المستندات حسب القسم والمجلد")) + "</div>" +
     keys.map(k => '<button type="button" class="qms-dbar" onclick=\'_qmsGo({view:"idx",tab:"all",q:' + JSON.stringify(k).replace(/'/g, "&#39;").replace(/"/g, "&quot;") + '})\'><span class="qms-dbn">' + e(k) + '</span><span class="qms-dbtrack"><span class="qms-dbfill" style="width:' + Math.max(3, Math.round(by[k] / mx * 100)) + '%"></span></span><b>' + by[k] + "</b></button>").join("") + "</div></div>";
@@ -57098,10 +57098,10 @@ function calcMetrics() {
 // Ana sayfa üst 5 kart: bölüm kartlarıyla aynı tasarım (başlık satırı + halka + liste) / Top 5 home cards: same design as section cards
 function _donut1Svg(part, total, color, centerText, centerSub) {
   const R = 44, C = 2 * Math.PI * R, len = total ? Math.min(1, part / total) * C : 0;
-  return `<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#eceef1" stroke-width="16"/>${len > 0 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" transform="rotate(-90 60 60)"/>` : ""}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#2b2d31">${centerText}</text><text x="60" y="76" text-anchor="middle" font-size="9" font-weight="800" fill="#6b7280">${centerSub}</text></svg>`;
+  return `<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#eceef1" stroke-width="16"/>${len > 0 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" transform="rotate(-90 60 60)"/>` : ""}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#1B2A4A">${centerText}</text><text x="60" y="76" text-anchor="middle" font-size="9" font-weight="800" fill="#6b7280">${centerSub}</text></svg>`;
 }
 function _renderTopDonutCards(tu, cu, mu, xu) {
-  const DK = "#2b2d31", MID = "#9aa1ac", RD = "#E11D2E";
+  const DK = "#1B2A4A", MID = "#9aa1ac", RD = "#E11D2E";
   const P3 = _pctSet(tu, [ cu, mu, xu ]);
   const pcK = (k, inv) => fmtPct(inv ? 100 - P3[k] : P3[k]);
   const row = (col, label, v, k, inv) => `<div class="sl-row"><small class="dot" style="background:${col}; box-shadow:inset 0 0 0 10px ${col}"></small><span>${label}</span><b>${v}</b><em>${pcK(k, inv)}</em></div>`;
@@ -57128,7 +57128,7 @@ function _renderTopDonutCards(tu, cu, mu, xu) {
 }
 // Sayfa kartları için ortak yardımcılar (ana sayfa bölüm kartı tasarımı) / Shared helpers for page cards (home section-card design)
 function _pgLegend(rows) { return rows.map(r => `<div class="sl-row"><small class="dot" style="background:${r[0]}; box-shadow:inset 0 0 0 10px ${r[0]}"></small><span>${r[1]}</span><b class="${/^[\d.,/%\s—-]{1,10}$/.test(String(r[2])) ? "" : "tv"}">${r[2]}</b></div>`).join(""); }
-function _pgDonut(pct, sub) { return _donut1Svg(Math.max(0, Math.min(100, pct || 0)), 100, "#2b2d31", fmtPct(pct || 0), sub || t3("UYUM", "SCORE", "الالتزام")); }
+function _pgDonut(pct, sub) { return _donut1Svg(Math.max(0, Math.min(100, pct || 0)), 100, "#1B2A4A", fmtPct(pct || 0), sub || t3("UYUM", "SCORE", "الالتزام")); }
 function renderSideNavStatsWidget() {
   const el = document.getElementById("side-nav-stats-widget");
   if (!el) return;
@@ -57176,7 +57176,7 @@ function renderWipKpiCards() {
   animateCountUp(cutEl, w.cut, {
     suffix: unitSuffix
   });
-  drawRing("kpi-wip-cut-ring", 100, "#2b2d31", "#2b2d31");
+  drawRing("kpi-wip-cut-ring", 100, "#1B2A4A", "#1B2A4A");
   const vsCutLabel = t3("Kesime göre", "Relative to cutting", "بالنسبة للقص");
   const setStage = (valId, pctId, ringId, qty, c1, c2) => {
     const valEl = document.getElementById(valId);
@@ -57193,10 +57193,10 @@ function renderWipKpiCards() {
       pctEl.innerText = t3("Kesim verisi bekleniyor", "Awaiting cutting data", "مستني بيانات القص");
     }
   };
-  setStage("kpi-wip-sew-val", "kpi-wip-sew-pct", "kpi-wip-sew-ring", w.sew, "#2b2d31", "#2b2d31");
-  setStage("kpi-wip-qc-val", "kpi-wip-qc-pct", "kpi-wip-qc-ring", PROD_FIXED_TOTALS.hotfix, "#2b2d31", "#2b2d31");
-  setStage("kpi-wip-pack-val", "kpi-wip-pack-pct", "kpi-wip-pack-ring", w.pack, "#2b2d31", "#2b2d31");
-  setStage("kpi-wip-ship-val", "kpi-wip-ship-pct", "kpi-wip-ship-ring", w.ship, "#2b2d31", "#2b2d31");
+  setStage("kpi-wip-sew-val", "kpi-wip-sew-pct", "kpi-wip-sew-ring", w.sew, "#1B2A4A", "#1B2A4A");
+  setStage("kpi-wip-qc-val", "kpi-wip-qc-pct", "kpi-wip-qc-ring", PROD_FIXED_TOTALS.hotfix, "#1B2A4A", "#1B2A4A");
+  setStage("kpi-wip-pack-val", "kpi-wip-pack-pct", "kpi-wip-pack-ring", w.pack, "#1B2A4A", "#1B2A4A");
+  setStage("kpi-wip-ship-val", "kpi-wip-ship-pct", "kpi-wip-ship-ring", w.ship, "#1B2A4A", "#1B2A4A");
 }
 let ringIdCounter = 0;
 function buildRingSVG(pct, color, colorDark, subLabel) {
@@ -57213,13 +57213,13 @@ function _donut3Svg(seg, pct, centerText, centerSub) {
   const R = 44, C = 2 * Math.PI * R;
   let off = 0;
   const part = (v, col) => { const len = t ? v / t * C : 0; const x = len > 0 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>` : ""; off += len; return x; };
-  return `<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#eceef1" stroke-width="16"/>${part(c, "#2b2d31")}${part(m, "#9aa1ac")}${part(d, "#E11D2E")}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#2b2d31">${centerText != null ? centerText : fmtPct(pct)}</text><text x="60" y="76" text-anchor="middle" font-size="9" font-weight="800" fill="#6b7280">${centerSub != null ? centerSub : t3("UYUM", "SCORE", "الالتزام")}</text></svg>`;
+  return `<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#eceef1" stroke-width="16"/>${part(c, "#1B2A4A")}${part(m, "#9aa1ac")}${part(d, "#E11D2E")}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#1B2A4A">${centerText != null ? centerText : fmtPct(pct)}</text><text x="60" y="76" text-anchor="middle" font-size="9" font-weight="800" fill="#6b7280">${centerSub != null ? centerSub : t3("UYUM", "SCORE", "الالتزام")}</text></svg>`;
 }
 function _donut3Legend(seg) {
   const t = seg[0] + seg[1] + seg[2];
   const PS = _pctSet(t, seg);
   const row = (col, label, v, k) => `<div class="sl-row"><small class="dot" style="background:${col}; box-shadow:inset 0 0 0 10px ${col}"></small><span>${label}</span><b>${v}</b><em>${fmtPct(PS[k])}</em></div>`;
-  return row("#2b2d31", t3("Tamamlanan", "Completed", "مكتمل"), seg[0], 0) + row("#9aa1ac", t3("Devam eden", "In progress", "قيد التنفيذ"), seg[1], 1) + row("#E11D2E", t3("Başlanmayan", "Not started", "لسه ما بدأش"), seg[2], 2);
+  return row("#1B2A4A", t3("Tamamlanan", "Completed", "مكتمل"), seg[0], 0) + row("#9aa1ac", t3("Devam eden", "In progress", "قيد التنفيذ"), seg[1], 1) + row("#E11D2E", t3("Başlanmayan", "Not started", "لسه ما بدأش"), seg[2], 2);
 }
 function renderHomeSectionDashboards() {
   const grid = document.getElementById("ring-dashboard-grid");
@@ -59015,7 +59015,7 @@ function renderCustomerTopDashboard() {
   const box = document.getElementById("cust-dash-top");
   if (!box) return;
   const d = _custSwitchData(currentCustomerKey);
-  const DK = "#2b2d31", MID = "#9aa1ac", RD = "#E11D2E";
+  const DK = "#1B2A4A", MID = "#9aa1ac", RD = "#E11D2E";
   const tu = d.q.t, cu = d.q.comp, mu = d.q.min, xu = d.q.crit;
   const P3 = _pctSet(tu, [ cu, mu, xu ]);
   const pcK = (k, inv) => fmtPct(inv ? 100 - P3[k] : P3[k]);
@@ -59486,7 +59486,7 @@ function calcCustomerStats(key) {
 // Müşteriler sayfası üst özeti: tüm müşterilerin toplamı (ana sayfadaki Genel Durum kartlarıyla aynı tasarım) /
 // Customers page summary: totals across all customers (same design as the home page Overall Status cards)
 function _custPickerSummaryHtml() {
-  const DK = "#2b2d31", MID = "#9aa1ac", RD = "#E11D2E", LT = "#d7dbe1";
+  const DK = "#1B2A4A", MID = "#9aa1ac", RD = "#E11D2E", LT = "#d7dbe1";
   let qT = 0, qC = 0, qM = 0, qX = 0, fT = 0, fC = 0, fM = 0, fX = 0, nCust = 0, nAud = 0;
   (customersList || []).forEach(c => {
     let d; try { d = _custSwitchData(c.key); } catch (e) { return; }
@@ -59499,7 +59499,7 @@ function _custPickerSummaryHtml() {
   const pc = (k, inv) => fmtPct(inv ? 100 - P[k] : P[k]);
   const lbC = t3("Tamamlanan", "Completed", "مكتمل"), lbM = t3("Devam eden", "In progress", "قيد التنفيذ"), lbX = t3("Başlanmayan", "Not started", "لسه ما بدأش"), lbO = t3("Diğer", "Others", "أخرى");
   const lg = (rows) => `<div class="ring-card-count sec-legend">${rows.map(r => `<div class="sl-row"><small class="dot" style="background:${r[0]}; box-shadow:inset 0 0 0 10px ${r[0]}"></small><span>${r[1]}</span><b>${r[2]}</b><em>${r[3]}</em></div>`).join("")}</div>`;
-  const card = (title, ring, legend) => `<div class="ring-card sec-donut-card cust-sum-card" style="--ring-c1:#6366F1; --ring-c2:#2b2d31; --ring-glow:#6366F1;"><div class="ring-card-title cust-sum-title">${title}</div>${ring}${legend}</div>`;
+  const card = (title, ring, legend) => `<div class="ring-card sec-donut-card cust-sum-card" style="--ring-c1:#6366F1; --ring-c2:#1B2A4A; --ring-glow:#6366F1;"><div class="ring-card-title cust-sum-title">${title}</div>${ring}${legend}</div>`;
   const all3 = lg([ [ DK, lbC, qC, pc(0) ], [ MID, lbM, qM, pc(1) ], [ RD, lbX, qX, pc(2) ] ]);
   const cards = [
     card(t3("TÜM MÜŞTERİ SORULARI", "ALL CUSTOMER QUESTIONS", "كل أسئلة العملاء"), _donut3Svg([ qC, qM, qX ], 0, qT, t3("SORU", "QUESTIONS", "سؤال")), all3),
@@ -59713,7 +59713,7 @@ function openCustomerPicker() {
     const cursorStyle = neverAudited ? "" : "cursor:pointer;";
     return `<div class="ring-card sec-donut-card cust-card" ${onclickAttr} style="${cursorStyle}--ring-c1:${ringColor}; --ring-c2:${st.text}; --ring-glow:${ringColor};">\n      <button type="button" class="customer-card-delete-btn admin-only-el" style="display:none; z-index:3;" title="${escHtml(c.name)} — ${t3("Müşteriyi Sil", "Delete Customer", "امسح العميل")}" onclick="event.stopPropagation(); deleteCustomer('${c.key}')">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>\n      </button>\n      <div class="ring-card-icon-badge" id="customer-logo-${c.key}" style="overflow:hidden;">\n        <button type="button" class="customer-card-photo-btn admin-only-el" style="display:none;" title="${escHtml(c.name)} — ${t3("Fotoğraf Ekle", "Add Photo", "إضافة صورة")}" onclick="event.stopPropagation(); triggerCustomerLogoUpload('${c.key}')">\n          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>\n        </button>\n        <span style="font-size:20px; color:#fff; font-weight:900;">${escHtml(c.init || c.name.slice(0, 2).toUpperCase())}</span>\n      </div>\n      <div class="ring-card-title">${escHtml(c.name)}</div>
       ${_pgDonut(pctForSort, neverAudited ? t3("BEKLİYOR", "WAITING", "في الانتظار") : t3("UYUM", "SCORE", "الالتزام"))}
-      <div class="ring-card-count sec-legend">${_pgLegend([ [ "#2b2d31", t3("Tamamlanan", "Completed", "مكتمل"), qs.total ? qs.comp + "/" + qs.total : "—" ], [ "#9aa1ac", t3("Devam eden", "In progress", "قيد التنفيذ"), qs.total ? String(qs.min) : "—" ], [ "#E11D2E", t3("Başlanmayan", "Not started", "لسه ما بدأش"), qs.total ? String(qs.crit) : "—" ] ])}</div>
+      <div class="ring-card-count sec-legend">${_pgLegend([ [ "#1B2A4A", t3("Tamamlanan", "Completed", "مكتمل"), qs.total ? qs.comp + "/" + qs.total : "—" ], [ "#9aa1ac", t3("Devam eden", "In progress", "قيد التنفيذ"), qs.total ? String(qs.min) : "—" ], [ "#E11D2E", t3("Başlanmayan", "Not started", "لسه ما بدأش"), qs.total ? String(qs.crit) : "—" ] ])}</div>
     </div>`;
   }).join("");
   document.getElementById("customer-picker-modal").classList.add("open");
@@ -61638,7 +61638,7 @@ function saveFindingRow(findingNo, btn) {
 // Rapor ve ekran görüntüsü için sadeleştirilmiş dashboard (4 halka kartı): sitedeki renkler; html2canvas süslü kartları bozuyordu /
 // Simplified dashboard (4 donut cards) for reports and screenshots: site colours; html2canvas garbled the decorated cards
 function _custDashCardsHtml(total, comp, min, crit, findings) {
-    const DK = "#2B2D31", MID = "#9AA1AC", RD = "#E11D2E";
+    const DK = "#1B2A4A", MID = "#9AA1AC", RD = "#E11D2E";
     const P3 = _pctSet(total, [ comp, min, crit ]);
     const dCard = (ic, title, parts, top, sub, rows) => `<div style="flex:1; min-width:0; text-align:center; background:#fff; border:1.5px solid #E2E8F0; border-radius:14px; padding:12px 12px 10px; box-shadow:0 2px 8px rgba(15,23,42,.05);"><div style="font-size:10px; font-weight:900; letter-spacing:.05em; color:#475569; text-transform:uppercase; margin-bottom:6px;">${ic} ${title}</div><div style="display:flex; flex-direction:column; align-items:center; gap:6px;">${_pdfDonutSvg(parts, top, sub, 96)}<div style="font-size:10.5px; line-height:1.5; display:flex; flex-direction:column; align-items:flex-start;">${rows}</div></div></div>`;
     const lg = (col, lbl, v, pc) => `<div style="display:flex; align-items:center; gap:5px; white-space:nowrap;"><i style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${col};"></i><span style="color:#475569;">${lbl}</span> <b style="color:#1E293B;">${v}</b> <span style="color:#94A3B8;">${fmtPct(pc)}</span></div>`;
@@ -62962,7 +62962,7 @@ function exportGenericTablePDF(opts) {
         length: n
       }, (_, i) => i === 0 ? first : i >= n - narrowEnd ? endEach : middleEach);
     })();
-    return `\n      <div style="margin:0 40px; background:#fff; border:1px solid #E5E8ED; border-radius:14px; overflow:hidden; flex:1; box-shadow:0 10px 26px rgba(20,15,55,0.07);">\n        <table style="width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed;">\n          <thead>\n            <tr style="background:linear-gradient(135deg,#1A3660,#0F2140);">\n              ${headers.map((h, i) => `<th style="text-align:${i === n - 1 ? "right" : "left"}; padding:12px 12px; font-size:11.5px; font-weight:800; letter-spacing:.06em; color:#FFFFFF; background:#1A3660; width:${colWidths[i]}%;">${esc(h)}</th>`).join("")}\n            </tr>\n          </thead>\n          <tbody>\n            ${pageRows.map((r, i) => `\n              <tr style="border-top:1px solid #EEF0F2; ${i % 2 === 1 ? "background:#FAFBFD;" : ""}">\n                ${r.map((c, ci) => c.isStatus ? `<td style="padding:6px 12px; vertical-align:middle; text-align:end;"><span style="display:inline-block; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800; color:#fff; background:${c.color || "#94A3B8"};">${esc(c.text)}</span></td>` : c.isPending ? `<td style="padding:6px 12px; vertical-align:middle; text-align:center;"><span style="display:inline-block; color:#92400E; font-size:8.5px; font-weight:800; background:#FFFBEB; border:1px solid #F59E0B; border-radius:6px; padding:4px 6px; line-height:1.25;">⚠️ ${esc(t3("Bekleniyor", "Pending", "في الانتظار"))}</span></td>` : c.isImage ? `<td style="padding:6px 12px; vertical-align:middle; text-align:center;">${c.imgSrc ? `<img loading="lazy" decoding="async" src="${c.imgSrc}" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #E5E8ED;" alt="">` : `<span style="display:inline-block; color:#92400E; font-size:8.5px; font-weight:800; background:#FFFBEB; border:1px solid #F59E0B; border-radius:6px; padding:4px 6px; line-height:1.25;">⚠️ ${t3("Bekleniyor", "Pending", "في الانتظار")}</span>`}</td>` : `<td style="padding:6px 12px; vertical-align:middle; line-height:1.32; text-align:left; ${ci === 0 ? "font-weight:800; color:#1E1E24;" : "color:#334155; font-size:11.5px;"} overflow-wrap:break-word;">${esc(c.text).replace(/\n/g, "<br>")}${c.owner ? `<div style="margin-top:6px;"><span style="display:inline-block; padding:5px 12px; border-radius:8px; background:#1A3660; color:#fff; font-size:15px; font-weight:900; letter-spacing:.01em;"><span style="font-size:9.5px; font-weight:800; letter-spacing:.08em; opacity:.75; margin-inline-end:8px;">${esc(t3("SORUMLU", "OWNER", "المسؤول"))}</span>${esc(c.owner)}</span></div>` : ""}${c.done ? `<div style="margin-top:4px; font-size:11.5px; font-weight:800; color:#047857;">✅ ${esc(c.done)}</div>` : ""}</td>`).join("")}\n              </tr>`).join("")}\n          </tbody>\n        </table>\n      </div>`;
+    return `\n      <div style="margin:0 40px; background:#fff; border:1px solid #E5E8ED; border-radius:14px; overflow:hidden; flex:1; box-shadow:0 10px 26px rgba(20,15,55,0.07);">\n        <table style="width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed;">\n          <thead>\n            <tr style="background:linear-gradient(135deg,#1A3660,#0F2140);">\n              ${headers.map((h, i) => `<th style="text-align:${i === n - 1 ? "right" : "left"}; padding:12px 12px; font-size:11.5px; font-weight:800; letter-spacing:.06em; color:#FFFFFF; background:#1A3660; width:${colWidths[i]}%;">${esc(h)}</th>`).join("")}\n            </tr>\n          </thead>\n          <tbody>\n            ${pageRows.map((r, i) => `\n              <tr style="border-top:1px solid #EEF0F2; ${i % 2 === 1 ? "background:#FAFBFD;" : ""}">\n                ${r.map((c, ci) => c.isStatus ? `<td style="padding:6px 12px; vertical-align:middle; text-align:end;"><span style="display:inline-block; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800; color:#fff; background:${c.color || "#94A3B8"};">${esc(c.text)}</span></td>` : c.isPending ? `<td style="padding:6px 12px; vertical-align:middle; text-align:center;"><span style="display:inline-block; color:#92400E; font-size:8.5px; font-weight:800; background:#FFFBEB; border:1px solid #F59E0B; border-radius:6px; padding:4px 6px; line-height:1.25;">⚠️ ${esc(t3("Bekleniyor", "Pending", "في الانتظار"))}</span></td>` : c.isImage ? `<td style="padding:6px 12px; vertical-align:middle; text-align:center;">${c.imgSrc ? `<img loading="lazy" decoding="async" src="${c.imgSrc}" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid #E5E8ED;" alt="">` : `<span style="display:inline-block; color:#92400E; font-size:8.5px; font-weight:800; background:#FFFBEB; border:1px solid #F59E0B; border-radius:6px; padding:4px 6px; line-height:1.25;">⚠️ ${t3("Bekleniyor", "Pending", "في الانتظار")}</span>`}</td>` : `<td style="padding:6px 12px; vertical-align:middle; line-height:1.32; text-align:left; ${ci === 0 ? "font-weight:800; color:#0F172A;" : "color:#334155; font-size:11.5px;"} overflow-wrap:break-word;">${esc(c.text).replace(/\n/g, "<br>")}${c.owner ? `<div style="margin-top:6px;"><span style="display:inline-block; padding:5px 12px; border-radius:8px; background:#1A3660; color:#fff; font-size:15px; font-weight:900; letter-spacing:.01em;"><span style="font-size:9.5px; font-weight:800; letter-spacing:.08em; opacity:.75; margin-inline-end:8px;">${esc(t3("SORUMLU", "OWNER", "المسؤول"))}</span>${esc(c.owner)}</span></div>` : ""}${c.done ? `<div style="margin-top:4px; font-size:11.5px; font-weight:800; color:#047857;">✅ ${esc(c.done)}</div>` : ""}</td>`).join("")}\n              </tr>`).join("")}\n          </tbody>\n        </table>\n      </div>`;
   }
   // Sayfalama ölçülerek yapılır: her sayfaya gerçekten sığan kadar satır konur, hiçbir satır kesilmez /
   // Pagination is measured: each page gets only the rows that actually fit, no row is cut off
@@ -65256,30 +65256,30 @@ function renderChemicalHomeKpiCards() {
   animateCountUp(document.getElementById("kpi-chem-print-stock-val"), Math.round(printing.totalStock), {
     suffix: kgSuffix
   });
-  drawRing("kpi-chem-print-stock-ring", 100, "#2b2d31", "#2b2d31");
+  drawRing("kpi-chem-print-stock-ring", 100, "#1B2A4A", "#1B2A4A");
   document.getElementById("kpi-chem-print-stock-sub").innerText = printing.matCount + " " + wMaterials;
   animateCountUp(document.getElementById("kpi-chem-dye-stock-val"), Math.round(dye.totalStock), {
     suffix: kgSuffix
   });
-  drawRing("kpi-chem-dye-stock-ring", 100, "#2b2d31", "#2b2d31");
+  drawRing("kpi-chem-dye-stock-ring", 100, "#1B2A4A", "#1B2A4A");
   document.getElementById("kpi-chem-dye-stock-sub").innerText = dye.matCount + " " + wMaterials;
   const printPct = printing.totalStock > 0 ? Math.min(100, Math.round(printing.monthConsumption / printing.totalStock * 100)) : 0;
   animateCountUp(document.getElementById("kpi-chem-print-report-val"), Math.round(printing.monthConsumption), {
     suffix: kgSuffix
   });
-  drawRing("kpi-chem-print-report-ring", printPct, "#2b2d31", "#2b2d31");
+  drawRing("kpi-chem-print-report-ring", printPct, "#1B2A4A", "#1B2A4A");
   document.getElementById("kpi-chem-print-report-sub").innerText = wOfStock + ": %" + printPct + (printing.period ? " · " + _chemPeriodLabel(printing.period) : "");
   const dyePct = dye.totalStock > 0 ? Math.min(100, Math.round(dye.monthConsumption / dye.totalStock * 100)) : 0;
   animateCountUp(document.getElementById("kpi-chem-dye-report-val"), Math.round(dye.monthConsumption), {
     suffix: kgSuffix
   });
-  drawRing("kpi-chem-dye-report-ring", dyePct, "#2b2d31", "#2b2d31");
+  drawRing("kpi-chem-dye-report-ring", dyePct, "#1B2A4A", "#1B2A4A");
   document.getElementById("kpi-chem-dye-report-sub").innerText = wOfStock + ": %" + dyePct + (dye.period ? " · " + _chemPeriodLabel(dye.period) : "");
   const general = _chemicalDeptStats("all");
   animateCountUp(document.getElementById("kpi-chem-general-val"), Math.round(general.monthConsumption), {
     suffix: kgSuffix
   });
-  drawRing("kpi-chem-general-ring", 100, "#2b2d31", "#2b2d31");
+  drawRing("kpi-chem-general-ring", 100, "#1B2A4A", "#1B2A4A");
   document.getElementById("kpi-chem-general-sub").innerText = general.matCount + " " + wMaterials;
 }
 function openChemicalStockByDept(dept) {
@@ -66363,7 +66363,7 @@ function _caTableHtml(rows, tot, daily) {
   const neg = v => _caN(v) < -0.0005 ? ' style="color:#FF8000; font-weight:900;"' : "";
   const head = "<tr>" + th(t3("Kod", "Code", "الكود"), 1) + th(t3("Malzeme", "Material", "المادة"), 1) + th(daily ? t3("Lot", "Lot", "اللوت") : t3("Tedarikçi · Lot", "Supplier · Lot", "المورد · اللوت"), 1) + th(t3("Birim", "Unit", "الوحدة")) +
     th(t3("Açılış", "Opening", "افتتاحي")) + th(t3("Giriş", "Received", "وارد")) + th(t3("Üretime çıkış", "To production", "صادر للإنتاج")) + th(t3("İade", "Returned", "مرتجع")) + th(t3("Tüketim", "Consumed", "استهلاك")) + th(t3("Kapanış", "Closing", "ختامي")) + "</tr>";
-  const body = rows.map(r => "<tr>" + td('<span style="background:#2b2f36; color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700; white-space:nowrap;">' + escHtml(r.m.code || "") + "</span>", { l: 1 }) +
+  const body = rows.map(r => "<tr>" + td('<span style="background:#1B2A4A; color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:700; white-space:nowrap;">' + escHtml(r.m.code || "") + "</span>", { l: 1 }) +
     td("<b>" + escHtml(r.m.name || "") + "</b>", { l: 1 }) + td('<span style="color:#8a92a6;">' + escHtml((daily ? "" : (r.m.manufacturer || "").split(" ")[0] + " · ") + (r.m.lotNumber || "")) + "</span>", { l: 1 }) + td(escHtml(r.m.unit || "KG"), { c: 1 }) +
     td(_caFmt(r.opening)) + td(_caFmt(r.received, 1)) + td(_caFmt(r.dispatched, 1)) + td(_caFmt(r.returned, 1)) + td(_caFmt(r.consumed, 1), { b: 1 }) + '<td' + neg(r.closing).replace('style="', 'style="padding:8px 10px; border-top:1px solid #e4e7ee; text-align:end; font-variant-numeric:tabular-nums; ') + (neg(r.closing) ? "" : ' style="padding:8px 10px; border-top:1px solid #e4e7ee; text-align:end; font-weight:800; font-variant-numeric:tabular-nums;"') + ">" + _caFmt(r.closing) + "</td></tr>").join("");
   const totRow = '<tr style="background:#eaf0ff; font-weight:800;"><td colspan="4" style="padding:10px; border-top:2px solid #1d2a4d;">' + escHtml(daily ? t3("GÜN TOPLAMI", "DAY TOTAL", "إجمالي اليوم") : t3("AY TOPLAMI", "MONTH TOTAL", "إجمالي الشهر")) + " (" + rows.length + ")</td>" +
@@ -69190,17 +69190,17 @@ function openProdCategoryDetail(key) {
   const DUAL_RING_KEYS = [ "print", "embroider", "sew", "qc", "pack", "ship" ];
   let ringHtml, subText;
   if (isTons) {
-    const ring1 = buildRingSVG(100, "#2b2d31", "#2b2d31", t3("Şimdiye Kadar", "To Date", "لحد دلوقتي"));
+    const ring1 = buildRingSVG(100, "#1B2A4A", "#1B2A4A", t3("Şimdiye Kadar", "To Date", "لحد دلوقتي"));
     ringHtml = `<div style="display:flex; justify-content:center;">${ring1}</div>`;
     subText = `<div style="font-size:11.5px; font-weight:700; color:var(--muted); background:#F1F5F9; border-radius:10px; padding:10px 14px; margin-top:14px; line-height:1.5;">${t3("Örgü ve Boya üretimi TON cinsinden ölçülür, bu yüzden ADET cinsinden olan Kesim ile oranlanamaz.", "Knitting and Dyeing production are measured in TONS, so they cannot be ratioed against Cutting, which is measured in PIECES.", "إنتاج الحياكة والصباغة بيتقاس بالطن، عشان كده مينفعش نقارنه بالقص اللي بيتقاس بالقطعة.")}</div>`;
   } else if (isCutItself) {
-    const ring1 = buildRingSVG(100, "#2b2d31", "#2b2d31", t3("Referans", "Baseline", "مرجع"));
+    const ring1 = buildRingSVG(100, "#1B2A4A", "#1B2A4A", t3("Referans", "Baseline", "مرجع"));
     ringHtml = `<div style="display:flex; justify-content:center;">${ring1}</div>`;
     subText = `<div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:14px;">📌 ${t3("Tüm oranlar bu değere göre hesaplanır.", "All other ratios are calculated relative to this figure.", "كل النسب التانية بتتحسب بالنسبة للرقم ده.")}</div>`;
   } else if (DUAL_RING_KEYS.includes(key)) {
     const pct = cutTotal > 0 ? Math.round(value / cutTotal * 100) : 0;
-    const ring1 = buildRingSVG(100, "#2b2d31", "#2b2d31", t3("Toplam Üretim", "Total Production", "إجمالي الإنتاج"));
-    const ring2 = buildRingSVG(pct, "#2b2d31", "#2b2d31", t3("Kesime Göre Gerçekleşen", "Realized vs Cutting", "المتحقق مقابل القص"));
+    const ring1 = buildRingSVG(100, "#1B2A4A", "#1B2A4A", t3("Toplam Üretim", "Total Production", "إجمالي الإنتاج"));
+    const ring2 = buildRingSVG(pct, "#1B2A4A", "#1B2A4A", t3("Kesime Göre Gerçekleşen", "Realized vs Cutting", "المتحقق مقابل القص"));
     const shrink = svg => `<div style="width:180px; height:180px; display:flex; align-items:center; justify-content:center; overflow:hidden;"><div style="transform:scale(0.88); transform-origin:center;">${svg}</div></div>`;
     ringHtml = `<div style="display:flex; justify-content:center; gap:4px; flex-wrap:wrap;">${shrink(ring1)}${shrink(ring2)}</div>`;
     subText = `<div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:10px;">${t3("Kesim", "Cutting", "القص")}: ${fmt(cutTotal)}${t3(" ad.", " pcs", " قطعة")}</div>`;
@@ -69212,13 +69212,13 @@ function openProdCategoryDetail(key) {
       qc: getProdCategoryAllTimeTotal("qc")
     });
     const spPct = sp && sp.pct !== null ? sp.pct : 0;
-    const ring1 = buildRingSVG(spPct, "#2b2d31", "#2b2d31", sp ? sp.label : "");
+    const ring1 = buildRingSVG(spPct, "#1B2A4A", "#1B2A4A", sp ? sp.label : "");
     ringHtml = `<div style="display:flex; justify-content:center;">${ring1}</div>`;
     const refLine = key === "order" ? t3("Kesim", "Cutting", "القص") + ": " + fmt(cutTotal) + t3(" ad.", " pcs", " قطعة") : t3("Kalite Kontrol", "Quality Control", "مراقبة الجودة") + ": " + fmt(getProdCategoryAllTimeTotal("qc")) + t3(" ad.", " pcs", " قطعة");
     subText = `<div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:14px;">${refLine}</div>`;
   } else {
     const pct = cutTotal > 0 ? Math.round(value / cutTotal * 100) : 0;
-    const ring1 = buildRingSVG(pct, "#2b2d31", "#2b2d31", t3("Kesime göre", "vs Cutting", "مقابل القص"));
+    const ring1 = buildRingSVG(pct, "#1B2A4A", "#1B2A4A", t3("Kesime göre", "vs Cutting", "مقابل القص"));
     ringHtml = `<div style="display:flex; justify-content:center;">${ring1}</div>`;
     subText = `<div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:14px;">${t3("Kesim", "Cutting", "القص")}: ${fmt(cutTotal)}${t3(" ad.", " pcs", " قطعة")}</div>`;
   }

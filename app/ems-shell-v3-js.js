@@ -564,7 +564,7 @@
       if (!tot || tot.n === null || !(dn || pg || ns)) return false;
       const T = tot.n, D = dn && dn.n || 0, P = pg && pg.n || 0, N = ns && ns.n || 0;
       const seg = [ D, P, N ], P3 = _pctSet(T, seg);
-      const DK = "#2b2d31", MID = "#9aa1ac", RD = "#E11D2E";
+      const DK = "#1B2A4A", MID = "#9aa1ac", RD = "#E11D2E";
       const cap = s => { s = String(s).toLocaleLowerCase(currentLang === "tr" ? "tr" : undefined); return s.charAt(0).toLocaleUpperCase(currentLang === "tr" ? "tr" : undefined) + s.slice(1); };
       const lD = dn ? cap(dn.title) : t3("Tamamlanan", "Completed", "مكتمل"), lP = pg ? cap(pg.title) : t3("Devam eden", "In progress", "قيد التنفيذ"), lN = ns ? cap(ns.title) : t3("Başlanmayan", "Not started", "لسه ما بدأش"), lO = t3("Diğer", "Others", "أخرى");
       const rowH = (col, lbl, v, pc) => '<div class="sl-row"><small class="dot" style="background:' + col + "; box-shadow:inset 0 0 0 10px " + col + '"></small><span>' + lbl + "</span><b>" + v + "</b><em>" + fmtPct(pc) + "</em></div>";
@@ -610,11 +610,11 @@
           let p = pctTxt ? parseFloat(pctTxt.replace(/[^\d.,]/g, "").replace(",", ".")) : /%/.test(valTxt) ? parseFloat(valTxt.replace(/[^\d.,]/g, "").replace(",", ".")) : (parseFloat(valTxt.replace(/[^\d.]/g, "")) > 0 ? 100 : 0);
           if (!isFinite(p)) p = 0;
           p = Math.max(0, Math.min(100, p));
-          const col = /başlan|başvuru|not started|not applied|لم يبدأ|لم يتم|açık|open|kritik|critical/i.test(title) ? "#E11D2E" : /devam|progress|قيد/i.test(title) ? "#9aa1ac" : "#2b2d31";
+          const col = /başlan|başvuru|not started|not applied|لم يبدأ|لم يتم|açık|open|kritik|critical/i.test(title) ? "#E11D2E" : /devam|progress|قيد/i.test(title) ? "#9aa1ac" : "#1B2A4A";
           const hit = KPI_ICONS.find(r => r[0].test(title));
           const R = 44, C = 2 * Math.PI * R, len = p / 100 * C;
           const big = valTxt.length > 6 ? 17 : 22;
-          const svg = '<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#eceef1" stroke-width="16"/>' + (len > 0 ? '<circle cx="60" cy="60" r="44" fill="none" stroke="' + col + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) + '" transform="rotate(-90 60 60)"/>' : "") + '<text x="60" y="' + (pctTxt ? 58 : 66) + '" text-anchor="middle" font-size="' + big + '" font-weight="800" fill="#2b2d31">' + valTxt + "</text>" + (pctTxt ? '<text x="60" y="76" text-anchor="middle" font-size="10" font-weight="800" fill="#6b7280">' + pctTxt + "</text>" : "") + "</svg>";
+          const svg = '<svg class="donut3" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#eceef1" stroke-width="16"/>' + (len > 0 ? '<circle cx="60" cy="60" r="44" fill="none" stroke="' + col + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) + '" transform="rotate(-90 60 60)"/>' : "") + '<text x="60" y="' + (pctTxt ? 58 : 66) + '" text-anchor="middle" font-size="' + big + '" font-weight="800" fill="#1B2A4A">' + valTxt + "</text>" + (pctTxt ? '<text x="60" y="76" text-anchor="middle" font-size="10" font-weight="800" fill="#6b7280">' + pctTxt + "</text>" : "") + "</svg>";
           const clickable = el.getAttribute("onclick");
           el.className = "ring-card sec-donut-card kpi-conv" + (el.classList.contains("active-filter") ? " active-filter" : "");
           el.removeAttribute("style");
