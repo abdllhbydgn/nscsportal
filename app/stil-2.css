@@ -261,7 +261,7 @@ button.tvd-c.on { background:#15803d; color:#fff; border-color:#15803d; }
 #cust-dash-top .ring-card svg { width:min(150px, 100%); height:auto; }
 #cust-dash-top .ring-card-title { font-size:13px; }
 #cust-dash-top .ring-card-count { font-size:11px; white-space:normal; text-align:center; padding:5px 10px; }
-.cov-box { border-radius:16px; border:1.5px solid var(--border); border-top:4px solid #2b2d31; box-shadow:0 2px 10px rgba(15,23,42,.06); padding:18px 20px; }
+.cov-box { border-radius:16px; border:1.5px solid var(--border); border-top:4px solid #1B2A4A; box-shadow:0 2px 10px rgba(15,23,42,.06); padding:18px 20px; }
 .cov-box h4 { font-size:14px; letter-spacing:.04em; text-transform:uppercase; font-weight:900; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
 .cov-box .cov-bar { height:12px; border-radius:99px; }
 .cov-box .cov-tbl td, .cov-box .cov-tbl th { padding:10px 8px; }
@@ -311,7 +311,7 @@ td:has(> .cust-photo-box) + td { padding-inline-start:10px !important; }
   #cust-q-section .table-wrap tr { display: block; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(20,25,40,.05); }
   #cust-q-section .table-wrap td { display: block; width: auto !important; min-width: 0 !important; max-width: none !important; border: 0 !important; padding: 6px 0 !important; }
   #cust-q-section .table-wrap td:nth-child(1), #cust-q-section .table-wrap td:nth-child(2) { display: inline-block; vertical-align: middle; padding: 0 8px 4px 0 !important; }
-  #cust-q-section .table-wrap td:nth-child(1) strong { background: #2E3135; color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 12px; }
+  #cust-q-section .table-wrap td:nth-child(1) strong { background: #1B2A4A; color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 12px; }
   #cust-q-section .table-wrap td:nth-child(3) { padding-top: 4px !important; }
   #cust-q-section .table-wrap td:nth-child(4) { padding-top: 10px !important; }
   #cust-q-section .table-wrap td:nth-child(5) .status-sel { width: 100%; }
@@ -330,7 +330,7 @@ button[data-nochip] { pointer-events:none; cursor:default; }
 .cust-q-bar h3 { margin:0; }
 .cust-q-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .cust-dl-btn { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--text); border:1.5px solid var(--border-h); border-radius:9px; padding:8px 13px; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
-.cust-dl-btn:hover { border-color:#2b2d31; }
+.cust-dl-btn:hover { border-color:#1B2A4A; }
 /* Tüm kartlarda antrasit üst şerit / anthracite top strip on all cards */
 html.ems-sade .ring-card.ring-card.ring-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *),
 html.ems-sade .kpi-grid > .kpi-card.kpi-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *),
@@ -343,16 +343,16 @@ html.ems-sade .cert-hub-card.cert-hub-card.cert-hub-card:not(#site-announcement-
 html.ems-sade .fin-card.fin-card.fin-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *),
 html.ems-sade .pgx-card.pgx-card.pgx-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *),
 html.ems-sade .pcx-card.pcx-card.pcx-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *),
-html.ems-sade .main-dept-card.main-dept-card.main-dept-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *) { border-top:4px solid #2b2d31 !important; }
+html.ems-sade .main-dept-card.main-dept-card.main-dept-card:not(#site-announcement-popup *):not(#ann-fx-modal *):not(#mgmt-summary-modal *):not(#admin-hub-modal *):not(#team-hub-modal *):not(#team-page-root *) { border-top:4px solid #1B2A4A !important; }
 .cov-aud-pill { font-size:11px; font-weight:800; border:1.5px solid; border-radius:99px; padding:3px 10px; white-space:nowrap; }
 #cust-dash-top { grid-template-columns:repeat(4, minmax(0, 1fr)) !important; }
 @media (max-width:900px) { #cust-dash-top { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; } }
 #cust-dash-top .ring-card.cust-stat { position:relative; overflow:hidden; cursor:pointer; padding:18px 14px 12px !important; }
-#cust-dash-top .ring-card.cust-stat > .cust-stat-strip { display:none !important; position:absolute !important; left:0; right:0; top:0; height:4px; background:#2b2d31; z-index:3; }
+#cust-dash-top .ring-card.cust-stat > .cust-stat-strip { display:none !important; position:absolute !important; left:0; right:0; top:0; height:4px; background:#1B2A4A; z-index:3; }
 #cust-dash-top .ring-card.cust-stat .ring-card-title { align-self:flex-start; text-align:start; }
 #cust-dash-top .ring-card.cust-stat .sec-legend { width:100%; align-self:stretch; background:none; padding:0; }
 #cust-dash-top .ring-card.cust-stat .sl-row span { text-align:start; }
-#cust-dash-top .ring-card.cust-stat.cust-stat-on { box-shadow:0 0 0 2px #2b2d31 inset; }
+#cust-dash-top .ring-card.cust-stat.cust-stat-on { box-shadow:0 0 0 2px #1B2A4A inset; }
 #customer-kpi-row, #customer-cat-row { display:none !important; }
 #cust-dash-top .ring-card.cust-stat { min-width:0; display:flex !important; flex-direction:column !important; align-items:stretch !important; }
 #cust-dash-top .cust-stat-in { grid-area:1 / 1 / -1 / -1 !important; grid-column:1 / -1 !important; width:100%; min-width:0; display:flex; flex-direction:column; align-items:stretch; }
@@ -365,7 +365,7 @@ html.ems-sade .main-dept-card.main-dept-card.main-dept-card:not(#site-announceme
   #cust-dash-top .ring-card.cust-stat .sl-row em { display:none; }
   #cust-dash-top .ring-card.cust-stat .sl-row b { font-size:12px; }
 }
-.cust-details { background:#fff; border:1.5px solid var(--border); border-top:4px solid #2b2d31; border-radius:16px; margin-top:16px; padding:0 18px; }
+.cust-details { background:#fff; border:1.5px solid var(--border); border-top:4px solid #1B2A4A; border-radius:16px; margin-top:16px; padding:0 18px; }
 .cust-details > summary { cursor:pointer; padding:14px 0; font-size:14px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; list-style:none; }
 .cust-details > summary::-webkit-details-marker { display:none; }
 .cust-details[open] > summary { border-bottom:1px solid var(--border); margin-bottom:14px; }
