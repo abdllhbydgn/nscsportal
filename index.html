@@ -2109,6 +2109,24 @@ body.visitor-mode .ems-corner-logo img { width: calc(var(--cl-h) * 2.2) !importa
 <style id="nscs-cert-css">
 #cert-hub-modal #certx-hero, #cert-hub-modal .certx-toolbar, #cert-hub-modal .qa-dept-overlay-inner > .admin-only-el { display:none !important; }
 .nsc-tek { display:flex; flex-direction:column; gap:10px; height:clamp(420px, calc(100vh - 140px), 760px); max-width:1180px; margin:0 auto 24px; scroll-margin:12px; }
+.nsc-vit { max-width:920px; margin:6px auto 22px; padding:24px; border-radius:22px; background:linear-gradient(135deg,#1B2A4A,#0F172A); color:#fff; }
+.nsc-vit-ust { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:24px; }
+.nsc-vit-bas { flex:1 1 230px; min-width:0; } #cert-hub-body .nsc-vit h2 { margin:0 0 16px; font-size:28px; font-weight:900; color:#fff; line-height:1.2; }
+.nsc-vit-say { display:grid; gap:8px; font-size:12.5px; font-weight:600; color:#B6C2D9; }
+.nsc-vit-say b { font-size:22px; font-weight:900; color:#FB923C; margin-inline-end:8px; }
+.nsc-halka { width:168px; height:168px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; }
+.nsc-halka div { width:122px; height:122px; border-radius:50%; background:#14213B; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#B6C2D9; }
+.nsc-halka b { font-size:40px; font-weight:900; color:#fff; line-height:1.1; }
+.nsc-anahtar { flex:1 1 230px; min-width:0; }
+.nsc-anahtar button { display:flex; align-items:center; gap:8px; width:100%; padding:5px 0; background:none; border:0; font:inherit; font-size:12px; font-weight:600; color:#E2E8F0; text-align:start; cursor:pointer; }
+.nsc-anahtar button:disabled { cursor:default; color:#E2E8F0; }
+.nsc-anahtar i { width:10px; height:10px; border-radius:3px; flex:0 0 auto; } .nsc-anahtar span { flex:1; min-width:0; }
+#cert-hub-body .nsc-vit h4 { margin:22px 0 10px; font-size:13px; font-weight:800; color:#FB923C; }
+.nsc-son { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.nsc-son button { display:flex; flex-direction:column; gap:6px; min-width:0; padding:8px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07); color:#fff; font:inherit; text-align:start; cursor:pointer; }
+.nsc-son img { width:100%; aspect-ratio:4/3; object-fit:contain; border-radius:7px; background:#fff; }
+.nsc-son span { font-size:11.5px; font-weight:700; line-height:1.35; } .nsc-son small { font-size:10.5px; color:#B6C2D9; }
+@media (max-width:640px) { .nsc-vit { padding:18px; } .nsc-vit-bas, .nsc-anahtar { flex-basis:100%; } .nsc-son { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .nsc-head { text-align:center; margin:6px 0 20px; } #cert-hub-body .nsc-head h2 { margin:0 0 14px; font-size:30px; font-weight:900; color:var(--navy); }
 .nsc-stats { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; } .nsc-stats span { background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:10px 20px; font-size:11.5px; font-weight:700; color:var(--muted); min-width:110px; } .nsc-stats b { display:block; font-size:22px; font-weight:900; color:#ff8000; }
 .nsc-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 28px; }
@@ -3553,9 +3571,9 @@ textarea.ug-in { width: 100%; resize: vertical; }
 </div>
 <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" onclick="closeMobileSidebar()"></div>
 <script>
-const EMS_BUILD = "2026-12-29 01:39";
+const EMS_BUILD = "2026-12-30 00:21";
 </script>
-<script src="app/ana.js?v=89357b4fa3"></script>
+<script src="app/ana.js?v=29ca40bc09"></script>
 <div id="document-library-modal" class="modal-overlay" onclick="closeDocumentLibraryBg(event)">
   <div class="modal-container modal-fullscreen" data-default-fullscreen="1" onclick="event.stopPropagation()" style="max-width:min(1100px, calc(96 * var(--vw)));">
     <div class="modal-header">
@@ -4384,7 +4402,7 @@ body.hp-anim .hpx-c { animation: hpUp .7s both; }
 .hpx-k em { font-size: 12.5px; margin-top: 4px; }
 @media (max-width: 760px) { .hpx-k { padding: 16px 14px; min-height: 140px; gap: 8px; } .hpx-k b { font-size: 32px; } .hpx-k .i { width: 48px; height: 48px; } }
 </style>
-<script id="homepro-cards" src="app/homepro-cards.js?v=0bd164e9d7"></script>
+<script id="homepro-cards" src="app/homepro-cards.js?v=ef82c1a842"></script>
 
 <style id="nav-white-css">
 /* Yan menü ikonları ve logoları saf beyaz, net (kullanıcı isteği, 19.11.2026) */

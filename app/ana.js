@@ -53612,7 +53612,23 @@ function _nscsCertRender() {
   if (_nscsNo >= _nscsDizi.length) _nscsNo = 0;
   const chip = (id, ad, n) => `<button type="button" class="nsc-chip" aria-pressed="${_nscsKurum === id}" onclick="nscCertFiltre('${id}')">${ad}<b>${n}</b></button>`;
   const ok = (d, ad) => `<button type="button" class="nsc-git ${d < 0 ? "once" : "sonra"}" onclick="nscCertGit(${d})" aria-label="${ad}">${(d < 0) !== (currentLang === "ar") ? "‹" : "›"}</button>`;
-  let html = `<div class="nsc-head"><h2>${t3("Sertifika Yolculuğum", "My Certificate Journey", "رحلة الشهادات")}</h2><div class="nsc-stats"><span><b>${toplam}</b>${t3("belge", "documents", "مستند")}</span><span><b>${NSCS_ZAMAN.length}</b>${t3("kurum", "institutions", "جهة")}</span><span><b dir="ltr">${yillar[0]} – ${yillar[yillar.length - 1]}</b>${t3("yıllar", "years", "السنوات")}</span></div></div>`;
+  // Giriş vitrini: süzgeçten bağımsız, tüm belgeler / entry showcase: always all documents
+  const kurumlar = NSCS_ZAMAN.map(k => ({ id: k.id, ad: _nscsT(k.ad), n: say(k) })).sort((x, y) => y.n - x.n);
+  const renk = [ "#F97316", "#38BDF8", "#34D399", "#A78BFA", "#FBBF24", "#64748B" ];
+  const dilim = kurumlar.slice(0, 5).concat({ id: "", ad: t3("Diğer kurumlar", "Other institutions", "جهات أخرى"), n: kurumlar.slice(5).reduce((t, k) => t + k.n, 0) });
+  let bas = 0;
+  const halka = dilim.map((k, i) => { const s = bas; bas += k.n / toplam * 100; return renk[i] + " " + s.toFixed(2) + "% " + bas.toFixed(2) + "%"; }).join(",");
+  const son = NSCS_ZAMAN.flatMap(k => k.p.filter(p => p.t).map(p => ({ k, p }))).sort((x, y) => y.p.t.localeCompare(x.p.t)).filter((o, i, d) => d.findIndex(x => x.p.ad[0] === o.p.ad[0]) === i).slice(0, 4);
+  let html = `<div class="nsc-vit">
+    <div class="nsc-vit-ust">
+      <div class="nsc-vit-bas"><h2>${t3("Sertifika Yolculuğum", "My Certificate Journey", "رحلة الشهادات")}</h2>
+        <div class="nsc-vit-say"><span><b>${NSCS_ZAMAN.length}</b>${t3("kurum", "institutions", "جهة")}</span><span><b>${NSCS_ZAMAN.reduce((t, k) => t + k.p.length, 0)}</b>${t3("eğitim ve program", "courses and programmes", "دورة وبرنامج")}</span><span><b dir="ltr">${yillar[0]} – ${yillar[yillar.length - 1]}</b>${t3("yıllar", "years", "السنوات")}</span></div></div>
+      <div class="nsc-halka" style="background:conic-gradient(${halka})"><div><b>${toplam}</b>${t3("belge", "documents", "مستند")}</div></div>
+      <div class="nsc-anahtar">${dilim.map((k, i) => `<button type="button" ${k.id ? `onclick="nscCertFiltre('${k.id}')"` : "disabled"}><i style="background:${renk[i]}"></i><span>${k.ad}</span><b>${k.n}</b></button>`).join("")}</div>
+    </div>
+    <h4>${t3("Son belgeler", "Latest documents", "أحدث المستندات")}</h4>
+    <div class="nsc-son">${son.map(o => `<button type="button" onclick="nscCertBak('${o.p.v[0][0]}')"><img src="sertifikalar/${o.p.v[0][0]}.jpg" alt="" loading="lazy"><span>${_nscsT(o.p.ad)}</span><small>${_nscsTarih(o.p.t)}</small></button>`).join("")}</div>
+  </div>`;
   html += `<div class="nsc-bar">${chip("", t3("Tümü", "All", "الكل"), toplam)}${NSCS_ZAMAN.map(k => chip(k.id, _nscsT(k.ad), say(k))).join("")}<button type="button" class="nsc-chip nsc-sira" onclick="nscCertSira()">⇅ ${_nscsYeni ? t3("Yeniden eskiye", "Newest first", "الأحدث أولا") : t3("Eskiden yeniye", "Oldest first", "الأقدم أولا")}</button></div><div class="nsc-line">`;
   html += `<div class="nsc-tek">
     <div class="nsc-sahne">${ok(-1, t3("Önceki", "Previous", "السابق"))}<button type="button" class="nsc-buyuk" onclick="nscCertOpen()"><img id="nsc-s-img" alt=""></button>${ok(1, t3("Sonraki", "Next", "التالي"))}</div>
@@ -53652,6 +53668,7 @@ function nscCertFiltre(id) {
   _nscsKurum = id; _nscsNo = 0; _nscsCertRender();
   const e = document.querySelector("#cert-hub-grid .nsc-tek"); if (e) requestAnimationFrame(() => e.scrollIntoView({ block: "nearest" }));
 }
+function nscCertBak(ad) { _nscsKurum = ""; _nscsYeni = true; _nscsCertRender(); _nscsNo = Math.max(0, _nscsDizi.findIndex(o => o.v[0] === ad)); _nscsGoster(); nscCertOpen(); }
 function nscCertSira() { _nscsYeni = !_nscsYeni; _nscsNo = 0; _nscsCertRender(); }
 function nscCertGit(d) { const n = _nscsDizi.length; _nscsNo = (_nscsNo + d + n) % n; _nscsGoster(); }
 function nscCertStep(d) { nscCertGit(d); }
