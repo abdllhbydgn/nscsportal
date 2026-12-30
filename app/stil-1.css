@@ -2676,3 +2676,5 @@ tr.fx-row-flash > td { animation:fxRowFlash 3s ease; }
 @media (max-width: 900px) { .qms-shrink { display: none; } }
 .qms-page.windowed .qms-logo { display: none !important; }
 .qms-page.windowed .qms-ttlc { min-width: 0; overflow: hidden; }
+
+@media (max-width: 900px) { #ahub-shrink { display: none !important; } }

@@ -340,8 +340,8 @@ body.ems-shell-on #team-side-nav.side-nav { transform: none !important; }
 @media (max-width: 900px) {
   body.ems-shell-on #team-side-nav.side-nav { width: 100% !important; }
 }
-body.ems-team-page #side-nav { display: none !important; }
-body.ems-team-page #ems-topbar .etb-burger { display: none !important; }
+@media (max-width: 900px) { body.ems-team-page #side-nav { display: none !important; } }
+@media (max-width: 900px) { body.ems-team-page #ems-topbar .etb-burger { display: none !important; } }
 @media (max-width: 900px) {
   body.ems-team-page #ems-topbar .etb-burger { display: none !important; }
 }

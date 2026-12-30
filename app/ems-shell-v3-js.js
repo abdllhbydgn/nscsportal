@@ -780,7 +780,7 @@
     function setInsets() {
       const sn = document.getElementById("side-nav");
       let l = 0, r = 0;
-      if (document.body.classList.contains("ems-team-page")) {
+      if (document.body.classList.contains("ems-team-page") && window.innerWidth <= 900) {
         document.documentElement.style.setProperty("--pg-l", "0px");
         document.documentElement.style.setProperty("--pg-r", "0px");
         return;
