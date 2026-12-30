@@ -50576,6 +50576,7 @@ function _qmsEnsurePage() {
     '<button type="button" class="qms-arrow" id="qms-nb-fwd" onclick="_qmsNav(1)" title="İleri / Forward" aria-label="İleri">→</button></span>' +
     '<span class="qms-ttlc"><span class="qms-ttl" id="qms-ttl"></span><span class="qms-bc" id="qms-bc"></span></span><span class="qms-sp"></span>' +
     '<span class="qms-gsw" id="qms-gsw"><span class="qms-gsbox"><span class="qms-gsl"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + (QMS_ICONS.trace || "") + '</svg></i><b id="qms-gsl-t"></b></span><input id="qms-gs" type="search" autocomplete="off" onkeydown="if(event.key===\'Enter\')_qmsTraceSearch(this.value)"></span><button type="button" class="qms-gsb" onclick="_qmsTraceSearch(document.getElementById(\'qms-gs\').value)" id="qms-gsb"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></span>' +
+    '<button type="button" class="qms-lock qms-shrink" id="qms-shrink" onclick="_qmsToggleSize()"></button>' +
     '<button type="button" class="qms-lock" id="qms-lockbtn" onclick="_qmsLockNow()" title="Kilitle / Lock">' + _qmsSvg("lock") + "</button>" +
     '<button type="button" class="qms-x" id="qms-x" onclick="_qmsClose()"></button></div><div class="qms-body" id="qms-body"></div>';
   document.body.appendChild(pg);
@@ -50584,12 +50585,32 @@ function _qmsEnsurePage() {
   window.addEventListener("popstate", () => { if (pg.classList.contains("open")) _qmsClose(true); });
   return pg;
 }
+// Küçült: sol menü görünür kalır; tekrar basınca tam ekran / Restore: keeps the side menu visible
+function _qmsSizeIcon() {
+  const b = document.getElementById("qms-shrink"), pg = document.getElementById("qms-page");
+  if (!b || !pg) return;
+  const small = pg.classList.contains("windowed");
+  b.title = small ? t3("Tam ekran", "Full screen", "ملء الشاشة") : t3("Küçült", "Restore", "تصغير");
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = '<span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="' + (small ? "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" : "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5") + '"/></svg></span>';
+}
+function _qmsToggleSize() {
+  const pg = document.getElementById("qms-page");
+  if (!pg) return;
+  if (pg.classList.toggle("windowed")) document.body.classList.remove("ems-focus");
+  _qmsSizeIcon();
+}
+document.addEventListener("click", e => {
+  const pg = document.getElementById("qms-page"), it = e.target.closest && e.target.closest(".side-nav-item");
+  if (it && pg && pg.classList.contains("open") && pg.classList.contains("windowed") && !String(it.getAttribute("onclick")).includes("openQmsPage")) _qmsClose();
+}, true);
 function _qmsIsOpen() { const pg = document.getElementById("qms-page"); return !!(pg && pg.classList.contains("open")); }
 function _qmsSetBar() {
   const q = id => document.getElementById(id);
   if (!q("qms-ttl")) return;
   try { const lg = q("qms-logo"), si = document.querySelector(".side-logo-img"); if (lg && si && si.src && lg.getAttribute("src") !== si.src) lg.src = si.src; if (lg) lg.style.display = lg.getAttribute("src") ? "" : "none"; } catch (e) {}
   q("qms-ttl").innerHTML = _qmsSvg("qms") + " " + escHtml(t3("Kalite Yönetim Sistemi", "Quality Management System", "نظام إدارة الجودة"));
+  _qmsSizeIcon();
   q("qms-x").textContent = "✕ " + t3("Siteye dön", "Back to site", "العودة للموقع");
   const st = _qmsState, d = st.dept ? _qmsDept(st.dept) : null;
   const names = { hub: "", dops: "DÖF · CAPA", ncr: t3("Uygunsuzluk Kayıtları", "Non-conformity Records", "سجلات عدم المطابقة"), docs: t3("Doküman Kontrol", "Document Control", "مراقبة الوثائق"), idx: t3("İndex", "Index", "الفهرس"), trace: t3("İzlenebilirlik", "Traceability", "التتبع") };
