@@ -20615,16 +20615,14 @@ function _emsYieldBeforeCapture() {
 // FAST DRAW for long section reports: the browser's own engine draws the page; falls back to _h2c on any problem.
 let _pdfFontCss = null;
 function _pdfLoadFontCss() {
-  if (!_pdfFontCss) _pdfFontCss = (async () => {
-    const link = document.querySelector('link[href*="fonts.googleapis"]');
-    let css = await (await fetch(link.href, { signal: AbortSignal.timeout(4e3) })).text();
-    for (const u of new Set(Array.from(css.matchAll(/url\((https:[^)]+)\)/g), m => m[1]))) {
-      const b = await (await fetch(u, { signal: AbortSignal.timeout(4e3) })).blob();
-      const d = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
-      css = css.split(u).join(d);
-    }
-    return css;
-  })().catch(() => "");
+  // Yazı tipi sitenin kendi fonts/ klasöründen alınır / the font comes from the site's own fonts/ folder
+  if (!_pdfFontCss) _pdfFontCss = Promise.all([ 400, 500, 600, 700, 800 ].map(async w => {
+    const r = await fetch("fonts/pjs-" + w + ".ttf", { signal: AbortSignal.timeout(8e3) });
+    if (!r.ok) throw new Error("font " + r.status);
+    const b = await r.blob();
+    const d = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+    return '@font-face{font-family:"Plus Jakarta Sans";font-weight:' + w + ';src:url(' + d + ') format("truetype")}';
+  })).then(x => x.join("")).catch(() => { _pdfFontCss = null; return ""; });
   return _pdfFontCss;
 }
 // el: _h2cRun'ın gizli çerçevede hazırladığı kopya (seçili dil, fotoğraflar hazır). Olmazsa null döner / returns null on any problem
