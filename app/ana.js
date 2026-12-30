@@ -20610,6 +20610,74 @@ function _emsYieldToUI() {
 function _emsYieldBeforeCapture() {
   return _emsNextFrame(1);
 }
+// HIZLI ÇİZİM (30.12.2026): uzun bölüm raporlarında sayfayı tarayıcının kendi motoru çizer (SVG foreignObject).
+// Yalnız Chrome/Edge; yazı tipi alınamazsa ya da bir hata olursa eski yöntem (_h2c) kullanılır. /
+// FAST DRAW for long section reports: the browser's own engine draws the page; falls back to _h2c on any problem.
+let _pdfFontCss = null;
+function _pdfLoadFontCss() {
+  // Yazı tipi sitenin kendi fonts/ klasöründen alınır / the font comes from the site's own fonts/ folder
+  if (!_pdfFontCss) _pdfFontCss = Promise.all([ 400, 500, 600, 700, 800 ].map(async w => {
+    const r = await fetch("fonts/pjs-" + w + ".ttf", { signal: AbortSignal.timeout(8e3) });
+    if (!r.ok) throw new Error("font " + r.status);
+    const b = await r.blob();
+    const d = await new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+    return '@font-face{font-family:"Plus Jakarta Sans";font-weight:' + w + ';src:url(' + d + ') format("truetype")}';
+  })).then(x => x.join("")).catch(() => { _pdfFontCss = null; return ""; });
+  return _pdfFontCss;
+}
+// el: _h2cRun'ın gizli çerçevede hazırladığı kopya (seçili dil, fotoğraflar hazır). Olmazsa null döner / returns null on any problem
+async function _pdfSvgDraw(el, scale) {
+  const ua = navigator.userAgent;
+  if (!/Chrome\//.test(ua) || /CriOS|EdgiOS|iPhone|iPad/.test(ua)) return null;
+  const css = await _pdfLoadFontCss();
+  if (!css) return null; // yazı tipi yoksa görünüm değişmesin / keep the look: no font, no fast path
+  const win = el.ownerDocument.defaultView;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const clone = el.cloneNode(true);
+  const src = [ el, ...el.querySelectorAll("*") ], dst = [ clone, ...clone.querySelectorAll("*") ];
+  const props = Array.from(win.getComputedStyle(el)).filter(p => !/^(-webkit-(?!background-clip|text-fill)|--|animation|transition)/.test(p));
+  // Yalnız boş sayfadaki varsayılandan ya da üst öğeden farklı olan biçimler yazılır (metin ~20 kat küçülür) / only non-default styles are written
+  const bos = document.createElement("iframe");
+  bos.style.cssText = "position:fixed; left:-99999px; width:900px; height:100px;";
+  document.body.appendChild(bos);
+  const bd = bos.contentDocument, defs = {}, styles = new Map();
+  const def = tag => {
+    if (!defs[tag]) {
+      const e = bd.createElement(tag);
+      bd.body.appendChild(e);
+      const cs = bos.contentWindow.getComputedStyle(e);
+      defs[tag] = {};
+      for (const p of props) defs[tag][p] = cs.getPropertyValue(p);
+    }
+    return defs[tag];
+  };
+  src.forEach((s, i) => {
+    const cs = win.getComputedStyle(s), own = {}, par = styles.get(s.parentElement), d = s.namespaceURI === "http://www.w3.org/1999/xhtml" ? def(s.localName) : {};
+    let st = "";
+    for (const p of props) {
+      const v = own[p] = cs.getPropertyValue(p);
+      if (i === 0 || v !== d[p] || par[p] !== v) st += p + ":" + v + ";";
+    }
+    styles.set(s, own);
+    dst[i].setAttribute("style", st);
+  });
+  bos.remove();
+  Object.assign(clone.style, { position: "static", left: "auto", top: "auto", margin: "0" });
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w * scale + '" height="' + h * scale + '" viewBox="0 0 ' + w + " " + h + '"><style>' + css + '</style><foreignObject width="' + w + '" height="' + h + '">' + new XMLSerializer().serializeToString(clone) + "</foreignObject></svg>";
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * scale);
+  c.height = Math.round(h * scale);
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0);
+  g.getImageData(0, 0, 1, 1);
+  return c;
+}
+
 function _h2c(el, opts) {
   const run = _h2cLock.then(() => _emsYieldBeforeCapture()).then(() => {
     const titled = el && opts && opts.reportTitle;
@@ -20723,7 +20791,12 @@ async function _h2cRun(el, opts) {
       o2.scale = Math.max(base, Math.round(sc * 100) / 100);
     } catch (e) {}
     try { await _pdfShrinkImages(imgs, o2.scale || 2); } catch (e) {}
-    const canvas = await html2canvas(clone, _h2cWithColorFix(o2));
+    let canvas = null;
+    if (o2.fast) {
+      try { canvas = await _pdfSvgDraw(clone, o2.scale || 1.5); } catch (e) { console.warn("Hızlı çizim olmadı / Fast draw failed:", e); }
+    }
+    delete o2.fast;
+    if (!canvas) canvas = await html2canvas(clone, _h2cWithColorFix(o2));
     try {
       canvas._pdfAtoms = _pdfCutAtoms(clone, canvas);
     } catch (e) {}
@@ -22340,14 +22413,14 @@ async function downloadCategoryReportPDF(categoryKey) {
       if (hasDash) {
         wrap.innerHTML = pageHeaderHtml(1, chunks.length + 1) + kpiStripHtml() + _rptDashHtml(items, comp, min, crit, pct) + footerHtml();
         await waitForImagesReady(wrap);
-        const dCanvas = await _h2c(wrap, { scale: _pdfCanvasScale(), backgroundColor: "#ffffff", useCORS: true, maxScale: 1.5 });
+        const dCanvas = await _h2c(wrap, { fast: true, scale: _pdfCanvasScale(), backgroundColor: "#ffffff", useCORS: true, maxScale: 1.5 });
         pdf = _pdfAddCanvasA4(pdf, jsPDFLib, dCanvas, wrap, { fit: true, orientation: "portrait" });
         updatePdfProgress(1, chunks.length + 1);
       }
       for (let pageIdx = 0; pageIdx < chunks.length; pageIdx++) {
         wrap.innerHTML = `\n          ${pageHeaderHtml(pageIdx + 1 + _dashN, chunks.length + _dashN)}\n          ${pageIdx === 0 && !hasDash ? kpiStripHtml() : ""}\n          <div style="font-size:13px; font-weight:900; color:#1E293B; margin-bottom:10px; text-transform:uppercase; letter-spacing:.04em;">🔍 ${t3("Kriterler", "Criteria", "المعايير")}</div>\n          ${chunks[pageIdx].join("") || `<div style="text-align:center; color:#94A3B8; font-style:italic; padding:20px;">${t3("Bu bölüm için henüz madde yok.", "No items for this section yet.", "مفيش بنود للقسم ده لسه.")}</div>`}\n          ${pageIdx === chunks.length - 1 ? footerHtml() : ""}\n        `;
         await waitForImagesReady(wrap);
-        const canvas = await _h2c(wrap, {
+        const canvas = await _h2c(wrap, { fast: true,
           scale: _pdfCanvasScale(),
           backgroundColor: "#ffffff",
           useCORS: true, maxScale: 1.5
@@ -50501,6 +50574,7 @@ function _qmsEnsurePage() {
     '<button type="button" class="qms-arrow" id="qms-nb-fwd" onclick="_qmsNav(1)" title="İleri / Forward" aria-label="İleri">→</button></span>' +
     '<span class="qms-ttlc"><span class="qms-ttl" id="qms-ttl"></span><span class="qms-bc" id="qms-bc"></span></span><span class="qms-sp"></span>' +
     '<span class="qms-gsw" id="qms-gsw"><span class="qms-gsbox"><span class="qms-gsl"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + (QMS_ICONS.trace || "") + '</svg></i><b id="qms-gsl-t"></b></span><input id="qms-gs" type="search" autocomplete="off" onkeydown="if(event.key===\'Enter\')_qmsTraceSearch(this.value)"></span><button type="button" class="qms-gsb" onclick="_qmsTraceSearch(document.getElementById(\'qms-gs\').value)" id="qms-gsb"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></span>' +
+    '<button type="button" class="qms-lock qms-shrink" id="qms-shrink" onclick="_qmsToggleSize()"></button>' +
     '<button type="button" class="qms-lock" id="qms-lockbtn" onclick="_qmsLockNow()" title="Kilitle / Lock">' + _qmsSvg("lock") + "</button>" +
     '<button type="button" class="qms-x" id="qms-x" onclick="_qmsClose()"></button></div><div class="qms-body" id="qms-body"></div>';
   document.body.appendChild(pg);
@@ -50509,12 +50583,32 @@ function _qmsEnsurePage() {
   window.addEventListener("popstate", () => { if (pg.classList.contains("open")) _qmsClose(true); });
   return pg;
 }
+// Küçült: sol menü görünür kalır; tekrar basınca tam ekran / Restore: keeps the side menu visible
+function _qmsSizeIcon() {
+  const b = document.getElementById("qms-shrink"), pg = document.getElementById("qms-page");
+  if (!b || !pg) return;
+  const small = pg.classList.contains("windowed");
+  b.title = small ? t3("Tam ekran", "Full screen", "ملء الشاشة") : t3("Küçült", "Restore", "تصغير");
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = '<span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="' + (small ? "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" : "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5") + '"/></svg></span>';
+}
+function _qmsToggleSize() {
+  const pg = document.getElementById("qms-page");
+  if (!pg) return;
+  if (pg.classList.toggle("windowed")) document.body.classList.remove("ems-focus");
+  _qmsSizeIcon();
+}
+document.addEventListener("click", e => {
+  const pg = document.getElementById("qms-page"), it = e.target.closest && e.target.closest(".side-nav-item");
+  if (it && pg && pg.classList.contains("open") && pg.classList.contains("windowed") && !String(it.getAttribute("onclick")).includes("openQmsPage")) _qmsClose();
+}, true);
 function _qmsIsOpen() { const pg = document.getElementById("qms-page"); return !!(pg && pg.classList.contains("open")); }
 function _qmsSetBar() {
   const q = id => document.getElementById(id);
   if (!q("qms-ttl")) return;
   try { const lg = q("qms-logo"), si = document.querySelector(".side-logo-img"); if (lg && si && si.src && lg.getAttribute("src") !== si.src) lg.src = si.src; if (lg) lg.style.display = lg.getAttribute("src") ? "" : "none"; } catch (e) {}
   q("qms-ttl").innerHTML = _qmsSvg("qms") + " " + escHtml(t3("Kalite Yönetim Sistemi", "Quality Management System", "نظام إدارة الجودة"));
+  _qmsSizeIcon();
   q("qms-x").textContent = "✕ " + t3("Siteye dön", "Back to site", "العودة للموقع");
   const st = _qmsState, d = st.dept ? _qmsDept(st.dept) : null;
   const names = { hub: "", dops: "DÖF · CAPA", ncr: t3("Uygunsuzluk Kayıtları", "Non-conformity Records", "سجلات عدم المطابقة"), docs: t3("Doküman Kontrol", "Document Control", "مراقبة الوثائق"), idx: t3("İndex", "Index", "الفهرس"), trace: t3("İzlenebilirlik", "Traceability", "التتبع") };
