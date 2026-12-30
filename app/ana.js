@@ -63923,6 +63923,30 @@ function _ahubSideHtml() {
 }
 function _ahubLayout(main, home) { return `<div class="ahub-layout${home ? " is-home" : ""}">${_ahubSideHtml()}<div class="ahub-main">${main}</div></div>`; }
 function ahubEditMenu() { _scMenuTab = "hub"; if (_ahubView === "menu") { _scNavRerender(); return; } adminHubRun("menu"); }
+// Küçült: sol menü görünür; tekrar basınca tam ekran / Restore shows the side menu, again = full screen
+function _ahubSizeIcon() {
+  const b = document.getElementById("ahub-shrink"), m = document.getElementById("admin-hub-modal");
+  if (!b || !m) return;
+  const small = m.classList.contains("windowed");
+  b.title = small ? t3("Tam ekran", "Full screen", "ملء الشاشة") : t3("Küçült", "Restore", "تصغير");
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (small ? "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" : "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5") + '"/></svg>';
+}
+function _ahubToggleSize() {
+  const m = document.getElementById("admin-hub-modal");
+  if (!m) return;
+  const small = m.classList.toggle("windowed");
+  document.body.classList.toggle("ems-focus", !small);
+  // Açılışta satır içi "inset:0" yazıldığı için kenar boşluğu da satır içinden verilir / inline styles win over the inline inset
+  m.style.setProperty("left", small ? "var(--pg-l, 0px)" : "0", "important");
+  m.style.setProperty("right", small ? "var(--pg-r, 0px)" : "0", "important");
+  m.style.setProperty("width", small ? "auto" : "100%", "important");
+  _ahubSizeIcon();
+}
+document.addEventListener("click", e => {
+  const m = document.getElementById("admin-hub-modal"), it = e.target.closest && e.target.closest(".side-nav-item");
+  if (it && m && m.classList.contains("open") && m.classList.contains("windowed") && !String(it.getAttribute("onclick")).includes("openAdminHub")) closeAdminHub();
+}, true);
 function openAdminHub() {
   if (currentUserRole !== "admin") return;
   saveLastView("adminHub");
@@ -63938,7 +63962,7 @@ function openAdminHub() {
         <button type="button" class="ahub-sitehome" id="ahub-sitehome" onclick="adminHubSiteHome()">${_ahubSvg("house")}<span></span></button>
         ${_ahubLangBtnsHtml()}
         <button type="button" class="ahub-hbtn" id="admin-hub-lockbtn" onclick="adminHubLock()">${_ahubSvg("lock")}</button>
-        <button type="button" class="ahub-hbtn" onclick="closeAdminHub()" aria-label="Kapat">✕</button></div>
+        <button type="button" class="ahub-hbtn" id="ahub-shrink" onclick="_ahubToggleSize()"></button><button type="button" class="ahub-hbtn" onclick="closeAdminHub()" aria-label="Kapat">✕</button></div>
       <div class="ahub-body" id="admin-hub-body"></div></div>`;
     document.body.appendChild(m);
   }
@@ -63951,6 +63975,9 @@ function openAdminHub() {
   _ahubView = "home"; _scDraft = { t: {}, about: {}, menu: {}, report: {} }; _ahubHist = [ "home" ]; _ahubIdx = 0;
   _renderAdminHub();
   m.classList.add("open");
+  m.classList.remove("windowed");
+  ["left", "right", "width"].forEach(k => m.style.removeProperty(k)); m.style.setProperty("inset", "0", "important");
+  _ahubSizeIcon();
 }
 function closeAdminHub() {
   const m = document.getElementById("admin-hub-modal");
